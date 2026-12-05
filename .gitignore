@@ -1,0 +1,8 @@
+build/
+dist/
+app/bin/
+app/obj/
+.vs/
+*.user
+sdk_tmp/
+sdk.zip

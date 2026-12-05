@@ -1,0 +1,6 @@
+LIBRARY openstalk_plugin
+EXPORTS
+    scs_telemetry_init=osb_telemetry_init
+    scs_telemetry_shutdown=osb_telemetry_shutdown
+    scs_input_init=osb_input_init
+    scs_input_shutdown=osb_input_shutdown

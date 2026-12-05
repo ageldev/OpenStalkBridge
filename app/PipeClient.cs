@@ -1,0 +1,222 @@
+using System;
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.IO;
+using System.IO.Pipes;
+using System.Text;
+using System.Threading;
+
+namespace OpenStalkBridge
+{
+    public struct TeleSnapshot
+    {
+        public bool Valid;
+        public string GameId;
+        public double Speed, Cruise, NavLimit;   // m/s
+        public bool ParkingBrake, LBlinker, RBlinker, LBlinkerLight, RBlinkerLight, Hazard;
+        public bool LightParking, LightLow, LightHigh, Wipers, Engine, Paused;
+        public int Gear;
+
+        public bool IsAts => GameId == "ats";
+        public double UnitFactor => IsAts ? 2.2369363 : 3.6; // m/s -> mph / km/h
+        public string Unit => IsAts ? "mph" : "km/h";
+    }
+
+    /// <summary>Named-pipe client to the game plugin. Reconnects automatically.</summary>
+    public sealed class PipeClient : IDisposable
+    {
+        public const string PipeName = "OpenStalkBridge";
+
+        private readonly object _lock = new object();
+        private readonly BlockingCollection<string> _sendQueue = new BlockingCollection<string>(new ConcurrentQueue<string>(), 1000);
+        private Thread? _readThread, _writeThread;
+        private volatile bool _running;
+        private NamedPipeClientStream? _pipe;
+        private TeleSnapshot _tele;
+        private long _lastRx;
+
+        public volatile bool Connected;
+        public string GameId { get; private set; } = "";
+        public string PluginVersion { get; private set; } = "";
+        public string[] PluginInputs { get; private set; } = Array.Empty<string>();
+
+        /// <summary>Raised on the reader thread.</summary>
+        public event Action<bool>? ConnectionChanged;
+
+        public void Start()
+        {
+            _running = true;
+            _readThread = new Thread(ReadLoop) { IsBackground = true, Name = "PipeRead" };
+            _writeThread = new Thread(WriteLoop) { IsBackground = true, Name = "PipeWrite" };
+            _readThread.Start();
+            _writeThread.Start();
+        }
+
+        public TeleSnapshot Telemetry
+        {
+            get { lock (_lock) return _tele; }
+        }
+
+        public long MsSinceLastRx => Environment.TickCount64 - Interlocked.Read(ref _lastRx);
+
+        public void Send(string line)
+        {
+            if (!Connected) return;
+            _sendQueue.TryAdd(line);
+        }
+
+        public void Pulse(string input, int count = 1)
+        {
+            if (string.IsNullOrWhiteSpace(input) || count <= 0) return;
+            Send("PULSE " + input.Trim() + " " + count.ToString(CultureInfo.InvariantCulture));
+        }
+
+        public void Set(string input, bool on)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return;
+            Send("SET " + input.Trim() + (on ? " 1" : " 0"));
+        }
+
+        public void ReleaseAll() => Send("RELEASEALL");
+
+        /// <summary>Drop the connection (watchdog); the reader reconnects.</summary>
+        public void Reset()
+        {
+            lock (_lock)
+            {
+                try { _pipe?.Dispose(); } catch { }
+            }
+        }
+
+        private void ReadLoop()
+        {
+            while (_running)
+            {
+                NamedPipeClientStream? p = null;
+                bool wasConnected = false;
+                try
+                {
+                    p = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+                    p.Connect(1000);
+                    lock (_lock) _pipe = p;
+                    while (_sendQueue.TryTake(out _)) { }
+                    Interlocked.Exchange(ref _lastRx, Environment.TickCount64);
+                    Connected = true;
+                    wasConnected = true;
+                    _sendQueue.TryAdd("HELLO 1");
+                    Log.Write("Plugin connected");
+                    ConnectionChanged?.Invoke(true);
+
+                    using var reader = new StreamReader(p, new UTF8Encoding(false));
+                    string? line;
+                    while (_running && (line = reader.ReadLine()) != null)
+                    {
+                        Interlocked.Exchange(ref _lastRx, Environment.TickCount64);
+                        HandleLine(line);
+                    }
+                }
+                catch (TimeoutException) { }
+                catch (IOException) { }
+                catch (ObjectDisposedException) { }
+                catch (InvalidOperationException) { }
+                catch (Exception ex) { Log.Write("Pipe error: " + ex.Message); }
+                finally
+                {
+                    lock (_lock)
+                    {
+                        try { p?.Dispose(); } catch { }
+                        _pipe = null;
+                        _tele.Valid = false;
+                    }
+                    if (wasConnected)
+                    {
+                        Connected = false;
+                        Log.Write("Plugin disconnected");
+                        ConnectionChanged?.Invoke(false);
+                    }
+                }
+                if (_running) Thread.Sleep(wasConnected ? 200 : 800);
+            }
+        }
+
+        private void WriteLoop()
+        {
+            byte[] nl = { (byte)'\n' };
+            while (_running)
+            {
+                if (!_sendQueue.TryTake(out string? line, 100) || line == null) continue;
+                NamedPipeClientStream? p;
+                lock (_lock) p = _pipe;
+                if (p == null || !Connected) continue;
+                try
+                {
+                    byte[] data = Encoding.UTF8.GetBytes(line + "\n");
+                    p.Write(data, 0, data.Length);
+                    p.Flush();
+                }
+                catch (Exception)
+                {
+                    Reset();
+                }
+            }
+        }
+
+        private void HandleLine(string line)
+        {
+            if (line.StartsWith("T ", StringComparison.Ordinal))
+            {
+                var t = new TeleSnapshot { Valid = true, GameId = GameId };
+                foreach (string part in line.Substring(2).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    int eq = part.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = part.Substring(0, eq);
+                    string v = part.Substring(eq + 1);
+                    double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double d);
+                    bool b = v == "1";
+                    switch (k)
+                    {
+                        case "sp": t.Speed = d; break;
+                        case "cc": t.Cruise = d; break;
+                        case "lim": t.NavLimit = d; break;
+                        case "pb": t.ParkingBrake = b; break;
+                        case "lb": t.LBlinker = b; break;
+                        case "rb": t.RBlinker = b; break;
+                        case "llb": t.LBlinkerLight = b; break;
+                        case "lrb": t.RBlinkerLight = b; break;
+                        case "hz": t.Hazard = b; break;
+                        case "lp": t.LightParking = b; break;
+                        case "lo": t.LightLow = b; break;
+                        case "hi": t.LightHigh = b; break;
+                        case "wp": t.Wipers = b; break;
+                        case "en": t.Engine = b; break;
+                        case "g": t.Gear = (int)d; break;
+                        case "pa": t.Paused = b; break;
+                    }
+                }
+                lock (_lock) _tele = t;
+            }
+            else if (line.StartsWith("LOG ", StringComparison.Ordinal))
+            {
+                Log.Write("[plugin] " + line.Substring(4));
+            }
+            else if (line.StartsWith("HELLO", StringComparison.Ordinal))
+            {
+                foreach (string part in line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (part.StartsWith("game=", StringComparison.Ordinal)) GameId = part.Substring(5);
+                    else if (part.StartsWith("plugin=", StringComparison.Ordinal)) PluginVersion = part.Substring(7);
+                    else if (part.StartsWith("inputs=", StringComparison.Ordinal))
+                        PluginInputs = part.Substring(7).Split(',', StringSplitOptions.RemoveEmptyEntries);
+                }
+                Log.Write($"Plugin {PluginVersion}, game '{GameId}', {PluginInputs.Length} inputs");
+            }
+        }
+
+        public void Dispose()
+        {
+            _running = false;
+            Reset();
+        }
+    }
+}

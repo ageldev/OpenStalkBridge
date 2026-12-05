@@ -1,0 +1,33 @@
+# OpenStalk Bridge - build everything into .\dist
+#   Requirements: Visual Studio 2022 (Desktop C++ workload) or Build Tools, CMake, .NET 8 SDK,
+#                 SCS SDK extracted to .\plugin\sdk (so that plugin\sdk\include\scssdk_input.h exists)
+#   Usage:  powershell -ExecutionPolicy Bypass -File .\build.ps1   [-SdkDir C:\path\to\scs_sdk]
+param([string]$SdkDir = "$PSScriptRoot\plugin\sdk")
+$ErrorActionPreference = "Stop"
+
+function Run($exe, [string[]]$argList) {
+    & $exe @argList
+    if ($LASTEXITCODE -ne 0) { throw "$exe failed with exit code $LASTEXITCODE" }
+}
+
+$dist = Join-Path $PSScriptRoot "dist"
+$build = Join-Path $PSScriptRoot "build\plugin"
+if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
+
+Write-Host "== Plugin (C++) ==" -ForegroundColor Cyan
+Run cmake @("-S", "$PSScriptRoot\plugin", "-B", $build, "-A", "x64", "-DSCS_SDK_DIR=$SdkDir")
+Run cmake @("--build", $build, "--config", "Release")
+
+Write-Host "== App (C#) ==" -ForegroundColor Cyan
+Run dotnet @("publish", "$PSScriptRoot\app\OpenStalkBridge.csproj", "-c", "Release", "-r", "win-x64",
+             "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true",
+             "-o", $dist)
+
+New-Item -ItemType Directory -Force (Join-Path $dist "plugin") | Out-Null
+Copy-Item (Join-Path $build "Release\openstalk_plugin.dll") (Join-Path $dist "plugin\")
+Copy-Item "$PSScriptRoot\plugin\openstalk_inputs.txt" (Join-Path $dist "plugin\")
+Copy-Item "$PSScriptRoot\README.md" $dist
+
+Write-Host ""
+Write-Host "Done -> $dist" -ForegroundColor Green
+Write-Host "Run dist\OpenStalkBridge.exe, then Settings > Install plugin."

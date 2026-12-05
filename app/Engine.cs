@@ -1,0 +1,566 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OpenStalkBridge
+{
+    /// <summary>
+    /// Turns confirmed stalk switch changes into game inputs.
+    /// Stateful functions (indicators, lights, gears, wipers) are closed-loop: the engine pulses the
+    /// game control and checks telemetry until the game state matches the stalk, with a retry limit.
+    /// Runs entirely on the UI thread (ButtonEvent + Tick).
+    /// </summary>
+    public sealed class Engine
+    {
+        private enum Side { Off, Left, Right }
+
+        private readonly PipeClient _game;
+        private AppConfig _cfg;
+        private TeleSnapshot _t;
+
+        // debounce
+        private readonly Dictionary<int, (bool State, long Since)> _raw = new Dictionary<int, (bool, long)>();
+        private readonly HashSet<int> _confirmed = new HashSet<int>();
+
+        // holds (ref-counted per input name)
+        private readonly Dictionary<string, int> _holds = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly HashSet<string> _heldKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // repeat (cruise +/-)
+        private readonly Dictionary<int, (string Input, long Next)> _repeats = new Dictionary<int, (string, long)>();
+
+        // indicator
+        private Side _indTarget = Side.Off;
+        private bool _indEnforce;
+        private int _indTries;
+        private long _indCooldown;
+        private readonly long[] _indPressAt = new long[3];
+        private long? _comfortOffAt;
+        private readonly HashSet<int> _indicatorButtonsDown = new HashSet<int>();
+
+        // lights
+        private int _lightTarget = -1;
+        private bool _lightEnforce;
+        private int _lightTries;
+        private long _lightCooldown;
+
+        // gear
+        private int _gearTarget; // 1 D, 0 N, -1 R
+        private bool _gearEnforce, _parkPending, _releasePbPending;
+        private int _gearTries;
+        private long _gearCooldown;
+
+        // wipers
+        private int _wiperAssumed;
+        private long? _mistReturnAt;
+
+        // speed-limit cruise
+        public bool SpeedLimitMode { get; private set; }
+        public string SpeedLimitStatus { get; private set; } = "off";
+        private long _slNext;
+        private double _slLastLimit = -1;
+        private bool _slSuspended, _slVerify;
+        private double _slCcAtSend;
+        private int _slStuck;
+
+        // sync-on-connect
+        private long? _syncAt;
+
+        /// <summary>Raised for every confirmed button change (for learn mode / UI).</summary>
+        public event Action<int, bool>? ConfirmedButton;
+
+        public Engine(PipeClient game, AppConfig cfg)
+        {
+            _game = game;
+            _cfg = cfg;
+        }
+
+        public void UpdateConfig(AppConfig cfg) => _cfg = cfg;
+
+        public IReadOnlyCollection<int> ConfirmedButtons => _confirmed;
+
+        // =========================================================================================
+        // Input from the HID reader (raw) -> debounce -> handlers
+        // =========================================================================================
+
+        public void RawButton(int button, bool down)
+        {
+            _raw[button] = (down, Environment.TickCount64);
+            if (_cfg.DebounceMs <= 0) Confirm(button, down, Environment.TickCount64);
+        }
+
+        private void Confirm(int button, bool down, long now)
+        {
+            if (down ? !_confirmed.Add(button) : !_confirmed.Remove(button)) return; // no change
+            ConfirmedButton?.Invoke(button, down);
+            foreach (var b in _cfg.Bindings)
+            {
+                if (b.Button != button || b.Button == 0) continue;
+                if (b.Trigger == Trigger.Release)
+                {
+                    if (!down) Run(b, true, now, button, momentary: true);
+                }
+                else
+                {
+                    Run(b, down, now, button, momentary: false);
+                }
+            }
+        }
+
+        private Fn Resolve(Fn fn)
+        {
+            if (_cfg.EuLightLayout)
+            {
+                if (fn == Fn.HighBeamToggle) return Fn.HeadlightFlash;
+                if (fn == Fn.HeadlightFlash) return Fn.HighBeamToggle;
+            }
+            return fn;
+        }
+
+        /// <param name="momentary">Release-trigger bindings fire a press without a matching hold.</param>
+        private void Run(Binding b, bool down, long now, int button, bool momentary)
+        {
+            var n = _cfg.Names;
+            Fn fn = Resolve(b.Function);
+            switch (fn)
+            {
+                case Fn.IndicatorLeft:
+                case Fn.IndicatorRight:
+                {
+                    var side = fn == Fn.IndicatorLeft ? Side.Left : Side.Right;
+                    if (down)
+                    {
+                        if (!momentary) _indicatorButtonsDown.Add(button);
+                        _comfortOffAt = null;
+                        _indPressAt[(int)side] = now;
+                        SetIndicator(side);
+                    }
+                    else
+                    {
+                        _indicatorButtonsDown.Remove(button);
+                        if (_indTarget != side) break; // already replaced by another position
+                        long held = now - _indPressAt[(int)side];
+                        if (_cfg.ComfortIndicator && held < _cfg.ComfortTapMaxMs)
+                            _comfortOffAt = Math.Max(now, _indPressAt[(int)side] + _cfg.ComfortDurationMs);
+                        else
+                            SetIndicator(Side.Off);
+                    }
+                    break;
+                }
+                case Fn.IndicatorOff:
+                    if (down) { _comfortOffAt = null; SetIndicator(Side.Off); }
+                    break;
+
+                case Fn.HighBeamToggle:
+                    if (down) _game.Pulse(n.HighBeam);
+                    break;
+                case Fn.HeadlightFlash:
+                    if (momentary) { if (down) _game.Pulse(n.Flash); }
+                    else Hold(n.Flash, down);
+                    break;
+
+                case Fn.LightsOff: if (down) SetLights(0); break;
+                case Fn.LightsParking: if (down) SetLights(1); break;
+                case Fn.LightsLow: if (down) SetLights(2); break;
+
+                case Fn.SpeedLimitCruiseToggle:
+                    if (down) ToggleSpeedLimitMode();
+                    break;
+
+                case Fn.CruiseToggle: if (down) _game.Pulse(n.Cruise); break;
+                case Fn.CruiseResume: if (down) _game.Pulse(n.CruiseResume); break;
+                case Fn.CruiseUp:
+                case Fn.CruiseDown:
+                {
+                    string input = fn == Fn.CruiseUp ? n.CruiseInc : n.CruiseDec;
+                    if (down)
+                    {
+                        _game.Pulse(input);
+                        if (!momentary) _repeats[button] = (input, now + _cfg.CruiseRepeatDelayMs);
+                        if (SpeedLimitMode && _cfg.ManualCruisePausesAuto && !_slSuspended)
+                        {
+                            _slSuspended = true;
+                            SpeedLimitStatus = "paused (manual change) until the limit changes";
+                        }
+                    }
+                    else _repeats.Remove(button);
+                    break;
+                }
+
+                case Fn.GearDrive: if (down) SetGear(1, false); break;
+                case Fn.GearNeutral: if (down) SetGear(0, false); break;
+                case Fn.GearReverse: if (down) SetGear(-1, false); break;
+                case Fn.GearPark: if (down) SetGear(0, true); break;
+
+                case Fn.Horn:
+                    if (momentary) { if (down) _game.Pulse(n.Horn); } else Hold(n.Horn, down);
+                    break;
+                case Fn.AirHorn:
+                    if (momentary) { if (down) _game.Pulse(n.AirHorn); } else Hold(n.AirHorn, down);
+                    break;
+                case Fn.ParkingBrakeToggle:
+                    if (down) _game.Pulse(n.ParkingBrake);
+                    break;
+                case Fn.HazardToggle:
+                    if (down) _game.Pulse(n.Hazard);
+                    break;
+
+                case Fn.WiperMist: if (down) WiperMist(now); break;
+                case Fn.WiperOff: if (down) SetWiper(0); break;
+                case Fn.WiperInt: if (down) SetWiper(1); break;
+                case Fn.WiperLow: if (down) SetWiper(2); break;
+                case Fn.WiperHigh: if (down) SetWiper(3); break;
+
+                case Fn.GameInputPulse:
+                    if (down) _game.Pulse(b.Param);
+                    break;
+                case Fn.GameInputHold:
+                    if (momentary) { if (down) _game.Pulse(b.Param); } else Hold(b.Param, down);
+                    break;
+                case Fn.KeyboardKey:
+                    if (momentary)
+                    {
+                        if (down) { KeySender.Send(b.Param, true); KeySender.Send(b.Param, false); }
+                    }
+                    else
+                    {
+                        if (KeySender.Send(b.Param, down))
+                        {
+                            if (down) _heldKeys.Add(b.Param); else _heldKeys.Remove(b.Param);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        // =========================================================================================
+        // Periodic work (called every ~10 ms from the UI timer)
+        // =========================================================================================
+
+        public void Tick()
+        {
+            long now = Environment.TickCount64;
+            _t = _game.Telemetry;
+
+            // debounce
+            if (_cfg.DebounceMs > 0)
+            {
+                foreach (var kv in _raw.ToList())
+                {
+                    if (now - kv.Value.Since < _cfg.DebounceMs) continue;
+                    bool isDown = _confirmed.Contains(kv.Key);
+                    if (kv.Value.State != isDown) Confirm(kv.Key, kv.Value.State, now);
+                    if (!kv.Value.State) _raw.Remove(kv.Key);
+                }
+            }
+
+            // cruise +/- auto-repeat
+            foreach (var kv in _repeats.ToList())
+            {
+                if (now < kv.Value.Next) continue;
+                _game.Pulse(kv.Value.Input);
+                _repeats[kv.Key] = (kv.Value.Input, now + _cfg.CruiseRepeatMs);
+            }
+
+            // comfort indicator expiry
+            if (_comfortOffAt.HasValue && now >= _comfortOffAt.Value)
+            {
+                _comfortOffAt = null;
+                if (_indicatorButtonsDown.Count == 0) SetIndicator(Side.Off);
+            }
+
+            // MIST return
+            if (_mistReturnAt.HasValue && now >= _mistReturnAt.Value)
+            {
+                _mistReturnAt = null;
+                SetWiper(0);
+            }
+
+            if (!_t.Valid || !_game.Connected) return;
+
+            if (_syncAt.HasValue && now >= _syncAt.Value)
+            {
+                _syncAt = null;
+                ApplyLatchedPositions(now);
+            }
+
+            ReconcileIndicator(now);
+            ReconcileLights(now);
+            ReconcileGear(now);
+            if (!_t.Wipers && _wiperAssumed != 0 && !_mistReturnAt.HasValue) _wiperAssumed = 0;
+            SpeedLimitTick(now);
+        }
+
+        // =========================================================================================
+        // Indicators
+        // =========================================================================================
+
+        private void SetIndicator(Side s)
+        {
+            _indTarget = s;
+            _indEnforce = true;
+            _indTries = 0;
+            _indCooldown = 0;
+        }
+
+        private void ReconcileIndicator(long now)
+        {
+            if (!_indEnforce || now < _indCooldown) return;
+            bool wantL = _indTarget == Side.Left, wantR = _indTarget == Side.Right;
+            bool l = _t.LBlinker, r = _t.RBlinker;
+            if (l == wantL && r == wantR) { _indEnforce = false; return; }
+            if (_indTries >= 4)
+            {
+                _indEnforce = false;
+                Log.Write($"Indicator: game did not reach '{_indTarget}' - giving up");
+                return;
+            }
+            var n = _cfg.Names;
+            if (r && !wantR) _game.Pulse(n.RightBlinker);
+            else if (l && !wantL) _game.Pulse(n.LeftBlinker);
+            else if (wantL && !l) _game.Pulse(n.LeftBlinker);
+            else if (wantR && !r) _game.Pulse(n.RightBlinker);
+            _indTries++;
+            _indCooldown = now + 250;
+        }
+
+        // =========================================================================================
+        // Lights (light ring: 0 off, 1 parking, 2 low beam)
+        // =========================================================================================
+
+        private void SetLights(int mode)
+        {
+            _lightTarget = mode;
+            _lightEnforce = true;
+            _lightTries = 0;
+            _lightCooldown = 0;
+        }
+
+        private void ReconcileLights(long now)
+        {
+            if (!_lightEnforce || now < _lightCooldown) return;
+            int cur = _t.LightLow ? 2 : (_t.LightParking ? 1 : 0);
+            if (cur == _lightTarget) { _lightEnforce = false; return; }
+            if (_lightTries >= 6)
+            {
+                _lightEnforce = false;
+                Log.Write($"Lights: game did not reach mode {_lightTarget} (now {cur}) - giving up");
+                return;
+            }
+            _game.Pulse(_cfg.Names.Light);
+            _lightTries++;
+            _lightCooldown = now + 350;
+        }
+
+        // =========================================================================================
+        // Gear selector D / N / R / P
+        // =========================================================================================
+
+        private void SetGear(int target, bool park)
+        {
+            _gearTarget = target;
+            _gearEnforce = true;
+            _gearTries = 0;
+            _gearCooldown = 0;
+            _parkPending = park;
+            _releasePbPending = target != 0 && _cfg.ReleaseParkingBrakeOnDrive;
+        }
+
+        private void ReconcileGear(long now)
+        {
+            if (!_gearEnforce || now < _gearCooldown) return;
+            var n = _cfg.Names;
+            int g = _t.Gear;
+            bool ok = _gearTarget > 0 ? g > 0 : _gearTarget < 0 ? g < 0 : g == 0;
+            if (ok)
+            {
+                _gearEnforce = false;
+                if (_parkPending && !_t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                if (_releasePbPending && _t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                _parkPending = _releasePbPending = false;
+                return;
+            }
+            if (_gearTries >= 8)
+            {
+                _gearEnforce = false;
+                Log.Write($"Gear: could not reach {(_gearTarget > 0 ? "D" : _gearTarget < 0 ? "R" : "N")} (displayed gear {g}). Automatic transmission?");
+                return;
+            }
+            if (_gearTarget == 0 && !string.IsNullOrWhiteSpace(n.Neutral)) _game.Pulse(n.Neutral);
+            else if (_gearTarget > 0) _game.Pulse(n.GearUp);
+            else if (_gearTarget < 0) _game.Pulse(n.GearDown);
+            else _game.Pulse(g > 0 ? n.GearDown : n.GearUp);
+            _gearTries++;
+            _gearCooldown = now + 300;
+        }
+
+        // =========================================================================================
+        // Wipers (telemetry only says on/off, so the speed position is tracked here)
+        // =========================================================================================
+
+        private void SetWiper(int pos)
+        {
+            _mistReturnAt = null;
+            var n = _cfg.Names;
+            int cur = _t.Valid && !_t.Wipers ? 0 : _wiperAssumed;
+            if (_t.Valid && _t.Wipers && cur == 0) cur = 1; // changed outside the bridge
+            int diff = pos - cur;
+            if (diff > 0) _game.Pulse(n.Wipers, diff);
+            else if (diff < 0)
+            {
+                if (!string.IsNullOrWhiteSpace(n.WipersBack)) _game.Pulse(n.WipersBack, -diff);
+                else _game.Pulse(n.Wipers, (4 - cur + pos) % 4); // forward cycle wraps HI -> OFF
+            }
+            _wiperAssumed = pos;
+        }
+
+        private void WiperMist(long now)
+        {
+            int cur = _t.Valid && !_t.Wipers ? 0 : _wiperAssumed;
+            if (cur != 0) { SetWiper(0); return; } // MIST from a running position = switch off
+            SetWiper(2);
+            _mistReturnAt = now + _cfg.MistDurationMs;
+        }
+
+        // =========================================================================================
+        // Speed-limit cruise
+        // =========================================================================================
+
+        private void ToggleSpeedLimitMode()
+        {
+            SpeedLimitMode = !SpeedLimitMode;
+            _slSuspended = false;
+            _slVerify = false;
+            _slStuck = 0;
+            _slLastLimit = -1;
+            SpeedLimitStatus = SpeedLimitMode ? "on" : "off";
+            Log.Write("Speed-limit cruise mode " + (SpeedLimitMode ? "ON" : "OFF"));
+        }
+
+        private void SpeedLimitTick(long now)
+        {
+            if (!SpeedLimitMode || now < _slNext) return;
+            _slNext = now + Math.Max(100, _cfg.SpeedLimitIntervalMs);
+
+            if (_t.Cruise < 0.3) { SpeedLimitStatus = "waiting for cruise control"; _slVerify = false; return; }
+            if (_t.NavLimit < 0.3) { SpeedLimitStatus = "no speed limit available"; _slVerify = false; return; }
+
+            if (Math.Abs(_t.NavLimit - _slLastLimit) > 0.05)
+            {
+                _slLastLimit = _t.NavLimit;
+                _slSuspended = false;
+                _slStuck = 0;
+                _slVerify = false;
+            }
+            if (_slSuspended) return;
+
+            if (_slVerify)
+            {
+                _slVerify = false;
+                if (Math.Abs(_t.Cruise - _slCcAtSend) < 0.05) _slStuck++;
+                else _slStuck = 0;
+                if (_slStuck >= 3)
+                {
+                    _slSuspended = true;
+                    SpeedLimitStatus = "stopped (game refused steps - speed limiter?)";
+                    Log.Write("Speed-limit cruise: game does not accept further steps, stopping until the limit changes");
+                    return;
+                }
+            }
+
+            double f = _t.UnitFactor;
+            double step = Math.Max(1, _cfg.CruiseStep);
+            double targetU = _t.NavLimit * f + _cfg.SpeedLimitOffsetSteps * step;
+            double ccU = _t.Cruise * f;
+            double diff = targetU - ccU;
+            SpeedLimitStatus = $"active: limit {Math.Round(_t.NavLimit * f)} {_t.Unit}, cruise {Math.Round(ccU)} {_t.Unit}";
+
+            if (diff >= step / 2) Step(_cfg.Names.CruiseInc);
+            else if (diff <= -step / 2) Step(_cfg.Names.CruiseDec);
+
+            void Step(string input)
+            {
+                _game.Pulse(input);
+                _slCcAtSend = _t.Cruise;
+                _slVerify = true;
+            }
+        }
+
+        // =========================================================================================
+        // Holds / safety
+        // =========================================================================================
+
+        private void Hold(string input, bool on)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return;
+            _holds.TryGetValue(input, out int c);
+            int nc = Math.Max(0, c + (on ? 1 : -1));
+            _holds[input] = nc;
+            if (c == 0 && nc > 0) _game.Set(input, true);
+            else if (c > 0 && nc == 0) _game.Set(input, false);
+        }
+
+        /// <summary>Plugin (re)connected: re-apply latched stalk positions after telemetry settles.</summary>
+        public void OnGameConnected()
+        {
+            ResetLocal();
+            if (_cfg.SyncOnConnect) _syncAt = Environment.TickCount64 + 1500;
+        }
+
+        /// <summary>Plugin gone: it already released everything on its side; drop local holds.</summary>
+        public void OnGameDisconnected() => ResetLocal();
+
+        /// <summary>Device/plugin/heartbeat lost: release every held virtual input.</summary>
+        public void ReleaseAll(string reason)
+        {
+            ResetLocal();
+            _game.ReleaseAll();
+            Log.Write("Release all: " + reason);
+        }
+
+        private void ResetLocal()
+        {
+            _holds.Clear();
+            _repeats.Clear();
+            foreach (var k in _heldKeys) KeySender.Send(k, false);
+            _heldKeys.Clear();
+            _indEnforce = _lightEnforce = _gearEnforce = false;
+            _comfortOffAt = null;
+            _mistReturnAt = null;
+            _syncAt = null;
+        }
+
+        /// <summary>Device lost: forget switch states so nothing stays "pressed".</summary>
+        public void ClearButtons()
+        {
+            _raw.Clear();
+            _confirmed.Clear();
+            _indicatorButtonsDown.Clear();
+        }
+
+        private void ApplyLatchedPositions(long now)
+        {
+            var latched = new HashSet<Fn>
+            {
+                Fn.IndicatorLeft, Fn.IndicatorRight, Fn.LightsOff, Fn.LightsParking, Fn.LightsLow,
+                Fn.GearDrive, Fn.GearNeutral, Fn.GearReverse, Fn.GearPark,
+                Fn.WiperOff, Fn.WiperInt, Fn.WiperLow, Fn.WiperHigh,
+            };
+            foreach (var b in _cfg.Bindings)
+            {
+                if (b.Button == 0 || b.Trigger != Trigger.Press || !_confirmed.Contains(b.Button)) continue;
+                if (!latched.Contains(b.Function)) continue;
+                if (b.Function == Fn.IndicatorLeft || b.Function == Fn.IndicatorRight)
+                {
+                    // held long already -> plain latched indicator
+                    _indicatorButtonsDown.Add(b.Button);
+                    _indPressAt[b.Function == Fn.IndicatorLeft ? 1 : 2] = now - 10_000;
+                    SetIndicator(b.Function == Fn.IndicatorLeft ? Side.Left : Side.Right);
+                    continue;
+                }
+                Run(b, true, now, b.Button, momentary: false);
+            }
+            Log.Write("Applied current stalk positions to the game");
+        }
+    }
+}

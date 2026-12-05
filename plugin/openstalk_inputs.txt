@@ -1,0 +1,39 @@
+# OpenStalk Bridge - virtual input list
+# Copy next to openstalk_plugin.dll  (<game>\bin\win_x64\plugins\)
+#
+# Each line:  <game control name> | <display name>
+# Names are ETS2/ATS control names (the "mix <name>" entries in controls.sii).
+# Add any extra control you want to trigger from a custom mapping
+# (function "GameInputPulse" / "GameInputHold" in the app, Param = the name here).
+# If the game log shows "Unable to register input device", remove the name that
+# the game does not know and restart the game.
+
+lblinker     | Left blinker
+rblinker     | Right blinker
+light        | Light modes
+hblight      | High beam headlights
+lighthorn    | Headlight flash
+flasher      | Hazard warning
+horn         | Horn
+airhorn      | Air horn
+wipers       | Wipers
+wipersback   | Wipers back
+cruectrl     | Cruise control
+cruectrlinc  | Cruise control +
+cruectrldec  | Cruise control -
+cruectrlres  | Cruise control resume
+parkingbrake | Parking brake
+gearup       | Shift up
+geardown     | Shift down
+
+# Optional extras - remove the leading '#' to enable, then use them in custom mappings
+# gear0        | Neutral
+# beacon       | Beacon
+# trlbrake     | Trailer brake
+# engbrakeup   | Engine brake +
+# engbrakedwn  | Engine brake -
+# engbraketog  | Engine brake toggle
+# retarderup   | Retarder +
+# retarderdwn  | Retarder -
+# adjuster     | Truck adjuster
+# lightoff     | Lights off
