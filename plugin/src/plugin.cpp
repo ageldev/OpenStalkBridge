@@ -531,8 +531,7 @@ SCSAPI_RESULT input_event_cb(scs_input_event_t* const event_info, const scs_u32_
         if (desired != s.reported) {
             s.reported = desired;
             event_info->input_index = static_cast<scs_u32_t>(i);
-            event_info->value.type = SCS_VALUE_TYPE_bool;
-            event_info->value.value_bool.value = desired ? 1 : 0;
+            event_info->value_bool.value = desired ? 1 : 0;
             return SCS_RESULT_ok;
         }
     }
