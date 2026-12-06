@@ -343,9 +343,12 @@ namespace OpenStalkBridge
             while (logs.Count < 200 && Log.Pending.TryDequeue(out string? line)) logs.Add(line);
 
             if (!_uiReady) return;
+            // game/plugin check for the setup card: every ~5 s, and only while the game is not connected
+            if (!_pipe.Connected && (_gamesStatus == null || _uiCount % 60 == 0)) RefreshGameStatus();
             var t = _pipe.Telemetry;
             Post(new
             {
+                games = _gamesStatus,
                 type = "state",
                 device = new { active = _hid.DeviceActive, vid = _hid.WantVid.ToString("X4"), pid = _hid.WantPid.ToString("X4") },
                 plugin = new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
@@ -479,6 +482,17 @@ namespace OpenStalkBridge
             return ushort.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ushort v) ? v : fallback;
         }
 
+        private object? _gamesStatus;
+
+        private void RefreshGameStatus()
+        {
+            _gamesStatus = new
+            {
+                ets2 = GameLocator.Check(GameLocator.Ets2Folder, "eurotrucks2.exe", _cfg.LastGamePath),
+                ats = GameLocator.Check(GameLocator.AtsFolder, "amtrucks.exe", _cfg.LastGamePath),
+            };
+        }
+
         private void Install(string game)
         {
             string? root;
@@ -504,6 +518,7 @@ namespace OpenStalkBridge
                 _cfg.LastGamePath = root;
                 SaveQuiet();
                 Log.Write("Plugin installed to " + dest);
+                RefreshGameStatus();
                 ToastKey("tInstalled", "ok", $"Plugin installed for {label}. Restart the game and confirm the SDK dialog.", new { game = label });
             }
             catch (UnauthorizedAccessException)

@@ -66,6 +66,19 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 
 /* ---------- cards ---------- */
 .grid{display:grid;gap:14px}
+.setup{position:relative;margin-bottom:16px;padding:22px 24px;border-radius:var(--r);background:linear-gradient(135deg,var(--accent-soft),transparent 60%),var(--panel);border:1px solid var(--accent);box-shadow:0 10px 30px var(--accent-glow);animation:setupIn .5s var(--ease)}
+@keyframes setupIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.setup h2{font-size:21px;margin:0 0 6px}
+.setup .lead{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:780px;line-height:1.5}
+.setup-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sg{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line-2)}
+.sg .nm{font-weight:700;font-size:15px}
+.sg .chip{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--muted)}
+.sg .chip.ok{background:rgba(46,204,113,.15);color:#2ecc71}.sg .chip.warn{background:var(--accent-soft);color:var(--accent)}
+.sg .grow{flex:1}
+.sg .btn{height:44px;padding:0 22px;font-size:14px}
+.setup .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
+.setup .foot b{color:var(--text)}
 .g-dash{grid-template-columns:1.25fr 1fr}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);transition:background .3s var(--ease),border-color .3s var(--ease)}
 .card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -279,6 +292,7 @@ body{animation:appIn .45s var(--ease) both}
     <!-- ================= DASHBOARD ================= -->
     <section class="page active" id="page-dash">
       <div class="page-head"><div><h1 data-t="dashTitle"></h1><p data-t="dashSub"></p></div></div>
+      <div class="setup" id="setupCard" hidden></div>
       <div class="grid g-dash">
         <div class="card">
           <div class="card-h"><h2 data-t="stalkButtons"></h2><div class="grow"></div><span id="devInfo" style="color:var(--muted);font-size:12.5px"></span></div>
@@ -374,6 +388,18 @@ const I18N = {
 "release": "Release",
 "tReleased": "All virtual inputs released",
 "dashTitle": "Dashboard",
+"setupTitle": "Install the game plugin",
+"setupTitleDone": "Almost there: start the game",
+"setupText": "OpenStalk Bridge talks to ETS2 and ATS through a small plugin. Close the game, then click Install for every game you play. It only takes a second.",
+"setupTextDone": "The plugin is installed. Start the game and this card will disappear once it connects.",
+"setupStep2": "<b>After installing:</b> start the game and click <b>OK</b> on the “Advanced SDK features” message.",
+"gNotFound": "Not found",
+"gNotInstalled": "Plugin not installed",
+"gUpdate": "Update available",
+"gInstalled": "Installed",
+"btnInstall": "Install",
+"btnUpdate": "Update",
+"btnReinstall": "Reinstall",
 "dashSub": "Live stalk input and vehicle state",
 "stalkButtons": "Stalk buttons",
 "truck": "Truck",
@@ -618,6 +644,18 @@ const I18N = {
 "release": "Bırak",
 "tReleased": "Tüm sanal girişler bırakıldı",
 "dashTitle": "Panel",
+"setupTitle": "Oyun eklentisini kur",
+"setupTitleDone": "Az kaldı: oyunu başlat",
+"setupText": "OpenStalk Bridge, ETS2 ve ATS ile küçük bir eklenti üzerinden konuşur. Oyunu kapat ve oynadığın her oyun için Kur’a bas. Bir saniye sürer.",
+"setupTextDone": "Eklenti kurulu. Oyunu başlat, oyun bağlanınca bu kart kendiliğinden kaybolur.",
+"setupStep2": "<b>Kurduktan sonra:</b> oyunu aç ve “Gelişmiş SDK özellikleri” uyarısında <b>OK</b>’a bas.",
+"gNotFound": "Bulunamadı",
+"gNotInstalled": "Eklenti kurulu değil",
+"gUpdate": "Güncelleme var",
+"gInstalled": "Kurulu",
+"btnInstall": "Kur",
+"btnUpdate": "Güncelle",
+"btnReinstall": "Yeniden kur",
 "dashSub": "Canlı stalk girişi ve araç durumu",
 "stalkButtons": "Stalk butonları",
 "truck": "Tır",
@@ -862,6 +900,18 @@ const I18N = {
 "release": "Lösen",
 "tReleased": "Alle virtuellen Eingaben gelöst",
 "dashTitle": "Übersicht",
+"setupTitle": "Spiel-Plugin installieren",
+"setupTitleDone": "Fast geschafft: Spiel starten",
+"setupText": "OpenStalk Bridge spricht über ein kleines Plugin mit ETS2 und ATS. Schließen Sie das Spiel und klicken Sie für jedes Spiel, das Sie spielen, auf Installieren. Das dauert nur eine Sekunde.",
+"setupTextDone": "Das Plugin ist installiert. Starten Sie das Spiel – diese Karte verschwindet, sobald es verbunden ist.",
+"setupStep2": "<b>Danach:</b> Spiel starten und die Meldung „Advanced SDK features“ mit <b>OK</b> bestätigen.",
+"gNotFound": "Nicht gefunden",
+"gNotInstalled": "Plugin nicht installiert",
+"gUpdate": "Update verfügbar",
+"gInstalled": "Installiert",
+"btnInstall": "Installieren",
+"btnUpdate": "Aktualisieren",
+"btnReinstall": "Neu installieren",
 "dashSub": "Live-Eingaben des Hebels und Fahrzeugzustand",
 "stalkButtons": "Hebel-Tasten",
 "truck": "Lkw",
@@ -1106,6 +1156,18 @@ const I18N = {
 "release": "释放",
 "tReleased": "已释放所有虚拟输入",
 "dashTitle": "仪表板",
+"setupTitle": "安装游戏插件",
+"setupTitleDone": "即将完成：启动游戏",
+"setupText": "OpenStalk Bridge 通过一个小插件与 ETS2 和 ATS 通信。请先关闭游戏，然后为你玩的每个游戏点击“安装”，只需一秒钟。",
+"setupTextDone": "插件已安装。启动游戏，连接成功后此卡片会自动消失。",
+"setupStep2": "<b>安装后：</b>启动游戏，并在“Advanced SDK features”提示中点击 <b>OK</b>。",
+"gNotFound": "未找到",
+"gNotInstalled": "未安装插件",
+"gUpdate": "有可用更新",
+"gInstalled": "已安装",
+"btnInstall": "安装",
+"btnUpdate": "更新",
+"btnReinstall": "重新安装",
 "dashSub": "实时拨杆输入与车辆状态",
 "stalkButtons": "拨杆按键",
 "truck": "卡车",
@@ -1690,6 +1752,35 @@ function slText(sl){
   if (sl.code === "active") return t("sl_active", {limit:sl.limit, cruise:sl.cruise, unit:sl.unit || ""});
   return t("sl_" + (sl.code || "off"));
 }
+
+// ---- big "install the game plugin" card on the dashboard (hidden once the game is connected) ----
+let setupKey = "";
+function renderSetup(s){
+  const card = $("#setupCard");
+  const g = s.games;
+  if (s.plugin.connected || !g) { card.hidden = true; setupKey = ""; return; }
+  const key = LANG + JSON.stringify(g);
+  if (key === setupKey && !card.hidden) return;
+  setupKey = key;
+  const games = [["ets2","Euro Truck Simulator 2",g.ets2],["ats","American Truck Simulator",g.ats]];
+  const ready = games.some(([, , x]) => x && x.Installed && x.Current);
+  const tile = ([id, name, x]) => {
+    x = x || {};
+    let chip, cls, btn;
+    if (!x.Found)          { chip = t("gNotFound");     cls = "";     btn = `<button class="btn" data-sinst="browse">${esc(t("chooseFolder"))}</button>`; }
+    else if (!x.Installed) { chip = t("gNotInstalled"); cls = "warn"; btn = `<button class="btn primary" data-sinst="${id}">${esc(t("btnInstall"))}</button>`; }
+    else if (!x.Current)   { chip = t("gUpdate");       cls = "warn"; btn = `<button class="btn primary" data-sinst="${id}">${esc(t("btnUpdate"))}</button>`; }
+    else                   { chip = "✓ " + t("gInstalled"); cls = "ok"; btn = `<button class="btn" data-sinst="${id}">${esc(t("btnReinstall"))}</button>`; }
+    return `<div class="sg"><div class="grow"><div class="nm">${esc(name)}</div><span class="chip ${cls}">${esc(chip)}</span></div>${btn}</div>`;
+  };
+  card.innerHTML = `<h2>${esc(t(ready ? "setupTitleDone" : "setupTitle"))}</h2>
+    <p class="lead">${esc(t(ready ? "setupTextDone" : "setupText"))}</p>
+    <div class="setup-games">${games.map(tile).join("")}</div>
+    <div class="foot"><span>${t("setupStep2")}</span><div class="grow" style="flex:1"></div>
+      <button class="btn sm ghost" data-sinst="browse">${esc(t("chooseFolder"))}</button></div>`;
+  card.hidden = false;
+  $$("[data-sinst]", card).forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.sinst}));
+}
 function onState(s){
   st = s;
   if (!cfg) return;  // config always arrives first; this only guards against a reordered message
@@ -1699,6 +1790,7 @@ function onState(s){
   const gname = s.plugin.game === "eut2" ? "ETS2" : s.plugin.game === "ats" ? "ATS" : (s.plugin.game || "");
   $("#pillGame").classList.toggle("on", s.plugin.connected);
   $("#pillGameSub").textContent = s.plugin.connected ? gname + (s.plugin.version ? " · v" + s.plugin.version : "") : t("notConnected");
+  renderSetup(s);
 
   const pressed = new Set(s.pressed);
   const key = s.pressed.join(",");

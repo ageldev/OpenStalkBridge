@@ -71,6 +71,41 @@ namespace OpenStalkBridge
 
         public static string PluginSourceDir => Path.Combine(AppContext.BaseDirectory, "plugin");
 
+        /// <summary>Plugin state of one game, for the setup card on the dashboard.</summary>
+        public sealed class GameStatus
+        {
+            public bool Found { get; set; }        // game folder known
+            public bool Installed { get; set; }    // our DLL is in its plugins folder
+            public bool Current { get; set; }      // ...and it is the same DLL this app ships
+        }
+
+        /// <summary>Finds the game (Steam libraries, then the last folder the user picked) and checks the plugin.</summary>
+        public static GameStatus Check(string folderName, string exeName, string? lastGamePath)
+        {
+            var st = new GameStatus();
+            string? root = FindGame(folderName);
+            if (root == null && !string.IsNullOrEmpty(lastGamePath)
+                && File.Exists(Path.Combine(lastGamePath, "bin", "win_x64", exeName)))
+                root = lastGamePath;
+            if (root == null) return st;
+            st.Found = true;
+            try
+            {
+                string dll = Path.Combine(root, "bin", "win_x64", "plugins", PluginDll);
+                st.Installed = File.Exists(dll);
+                string src = Path.Combine(PluginSourceDir, PluginDll);
+                if (st.Installed && File.Exists(src))
+                {
+                    var a = new FileInfo(dll);
+                    var b = new FileInfo(src);
+                    st.Current = a.Length == b.Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src));
+                }
+                else st.Current = st.Installed;   // nothing to compare with (portable dev build)
+            }
+            catch { /* locked or no access: treat as unknown = not current */ }
+            return st;
+        }
+
         public static string Install(string gameRoot)
         {
             string src = Path.Combine(PluginSourceDir, PluginDll);

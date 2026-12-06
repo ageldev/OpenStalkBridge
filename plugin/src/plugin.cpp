@@ -46,7 +46,7 @@
 
 namespace {
 
-constexpr const char* PLUGIN_VERSION = "1.2.0";
+constexpr const char* PLUGIN_VERSION = "1.2.1";
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
 constexpr int TELEMETRY_PERIOD_MS = 50;
@@ -228,6 +228,34 @@ const char* const DEFAULT_EXTRA[][2] = {
     {"beacon", "Beacon"},
 };
 
+// The SDK only accepts these characters:
+//   device/input names:          a-z 0-9 _
+//   device/input display names:  A-Z a-z 0-9 _ space .
+// Anything else makes register_device fail, so clean every string before handing it to the game.
+std::string sdk_name(const std::string& in) {
+    std::string r;
+    for (char c : in) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') r += c;
+    }
+    return r;
+}
+
+std::string sdk_display(const std::string& in) {
+    std::string r;
+    for (char c : in) {
+        if (c == '+') { r += " plus"; continue; }
+        if (c == '-') { r += " minus"; continue; }
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == ' ' || c == '.') r += c;
+        else r += ' ';
+    }
+    // collapse double spaces and trim
+    std::string out;
+    for (char c : r) if (!(c == ' ' && (out.empty() || out.back() == ' '))) out += c;
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    return out.empty() ? std::string("Input") : out;
+}
+
 void load_inputs() {
     std::vector<std::pair<std::string, std::string>> main, extra;
     bool fileFound = false;
@@ -249,6 +277,10 @@ void load_inputs() {
                 display = trim(l.substr(bar + 1));
             }
             if (name.empty() || name.find(' ') != std::string::npos) continue;
+            if (sdk_name(name) != name) {
+                log_msg(SCS_LOG_TYPE_warning, "Skipping '%s': control names may only use a-z, 0-9 and _", name.c_str());
+                continue;
+            }
             (inExtra ? extra : main).emplace_back(name, display);
         }
         std::fclose(f);
@@ -268,7 +300,7 @@ void load_inputs() {
         for (auto& e : *lst) {
             InputSlot s;
             s.name = e.first;
-            s.display = e.second;
+            s.display = sdk_display(e.second);
             g_slots.push_back(std::move(s));
         }
     g_mainCount = main.size();
@@ -632,9 +664,9 @@ size_t register_range(const scs_input_init_params_v100_t* p, size_t begin, size_
     size_t ok = 0;
     std::string rejected;
     for (size_t i = begin; i < end; ++i) {
-        names.push_back(std::string(name) + "_" + g_inputDefs[i].name);
+        names.push_back(sdk_name(std::string(name) + "_" + g_inputDefs[i].name));
         const char* dn = names.back().c_str();
-        names.push_back(std::string(display) + ": " + g_inputDefs[i].display_name);
+        names.push_back(sdk_display(std::string(display) + " " + g_inputDefs[i].display_name));
         const char* dd = names.back().c_str();
         g_devRanges.push_back({i, i + 1});
         scs_input_device_t one;
@@ -749,7 +781,7 @@ SCSAPI_RESULT osb_input_init(const scs_u32_t version, const scs_input_init_param
     }
 
     const size_t okMain = register_range(p, 0, mainCount, "openstalk", "OpenStalk Bridge");
-    const size_t okExtra = register_range(p, mainCount, total, "openstalk_extra", "OpenStalk Bridge (extra)");
+    const size_t okExtra = register_range(p, mainCount, total, "openstalk_extra", "OpenStalk Bridge extra");
     log_msg(SCS_LOG_TYPE_message, "Game accepted %u of %u controls",
             static_cast<unsigned>(okMain + okExtra), static_cast<unsigned>(total));
     flush_game_log();
