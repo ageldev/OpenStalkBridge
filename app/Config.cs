@@ -118,47 +118,47 @@ namespace OpenStalkBridge
         public int DefaultsVersion { get; set; }
 
         // ---- the two options requested on the SCS forum ----
-        [Category("1. Stalk behaviour"), DisplayName("EU light stalk layout"),
+        [Category("1. Stalk behavior"), DisplayName("EU light stalk layout"),
          Description("Swap pull/push on the left stalk: PULL = headlight flash, PUSH = high beam toggle (common EU layout).")]
         public bool EuLightLayout { get; set; } = false;
 
-        [Category("1. Stalk behaviour"), DisplayName("3-blink comfort turn signal"),
-         Description("A short tap on the spring position keeps the indicator on for a few blinks instead of cancelling immediately.")]
+        [Category("1. Stalk behavior"), DisplayName("3-blink comfort turn signal"),
+         Description("A short tap on the spring position keeps the indicator on for a few blinks instead of canceling immediately.")]
         public bool ComfortIndicator { get; set; } = true;
 
-        [Category("1. Stalk behaviour"), DisplayName("Comfort: max tap length (ms)"),
+        [Category("1. Stalk behavior"), DisplayName("Comfort: max tap length (ms)"),
          Description("Releases shorter than this count as a tap (recommended 400-450).")]
         public int ComfortTapMaxMs { get; set; } = 430;
 
-        [Category("1. Stalk behaviour"), DisplayName("Comfort: indicator duration (ms)"),
+        [Category("1. Stalk behavior"), DisplayName("Comfort: indicator duration (ms)"),
          Description("How long the indicator stays on after a tap (about 3 flashes = 1900).")]
         public int ComfortDurationMs { get; set; } = 1900;
 
-        [Category("1. Stalk behaviour"), DisplayName("Apply latched positions on connect"),
+        [Category("1. Stalk behavior"), DisplayName("Apply latched positions on connect"),
          Description("When the game connects, apply the current light ring / wiper ring / gear selector / indicator positions.")]
         public bool SyncOnConnect { get; set; } = true;
 
-        [Category("1. Stalk behaviour"), DisplayName("Release parking brake when D/R selected"),
+        [Category("1. Stalk behavior"), DisplayName("Release parking brake when D/R selected"),
          Description("Selecting D or R releases the parking brake if it is applied.")]
         public bool ReleaseParkingBrakeOnDrive { get; set; } = false;
 
         // ---- headlight flash ----
-        [Category("1. Stalk behaviour"), DisplayName("Headlight flash behaviour"),
+        [Category("1. Stalk behavior"), DisplayName("Headlight flash behavior"),
          Description("hold = on while held, flasher = strobe while held.")]
         public string FlashStyle { get; set; } = "hold";
 
         [Browsable(false)]
         public int FlashOnceMs { get; set; } = 300; // used when a strobe binding is only tapped
 
-        [Category("1. Stalk behaviour"), DisplayName("Flasher rhythm (ms)"),
+        [Category("1. Stalk behavior"), DisplayName("Flasher rhythm (ms)"),
          Description("On and off time of each flash while the flasher is held.")]
         public int FlasherMs { get; set; } = 250;
 
         // ---- gestures ----
-        [Category("1. Stalk behaviour"), DisplayName("Long press time (ms)")]
+        [Category("1. Stalk behavior"), DisplayName("Long press time (ms)")]
         public int LongPressMs { get; set; } = 600;
 
-        [Category("1. Stalk behaviour"), DisplayName("Double tap window (ms)")]
+        [Category("1. Stalk behavior"), DisplayName("Double tap window (ms)")]
         public int DoubleTapMs { get; set; } = 350;
 
         // ---- retarder ----
@@ -333,7 +333,7 @@ namespace OpenStalkBridge
                 [6] = (Fn.HeadlightFlash, "Left stalk: headlight flash"),
                 [7] = (Fn.HeadlightFlasher, "Fog switch (no fog lights in game): strobe"),
                 [8] = (Fn.IndicatorRight, "Left stalk: right indicator"),
-                [9] = (Fn.None, "Left stalk centre - indicators cancel themselves, leave empty"),
+                [9] = (Fn.None, "Left stalk center - indicators cancel themselves, leave empty"),
                 [10] = (Fn.IndicatorLeft, "Left stalk: left indicator"),
                 [11] = (Fn.BeaconOff, "REAR ring OFF (no rear wiper in game): beacon off"),
                 [12] = (Fn.BeaconOn, "REAR ring ON (no rear wiper in game): beacon on"),

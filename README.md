@@ -1,6 +1,6 @@
 # OpenStalk Bridge
 
-Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2** and **American Truck Simulator** like the real thing: indicators that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
+Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2** and **American Truck Simulator** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
 
 OpenStalk Bridge is free, open source and unofficial. It runs quietly in the system tray and is ready before you start the game.
 
@@ -18,7 +18,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
 | **Change any position to any function** | ✅ | ❌ fixed layout | ⚠️ in-game only, no logic |
 | **Several functions per position** (tap, long press, double tap, release) | ✅ | ❌ | ❌ |
-| **3-blink comfort indicator** | ✅ | ❌ | ❌ |
+| **3-blink comfort turn signal** | ✅ | ❌ | ❌ |
 | **EU light stalk layout** (pull = flash) | ✅ | ❌ | ⚠️ |
 | Headlight flash as **strobe** | ✅ | ❌ | ❌ |
 | Gear selector P / R / N / D with parking brake | ✅ | ✅ | ❌ |
@@ -36,7 +36,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Windows version | 10 and 11 | 11 | 10 and 11 |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
-² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, gear lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
+² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
 
 ---
 
@@ -53,9 +53,9 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 ## Features
 
 * **Ready out of the box** – all 28 stalk buttons have a sensible default function.
-* **Fully customisable** – press any stalk position and its row lights up on the Mapping page; pick a new function in one click.
+* **Fully customizable** – press any stalk position and its row lights up on the Mapping page; pick a new function in one click.
 * **Several functions per position** – Press, Tap, Long press, Double tap or Release (e.g. press = horn, long press = air horn).
-* **Smart indicators** – the game state is checked, so the stalk and the truck never disagree. Optional **3-blink comfort signal** for lane changes.
+* **Smart turn signals** – the game state is checked, so the stalk and the truck never disagree. Optional **3-blink comfort signal** for lane changes.
 * **Light switch, high beam and headlight flash** – flash while held, or **strobe** while held. Optional **EU layout** (pull = flash, push = high beam).
 * **Gear selector P / R / N / D** – P selects neutral and applies the parking brake; leaving P releases it again.
 * **Cruise control** – ON, OFF, SET/– and RES/+ work like on a real truck. **Speed-limit cruise** follows the navigation speed limit, with an optional offset.
@@ -81,7 +81,7 @@ It does **not** change game files, inject into the game's memory, simulate key p
 
 1. Close ETS2 / ATS.
 2. Run **OpenStalkBridge-Setup.exe**, choose your language and accept the license.
-3. Optional: tick **Start with Windows** and **Desktop shortcut**.
+3. Optional: check **Start with Windows** and **Desktop shortcut**.
 4. Open OpenStalk Bridge → **Settings → Game plugin → Install for ETS2** (and/or ATS).
 5. Start the game and confirm the message about **SDK plugins / advanced features**.
 6. In the game options set **cruise control step to 5** (needed for speed-limit cruise) and use an **automatic transmission** (needed for P / R / N / D).
@@ -97,7 +97,7 @@ It does **not** change game files, inject into the game's memory, simulate key p
 | Light switch at the tip: OFF / parking / low beam | Lights off / parking lights / low beam |
 | Push away | High beam on / off |
 | Pull | Headlight flash (or strobe, see Settings) |
-| Down / up | Left / right indicator (short tap = 3-blink comfort signal) |
+| Down / up | Left / right turn signal (short tap = 3-blink comfort signal) |
 | Switch in the middle (fog lights) | Strobe while switched on |
 
 ### Right stalk

@@ -212,7 +212,7 @@ namespace OpenStalkBridge
                 if (fn == Fn.HighBeamToggle) fn = Fn.HeadlightFlash;
                 else if (fn == Fn.HeadlightFlash || fn == Fn.HeadlightFlashOnce || fn == Fn.HeadlightFlasher) fn = Fn.HighBeamToggle;
             }
-            // "Headlight flash" follows the flash behaviour setting
+            // "Headlight flash" follows the flash behavior setting
             if (fn == Fn.HeadlightFlash)
                 fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
             if (_cfg.RightStalkRetarder)

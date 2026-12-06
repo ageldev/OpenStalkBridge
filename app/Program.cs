@@ -7,7 +7,7 @@ namespace OpenStalkBridge
 {
     internal static class Program
     {
-        /// <summary>Signalled by a second launch so the running instance shows its window.</summary>
+        /// <summary>Signaled by a second launch so the running instance shows its window.</summary>
         internal const string ShowEventName = "OpenStalkBridge.ShowWindow";
 
         [STAThread]
