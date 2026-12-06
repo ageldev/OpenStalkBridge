@@ -3,8 +3,15 @@
 安装前请仔细阅读。
 
 1. 许可
-OpenStalk Bridge 是基于 MIT 许可证发布的免费开源软件。
-具有法律效力的是本文末尾的英文许可证原文。
+OpenStalk Bridge 是依据 GNU 通用公共许可证第 3 版或更高版本
+(GPL-3.0-or-later) 发布的免费开源软件。简而言之：
+- 您可以免费将其用于任何目的。
+- 您可以研究、修改和分享它。
+- 如果您分享修改后的版本，必须以相同许可证连同源代码一起发布，
+  并保留原有的版权声明。
+许可证全文以 COPYING.txt 安装，也可在
+https://www.gnu.org/licenses/gpl-3.0.html 查看。具有法律效力的是英文原文。
+源代码位于 https://github.com/ageldev/OpenStalkBridge。官方版本仅在该页面发布。
 
 2. 本软件会在您的电脑上做什么
 - 通过 Windows (HID) 读取您的 MOZA 多功能拨杆。
@@ -25,24 +32,18 @@ OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing、SCS Software
 作者不对任何损坏、数据丢失、封禁或其他后果承担责任。
 
 ---------------------------------------------------------------------------
-MIT License
+OpenStalk Bridge
+Copyright (C) 2026 OpenStalk Bridge contributors
 
-Copyright (c) 2026 OpenStalk Bridge contributors
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.

@@ -3,8 +3,17 @@
 Bitte vor der Installation lesen.
 
 1. Lizenz
-OpenStalk Bridge ist kostenlose Open-Source-Software unter der MIT-Lizenz.
-Rechtlich verbindlich ist der englische Lizenztext am Ende dieses Dokuments.
+OpenStalk Bridge ist kostenlose Open-Source-Software unter der GNU General
+Public License, Version 3 oder neuer (GPL-3.0-or-later). Kurz gesagt:
+- Sie dürfen die Software kostenlos und für jeden Zweck nutzen.
+- Sie dürfen sie untersuchen, verändern und weitergeben.
+- Wenn Sie eine veränderte Version weitergeben, muss sie unter derselben
+  Lizenz und mit ihrem Quellcode veröffentlicht werden, und die ursprünglichen
+  Urheberrechtshinweise müssen erhalten bleiben.
+Der vollständige Lizenztext wird als COPYING.txt installiert und ist unter
+https://www.gnu.org/licenses/gpl-3.0.html verfügbar. Rechtlich verbindlich ist
+der englische Text. Der Quellcode ist unter https://github.com/ageldev/OpenStalkBridge verfügbar. Offizielle
+Versionen werden nur dort veröffentlicht.
 
 2. Was diese Software auf Ihrem PC macht
 - Sie liest Ihren MOZA-Multifunktionshebel über Windows (HID).
@@ -29,24 +38,18 @@ Fahren im Mehrspielermodus, ob alles wie erwartet funktioniert. Die Autoren
 haften nicht für Schäden, Datenverlust, Sperren oder andere Folgen.
 
 ---------------------------------------------------------------------------
-MIT License
+OpenStalk Bridge
+Copyright (C) 2026 OpenStalk Bridge contributors
 
-Copyright (c) 2026 OpenStalk Bridge contributors
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.

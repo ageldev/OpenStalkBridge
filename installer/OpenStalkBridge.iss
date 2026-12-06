@@ -69,6 +69,7 @@ Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:Gro
 Source: "..\dist\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\plugin\*"; DestDir: "{app}\plugin"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\dist\README.md"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "COPYING.txt"; Flags: ignoreversion
 Source: "license.txt"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "license_tr.txt"; DestDir: "{app}"; DestName: "LICENSE.tr.txt"; Flags: ignoreversion
 Source: "license_de.txt"; DestDir: "{app}"; DestName: "LICENSE.de.txt"; Flags: ignoreversion

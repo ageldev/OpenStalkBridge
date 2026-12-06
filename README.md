@@ -12,8 +12,8 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 
 | | **OpenStalk Bridge** | MOZA Truck Stalk Bridge ¹ | Stalk bound directly in the game ² |
 |---|:---:|:---:|:---:|
-| Price | Free | Free | Free |
-| Source code | **Open (MIT)** | Closed | – |
+| Price | Free | – | Free |
+| Source code | **Open (GPL-3.0)** | Closed | – |
 | Stalk and truck stay in sync (game state is checked) | ✅ | ✅ | ❌ |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
 | **Change any position to any function** | ✅ | ❌ fixed layout | ⚠️ in-game only, no logic |
@@ -25,11 +25,15 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
+| **Beacon** on the REAR ring | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
 | Live dashboard (lamps, gear, speed limit, retarder) | ✅ | ❌ | ❌ |
-| Truck / coach detection | ✅ | ❌ | ❌ |
+| Truck / bus / coach detection | ✅ | ❌ | ❌ |
 | Releases every input if the stalk or game disconnects | ✅ | ✅ | – |
+| Installer with language choice, tray app, start with Windows | ✅ | ❌ | – |
+| Interface languages | **EN · TR · DE · 中文** | – | – |
 | Dark / light theme | ✅ | ❌ | – |
+| Windows version | 10 and 11 | 11 | 10 and 11 |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, gear lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
@@ -131,7 +135,9 @@ Windows Settings → Apps → **OpenStalk Bridge** → Uninstall. To remove the 
 
 Open an [issue](../../issues) and attach the log file (**Log → Open log folder**, `openstalk.log`), your game and version, and what you pressed.
 
-OpenStalk Bridge is an independent community project. It is not made, endorsed or supported by MOZA Racing or SCS Software. All product names and trademarks belong to their owners. Licensed under the [MIT License](LICENSE).
+OpenStalk Bridge is an independent community project. It is not made, endorsed or supported by MOZA Racing or SCS Software. All product names and trademarks belong to their owners. Licensed under the [GNU GPL v3.0](LICENSE): you may use, change and share it freely, but changed versions must stay open source under the same license.
+
+**Official releases are published only on this repository's [Releases](../../releases) page.** If you find OpenStalk Bridge somewhere else, it may be modified.
 
 ---
 
@@ -238,7 +244,9 @@ Windows Ayarları → Uygulamalar → **OpenStalk Bridge** → Kaldır. Oyun ekl
 
 Bir [issue](../../issues) aç. Kayıt dosyasını (**Kayıt → Kayıt klasörünü aç**, `openstalk.log`) ekle, hangi oyunu ve sürümü oynadığını, neye bastığını ve ne olduğunu yaz.
 
-OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Software ile bir bağlantısı yoktur, onlar tarafından yapılmamış veya onaylanmamıştır. Bütün ürün adları ve markalar sahiplerine aittir. [MIT Lisansı](LICENSE) ile dağıtılır.
+OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Software ile bir bağlantısı yoktur, onlar tarafından yapılmamış veya onaylanmamıştır. Bütün ürün adları ve markalar sahiplerine aittir. [GNU GPL v3.0](LICENSE) lisansıyla dağıtılır: istediğin gibi kullanabilir, değiştirebilir ve paylaşabilirsin, ama değiştirilmiş sürümler de aynı lisansla açık kaynak olmak zorunda.
+
+**Resmi sürümler yalnızca bu reponun [Releases](../../releases) sayfasında yayınlanır.** OpenStalk Bridge'i başka bir yerde görürsen değiştirilmiş olabilir.
 
 ---
 
@@ -345,7 +353,9 @@ Windows-Einstellungen → Apps → **OpenStalk Bridge** → Deinstallieren. Um a
 
 Ein [Issue](../../issues) eröffnen und die Protokolldatei (**Protokoll → Protokollordner öffnen**, `openstalk.log`), Spiel und Version sowie die gedrückte Position angeben.
 
-OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA Racing oder SCS Software hergestellt, unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren Eigentümern. Lizenz: [MIT](LICENSE).
+OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA Racing oder SCS Software hergestellt, unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren Eigentümern. Lizenz: [GNU GPL v3.0](LICENSE). Sie dürfen die Software frei nutzen, verändern und weitergeben, veränderte Versionen müssen aber unter derselben Lizenz Open Source bleiben.
+
+**Offizielle Versionen erscheinen nur auf der [Releases](../../releases)-Seite dieses Repositorys.** Wenn Sie OpenStalk Bridge woanders finden, ist es möglicherweise verändert.
 
 ---
 
@@ -452,7 +462,9 @@ Windows 设置 → 应用 → **OpenStalk Bridge** → 卸载。如需同时删�
 
 请提交 [issue](../../issues)，并附上日志文件（**日志 → 打开日志文件夹**，`openstalk.log`）、游戏及版本，以及你按下的位置。
 
-OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing 或 SCS Software 制作、认可或支持。所有产品名称和商标均归其所有者所有。采用 [MIT 许可证](LICENSE)。
+OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing 或 SCS Software 制作、认可或支持。所有产品名称和商标均归其所有者所有。采用 [GNU GPL v3.0](LICENSE) 许可证：您可以自由使用、修改和分享，但修改后的版本必须以相同许可证继续开源。
+
+**官方版本仅在本仓库的 [Releases](../../releases) 页面发布。** 如果您在其他地方看到 OpenStalk Bridge，它可能已被修改。
 
 ---
 
