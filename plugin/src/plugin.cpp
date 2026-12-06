@@ -4,7 +4,7 @@
 //   * a Telemetry SDK plugin  -> reads blinker / light / beacon / wiper / gear / retarder /
 //                                cruise / nav speed limit and the current vehicle
 //   * an Input SDK plugin     -> registers a "semantical" virtual input device whose inputs are
-//                                game control names (lblinker, hblight, cruectrlinc, ...)
+//                                game control names (lblinker, hblight, cruiectrlinc, ...)
 // The desktop app talks to the plugin over the named pipe \\.\pipe\OpenStalkBridge.
 //
 // Protocol (text, one command per line, '\n' terminated)
@@ -208,15 +208,15 @@ const char* const DEFAULT_INPUTS[][2] = {
     {"light", "Light modes"},
     {"hblight", "High beam headlights"},
     {"lighthorn", "Headlight flash"},
-    {"flasher", "Hazard warning"},
+    {"flasher4way", "Hazard warning"},
     {"horn", "Horn"},
     {"airhorn", "Air horn"},
     {"wipers", "Wipers"},
     {"wipersback", "Wipers back"},
-    {"cruectrl", "Cruise control"},
-    {"cruectrlinc", "Cruise control +"},
-    {"cruectrldec", "Cruise control -"},
-    {"cruectrlres", "Cruise control resume"},
+    {"cruiectrl", "Cruise control"},
+    {"cruiectrlinc", "Cruise control +"},
+    {"cruiectrldec", "Cruise control -"},
+    {"cruiectrlres", "Cruise control resume"},
     {"parkingbrake", "Parking brake"},
     {"gearup", "Shift up"},
     {"geardown", "Shift down"},
@@ -582,29 +582,80 @@ SCSAPI_VOID tele_paused(const scs_event_t event, const void* const, const scs_co
 // Input callback (game thread)
 // --------------------------------------------------------------------------------------------
 
-// context = device index (0 = main, 1 = extra); input_index is relative to that device
+// Every registered device covers a range of g_slots; the device's context points to its range.
+// input_index is relative to that range.
+struct DevRange { size_t begin; size_t end; };
+std::deque<DevRange> g_devRanges;   // deque: pointers stay valid while it grows
+
 SCSAPI_RESULT input_event_cb(scs_input_event_t* const event_info, const scs_u32_t flags, const scs_context_t context) {
-    const bool extraDev = context != nullptr;
+    const DevRange* r = static_cast<const DevRange*>(context);
+    if (!r) return SCS_RESULT_not_found;
     if (flags & SCS_INPUT_EVENT_CALLBACK_FLAG_first_in_frame) {
-        if (!extraDev) flush_game_log();
+        if (r->begin == 0) flush_game_log();
         std::lock_guard<std::mutex> lk(g_mx);
-        if (extraDev) step_frame_locked(g_mainCount, g_slots.size());
-        else step_frame_locked(0, g_mainCount);
+        step_frame_locked(r->begin, r->end);
     }
     std::lock_guard<std::mutex> lk(g_mx);
-    const size_t begin = extraDev ? g_mainCount : 0;
-    const size_t end = extraDev ? g_slots.size() : g_mainCount;
-    for (size_t i = begin; i < end; ++i) {
+    for (size_t i = r->begin; i < r->end && i < g_slots.size(); ++i) {
         InputSlot& s = g_slots[i];
         const bool desired = s.held || s.pulseOn;
         if (desired != s.reported) {
             s.reported = desired;
-            event_info->input_index = static_cast<scs_u32_t>(i - begin);
+            event_info->input_index = static_cast<scs_u32_t>(i - r->begin);
             event_info->value_bool.value = desired ? 1 : 0;
             return SCS_RESULT_ok;
         }
     }
     return SCS_RESULT_not_found;
+}
+
+// Registers inputs [begin, end) as one device. If the game rejects it (usually one unknown
+// control name), every input is registered as its own device so one bad name only disables itself.
+// Returns the number of inputs the game accepted.
+size_t register_range(const scs_input_init_params_v100_t* p, size_t begin, size_t end, const char* name, const char* display) {
+    if (begin >= end) return 0;
+    static std::deque<std::string> names;   // device name/display strings must outlive registration
+    g_devRanges.push_back({begin, end});
+    scs_input_device_t dev;
+    std::memset(&dev, 0, sizeof(dev));
+    dev.name = name;
+    dev.display_name = display;
+    dev.type = SCS_INPUT_DEVICE_TYPE_semantical;
+    dev.input_count = static_cast<scs_u32_t>(end - begin);
+    dev.inputs = g_inputDefs.data() + begin;
+    dev.input_event_callback = input_event_cb;
+    dev.callback_context = &g_devRanges.back();
+    if (p->register_device(&dev) == SCS_RESULT_ok) return end - begin;
+    g_devRanges.pop_back();
+
+    log_msg(SCS_LOG_TYPE_warning, "Game rejected device '%s' - registering its controls one by one", name);
+    size_t ok = 0;
+    std::string rejected;
+    for (size_t i = begin; i < end; ++i) {
+        names.push_back(std::string(name) + "_" + g_inputDefs[i].name);
+        const char* dn = names.back().c_str();
+        names.push_back(std::string(display) + ": " + g_inputDefs[i].display_name);
+        const char* dd = names.back().c_str();
+        g_devRanges.push_back({i, i + 1});
+        scs_input_device_t one;
+        std::memset(&one, 0, sizeof(one));
+        one.name = dn;
+        one.display_name = dd;
+        one.type = SCS_INPUT_DEVICE_TYPE_semantical;
+        one.input_count = 1;
+        one.inputs = g_inputDefs.data() + i;
+        one.input_event_callback = input_event_cb;
+        one.callback_context = &g_devRanges.back();
+        if (p->register_device(&one) == SCS_RESULT_ok) ++ok;
+        else {
+            g_devRanges.pop_back();
+            if (!rejected.empty()) rejected += ", ";
+            rejected += g_inputDefs[i].name;
+        }
+    }
+    if (!rejected.empty())
+        log_msg(SCS_LOG_TYPE_error, "Unknown game control name(s): %s - fix them in openstalk_inputs.txt", rejected.c_str());
+    return ok;
 }
 
 }  // namespace
@@ -688,6 +739,7 @@ SCSAPI_RESULT osb_input_init(const scs_u32_t version, const scs_input_init_param
 
     load_inputs();
     flush_game_log();
+    g_devRanges.clear();
 
     size_t mainCount, total;
     {
@@ -696,37 +748,15 @@ SCSAPI_RESULT osb_input_init(const scs_u32_t version, const scs_input_init_param
         total = g_inputDefs.size();
     }
 
-    scs_input_device_t dev;
-    std::memset(&dev, 0, sizeof(dev));
-    dev.name = "openstalk";
-    dev.display_name = "OpenStalk Bridge";
-    dev.type = SCS_INPUT_DEVICE_TYPE_semantical;
-    dev.input_count = static_cast<scs_u32_t>(mainCount);
-    dev.inputs = g_inputDefs.data();
-    dev.input_event_callback = input_event_cb;
-    dev.callback_context = nullptr;
-    if (p->register_device(&dev) != SCS_RESULT_ok) {
-        if (p->common.log) p->common.log(SCS_LOG_TYPE_error, "[OpenStalk] Unable to register input device (check openstalk_inputs.txt names)");
-        return SCS_RESULT_generic_error;
-    }
-
-    if (total > mainCount) {
-        static int extraTag = 1;
-        scs_input_device_t ex;
-        std::memset(&ex, 0, sizeof(ex));
-        ex.name = "openstalk_extra";
-        ex.display_name = "OpenStalk Bridge (extra)";
-        ex.type = SCS_INPUT_DEVICE_TYPE_semantical;
-        ex.input_count = static_cast<scs_u32_t>(total - mainCount);
-        ex.inputs = g_inputDefs.data() + mainCount;
-        ex.input_event_callback = input_event_cb;
-        ex.callback_context = &extraTag;
-        if (p->register_device(&ex) != SCS_RESULT_ok && p->common.log)
-            p->common.log(SCS_LOG_TYPE_warning, "[OpenStalk] Extra inputs (e.g. retarder) not accepted by the game - check the [extra] names in openstalk_inputs.txt");
-    }
+    const size_t okMain = register_range(p, 0, mainCount, "openstalk", "OpenStalk Bridge");
+    const size_t okExtra = register_range(p, mainCount, total, "openstalk_extra", "OpenStalk Bridge (extra)");
+    log_msg(SCS_LOG_TYPE_message, "Game accepted %u of %u controls",
+            static_cast<unsigned>(okMain + okExtra), static_cast<unsigned>(total));
+    flush_game_log();
+    if (okMain + okExtra == 0) return SCS_RESULT_generic_error;
 
     start_runtime();
-    if (p->common.log) p->common.log(SCS_LOG_TYPE_message, "[OpenStalk] Input device registered");
+    if (p->common.log) p->common.log(SCS_LOG_TYPE_message, "[OpenStalk] Input devices registered");
     return SCS_RESULT_ok;
 }
 

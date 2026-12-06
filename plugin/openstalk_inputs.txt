@@ -1,5 +1,5 @@
 # OpenStalk Bridge - virtual input list
-# openstalk-inputs v3
+# openstalk-inputs v4
 # Copy next to openstalk_plugin.dll  (<game>\bin\win_x64\plugins\)
 #
 # Each line:  <game control name> | <display name>
@@ -14,15 +14,15 @@ rblinker     | Right blinker
 light        | Light modes
 hblight      | High beam headlights
 lighthorn    | Headlight flash
-flasher      | Hazard warning
+flasher4way  | Hazard warning
 horn         | Horn
 airhorn      | Air horn
 wipers       | Wipers
 wipersback   | Wipers back
-cruectrl     | Cruise control
-cruectrlinc  | Cruise control +
-cruectrldec  | Cruise control -
-cruectrlres  | Cruise control resume
+cruiectrl    | Cruise control
+cruiectrlinc | Cruise control +
+cruiectrldec | Cruise control -
+cruiectrlres | Cruise control resume
 parkingbrake | Parking brake
 gearup       | Shift up
 geardown     | Shift down

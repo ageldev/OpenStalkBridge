@@ -34,6 +34,7 @@ namespace OpenStalkBridge
 
         private readonly NotifyIcon _tray = new NotifyIcon { Text = "OpenStalk Bridge", Visible = false };
         private bool _inputsChecked;
+        private string _rejectedShown = "";
         private bool _startHidden;      // launched with --minimized: stay in the tray
         private bool _exiting;          // real exit (tray menu), not just closing the window
         private bool _trayHintShown;
@@ -331,6 +332,12 @@ namespace OpenStalkBridge
             }
 
             if (!_inputsChecked && _pipe.Connected && _pipe.PluginInputs.Length > 0) CheckPluginInputs();
+            string rejected = _pipe.RejectedControls;
+            if (rejected.Length > 0 && rejected != _rejectedShown)
+            {
+                _rejectedShown = rejected;
+                ToastKey("tRejected", "err", "The game does not know these controls: " + rejected, new { list = rejected });
+            }
 
             var logs = new List<string>();
             while (logs.Count < 200 && Log.Pending.TryDequeue(out string? line)) logs.Add(line);

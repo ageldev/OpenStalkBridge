@@ -86,20 +86,30 @@ namespace OpenStalkBridge
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public sealed class GameInputNames
     {
+        /// <summary>Versions up to 1.2.0 shipped wrong names for these controls; correct them in saved configs.</summary>
+        public void FixKnownWrongNames()
+        {
+            if (Hazard == "flasher") Hazard = "flasher4way";
+            if (Cruise == "cruectrl") Cruise = "cruiectrl";
+            if (CruiseInc == "cruectrlinc") CruiseInc = "cruiectrlinc";
+            if (CruiseDec == "cruectrldec") CruiseDec = "cruiectrldec";
+            if (CruiseResume == "cruectrlres") CruiseResume = "cruiectrlres";
+        }
+
         [Description("Left blinker")] public string LeftBlinker { get; set; } = "lblinker";
         [Description("Right blinker")] public string RightBlinker { get; set; } = "rblinker";
         [Description("Light modes (cycles off / parking / low beam)")] public string Light { get; set; } = "light";
         [Description("High beam toggle")] public string HighBeam { get; set; } = "hblight";
         [Description("Headlight flash (held)")] public string Flash { get; set; } = "lighthorn";
-        [Description("Hazard warning")] public string Hazard { get; set; } = "flasher";
+        [Description("Hazard warning")] public string Hazard { get; set; } = "flasher4way";
         [Description("Horn")] public string Horn { get; set; } = "horn";
         [Description("Air horn")] public string AirHorn { get; set; } = "airhorn";
         [Description("Wipers (forward cycle)")] public string Wipers { get; set; } = "wipers";
         [Description("Wipers back (reverse cycle). Empty = only use forward cycle.")] public string WipersBack { get; set; } = "wipersback";
-        [Description("Cruise control on/off")] public string Cruise { get; set; } = "cruectrl";
-        [Description("Cruise +")] public string CruiseInc { get; set; } = "cruectrlinc";
-        [Description("Cruise -")] public string CruiseDec { get; set; } = "cruectrldec";
-        [Description("Cruise resume")] public string CruiseResume { get; set; } = "cruectrlres";
+        [Description("Cruise control on/off")] public string Cruise { get; set; } = "cruiectrl";
+        [Description("Cruise +")] public string CruiseInc { get; set; } = "cruiectrlinc";
+        [Description("Cruise -")] public string CruiseDec { get; set; } = "cruiectrldec";
+        [Description("Cruise resume")] public string CruiseResume { get; set; } = "cruiectrlres";
         [Description("Parking brake")] public string ParkingBrake { get; set; } = "parkingbrake";
         [Description("Shift up (N->D, R->N)")] public string GearUp { get; set; } = "gearup";
         [Description("Shift down (N->R, D->N)")] public string GearDown { get; set; } = "geardown";
@@ -270,6 +280,7 @@ namespace OpenStalkBridge
                     {
                         if (string.IsNullOrEmpty(cfg.Language)) cfg.Language = AutoStart.InstallerLanguage();
                         cfg.Names ??= new GameInputNames();
+                        cfg.Names.FixKnownWrongNames();
                         cfg.Bindings ??= new List<Binding>();
                         // configs from earlier versions: give every still-empty button its default function,
                         // keep everything the user has assigned

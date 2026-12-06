@@ -13,7 +13,7 @@ namespace OpenStalkBridge
         public const string AtsFolder = "American Truck Simulator";
         public const string PluginDll = "openstalk_plugin.dll";
         public const string InputsFile = "openstalk_inputs.txt";
-        public const string InputsVersionMarker = "openstalk-inputs v3";
+        public const string InputsVersionMarker = "openstalk-inputs v4";
 
         public static List<string> SteamLibraries()
         {

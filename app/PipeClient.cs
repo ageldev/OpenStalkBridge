@@ -39,6 +39,8 @@ namespace OpenStalkBridge
         public string GameId { get; private set; } = "";
         public string PluginVersion { get; private set; } = "";
         public string[] PluginInputs { get; private set; } = Array.Empty<string>();
+        /// <summary>Control names the game refused to register (reported by the plugin), "" if none.</summary>
+        public volatile string RejectedControls = "";
         public string VehicleId { get; private set; } = "";
         public string VehicleBrand { get; private set; } = "";
         public string VehicleName { get; private set; } = "";
@@ -226,6 +228,14 @@ namespace OpenStalkBridge
             else if (line.StartsWith("LOG ", StringComparison.Ordinal))
             {
                 Log.Write("[plugin] " + line.Substring(4));
+                const string tag = "Unknown game control name(s): ";
+                int at = line.IndexOf(tag, StringComparison.Ordinal);
+                if (at >= 0)
+                {
+                    string rest = line.Substring(at + tag.Length);
+                    int dash = rest.IndexOf(" - ", StringComparison.Ordinal);
+                    RejectedControls = (dash >= 0 ? rest.Substring(0, dash) : rest).Trim();
+                }
             }
             else if (line.StartsWith("HELLO", StringComparison.Ordinal))
             {
