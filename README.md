@@ -21,7 +21,7 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 ## Features
 
 * **Ready out of the box** – all 28 stalk buttons have a sensible default function.
-* **Fully customisable** – press any stalk position and its row lights up on the Mapping page; pick a new function in one click.
+* **Fully customizable** – press any stalk position and its row lights up on the Mapping page; pick a new function in one click.
 * **Several functions per position** – Press, Tap, Long press, Double tap or Release (e.g. press = horn, long press = air horn).
 * **Smart indicators** – the game state is checked, so the stalk and the truck never disagree. Optional **3-blink comfort signal** for lane changes.
 * **Light switch, high beam and headlight flash** – flash while held, or **strobe** while held. Optional **EU layout** (pull = flash, push = high beam).
