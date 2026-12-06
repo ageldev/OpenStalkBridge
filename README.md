@@ -12,7 +12,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 
 | | **OpenStalk Bridge** | MOZA Truck Stalk Bridge ¹ | Stalk bound directly in the game ² |
 |---|:---:|:---:|:---:|
-| Price | Free | – | Free |
+| Price | Free | Free | Free |
 | Source code | **Open (MIT)** | Closed | – |
 | Stalk and truck stay in sync (game state is checked) | ✅ | ✅ | ❌ |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
