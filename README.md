@@ -25,13 +25,10 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
-| **Beacon** on the REAR ring | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
 | Live dashboard (lamps, gear, speed limit, retarder) | ✅ | ❌ | ❌ |
-| Truck / bus / coach detection | ✅ | ❌ | ❌ |
+| Truck / coach detection | ✅ | ❌ | ❌ |
 | Releases every input if the stalk or game disconnects | ✅ | ✅ | – |
-| Installer with language choice, tray app, start with Windows | ✅ | ❌ | – |
-| Interface languages | **EN · TR · DE · 中文** | – | – |
 | Dark / light theme | ✅ | ❌ | – |
 | Windows version | 10 and 11 | 11 | 10 and 11 |
 
