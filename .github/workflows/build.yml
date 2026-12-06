@@ -17,7 +17,26 @@ jobs:
       - name: Check SCS SDK
         shell: pwsh
         run: |
-          if (-not (Test-Path plugin/sdk/include/scssdk_input.h)) { throw "SCS SDK missing: plugin/sdk/include/scssdk_input.h not found" }
+          if (Test-Path plugin/sdk/include/scssdk_input.h) { Write-Host "SDK found in repo"; exit 0 }
+          if (-not "${{ vars.SCS_SDK_URL }}") { throw "SCS SDK missing: put it in plugin/sdk or set the SCS_SDK_URL repository variable" }
+          Invoke-WebRequest "${{ vars.SCS_SDK_URL }}" -OutFile sdk.zip
+          Expand-Archive sdk.zip -DestinationPath sdk_tmp
+          $inc = Get-ChildItem sdk_tmp -Recurse -Filter scssdk_input.h | Select-Object -First 1
+          $root = Split-Path (Split-Path $inc.FullName -Parent) -Parent
+          New-Item -ItemType Directory -Force plugin/sdk | Out-Null
+          Copy-Item "$root/include" plugin/sdk/ -Recurse
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          # Simplified Chinese setup texts are an "unofficial" Inno Setup translation: fetch it if Inno does not ship it
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\Languages\ChineseSimplified.isl")) {
+            try {
+              Invoke-WebRequest "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl" -OutFile installer/ChineseSimplified.isl
+              Write-Host "Downloaded ChineseSimplified.isl"
+            } catch { Write-Host "Chinese setup texts not available - installer will offer EN/TR/DE only" }
+          }
 
       - name: Build
         shell: pwsh
@@ -25,5 +44,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenStalkBridge-win-x64
+          name: OpenStalkBridge-Setup
+          path: dist-installer/*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenStalkBridge-portable
           path: dist/
