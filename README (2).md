@@ -1,0 +1,467 @@
+# OpenStalk Bridge
+
+Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2** and **American Truck Simulator** like the real thing: indicators that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
+
+OpenStalk Bridge is free, open source and unofficial. It runs quietly in the system tray and is ready before you start the game.
+
+**English** · [Türkçe](#türkçe) · [Deutsch](#deutsch) · [中文](#中文)
+
+---
+
+## How it compares
+
+| | **OpenStalk Bridge** | MOZA Truck Stalk Bridge ¹ | Stalk bound directly in the game ² |
+|---|:---:|:---:|:---:|
+| Price | Free | – | Free |
+| Source code | **Open (MIT)** | Closed | – |
+| Stalk and truck stay in sync (game state is checked) | ✅ | ✅ | ❌ |
+| Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
+| **Change any position to any function** | ✅ | ❌ fixed layout | ⚠️ in-game only, no logic |
+| **Several functions per position** (tap, long press, double tap, release) | ✅ | ❌ | ❌ |
+| **3-blink comfort indicator** | ✅ | ❌ | ❌ |
+| **EU light stalk layout** (pull = flash) | ✅ | ❌ | ⚠️ |
+| Headlight flash as **strobe** | ✅ | ❌ | ❌ |
+| Gear selector P / R / N / D with parking brake | ✅ | ✅ | ❌ |
+| Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
+| Speed-limit cruise | ✅ with offset | ✅ | ❌ |
+| **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
+| **Beacon** on the REAR ring | ✅ | ❌ | ⚠️ |
+| Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
+| Live dashboard (lamps, gear, speed limit, retarder) | ✅ | ❌ | ❌ |
+| Truck / bus / coach detection | ✅ | ❌ | ❌ |
+| Releases every input if the stalk or game disconnects | ✅ | ✅ | – |
+| Installer with language choice, tray app, start with Windows | ✅ | ❌ | – |
+| Interface languages | **EN · TR · DE · 中文** | – | – |
+| Dark / light theme | ✅ | ❌ | – |
+| Windows version | 10 and 11 | 11 | 10 and 11 |
+
+¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
+² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, gear lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
+
+---
+
+## Download and requirements
+
+* Download **OpenStalkBridge-Setup.exe** from the [Releases](../../releases) page.
+* Windows 10 or 11 (64-bit). The interface uses Microsoft Edge WebView2, which is built into Windows 11.
+* MOZA Multi-function Stalk, connected over USB.
+* Euro Truck Simulator 2 and/or American Truck Simulator (Steam or standalone).
+* Optional: [HidHide](https://github.com/nefarius/HidHide), see below.
+
+The installer is not code-signed. Windows SmartScreen may show "Windows protected your PC": click **More info → Run anyway**.
+
+## Features
+
+* **Ready out of the box** – all 28 stalk buttons have a sensible default function.
+* **Fully customisable** – press any stalk position and its row lights up on the Mapping page; pick a new function in one click.
+* **Several functions per position** – Press, Tap, Long press, Double tap or Release (e.g. press = horn, long press = air horn).
+* **Smart indicators** – the game state is checked, so the stalk and the truck never disagree. Optional **3-blink comfort signal** for lane changes.
+* **Light switch, high beam and headlight flash** – flash while held, or **strobe** while held. Optional **EU layout** (pull = flash, push = high beam).
+* **Gear selector P / R / N / D** – P selects neutral and applies the parking brake; leaving P releases it again.
+* **Cruise control** – ON, OFF, SET/– and RES/+ work like on a real truck. **Speed-limit cruise** follows the navigation speed limit, with an optional offset.
+* **Retarder** – single functions, or turn the right stalk into a retarder lever with one switch.
+* **Wipers** MIST / OFF / INT / LO / HI, **hazard lights** and **beacon** on the rear ring.
+* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance; detects truck, bus or coach.
+* **Safety first** – every held input is released if the stalk is unplugged, the game closes or the app stops.
+* **Tray app** – starts with Windows if you want, close button hides to the tray.
+* **Languages** – English, Türkçe, Deutsch, 中文. Dark and light theme.
+
+## What it does – and what it doesn't
+
+OpenStalk Bridge reads the stalk's buttons through Windows and hands them to the game through the game's **official plugin interface**, the same way other telemetry and input tools do. The game sees a virtual controller called *OpenStalk Bridge*.
+
+It does **not** change game files, inject into the game's memory, simulate key presses (unless you choose a keyboard key yourself), collect data or use the internet.
+
+## MOZA Pit House and HidHide
+
+* In **MOZA Pit House**, turn **off** "Adaptive to ETS2/ATS" for the stalk. Otherwise the game receives every press twice.
+* If the game still reacts to the stalk directly (for example because of old bindings), either remove the stalk's bindings in the game's controls, or hide the stalk from the game with **HidHide** and add `OpenStalkBridge.exe` to HidHide's application list.
+
+## Installation
+
+1. Close ETS2 / ATS.
+2. Run **OpenStalkBridge-Setup.exe**, choose your language and accept the license.
+3. Optional: tick **Start with Windows** and **Desktop shortcut**.
+4. Open OpenStalk Bridge → **Settings → Game plugin → Install for ETS2** (and/or ATS).
+5. Start the game and confirm the message about **SDK plugins / advanced features**.
+6. In the game options set **cruise control step to 5** (needed for speed-limit cruise) and use an **automatic transmission** (needed for P / R / N / D).
+7. The top bar of OpenStalk Bridge should show **Stalk: connected** and **Game: connected**.
+
+**Updating:** close the game, run the new Setup over the old version, then press **Install for ETS2 / ATS** once more.
+
+## Default controls
+
+### Left stalk
+| Stalk position | Function |
+|---|---|
+| Light switch at the tip: OFF / parking / low beam | Lights off / parking lights / low beam |
+| Push away | High beam on / off |
+| Pull | Headlight flash (or strobe, see Settings) |
+| Down / up | Left / right indicator (short tap = 3-blink comfort signal) |
+| Switch in the middle (fog lights) | Strobe while switched on |
+
+### Right stalk
+| Stalk position | Function |
+|---|---|
+| Lever positions from top: P / R / N / D | Gear selector (P = neutral + parking brake) |
+| Push forward | Parking brake on / off |
+| Washer button | Horn |
+| Wiper slider MIST / OFF / INT / LO / HI | Front wipers |
+| REAR ring OFF / ON | Beacon off / on |
+| Rear washer slider | Hazard lights |
+
+### Cruise stalk
+| Stalk position | Function |
+|---|---|
+| ON | Cruise control on |
+| Pull | Cruise control off |
+| SET / – | Off: set current speed · On: slower (hold to repeat) |
+| RES / + | Off: resume last speed · On: faster (hold to repeat) |
+
+Speed-limit cruise is switched on the Dashboard, or map it to any button you like.
+
+## Troubleshooting
+
+* **"Game: not connected"** – install the plugin again (Settings → Game plugin) with the game closed, then confirm the SDK message when the game starts.
+* **"Stalk: waiting"** – move the stalk once. If you use HidHide, add `OpenStalkBridge.exe` to its application list.
+* **A function does nothing** – a red message names the game control that is missing; also check the **Log** page.
+* **Double inputs** – turn off "Adaptive to ETS2/ATS" in Pit House and remove the stalk's bindings in the game.
+
+## Uninstall
+
+Windows Settings → Apps → **OpenStalk Bridge** → Uninstall. To remove the game plugin as well, delete `openstalk_plugin.dll` and `openstalk_inputs.txt` from `<game folder>\bin\win_x64\plugins`.
+
+## Support
+
+Open an [issue](../../issues) and attach the log file (**Log → Open log folder**, `openstalk.log`), your game and version, and what you pressed.
+
+OpenStalk Bridge is an independent community project. It is not made, endorsed or supported by MOZA Racing or SCS Software. All product names and trademarks belong to their owners. Licensed under the [MIT License](LICENSE).
+
+---
+
+## Türkçe
+
+**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2** ve **American Truck Simulator**'da gerçek bir tırdaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder ve daha fazlası hazır gelir.
+
+OpenStalk Bridge ücretsiz ve açık kaynaklıdır, resmi bir MOZA uygulaması değildir. Arka planda, saatin yanındaki simgede sessizce çalışır. Oyunu açtığında zaten hazır olur.
+
+Diğer seçeneklerle farkını görmek için yukarıdaki **How it compares** tablosuna göz at.
+
+### İndirme ve gereksinimler
+
+* **OpenStalkBridge-Setup.exe**'yi [Releases](../../releases) sayfasından indir.
+* Windows 10 ya da 11 (64 bit). Arayüz için Microsoft Edge WebView2 gerekir. Windows 11'de zaten yüklü gelir.
+* USB'ye takılı bir MOZA Multi-function Stalk.
+* Euro Truck Simulator 2 ve/veya American Truck Simulator (Steam ya da Steam dışı sürüm, fark etmez).
+* İstersen [HidHide](https://github.com/nefarius/HidHide) (ayrıntısı aşağıda).
+
+Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı korudu" uyarısı çıkarabilir. **Ek bilgi → Yine de çalıştır** demen yeterli.
+
+### Neler var?
+
+* **Kurar kurmaz çalışır.** Kolun 28 butonunun hepsine mantıklı bir görev atanmış olarak gelir.
+* **Her şeyi değiştirebilirsin.** Atamalar sayfasındayken kolu oynat, o konumun satırı yanar. Yeni görevi tek tıkla seçersin.
+* **Bir konuma birden fazla görev.** Basınca, kısa dokununca, uzun basınca, çift dokununca ya da bırakınca ayrı ayrı şeyler yaptırabilirsin. Örneğin basınca korna, uzun basınca havalı korna.
+* **Akıllı sinyal.** Uygulama oyundaki durumu sürekli kontrol eder, kol bir şey tır başka bir şey göstermez. Şerit değiştirirken işine yarayacak **3 kez yanıp sönen konfor sinyali** de var.
+* **Far anahtarı, uzun far ve selektör.** Selektör ister kolu tuttuğun sürece yanar, ister tuttuğun sürece **çakarlı** yanıp söner. İstersen **AB düzenine** de geçebilirsin: kolu çekince selektör, itince uzun far.
+* **P / R / N / D vites kolu.** P'ye alınca vites boşa düşer ve el freni çekilir. P'den çıkınca el freni kendiliğinden iner.
+* **Hız sabitleyici.** ON, OFF, SET/– ve RES/+ gerçek tırdaki gibi çalışır. **Hız limitine göre cruise** açıksa hız sabitleyici navigasyondaki hız sınırını takip eder. İstersen sınırın biraz üstünde ya da altında gidecek şekilde ayarlayabilirsin.
+* **Retarder.** Tek tek tuşlara atayabilir ya da tek bir ayarla sağ kolu komple retarder koluna çevirebilirsin.
+* **Silecekler** (MIST / OFF / INT / LO / HI), **dörtlüler** ve arka halkada **tepe lambası**.
+* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Tır mı, otobüs mü, şehirlerarası otobüs mü kullandığını da kendisi anlar.
+* **Güvenli.** Kol çıkarılırsa, oyun kapanırsa ya da uygulama durursa basılı kalan her şeyi bırakır. Korna çalar halde kalmaz, selektör yanık kalmaz.
+* **Arka planda çalışır.** İstersen Windows'la birlikte açılır. Pencereyi kapatınca uygulama kapanmaz, saatin yanına küçülür.
+* **Dil ve tema.** Türkçe, English, Deutsch, 中文. Koyu ve açık tema.
+
+### Ne yapar, ne yapmaz?
+
+OpenStalk Bridge kolun butonlarını Windows üzerinden okur ve oyunun **resmi eklenti arayüzü** üzerinden oyuna aktarır. Telemetri ve direksiyon araçlarının çoğu da aynı yolu kullanır. Oyun bunu *OpenStalk Bridge* adında sanal bir kontrolcü olarak görür.
+
+Oyun dosyalarına **dokunmaz**, oyunun belleğine müdahale etmez, veri toplamaz, internete bağlanmaz. Klavye tuşuna basma taklidi de yapmaz. Bunu yalnızca bir konuma kendin klavye tuşu atarsan yapar.
+
+### MOZA Pit House ve HidHide
+
+* **MOZA Pit House**'ta kolun "Adaptive to ETS2/ATS" seçeneğini **kapat**. Açık kalırsa oyun her basışı iki kere algılar.
+* Oyun hâlâ kola doğrudan tepki veriyorsa (genelde eski tuş atamalarından olur), iki yolun var. Ya oyunun kontrol ayarlarından kola ait atamaları sil, ya da kolu **HidHide** ile oyundan gizle ve `OpenStalkBridge.exe`'yi HidHide'ın uygulama listesine ekle.
+
+### Kurulum
+
+1. ETS2 / ATS açıksa kapat.
+2. **OpenStalkBridge-Setup.exe**'yi çalıştır, dilini seç ve lisans sözleşmesini kabul et.
+3. İstersen **Windows açılınca başlat** ve **Masaüstü kısayolu** kutularını işaretle.
+4. OpenStalk Bridge'i aç, **Ayarlar → Oyun plugini → ETS2'ye kur**'a bas (ATS de oynuyorsan onu da kur).
+5. Oyunu aç. Açılışta çıkan **SDK eklentileri / gelişmiş özellikler** uyarısını onayla.
+6. Oyunun ayarlarında **hız sabitleyici adımını 5** yap (hız limitine göre cruise bunu ister) ve **otomatik şanzımana** geç (P / R / N / D bunu ister).
+7. OpenStalk Bridge'in üst çubuğunda **Stalk: bağlı** ve **Oyun: bağlı** yazıyorsa her şey hazır.
+
+**Güncelleme:** Oyunu kapat, yeni Setup'ı eskisinin üzerine kur, sonra **ETS2'ye kur / ATS'ye kur**'a bir kez daha bas.
+
+### Varsayılan atamalar
+
+**Sol kol**
+| Kolda | Oyunda |
+|---|---|
+| Uçtaki far anahtarı: OFF / park / kısa far | Farlar kapalı / park lambaları / kısa far |
+| Kolu ileri itmek | Uzun farı aç / kapat |
+| Kolu kendine çekmek | Selektör (ya da çakarlı, Ayarlar'dan seçilir) |
+| Aşağı / yukarı | Sol / sağ sinyal (kısa dokunursan 3 kez yanıp söner) |
+| Ortadaki anahtar (sis farı) | Açık olduğu sürece çakarlı |
+
+**Sağ kol**
+| Kolda | Oyunda |
+|---|---|
+| Yukarıdan aşağı P / R / N / D | Vites (P = boş + el freni) |
+| Kolu ileri itmek | El frenini çek / indir |
+| Ön yıkama düğmesi | Korna |
+| Silecek anahtarı MIST / OFF / INT / LO / HI | Ön silecekler |
+| REAR halkası OFF / ON | Tepe lambasını kapat / aç |
+| Arka yıkama sürgüsü | Dörtlüler |
+
+**Hız sabitleyici kolu**
+| Kolda | Oyunda |
+|---|---|
+| ON | Hız sabitleyiciyi aç |
+| Kolu kendine çekmek | Hız sabitleyiciyi kapat |
+| SET / – | Kapalıyken o anki hızı sabitler · Açıkken yavaşlatır (basılı tutarsan art arda yavaşlar) |
+| RES / + | Kapalıyken son hıza geri döner · Açıkken hızlandırır (basılı tutarsan art arda hızlanır) |
+
+Hız limitine göre cruise'u Panel'den açıp kapatabilir ya da istediğin bir tuşa atayabilirsin.
+
+### Sorun mu var?
+
+* **"Oyun: bağlı değil"** yazıyor: Oyun kapalıyken eklentiyi tekrar kur (Ayarlar → Oyun plugini). Oyun açılınca SDK uyarısını onaylamayı unutma.
+* **"Stalk: bekleniyor"** yazıyor: Kolu bir kere oynat. HidHide kullanıyorsan `OpenStalkBridge.exe`'yi uygulama listesine eklediğinden emin ol.
+* **Bir tuş hiçbir şey yapmıyor:** Ekranda kırmızı bir uyarı çıkar ve hangi oyun kontrolünün eksik olduğunu yazar. **Kayıt** sayfasına da bir bak.
+* **Her basış iki kere algılanıyor:** Pit House'ta "Adaptive to ETS2/ATS"yi kapat ve oyundaki kol atamalarını sil.
+
+### Kaldırma
+
+Windows Ayarları → Uygulamalar → **OpenStalk Bridge** → Kaldır. Oyun eklentisini de silmek istersen `<oyun klasörü>\bin\win_x64\plugins` içindeki `openstalk_plugin.dll` ve `openstalk_inputs.txt` dosyalarını sil.
+
+### Destek
+
+Bir [issue](../../issues) aç. Kayıt dosyasını (**Kayıt → Kayıt klasörünü aç**, `openstalk.log`) ekle, hangi oyunu ve sürümü oynadığını, neye bastığını ve ne olduğunu yaz.
+
+OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Software ile bir bağlantısı yoktur, onlar tarafından yapılmamış veya onaylanmamıştır. Bütün ürün adları ve markalar sahiplerine aittir. [MIT Lisansı](LICENSE) ile dağıtılır.
+
+---
+
+## Deutsch
+
+Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2** und **American Truck Simulator** wie im echten Lkw: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
+
+OpenStalk Bridge ist kostenlos, quelloffen und inoffiziell. Es läuft unauffällig im Infobereich und ist bereit, bevor du das Spiel startest.
+
+Einen Vergleich mit anderen Lösungen zeigt die Tabelle **How it compares** oben.
+
+### Download und Voraussetzungen
+
+* **OpenStalkBridge-Setup.exe** auf der Seite [Releases](../../releases) herunterladen.
+* Windows 10 oder 11 (64 Bit). Die Oberfläche nutzt Microsoft Edge WebView2, das in Windows 11 enthalten ist.
+* MOZA-Multifunktionshebel, per USB angeschlossen.
+* Euro Truck Simulator 2 und/oder American Truck Simulator (Steam oder eigenständig).
+* Optional: [HidHide](https://github.com/nefarius/HidHide), siehe unten.
+
+Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt eventuell "Der Computer wurde durch Windows geschützt": **Weitere Informationen → Trotzdem ausführen** wählen.
+
+### Funktionen
+
+* **Sofort einsatzbereit** – alle 28 Tasten des Hebels haben eine sinnvolle Standardfunktion.
+* **Frei anpassbar** – auf der Seite Belegung eine Hebelposition betätigen, ihre Zeile leuchtet auf; mit einem Klick eine neue Funktion wählen.
+* **Mehrere Funktionen pro Position** – Drücken, Tippen, Lang drücken, Doppeltippen oder Loslassen (z. B. Drücken = Hupe, Lang drücken = Drucklufthorn).
+* **Intelligente Blinker** – der Spielzustand wird geprüft, Hebel und Lkw sind immer gleich. Optionaler **Komfortblinker (3x)** für Spurwechsel.
+* **Lichtschalter, Fernlicht und Lichthupe** – Lichthupe solange gehalten oder als **Stroboskop**. Optionales **EU-Layout** (Ziehen = Lichthupe, Drücken = Fernlicht).
+* **Wählhebel P / R / N / D** – P schaltet auf Neutral und zieht die Feststellbremse an; beim Verlassen von P wird sie wieder gelöst.
+* **Tempomat** – ON, OFF, SET/– und RES/+ funktionieren wie im echten Lkw. Der **Tempolimit-Tempomat** folgt dem Tempolimit der Navigation, optional mit Versatz.
+* **Retarder** – einzelne Funktionen, oder mit einem Schalter den ganzen rechten Hebel zum Retarderhebel machen.
+* **Scheibenwischer** MIST / OFF / INT / LO / HI, **Warnblinker** und **Rundumleuchte** am hinteren Ring.
+* **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick; erkennt Lkw, Bus oder Reisebus.
+* **Sicherheit zuerst** – alle gehaltenen Eingaben werden gelöst, wenn der Hebel abgesteckt wird, das Spiel schließt oder die App stoppt.
+* **Infobereich-App** – startet auf Wunsch mit Windows, die Schließen-Taste minimiert in den Infobereich.
+* **Sprachen** – English, Türkçe, Deutsch, 中文. Dunkles und helles Design.
+
+### Was es macht – und was nicht
+
+OpenStalk Bridge liest die Tasten des Hebels über Windows und übergibt sie über die **offizielle Plugin-Schnittstelle** des Spiels, wie andere Telemetrie- und Eingabe-Tools auch. Das Spiel sieht einen virtuellen Controller namens *OpenStalk Bridge*.
+
+Es verändert **keine** Spieldateien, greift nicht in den Speicher des Spiels ein, simuliert keine Tastendrücke (außer du wählst selbst eine Tastaturtaste), sammelt keine Daten und nutzt kein Internet.
+
+### MOZA Pit House und HidHide
+
+* In **MOZA Pit House** für den Hebel "Adaptive to ETS2/ATS" **ausschalten**. Sonst erhält das Spiel jeden Druck doppelt.
+* Reagiert das Spiel weiterhin direkt auf den Hebel (z. B. wegen alter Belegungen), entweder die Belegungen des Hebels in den Spiel-Steuerungen löschen oder den Hebel mit **HidHide** vor dem Spiel verstecken und `OpenStalkBridge.exe` in die Anwendungsliste von HidHide aufnehmen.
+
+### Installation
+
+1. ETS2 / ATS schließen.
+2. **OpenStalkBridge-Setup.exe** ausführen, Sprache wählen und die Lizenz akzeptieren.
+3. Optional: **Mit Windows starten** und **Desktop-Verknüpfung** ankreuzen.
+4. OpenStalk Bridge öffnen → **Einstellungen → Spiel-Plugin → Für ETS2 installieren** (und/oder ATS).
+5. Spiel starten und den Hinweis zu **SDK-Plugins / erweiterten Funktionen** bestätigen.
+6. In den Spieloptionen die **Tempomat-Schrittweite auf 5** stellen (für den Tempolimit-Tempomat) und ein **Automatikgetriebe** nutzen (für P / R / N / D).
+7. Die obere Leiste von OpenStalk Bridge zeigt **Hebel: verbunden** und **Spiel: verbunden**.
+
+**Aktualisieren:** Spiel schließen, das neue Setup über die alte Version installieren und danach **Für ETS2 / ATS installieren** noch einmal drücken.
+
+### Standardbelegung
+
+**Linker Hebel**
+| Hebelposition | Funktion |
+|---|---|
+| Lichtschalter an der Spitze: OFF / Standlicht / Abblendlicht | Licht aus / Standlicht / Abblendlicht |
+| Nach vorn drücken | Fernlicht ein / aus |
+| Ziehen | Lichthupe (oder Stroboskop, siehe Einstellungen) |
+| Nach unten / oben | Blinker links / rechts (kurz antippen = Komfortblinker) |
+| Schalter in der Mitte (Nebelscheinwerfer) | Stroboskop, solange eingeschaltet |
+
+**Rechter Hebel**
+| Hebelposition | Funktion |
+|---|---|
+| Hebelstellungen von oben: P / R / N / D | Wählhebel (P = Neutral + Feststellbremse) |
+| Nach vorn drücken | Feststellbremse an / aus |
+| Waschtaste | Hupe |
+| Wischerschieber MIST / OFF / INT / LO / HI | Frontscheibenwischer |
+| REAR-Ring OFF / ON | Rundumleuchte aus / an |
+| Hinterer Waschschieber | Warnblinker |
+
+**Tempomathebel**
+| Hebelposition | Funktion |
+|---|---|
+| ON | Tempomat ein |
+| Ziehen | Tempomat aus |
+| SET / – | Aus: aktuelle Geschwindigkeit setzen · An: langsamer (halten = wiederholen) |
+| RES / + | Aus: letzte Geschwindigkeit fortsetzen · An: schneller (halten = wiederholen) |
+
+Der Tempolimit-Tempomat wird in der Übersicht geschaltet oder auf eine beliebige Taste gelegt.
+
+### Fehlerbehebung
+
+* **"Spiel: nicht verbunden"** – Plugin bei geschlossenem Spiel erneut installieren (Einstellungen → Spiel-Plugin) und beim Spielstart den SDK-Hinweis bestätigen.
+* **"Hebel: wartet"** – den Hebel einmal bewegen. Bei HidHide `OpenStalkBridge.exe` in die Anwendungsliste aufnehmen.
+* **Eine Funktion reagiert nicht** – eine rote Meldung nennt die fehlende Spielsteuerung; außerdem die Seite **Protokoll** prüfen.
+* **Doppelte Eingaben** – in Pit House "Adaptive to ETS2/ATS" ausschalten und die Hebel-Belegungen im Spiel löschen.
+
+### Deinstallation
+
+Windows-Einstellungen → Apps → **OpenStalk Bridge** → Deinstallieren. Um auch das Spiel-Plugin zu entfernen, `openstalk_plugin.dll` und `openstalk_inputs.txt` aus `<Spielordner>\bin\win_x64\plugins` löschen.
+
+### Support
+
+Ein [Issue](../../issues) eröffnen und die Protokolldatei (**Protokoll → Protokollordner öffnen**, `openstalk.log`), Spiel und Version sowie die gedrückte Position angeben.
+
+OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA Racing oder SCS Software hergestellt, unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren Eigentümern. Lizenz: [MIT](LICENSE).
+
+---
+
+## 中文
+
+让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2** 和 **美国卡车模拟** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
+
+OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行，在你启动游戏之前就已准备就绪。
+
+与其他方案的对比请见上方 **How it compares** 表格。
+
+### 下载与要求
+
+* 在 [Releases](../../releases) 页面下载 **OpenStalkBridge-Setup.exe**。
+* Windows 10 或 11（64 位）。界面使用 Microsoft Edge WebView2，Windows 11 已自带。
+* 通过 USB 连接的 MOZA 多功能拨杆。
+* 欧洲卡车模拟 2 和/或美国卡车模拟（Steam 版或独立版）。
+* 可选：[HidHide](https://github.com/nefarius/HidHide)，见下文。
+
+安装程序没有数字签名。Windows SmartScreen 可能显示"Windows 已保护你的电脑"：请点击 **更多信息 → 仍要运行**。
+
+### 功能
+
+* **开箱即用** – 拨杆的 28 个按键全部有合理的默认功能。
+* **完全可自定义** – 在"按键映射"页拨动任意拨杆位置，对应行会亮起；一键选择新功能。
+* **每个位置可设多个功能** – 按下、短按、长按、双击或松开（例如：按下 = 喇叭，长按 = 气喇叭）。
+* **智能转向灯** – 会检查游戏状态，拨杆与卡车始终一致。可选 **三闪舒适转向灯**，适合变道。
+* **灯光开关、远光灯与闪灯** – 闪灯可选按住常亮或按住 **爆闪**。可选 **欧式布局**（拉 = 闪灯，推 = 远光灯）。
+* **P / R / N / D 挡位** – P 挂空挡并拉起驻车制动；离开 P 时自动松开。
+* **定速巡航** – ON、OFF、SET/– 和 RES/+ 与真车一样工作。**按限速巡航** 跟随导航限速，可设偏移。
+* **缓速器** – 单独功能，或一键把整个右拨杆变成缓速器手柄。
+* **雨刮** MIST / OFF / INT / LO / HI、**危险警示灯**，以及后环上的 **警示灯（爆闪灯）**。
+* **实时仪表板** – 速度、巡航、限速、灯光、挡位和缓速器一目了然；可识别卡车、公交车或大巴。
+* **安全第一** – 拔下拨杆、关闭游戏或程序停止时，所有按住的输入都会被释放。
+* **托盘程序** – 可随 Windows 启动，关闭按钮会最小化到托盘。
+* **语言** – English、Türkçe、Deutsch、中文。深色与浅色主题。
+
+### 它做什么，不做什么
+
+OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方插件接口** 传给游戏，与其他遥测和输入工具的方式相同。游戏会看到一个名为 *OpenStalk Bridge* 的虚拟控制器。
+
+它 **不会** 修改游戏文件、不注入游戏内存、不模拟键盘按键（除非你自己选择了键盘按键）、不收集数据，也不使用互联网。
+
+### MOZA Pit House 与 HidHide
+
+* 在 **MOZA Pit House** 中为拨杆 **关闭** "Adaptive to ETS2/ATS"。否则游戏会收到两次按键。
+* 如果游戏仍直接响应拨杆（例如因为旧的按键绑定），请在游戏控制设置中删除拨杆的绑定，或用 **HidHide** 对游戏隐藏拨杆，并把 `OpenStalkBridge.exe` 加入 HidHide 的应用程序列表。
+
+### 安装
+
+1. 关闭 ETS2 / ATS。
+2. 运行 **OpenStalkBridge-Setup.exe**，选择语言并接受许可协议。
+3. 可选：勾选 **开机时启动** 和 **创建桌面快捷方式**。
+4. 打开 OpenStalk Bridge → **设置 → 游戏插件 → 安装到 ETS2**（和/或 ATS）。
+5. 启动游戏，确认关于 **SDK 插件 / 高级功能** 的提示。
+6. 在游戏选项中把 **巡航步进设为 5**（按限速巡航需要），并使用 **自动变速箱**（P / R / N / D 需要）。
+7. OpenStalk Bridge 顶部栏应显示 **拨杆：已连接** 和 **游戏：已连接**。
+
+**更新：** 关闭游戏，在旧版本上运行新的安装程序，然后再按一次 **安装到 ETS2 / ATS**。
+
+### 默认按键
+
+**左拨杆**
+| 拨杆位置 | 功能 |
+|---|---|
+| 末端灯光开关：OFF / 示廓灯 / 近光 | 关灯 / 示廓灯 / 近光灯 |
+| 向前推 | 远光灯开 / 关 |
+| 拉 | 闪灯（或爆闪，见设置） |
+| 向下 / 向上 | 左 / 右转向灯（轻点 = 三闪舒适转向灯） |
+| 中间开关（雾灯） | 开关打开时爆闪 |
+
+**右拨杆**
+| 拨杆位置 | 功能 |
+|---|---|
+| 拨杆位置从上到下：P / R / N / D | 挡位选择（P = 空挡 + 驻车制动） |
+| 向前推 | 驻车制动开 / 关 |
+| 洗涤按钮 | 喇叭 |
+| 雨刮滑块 MIST / OFF / INT / LO / HI | 前雨刮 |
+| REAR 环 OFF / ON | 警示灯关 / 开 |
+| 后洗涤滑块 | 危险警示灯 |
+
+**巡航拨杆**
+| 拨杆位置 | 功能 |
+|---|---|
+| ON | 开启定速巡航 |
+| 拉 | 关闭定速巡航 |
+| SET / – | 关闭时：设定当前速度 · 开启时：减速（按住连续） |
+| RES / + | 关闭时：恢复上次速度 · 开启时：加速（按住连续） |
+
+按限速巡航可在仪表板中开关，也可映射到任意按键。
+
+### 故障排除
+
+* **"游戏：未连接"** – 在游戏关闭时重新安装插件（设置 → 游戏插件），游戏启动时确认 SDK 提示。
+* **"拨杆：等待中"** – 拨动一次拨杆。如果使用 HidHide，请把 `OpenStalkBridge.exe` 加入其应用程序列表。
+* **某个功能没有反应** – 红色提示会显示缺少的游戏控制名称；也请查看 **日志** 页面。
+* **重复输入** – 在 Pit House 中关闭 "Adaptive to ETS2/ATS"，并删除游戏中拨杆的绑定。
+
+### 卸载
+
+Windows 设置 → 应用 → **OpenStalk Bridge** → 卸载。如需同时删除游戏插件，请删除 `<游戏文件夹>\bin\win_x64\plugins` 中的 `openstalk_plugin.dll` 和 `openstalk_inputs.txt`。
+
+### 支持
+
+请提交 [issue](../../issues)，并附上日志文件（**日志 → 打开日志文件夹**，`openstalk.log`）、游戏及版本，以及你按下的位置。
+
+OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing 或 SCS Software 制作、认可或支持。所有产品名称和商标均归其所有者所有。采用 [MIT 许可证](LICENSE)。
+
+---
+
+## For developers
+
+The project has two parts: `app/` (C# .NET 8, WinForms + WebView2 interface in `app/ui/index.html`) and `plugin/` (C++ game plugin, talks to the app over a named pipe). `installer/` holds the Inno Setup script.
+
+Build on Windows with Visual Studio 2022 (C++ workload), CMake, .NET 8 SDK and Inno Setup 6: put the SCS SDK headers in `plugin/sdk/include` and run `build.ps1`. GitHub Actions builds the same on every push (set the `SCS_SDK_URL` repository variable instead of committing the SDK).
