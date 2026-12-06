@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -112,6 +113,10 @@ namespace OpenStalkBridge
 
     public sealed class AppConfig
     {
+        /// <summary>Version of the default layout this config has been filled with (see FillDefaults).</summary>
+        public const int CurrentDefaultsVersion = 2;
+        public int DefaultsVersion { get; set; }
+
         // ---- the two options requested on the SCS forum ----
         [Category("1. Stalk behaviour"), DisplayName("EU light stalk layout"),
          Description("Swap pull/push on the left stalk: PULL = headlight flash, PUSH = high beam toggle (common EU layout).")]
@@ -266,9 +271,15 @@ namespace OpenStalkBridge
                         if (string.IsNullOrEmpty(cfg.Language)) cfg.Language = AutoStart.InstallerLanguage();
                         cfg.Names ??= new GameInputNames();
                         cfg.Bindings ??= new List<Binding>();
-                        // empty list, or the all-"None" list of earlier versions -> real defaults
-                        if (cfg.Bindings.Count == 0 || cfg.Bindings.TrueForAll(b => b.Function == Fn.None))
-                            cfg.Bindings = DefaultBindings();
+                        // configs from earlier versions: give every still-empty button its default function,
+                        // keep everything the user has assigned
+                        if (cfg.DefaultsVersion < CurrentDefaultsVersion)
+                        {
+                            int filled = FillDefaults(cfg.Bindings);
+                            cfg.DefaultsVersion = CurrentDefaultsVersion;
+                            Log.Write($"Default layout applied to {filled} empty button(s)");
+                            try { cfg.Save(); } catch { }
+                        }
                         return cfg;
                     }
                 }
@@ -277,7 +288,29 @@ namespace OpenStalkBridge
             {
                 Log.Write("Config could not be read, using defaults: " + ex.Message);
             }
-            return new AppConfig { Bindings = DefaultBindings(), Language = AutoStart.InstallerLanguage() };
+            return new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
+        }
+
+        /// <summary>
+        /// For every button that has no function at all (missing, or only "None" rows), replace its rows
+        /// with the default rows. Buttons the user has assigned are left untouched. Returns the number filled.
+        /// </summary>
+        public static int FillDefaults(List<Binding> bindings)
+        {
+            var defaults = DefaultBindings();
+            int filled = 0;
+            foreach (int button in defaults.Select(d => d.Button).Distinct())
+            {
+                var mine = bindings.Where(b => b.Button == button).ToList();
+                if (mine.Any(b => b.Function != Fn.None)) continue;
+                var def = defaults.Where(d => d.Button == button).ToList();
+                if (!def.Any(d => d.Function != Fn.None)) continue;
+                bindings.RemoveAll(b => b.Button == button);
+                bindings.AddRange(def);
+                filled++;
+            }
+            bindings.Sort((x, y) => x.Button.CompareTo(y.Button));
+            return filled;
         }
 
         public void Save()

@@ -407,6 +407,7 @@ namespace OpenStalkBridge
                         break;
                     case "resetMapping":
                         _cfg.Bindings = AppConfig.DefaultBindings();
+                        _cfg.DefaultsVersion = AppConfig.CurrentDefaultsVersion;
                         SaveQuiet();
                         PushConfig();
                         break;
@@ -435,6 +436,7 @@ namespace OpenStalkBridge
             incoming.Names ??= new GameInputNames();
             incoming.Bindings ??= new List<Binding>();
             if (string.IsNullOrEmpty(incoming.LastGamePath)) incoming.LastGamePath = _cfg.LastGamePath;
+            incoming.DefaultsVersion = Math.Max(incoming.DefaultsVersion, _cfg.DefaultsVersion);
             if (incoming.StartWithWindows != AutoStart.IsEnabled()) AutoStart.Set(incoming.StartWithWindows);
             _cfg = incoming;
             ApplyDeviceIds();
