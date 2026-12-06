@@ -1773,9 +1773,17 @@ function renderAll(){
   if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#maplist"))) renderMapping();
   if (st) onState(st);
 }
+let autoDefaultsAsked = false;
 function onConfig(m){
   cfg = m.config; devices = m.devices || [];
   if (!cfg.Names) cfg.Names = {};
+  // safety net: a config with no function at all gets the default layout (asked once per start)
+  const binds = cfg.Bindings || [];
+  if (host && !autoDefaultsAsked && binds.every(b => !b.Function || b.Function === "None")) {
+    autoDefaultsAsked = true;
+    send({cmd:"resetMapping"});
+    return;
+  }
   if (ensureRows()) save();
   LANG = detectLang();
   renderAll();
