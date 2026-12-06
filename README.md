@@ -23,17 +23,11 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Headlight flash as **strobe** | ✅ | ❌ | ❌ |
 | Gear selector P / R / N / D with parking brake | ✅ | ✅ | ❌ |
 | Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
-| Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
-| **Beacon** on the REAR ring | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
 | Live dashboard (lamps, gear, speed limit, retarder) | ✅ | ❌ | ❌ |
-| Truck / bus / coach detection | ✅ | ❌ | ❌ |
+| Truck / coach detection | ✅ | ❌ | ❌ |
 | Releases every input if the stalk or game disconnects | ✅ | ✅ | – |
-| Installer with language choice, tray app, start with Windows | ✅ | ❌ | – |
-| Interface languages | **EN · TR · DE · 中文** | – | – |
-| Dark / light theme | ✅ | ❌ | – |
-| Windows version | 10 and 11 | 11 | 10 and 11 |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, gear lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
