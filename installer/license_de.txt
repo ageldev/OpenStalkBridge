@@ -1,0 +1,52 @@
+﻿OpenStalk Bridge - Lizenz und Nutzungsbedingungen
+
+Bitte vor der Installation lesen.
+
+1. Lizenz
+OpenStalk Bridge ist kostenlose Open-Source-Software unter der MIT-Lizenz.
+Rechtlich verbindlich ist der englische Lizenztext am Ende dieses Dokuments.
+
+2. Was diese Software auf Ihrem PC macht
+- Sie liest Ihren MOZA-Multifunktionshebel über Windows (HID).
+- Wenn Sie "Plugin installieren" wählen, kopiert sie openstalk_plugin.dll und
+  openstalk_inputs.txt in den Ordner bin\win_x64\plugins von Euro Truck
+  Simulator 2 / American Truck Simulator. Das Spiel fragt beim Start nach einer
+  Bestätigung für SDK-Plugins.
+- Sie kann sich in den Windows-Autostart eintragen (nur wenn Sie das aktivieren).
+- Einstellungen liegen in %APPDATA%\OpenStalkBridge, die Protokolldatei in
+  %LOCALAPPDATA%\OpenStalkBridge.
+- Sie sammelt, sendet und teilt keine Daten. Sie nutzt kein Internet.
+
+3. Keine Verbindung zu Herstellern
+OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von
+MOZA Racing, SCS Software oder einem anderen Unternehmen hergestellt,
+unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren
+jeweiligen Eigentümern.
+
+4. Nutzung auf eigene Gefahr
+Die Software sendet in Ihrem Namen Eingaben an das Spiel. Prüfen Sie vor dem
+Fahren im Mehrspielermodus, ob alles wie erwartet funktioniert. Die Autoren
+haften nicht für Schäden, Datenverlust, Sperren oder andere Folgen.
+
+---------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 OpenStalk Bridge contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

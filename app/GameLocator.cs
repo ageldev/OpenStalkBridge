@@ -13,6 +13,7 @@ namespace OpenStalkBridge
         public const string AtsFolder = "American Truck Simulator";
         public const string PluginDll = "openstalk_plugin.dll";
         public const string InputsFile = "openstalk_inputs.txt";
+        public const string InputsVersionMarker = "openstalk-inputs v3";
 
         public static List<string> SteamLibraries()
         {
@@ -80,8 +81,13 @@ namespace OpenStalkBridge
 
             string inputsSrc = Path.Combine(PluginSourceDir, InputsFile);
             string inputsDest = Path.Combine(dest, InputsFile);
-            // keep a user-edited inputs file
-            if (File.Exists(inputsSrc) && !File.Exists(inputsDest)) File.Copy(inputsSrc, inputsDest, false);
+            // keep a user-edited inputs file, but upgrade files written by an older version
+            if (File.Exists(inputsSrc))
+            {
+                bool outdated = File.Exists(inputsDest) && !File.ReadAllText(inputsDest).Contains(InputsVersionMarker);
+                if (outdated) File.Copy(inputsDest, inputsDest + ".bak", true);
+                if (!File.Exists(inputsDest) || outdated) File.Copy(inputsSrc, inputsDest, true);
+            }
             return dest;
         }
     }

@@ -1,4 +1,5 @@
 # OpenStalk Bridge - virtual input list
+# openstalk-inputs v3
 # Copy next to openstalk_plugin.dll  (<game>\bin\win_x64\plugins\)
 #
 # Each line:  <game control name> | <display name>
@@ -26,14 +27,18 @@ parkingbrake | Parking brake
 gearup       | Shift up
 geardown     | Shift down
 
-# Optional extras - remove the leading '#' to enable, then use them in custom mappings
+# ---------------------------------------------------------------------------
+# [extra] inputs are registered as a SECOND device ("OpenStalk Bridge (extra)").
+# If the game does not know one of these names, only this extra device fails;
+# the stalk keeps working. Put anything you are unsure about here.
+# Remove the leading '#' to enable a line, then use it in a custom mapping.
+[extra]
+retarderup   | Retarder +
+retarderdown | Retarder -
 # gear0        | Neutral
-# beacon       | Beacon
+beacon       | Beacon
 # trlbrake     | Trailer brake
 # engbrakeup   | Engine brake +
 # engbrakedwn  | Engine brake -
 # engbraketog  | Engine brake toggle
-# retarderup   | Retarder +
-# retarderdwn  | Retarder -
 # adjuster     | Truck adjuster
-# lightoff     | Lights off

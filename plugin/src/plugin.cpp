@@ -1,14 +1,20 @@
 // OpenStalk Bridge - SCS SDK plugin for ETS2 / ATS
 //
 // One DLL that implements BOTH:
-//   * a Telemetry SDK plugin  -> reads blinker / light / wiper / gear / cruise / nav speed limit
+//   * a Telemetry SDK plugin  -> reads blinker / light / beacon / wiper / gear / retarder /
+//                                cruise / nav speed limit and the current vehicle
 //   * an Input SDK plugin     -> registers a "semantical" virtual input device whose inputs are
 //                                game control names (lblinker, hblight, cruectrlinc, ...)
 // The desktop app talks to the plugin over the named pipe \\.\pipe\OpenStalkBridge.
 //
 // Protocol (text, one command per line, '\n' terminated)
 //   app -> plugin : HELLO <ver> | HB | SET <input> <0|1> | PULSE <input> <count> | RELEASEALL
-//   plugin -> app : HELLO <ver> game=<id> inputs=<a,b,c> | T k=v ... (telemetry, ~20 Hz) | LOG <text>
+//   plugin -> app : HELLO <ver> plugin=<version> game=<id> inputs=<a,b,c>
+//                   T k=v ...            (telemetry, ~20 Hz)
+//                   V <id>\t<brand>\t<name> (current vehicle, when it changes)
+//                   LOG <text>
+//   Inputs after "[extra]" in openstalk_inputs.txt form a second device, so an unknown
+//   name there cannot stop the main stalk device from registering.
 //
 // Safety: every held/queued virtual input is released when the pipe breaks or no line arrives
 // from the app for HEARTBEAT_TIMEOUT_MS.
@@ -35,11 +41,12 @@
 #include "amtrucks/scssdk_ats.h"
 #include "amtrucks/scssdk_telemetry_ats.h"
 #include "common/scssdk_telemetry_common_channels.h"
+#include "common/scssdk_telemetry_common_configs.h"
 #include "common/scssdk_telemetry_truck_common_channels.h"
 
 namespace {
 
-constexpr const char* PLUGIN_VERSION = "1.0.0";
+constexpr const char* PLUGIN_VERSION = "1.2.0";
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
 constexpr int TELEMETRY_PERIOD_MS = 50;
@@ -76,18 +83,23 @@ struct Telemetry {
     bool lightParking = false;
     bool lightLow = false;
     bool lightHigh = false;
+    bool beacon = false;
     bool wipers = false;
     bool engine = false;
     int gear = 0;               // displayed gear, <0 reverse, 0 neutral
+    int retarder = 0;           // current retarder level
 };
 
 std::mutex g_mx;                          // protects everything below
 std::vector<InputSlot> g_slots;
+size_t g_mainCount = 0;                   // slots [0, g_mainCount) = main device, rest = extra device
 std::vector<scs_input_device_input_t> g_inputDefs;
 Telemetry g_tele;                         // written by game-thread callbacks
 Telemetry g_teleSnapshot;                 // copied at frame end, read by pipe thread
 bool g_paused = true;
 std::string g_gameId = "unknown";
+std::string g_vehicleId, g_vehicleBrand, g_vehicleName;  // from the "truck" configuration event
+unsigned g_vehicleSeq = 0;
 std::deque<std::pair<int, std::string>> g_gameLogQueue; // flushed on the game thread
 std::deque<std::string> g_appLogQueue;                  // forwarded to the app
 
@@ -151,8 +163,9 @@ void release_all() {
 }
 
 // g_mx must be held; advances pulse state machines by one frame
-void step_frame_locked() {
-    for (auto& s : g_slots) {
+void step_frame_locked(size_t begin, size_t end) {
+    for (size_t i = begin; i < end && i < g_slots.size(); ++i) {
+        InputSlot& s = g_slots[i];
         if (s.pulseOn) {
             if (--s.phaseFrames <= 0) {
                 s.pulseOn = false;
@@ -208,40 +221,57 @@ const char* const DEFAULT_INPUTS[][2] = {
     {"gearup", "Shift up"},
     {"geardown", "Shift down"},
 };
+// Registered as a second device, so an unknown name here cannot break the main stalk device.
+const char* const DEFAULT_EXTRA[][2] = {
+    {"retarderup", "Retarder +"},
+    {"retarderdown", "Retarder -"},
+    {"beacon", "Beacon"},
+};
 
 void load_inputs() {
-    std::vector<std::pair<std::string, std::string>> list;
+    std::vector<std::pair<std::string, std::string>> main, extra;
+    bool fileFound = false;
     const std::wstring file = module_dir() + L"openstalk_inputs.txt";
     FILE* f = nullptr;
     if (_wfopen_s(&f, file.c_str(), L"rb") == 0 && f) {
+        fileFound = true;
+        bool inExtra = false;
         char line[512];
         while (std::fgets(line, sizeof(line), f)) {
             std::string l = trim(line);
             if (l.empty() || l[0] == '#' || l[0] == ';') continue;
+            if (l == "[extra]") { inExtra = true; continue; }
+            if (l == "[main]") { inExtra = false; continue; }
             std::string name = l, display = l;
             const size_t bar = l.find('|');
             if (bar != std::string::npos) {
                 name = trim(l.substr(0, bar));
                 display = trim(l.substr(bar + 1));
             }
-            if (!name.empty() && name.find(' ') == std::string::npos) list.emplace_back(name, display);
+            if (name.empty() || name.find(' ') != std::string::npos) continue;
+            (inExtra ? extra : main).emplace_back(name, display);
         }
         std::fclose(f);
-        log_msg(SCS_LOG_TYPE_message, "Loaded %u inputs from openstalk_inputs.txt", static_cast<unsigned>(list.size()));
+        log_msg(SCS_LOG_TYPE_message, "openstalk_inputs.txt: %u main + %u extra inputs",
+                static_cast<unsigned>(main.size()), static_cast<unsigned>(extra.size()));
     }
-    if (list.empty()) {
-        for (const auto& d : DEFAULT_INPUTS) list.emplace_back(d[0], d[1]);
-        log_msg(SCS_LOG_TYPE_message, "Using %u built-in default inputs", static_cast<unsigned>(list.size()));
+    if (main.empty()) {
+        for (const auto& d : DEFAULT_INPUTS) main.emplace_back(d[0], d[1]);
+        log_msg(SCS_LOG_TYPE_message, "Using %u built-in default inputs", static_cast<unsigned>(main.size()));
     }
+    if (!fileFound)
+        for (const auto& d : DEFAULT_EXTRA) extra.emplace_back(d[0], d[1]);
 
     std::lock_guard<std::mutex> lk(g_mx);
     g_slots.clear();
-    for (auto& e : list) {
-        InputSlot s;
-        s.name = e.first;
-        s.display = e.second;
-        g_slots.push_back(std::move(s));
-    }
+    for (auto* lst : {&main, &extra})
+        for (auto& e : *lst) {
+            InputSlot s;
+            s.name = e.first;
+            s.display = e.second;
+            g_slots.push_back(std::move(s));
+        }
+    g_mainCount = main.size();
     // Build SDK descriptors; strings live in g_slots which is never resized after this point.
     g_inputDefs.clear();
     for (auto& s : g_slots) {
@@ -289,10 +319,10 @@ std::string build_telemetry_line() {
     }
     char buf[512];
     std::snprintf(buf, sizeof(buf),
-                  "T sp=%.3f cc=%.3f lim=%.3f pb=%d lb=%d rb=%d llb=%d lrb=%d hz=%d lp=%d lo=%d hi=%d wp=%d en=%d g=%d pa=%d\n",
+                  "T sp=%.3f cc=%.3f lim=%.3f pb=%d lb=%d rb=%d llb=%d lrb=%d hz=%d lp=%d lo=%d hi=%d bc=%d wp=%d en=%d g=%d rt=%d pa=%d\n",
                   t.speed, t.cruise, t.navLimit, t.parkingBrake ? 1 : 0, t.lblinker ? 1 : 0, t.rblinker ? 1 : 0,
                   t.lblinkerLight ? 1 : 0, t.rblinkerLight ? 1 : 0, t.hazard ? 1 : 0, t.lightParking ? 1 : 0,
-                  t.lightLow ? 1 : 0, t.lightHigh ? 1 : 0, t.wipers ? 1 : 0, t.engine ? 1 : 0, t.gear, paused ? 1 : 0);
+                  t.lightLow ? 1 : 0, t.lightHigh ? 1 : 0, t.beacon ? 1 : 0, t.wipers ? 1 : 0, t.engine ? 1 : 0, t.gear, t.retarder, paused ? 1 : 0);
     return buf;
 }
 
@@ -349,6 +379,7 @@ void serve_client(HANDLE h) {
     bool readPending = false;
     auto lastRx = clock_type::now();
     auto lastTx = clock_type::now() - std::chrono::seconds(1);
+    unsigned sentVehicleSeq = ~0u;
 
     log_msg(SCS_LOG_TYPE_message, "App connected");
 
@@ -395,6 +426,10 @@ void serve_client(HANDLE h) {
             std::string out = build_telemetry_line();
             {
                 std::lock_guard<std::mutex> lk(g_mx);
+                if (sentVehicleSeq != g_vehicleSeq) {
+                    sentVehicleSeq = g_vehicleSeq;
+                    out += "V " + g_vehicleId + "\t" + g_vehicleBrand + "\t" + g_vehicleName + "\n";
+                }
                 while (!g_appLogQueue.empty()) {
                     out += "LOG " + g_appLogQueue.front() + "\n";
                     g_appLogQueue.pop_front();
@@ -501,12 +536,41 @@ SCSAPI_VOID tele_store_s32(const scs_string_t, const scs_u32_t, const scs_value_
     *static_cast<int*>(ctx) = value ? static_cast<int>(value->value_s32.value) : 0;
 }
 
+SCSAPI_VOID tele_store_u32(const scs_string_t, const scs_u32_t, const scs_value_t* const value, const scs_context_t ctx) {
+    *static_cast<int*>(ctx) = value ? static_cast<int>(value->value_u32.value) : 0;
+}
+
 SCSAPI_VOID tele_frame_end(const scs_event_t, const void* const, const scs_context_t) {
     {
         std::lock_guard<std::mutex> lk(g_mx);
         g_teleSnapshot = g_tele;
     }
     flush_game_log();
+}
+
+// strips characters that would break the line protocol
+std::string clean(const char* s) {
+    std::string r = s ? s : "";
+    for (char& c : r)
+        if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+    return r;
+}
+
+SCSAPI_VOID tele_config(const scs_event_t, const void* const event_info, const scs_context_t) {
+    const auto* cfg = static_cast<const scs_telemetry_configuration_t*>(event_info);
+    if (!cfg || !cfg->id || std::strcmp(cfg->id, SCS_TELEMETRY_CONFIG_truck) != 0) return;
+    std::string id, brand, name;
+    for (const scs_named_value_t* a = cfg->attributes; a && a->name; ++a) {
+        if (a->value.type != SCS_VALUE_TYPE_string) continue;
+        if (std::strcmp(a->name, SCS_TELEMETRY_CONFIG_ATTRIBUTE_id) == 0) id = clean(a->value.value_string.value);
+        else if (std::strcmp(a->name, SCS_TELEMETRY_CONFIG_ATTRIBUTE_brand) == 0) brand = clean(a->value.value_string.value);
+        else if (std::strcmp(a->name, SCS_TELEMETRY_CONFIG_ATTRIBUTE_name) == 0) name = clean(a->value.value_string.value);
+    }
+    std::lock_guard<std::mutex> lk(g_mx);
+    g_vehicleId = id;
+    g_vehicleBrand = brand;
+    g_vehicleName = name;
+    ++g_vehicleSeq;
 }
 
 SCSAPI_VOID tele_paused(const scs_event_t event, const void* const, const scs_context_t) {
@@ -518,19 +582,24 @@ SCSAPI_VOID tele_paused(const scs_event_t event, const void* const, const scs_co
 // Input callback (game thread)
 // --------------------------------------------------------------------------------------------
 
-SCSAPI_RESULT input_event_cb(scs_input_event_t* const event_info, const scs_u32_t flags, const scs_context_t) {
+// context = device index (0 = main, 1 = extra); input_index is relative to that device
+SCSAPI_RESULT input_event_cb(scs_input_event_t* const event_info, const scs_u32_t flags, const scs_context_t context) {
+    const bool extraDev = context != nullptr;
     if (flags & SCS_INPUT_EVENT_CALLBACK_FLAG_first_in_frame) {
-        flush_game_log();
+        if (!extraDev) flush_game_log();
         std::lock_guard<std::mutex> lk(g_mx);
-        step_frame_locked();
+        if (extraDev) step_frame_locked(g_mainCount, g_slots.size());
+        else step_frame_locked(0, g_mainCount);
     }
     std::lock_guard<std::mutex> lk(g_mx);
-    for (size_t i = 0; i < g_slots.size(); ++i) {
+    const size_t begin = extraDev ? g_mainCount : 0;
+    const size_t end = extraDev ? g_slots.size() : g_mainCount;
+    for (size_t i = begin; i < end; ++i) {
         InputSlot& s = g_slots[i];
         const bool desired = s.held || s.pulseOn;
         if (desired != s.reported) {
             s.reported = desired;
-            event_info->input_index = static_cast<scs_u32_t>(i);
+            event_info->input_index = static_cast<scs_u32_t>(i - begin);
             event_info->value_bool.value = desired ? 1 : 0;
             return SCS_RESULT_ok;
         }
@@ -556,6 +625,7 @@ SCSAPI_RESULT osb_telemetry_init(const scs_u32_t version, const scs_telemetry_in
     ok &= p->register_for_event(SCS_TELEMETRY_EVENT_frame_end, tele_frame_end, nullptr) == SCS_RESULT_ok;
     ok &= p->register_for_event(SCS_TELEMETRY_EVENT_paused, tele_paused, nullptr) == SCS_RESULT_ok;
     ok &= p->register_for_event(SCS_TELEMETRY_EVENT_started, tele_paused, nullptr) == SCS_RESULT_ok;
+    p->register_for_event(SCS_TELEMETRY_EVENT_configuration, tele_config, nullptr);  // optional: vehicle name
     if (!ok) {
         if (g_gameLog) g_gameLog(SCS_LOG_TYPE_error, "[OpenStalk] Unable to register telemetry events");
         return SCS_RESULT_generic_error;
@@ -578,13 +648,21 @@ SCSAPI_RESULT osb_telemetry_init(const scs_u32_t version, const scs_telemetry_in
         {SCS_TELEMETRY_TRUCK_CHANNEL_light_parking, SCS_VALUE_TYPE_bool, &g_tele.lightParking},
         {SCS_TELEMETRY_TRUCK_CHANNEL_light_low_beam, SCS_VALUE_TYPE_bool, &g_tele.lightLow},
         {SCS_TELEMETRY_TRUCK_CHANNEL_light_high_beam, SCS_VALUE_TYPE_bool, &g_tele.lightHigh},
+#ifdef SCS_TELEMETRY_TRUCK_CHANNEL_light_beacon
+        {SCS_TELEMETRY_TRUCK_CHANNEL_light_beacon, SCS_VALUE_TYPE_bool, &g_tele.beacon},
+#endif
         {SCS_TELEMETRY_TRUCK_CHANNEL_wipers, SCS_VALUE_TYPE_bool, &g_tele.wipers},
         {SCS_TELEMETRY_TRUCK_CHANNEL_engine_enabled, SCS_VALUE_TYPE_bool, &g_tele.engine},
         {SCS_TELEMETRY_TRUCK_CHANNEL_displayed_gear, SCS_VALUE_TYPE_s32, &g_tele.gear},
+#ifdef SCS_TELEMETRY_TRUCK_CHANNEL_retarder_level
+        {SCS_TELEMETRY_TRUCK_CHANNEL_retarder_level, SCS_VALUE_TYPE_u32, &g_tele.retarder},
+#endif
     };
     for (const Reg& r : regs) {
         scs_telemetry_channel_callback_t cb =
-            r.type == SCS_VALUE_TYPE_bool ? tele_store_bool : (r.type == SCS_VALUE_TYPE_float ? tele_store_float : tele_store_s32);
+            r.type == SCS_VALUE_TYPE_bool ? tele_store_bool
+            : r.type == SCS_VALUE_TYPE_float ? tele_store_float
+            : r.type == SCS_VALUE_TYPE_u32 ? tele_store_u32 : tele_store_s32;
         if (p->register_for_channel(r.name, SCS_U32_NIL, r.type, nv, cb, r.target) != SCS_RESULT_ok) {
             if (g_gameLog) {
                 std::string m = std::string("[OpenStalk] Channel not available: ") + r.name;
@@ -611,23 +689,42 @@ SCSAPI_RESULT osb_input_init(const scs_u32_t version, const scs_input_init_param
     load_inputs();
     flush_game_log();
 
+    size_t mainCount, total;
+    {
+        std::lock_guard<std::mutex> lk(g_mx);
+        mainCount = g_mainCount;
+        total = g_inputDefs.size();
+    }
+
     scs_input_device_t dev;
     std::memset(&dev, 0, sizeof(dev));
     dev.name = "openstalk";
     dev.display_name = "OpenStalk Bridge";
     dev.type = SCS_INPUT_DEVICE_TYPE_semantical;
-    {
-        std::lock_guard<std::mutex> lk(g_mx);
-        dev.input_count = static_cast<scs_u32_t>(g_inputDefs.size());
-        dev.inputs = g_inputDefs.data();
-    }
+    dev.input_count = static_cast<scs_u32_t>(mainCount);
+    dev.inputs = g_inputDefs.data();
     dev.input_event_callback = input_event_cb;
     dev.callback_context = nullptr;
-
     if (p->register_device(&dev) != SCS_RESULT_ok) {
         if (p->common.log) p->common.log(SCS_LOG_TYPE_error, "[OpenStalk] Unable to register input device (check openstalk_inputs.txt names)");
         return SCS_RESULT_generic_error;
     }
+
+    if (total > mainCount) {
+        static int extraTag = 1;
+        scs_input_device_t ex;
+        std::memset(&ex, 0, sizeof(ex));
+        ex.name = "openstalk_extra";
+        ex.display_name = "OpenStalk Bridge (extra)";
+        ex.type = SCS_INPUT_DEVICE_TYPE_semantical;
+        ex.input_count = static_cast<scs_u32_t>(total - mainCount);
+        ex.inputs = g_inputDefs.data() + mainCount;
+        ex.input_event_callback = input_event_cb;
+        ex.callback_context = &extraTag;
+        if (p->register_device(&ex) != SCS_RESULT_ok && p->common.log)
+            p->common.log(SCS_LOG_TYPE_warning, "[OpenStalk] Extra inputs (e.g. retarder) not accepted by the game - check the [extra] names in openstalk_inputs.txt");
+    }
+
     start_runtime();
     if (p->common.log) p->common.log(SCS_LOG_TYPE_message, "[OpenStalk] Input device registered");
     return SCS_RESULT_ok;

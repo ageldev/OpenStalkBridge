@@ -13,6 +13,7 @@ function Run($exe, [string[]]$argList) {
 $dist = Join-Path $PSScriptRoot "dist"
 $build = Join-Path $PSScriptRoot "build\plugin"
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
+if (Test-Path "$PSScriptRoot\dist-installer") { Remove-Item "$PSScriptRoot\dist-installer" -Recurse -Force }
 
 Write-Host "== Plugin (C++) ==" -ForegroundColor Cyan
 Run cmake @("-S", "$PSScriptRoot\plugin", "-B", $build, "-A", "x64", "-DSCS_SDK_DIR=$SdkDir")
@@ -27,6 +28,18 @@ New-Item -ItemType Directory -Force (Join-Path $dist "plugin") | Out-Null
 Copy-Item (Join-Path $build "Release\openstalk_plugin.dll") (Join-Path $dist "plugin\")
 Copy-Item "$PSScriptRoot\plugin\openstalk_inputs.txt" (Join-Path $dist "plugin\")
 Copy-Item "$PSScriptRoot\README.md" $dist
+
+# ---- installer (Inno Setup 6) ----
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($iscc) {
+    Write-Host "== Installer ==" -ForegroundColor Cyan
+    [xml]$proj = Get-Content "$PSScriptRoot\app\OpenStalkBridge.csproj"
+    $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+    Run $iscc @("/DMyAppVersion=$version", "$PSScriptRoot\installer\OpenStalkBridge.iss")
+    Write-Host "Installer -> $PSScriptRoot\dist-installer" -ForegroundColor Green
+} else {
+    Write-Host "Inno Setup 6 not found - skipping the installer (https://jrsoftware.org/isdl.php)" -ForegroundColor Yellow
+}
 
 Write-Host ""
 Write-Host "Done -> $dist" -ForegroundColor Green

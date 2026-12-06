@@ -1,0 +1,51 @@
+﻿OpenStalk Bridge - Lisans ve kullanım koşulları
+
+Lütfen kurmadan önce okuyun.
+
+1. Lisans
+OpenStalk Bridge, MIT Lisansı ile dağıtılan ücretsiz ve açık kaynaklı bir
+yazılımdır. Lisansın bağlayıcı metni aşağıdaki İngilizce metindir.
+
+2. Bu yazılım bilgisayarınızda ne yapar
+- MOZA çok fonksiyonlu stalk'ınızı Windows (HID) üzerinden okur.
+- "Plugini kur" dediğinizde openstalk_plugin.dll ve openstalk_inputs.txt
+  dosyalarını Euro Truck Simulator 2 / American Truck Simulator oyununun
+  bin\win_x64\plugins klasörüne kopyalar. Oyun açılırken SDK pluginlerini
+  onaylamanızı ister.
+- İsterseniz kendini Windows başlangıcına ekler (yalnızca siz açarsanız).
+- Ayarlarını %APPDATA%\OpenStalkBridge, kayıt dosyasını
+  %LOCALAPPDATA%\OpenStalkBridge klasöründe tutar.
+- Hiçbir veri toplamaz, göndermez veya paylaşmaz. İnternet kullanmaz.
+
+3. Bağlantı yoktur
+OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing, SCS Software
+veya başka bir şirket tarafından yapılmamış, onaylanmamış ve desteklenmemektedir.
+Tüm ürün adları ve markalar sahiplerine aittir.
+
+4. Kullanım sorumluluğu size aittir
+Yazılım sizin adınıza oyuna giriş gönderir. Çok oyunculu modda sürmeden önce
+beklediğiniz gibi çalıştığını kontrol edin. Yazarlar herhangi bir zarar, veri
+kaybı, yasaklanma veya başka sonuçlardan sorumlu değildir.
+
+---------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 OpenStalk Bridge contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenStalk Bridge</title>
+<style>
+:root{
+  --accent:#ff6a1a; --accent-2:#ff8f4d; --accent-soft:rgba(255,106,26,.14); --accent-glow:rgba(255,106,26,.45);
+  --ok:#2fd47a; --bad:#ff4d5e; --warn:#ffb020; --blue:#3d8bff;
+  --r:16px; --r-sm:10px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0a0b0d; --bg-2:#101114; --panel:#16181b; --panel-2:#1d1f23; --panel-3:#25282d;
+  --line:#2a2d33; --line-2:#363a41; --text:#eceef1; --muted:#8a9099; --faint:#5b616b;
+  --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#e9ecf0; --bg-2:#f3f5f8; --panel:#ffffff; --panel-2:#f4f6f8; --panel-3:#e8ebef;
+  --line:#dde1e7; --line-2:#cdd2d9; --text:#14171b; --muted:#5f6772; --faint:#9aa1ab;
+  --accent:#2f80f5; --accent-2:#62adff; --accent-soft:rgba(47,128,245,.11); --accent-glow:rgba(47,128,245,.38);
+  --shadow:0 8px 24px rgba(20,30,50,.08); color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-size:14px;overflow:hidden;transition:background .3s var(--ease),color .3s var(--ease);-webkit-font-smoothing:antialiased;user-select:none}
+button,input,select{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:76px 1fr;grid-template-rows:60px 1fr;height:100vh}
+.brand{grid-column:1/2;display:flex;align-items:center;justify-content:center}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,var(--accent-2),var(--accent));display:grid;place-items:center;box-shadow:0 6px 18px var(--accent-glow)}
+.topbar{grid-column:2/3;display:flex;align-items:center;gap:18px;padding:0 22px 0 6px}
+.wordmark{font-weight:800;letter-spacing:.22em;font-size:15px}
+.wordmark small{display:block;font-weight:600;letter-spacing:.42em;font-size:8.5px;color:var(--muted);margin-top:1px}
+.pills{flex:1;display:flex;justify-content:center;gap:10px}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;font-weight:600;transition:all .3s var(--ease)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(255,77,94,.16);transition:all .3s var(--ease)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(47,212,122,.18),0 0 10px rgba(47,212,122,.6)}
+.pill .sub{color:var(--muted);font-weight:500}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;transition:all .2s var(--ease)}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.preview-badge{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);border:1px dashed var(--accent);padding:4px 9px;border-radius:8px}
+
+.side{grid-row:2/3;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;background:var(--bg-2);border-right:1px solid var(--line);margin:0 0 14px 12px;border-radius:var(--r);border:1px solid var(--line)}
+.nav{position:relative;width:48px;height:48px;border-radius:13px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:all .25s var(--ease)}
+.nav:hover{color:var(--text);background:var(--panel-2)}
+.nav.active{color:#fff;background:linear-gradient(140deg,var(--accent-2),var(--accent));box-shadow:0 6px 16px var(--accent-glow)}
+.nav .tip{position:absolute;left:58px;white-space:nowrap;background:var(--panel-3);color:var(--text);font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;opacity:0;pointer-events:none;transform:translateX(-6px);transition:all .18s var(--ease);z-index:5;box-shadow:var(--shadow)}
+.nav:hover .tip{opacity:1;transform:none}
+.side .spacer{flex:1}
+
+main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
+.page{display:none;animation:pageIn .35s var(--ease)}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;gap:14px;margin:4px 2px 16px}
+.page-head h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.page-head .grow{flex:1}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:14px}
+.g-dash{grid-template-columns:1.25fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);transition:background .3s var(--ease),border-color .3s var(--ease)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card-h h2{font-size:15px;margin:0;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.card-h .grow{flex:1}
+.span2{grid-column:1/-1}
+
+/* ---------- button matrix ---------- */
+.groups{display:flex;flex-direction:column;gap:14px}
+.grp-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.cells{display:flex;flex-wrap:wrap;gap:7px}
+.cell{width:40px;height:40px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--faint);transition:all .14s var(--ease);position:relative}
+.cell.mapped{color:var(--muted);border-color:var(--line-2)}
+.cell.down{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px) scale(1.06);box-shadow:0 6px 18px var(--accent-glow)}
+.cell .fnl{display:none}
+.lastpress{margin-top:14px;font-size:13px;color:var(--muted);min-height:20px}
+.lastpress b{color:var(--text)}
+
+/* ---------- truck ---------- */
+.speed-wrap{display:flex;align-items:flex-end;gap:22px}
+.speed{font-size:64px;font-weight:300;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.speed small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.sign{width:62px;height:62px;border-radius:50%;background:#fff;border:7px solid #e2232b;display:grid;place-items:center;font-weight:800;font-size:21px;color:#111;transition:all .3s var(--ease);flex:none}
+.sign.none{opacity:.18;filter:grayscale(1)}
+.cc{display:flex;flex-direction:column;gap:2px;padding-bottom:6px}
+.cc .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.cc .val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.cc .val.off{color:var(--faint)}
+.lamps{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.lamp{width:42px;height:40px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--faint);transition:all .12s linear}
+.lamp.on{color:#fff}
+.lamp.green.on{background:var(--ok);border-color:var(--ok);box-shadow:0 0 16px rgba(47,212,122,.55)}
+.lamp.blue.on{background:var(--blue);border-color:var(--blue);box-shadow:0 0 16px rgba(61,139,255,.55)}
+.lamp.amber.on{background:var(--warn);border-color:var(--warn);color:#201400;box-shadow:0 0 16px rgba(255,176,32,.5)}
+.lamp.red.on{background:var(--bad);border-color:var(--bad);box-shadow:0 0 16px rgba(255,77,94,.5)}
+.gearbar{display:flex;gap:6px;margin-top:16px}
+.gear{flex:1;height:44px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:17px;color:var(--faint);transition:all .25s var(--ease);position:relative}
+.gear.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.gear sub{position:absolute;right:8px;bottom:5px;font-size:10px;font-weight:700}
+.tele-off{color:var(--muted);font-size:13px;margin-top:10px}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:11px;border:1px solid var(--line-2);background:var(--panel-2);font-weight:600;font-size:13px;cursor:pointer;transition:all .2s var(--ease);white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(140deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;box-shadow:0 6px 16px var(--accent-glow)}
+.btn.primary:hover{color:#fff;filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn.sm{height:32px;padding:0 11px;font-size:12.5px;border-radius:9px}
+
+.setting{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.setting:first-of-type{border-top:0;padding-top:2px}
+.setting .txt{flex:1;min-width:0}
+.setting .t{font-weight:600}
+.setting .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+
+.switch{position:relative;width:46px;height:26px;flex:none;cursor:pointer}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--panel-3);border:1px solid var(--line-2);transition:all .25s var(--ease)}
+.switch span::after{content:"";position:absolute;width:20px;height:20px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .28s var(--ease)}
+.switch input:checked+span{background:var(--accent);border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+.switch input:checked+span::after{transform:translateX(20px)}
+
+.range{display:flex;align-items:center;gap:12px;width:300px;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:6px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--panel-3) var(--p,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.range .v{width:76px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.range .v small{color:var(--muted);font-weight:500}
+
+.field,select.field{height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);padding:0 12px;outline:none;transition:all .2s var(--ease);min-width:0}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select.field{-webkit-appearance:none;appearance:none;padding-right:32px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 15px,calc(100% - 12px) 15px;background-size:5px 5px;background-repeat:no-repeat}
+select.field option,select.field optgroup{background:var(--panel);color:var(--text)}
+
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s var(--ease)}
+.seg button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+
+/* ---------- mapping ---------- */
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.maplist{display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:70px minmax(190px,1.2fr) 150px minmax(120px,.8fr) minmax(120px,1.3fr) 40px;gap:10px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--panel);border:1px solid var(--line);transition:all .2s var(--ease)}
+.mrow:hover{border-color:var(--line-2)}
+.mrow.down{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft),var(--panel) 75%);box-shadow:0 0 0 3px var(--accent-soft),0 8px 24px var(--accent-glow)}
+.mrow.none .fn{color:var(--faint)}
+.chip{position:relative}
+.chip input{width:100%;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);text-align:center;font-weight:800;font-size:14px;outline:none;transition:all .15s var(--ease);-moz-appearance:textfield}
+.chip input::-webkit-inner-spin-button{-webkit-appearance:none}
+.chip input:focus{border-color:var(--accent)}
+.mrow.down .chip input{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px var(--accent-glow)}
+.chip input.unset{color:var(--faint);font-weight:600}
+.mrow .acts{display:flex;gap:4px}
+.mini{width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;display:grid;place-items:center;color:var(--muted);cursor:pointer;transition:all .2s var(--ease)}
+.mini:hover{background:var(--panel-2);border-color:var(--line-2);color:var(--text)}
+.mini.del:hover{color:var(--bad);border-color:var(--bad)}
+.param:disabled{opacity:.35}
+.maphead{display:grid;grid-template-columns:70px minmax(190px,1.2fr) 150px minmax(120px,.8fr) minmax(120px,1.3fr) 40px;gap:10px;padding:0 12px 6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 3px var(--accent-soft),0 6px 20px var(--accent-glow)}50%{box-shadow:0 0 0 1px var(--accent-soft),0 2px 8px transparent}}
+@keyframes breatheFill{0%,100%{filter:brightness(1)}50%{filter:brightness(.78)}}
+.mrow.down{animation:breathe 1.8s ease-in-out infinite}
+.mrow.down .chip input{animation:breatheFill 1.8s ease-in-out infinite}
+.cell.down{animation:breathe 1.8s ease-in-out infinite,breatheFill 1.8s ease-in-out infinite}
+#page-map .maphead{position:sticky;top:0;z-index:3;background:var(--bg);padding-top:10px;padding-bottom:8px;margin-bottom:0}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* ---------- settings ---------- */
+.g-set{grid-template-columns:1fr 1fr;align-items:start}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.names label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+.row-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.5}
+
+/* ---------- log ---------- */
+.console{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);height:calc(100vh - 170px);overflow:auto;padding:14px 16px;font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;line-height:1.65;color:var(--muted);user-select:text}
+.console div{white-space:pre-wrap;word-break:break-word}
+.console .w{color:var(--warn)}
+.console .e{color:var(--bad)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;right:22px;bottom:22px;background:var(--panel-3);border:1px solid var(--line-2);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-weight:600;font-size:13px;transform:translateY(20px);opacity:0;transition:all .3s var(--ease);pointer-events:none;max-width:420px}
+.toast.show{transform:none;opacity:1}
+.toast.ok{border-color:var(--ok)}
+.toast.err{border-color:var(--bad)}
+
+@media (max-width:1100px){.g-dash,.g-set{grid-template-columns:1fr}.range{width:220px}}
+
+.lang-sel{height:38px;width:auto;padding-right:30px}
+.gear.ret{flex:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.gear.ret .retl{font-size:9.5px;letter-spacing:.12em;font-weight:800}
+.gear.ret b{font-size:17px}
+.mrow .trig{min-width:0}
+.lamp.ice.on{background:#8fd4ff;border-color:#8fd4ff;color:#05263b;box-shadow:0 0 16px rgba(143,212,255,.6)}
+
+/* ---- motion polish ---- */
+body{animation:appIn .45s var(--ease) both}
+@keyframes appIn{from{opacity:0}to{opacity:1}}
+.side{position:relative}
+.nav{z-index:1}
+.nav.active,.nav.active:hover{background:transparent;box-shadow:none;color:#fff}
+.nav-ind{position:absolute;left:50%;top:0;width:48px;height:48px;margin-left:-24px;border-radius:13px;background:linear-gradient(140deg,var(--accent-2),var(--accent));box-shadow:0 6px 16px var(--accent-glow);transition:transform .5s cubic-bezier(.3,1.35,.5,1);pointer-events:none;z-index:0}
+.nav svg{transition:transform .25s var(--ease)}
+.nav:active svg{transform:scale(.88)}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.page.active .card{animation:cardIn .55s var(--ease) both}
+.page.active .card:nth-child(2){animation-delay:.06s}
+.page.active .card:nth-child(3){animation-delay:.12s}
+.page.active .card:nth-child(4){animation-delay:.18s}
+.page.active .card:nth-child(5){animation-delay:.22s}
+.page.active .card:nth-child(n+6){animation-delay:.26s}
+.card:hover{border-color:var(--line-2)}
+.gearbar{position:relative}
+.gear{position:relative;z-index:1;background:transparent}
+.gear.on{background:transparent;border-color:transparent}
+.gear-ind{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent);box-shadow:0 0 14px var(--accent-glow);opacity:0;transition:transform .5s cubic-bezier(.3,1.3,.5,1),width .35s var(--ease),opacity .3s;z-index:0;pointer-events:none}
+.gear:not(.on){background:var(--panel-2)}
+.gear.ret.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.switch span::after{transition:transform .38s cubic-bezier(.3,1.5,.5,1)}
+.toast{transition:all .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,77,94,.16)}50%{box-shadow:0 0 0 6px rgba(255,77,94,0)}}
+.pill:not(.on) .dot{animation:dotPulse 1.6s ease-in-out infinite}
+.pill.on .dot{animation:none}
+.saved{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok);opacity:0;transform:translateY(4px);transition:all .35s var(--ease);margin-right:4px}
+.saved.show{opacity:1;transform:none}
+.lamp{transition:background .12s linear,border-color .12s linear,box-shadow .2s,color .12s}
+.speed{transition:color .3s}
+.veh-name{color:var(--faint);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">
+    <div class="brand-mark" title="OpenStalk Bridge">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs><mask id="brandHole"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#000"/></mask></defs>
+        <g stroke="#fff">
+          <path d="M7.6 10.9 3.4 9.6" stroke-width="2"/><path d="M3.4 9.6 1.9 9.1" stroke-width="3"/>
+          <path d="M16.4 10.9l4.2-1.3" stroke-width="2"/><path d="M20.6 9.6l1.5-.5" stroke-width="3"/>
+          <path d="M7.9 14.1 4.3 15.9" stroke-width="1.7"/><path d="M4.3 15.9l-1 .5" stroke-width="2.6"/>
+        </g>
+        <rect x="7.2" y="7.6" width="9.6" height="8.8" rx="3.4" fill="#fff" mask="url(#brandHole)"/>
+      </svg>
+    </div>
+  </div>
+  <header class="topbar">
+    <div class="wordmark">OPENSTALK<small>BRIDGE</small></div>
+    <div class="pills">
+      <div class="pill" id="pillStalk"><span class="dot"></span><span data-t="stalk"></span><span class="sub" id="pillStalkSub"></span></div>
+      <div class="pill" id="pillGame"><span class="dot"></span><span data-t="game"></span><span class="sub" id="pillGameSub"></span></div>
+    </div>
+    <span class="preview-badge" id="previewBadge" style="display:none">PREVIEW</span>
+    <select class="field lang-sel" id="langSel" title="Language">
+      <option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="zh">中文</option>
+    </select>
+    <button class="icon-btn" id="themeBtn"></button>
+  </header>
+
+  <nav class="side">
+    <div class="nav-ind" id="navInd"></div>
+    <button class="nav active" data-page="dash"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 18.6A8.6 8.6 0 1 1 17.8 18.6"/><path d="M12 13l3.6-3.9"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/></svg><span class="tip" data-t="navDash"></span></button>
+    <button class="nav" data-page="map"><svg width="24" height="24" viewBox="-0.9 3.2 13.6 13.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="navHole"><rect x="-2" y="0" width="26" height="24" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#000"/></mask></defs><g stroke="currentColor"><path d="M7.6 10.9 3.4 9.6" stroke-width="1.7"/><path d="M3.4 9.6 1.9 9.1" stroke-width="2.7"/></g><rect x="7.2" y="7.6" width="9.6" height="8.8" rx="3.4" fill="currentColor" mask="url(#navHole)"/></svg><span class="tip" data-t="navMap"></span></button>
+    <button class="nav" data-page="set"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h8.5M17.5 6.5H20M4 12h2.5M11.5 12H20M4 17.5h10.5M19.5 17.5h.5"/><circle cx="15" cy="6.5" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17.5" r="2.2"/></svg><span class="tip" data-t="navSet"></span></button>
+    <button class="nav" data-page="log"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="m7.8 9.6 2.8 2.4-2.8 2.4M12.8 14.6h3.6"/></svg><span class="tip" data-t="navLog"></span></button>
+    <div class="spacer"></div>
+    <button class="nav" id="navRelease"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3.8v7.6"/><path d="M7.1 6.5a7.6 7.6 0 1 0 9.8 0"/></svg><span class="tip" data-t="releaseAllT"></span></button>
+  </nav>
+
+  <main>
+    <!-- ================= DASHBOARD ================= -->
+    <section class="page active" id="page-dash">
+      <div class="page-head"><div><h1 data-t="dashTitle"></h1><p data-t="dashSub"></p></div></div>
+      <div class="grid g-dash">
+        <div class="card">
+          <div class="card-h"><h2 data-t="stalkButtons"></h2><div class="grow"></div><span id="devInfo" style="color:var(--muted);font-size:12.5px"></span></div>
+          <div class="groups" id="matrix"></div>
+          <div class="lastpress" id="lastPress"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2 id="vehTitle" data-t="veh_truck"></h2><span id="vehName" class="veh-name"></span><div class="grow"></div><span id="pausedTag" style="color:var(--muted);font-size:12px"></span></div>
+          <div class="speed-wrap">
+            <div class="speed" id="spd">0<small id="unit">km/h</small></div>
+            <div style="flex:1"></div>
+            <div class="cc"><span class="lbl" data-t="cruise"></span><span class="val off" id="ccVal"></span></div>
+            <div class="sign none" id="sign">--</div>
+          </div>
+          <div class="lamps">
+            <div class="lamp green" id="lmpL"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 5 3 12l7 7v-4h11V9H10z"/></svg></div>
+            <div class="lamp green" id="lmpPark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6.5v11c3 0 3-11 0-11z"/><path d="M17 6.5v11c-3 0-3-11 0-11z"/><path d="M1.6 8.4 4.5 9.3M1.2 12h3.3M1.6 15.6l2.9-.9M22.4 8.4l-2.9.9M22.8 12h-3.3M22.4 15.6l-2.9-.9"/></svg></div>
+            <div class="lamp green" id="lmpLow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 5c4 0 6 3 6 7s-2 7-6 7c-1 0-1.5-2-1.5-7S13 5 14 5z"/><path d="M9 8 3 10M9 12 3 14M9 16l-6 2"/></svg></div>
+            <div class="lamp blue" id="lmpHigh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 5c4 0 6 3 6 7s-2 7-6 7c-1 0-1.5-2-1.5-7S13 5 14 5z"/><path d="M9 7H3M9 10H3M9 14H3M9 17H3"/></svg></div>
+            <div class="lamp red" id="lmpHaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 4 21 19H3z"/><path d="M12 9.5 16.3 17H7.7z"/></svg></div>
+            <div class="lamp amber" id="lmpBc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17V12a5 5 0 0 1 10 0v5"/><path d="M5 17h14M12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/></svg></div>
+            <div class="lamp blue" id="lmpWip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17a12 12 0 0 1 18 0"/><path d="M12 19 7 8"/></svg></div>
+            <div class="lamp red" id="lmpPb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M4.5 6.5a10 10 0 0 0 0 11M19.5 6.5a10 10 0 0 1 0 11"/><path d="M10.5 15V9h2a1.7 1.7 0 0 1 0 3.4h-2"/></svg></div>
+            <div class="lamp green" id="lmpR"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5l7 7-7 7v-4H3V9h11z"/></svg></div>
+          </div>
+          <div class="gearbar"><div class="gear-ind" id="gearInd"></div>
+            <div class="gear" id="gP">P</div><div class="gear" id="gR">R<sub></sub></div><div class="gear" id="gN">N</div><div class="gear" id="gD">D<sub></sub></div>
+            <div class="gear ret" id="gRet"><span class="retl" data-t="retShort"></span><b id="retVal">0</b></div>
+          </div>
+          <div class="tele-off" id="teleOff" data-t="teleOff"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2 data-t="quick"></h2></div>
+          <div id="quick"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2 data-t="slTitle"></h2><div class="grow"></div>
+            <label class="switch"><input type="checkbox" id="slToggle"><span></span></label></div>
+          <div style="font-size:15px;font-weight:600" id="slStatus"></div>
+          <div class="hint" data-t="slHint"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MAPPING ================= -->
+    <section class="page" id="page-map">
+      <div class="page-head">
+        <div><h1 data-t="mapTitle"></h1><p data-t="mapSub"></p></div>
+        <div class="grow"></div>
+        <div class="toolbar">
+          <span class="saved"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-t="saved"></span></span>
+          <button class="btn primary" id="btnAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="add"></span></button>
+          <button class="btn ghost danger" id="btnReset" data-t="clearAll"></button>
+        </div>
+      </div>
+      <div class="maphead"><span data-t="colButton"></span><span data-t="colFunction"></span><span data-t="colTrigger"></span><span data-t="colParam"></span><span data-t="colNote"></span><span></span></div>
+      <div class="maplist" id="maplist"></div>
+      <div class="hint" style="margin:14px 4px" data-t="triggerHelp"></div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="page" id="page-set">
+      <div class="page-head"><div><h1 data-t="setTitle"></h1><p data-t="setSub"></p></div><div class="grow"></div><span class="saved"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-t="saved"></span></span></div>
+      <div class="grid g-set" id="settings"></div>
+    </section>
+
+    <!-- ================= LOG ================= -->
+    <section class="page" id="page-log">
+      <div class="page-head"><div><h1 data-t="logTitle"></h1><p data-t="logSub"></p></div><div class="grow"></div>
+        <div class="toolbar"><button class="btn" id="btnClearLog" data-t="clear"></button><button class="btn" id="btnLogFolder" data-t="openFolder"></button></div></div>
+      <div class="console" id="console"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const I18N = {
+"en": {
+"stalk": "Stalk",
+"game": "Game",
+"connected": "connected",
+"waiting": "waiting",
+"notConnected": "not connected",
+"navDash": "Dashboard",
+"navMap": "Mapping",
+"navSet": "Settings",
+"navLog": "Log",
+"releaseAllT": "Release all inputs",
+"releaseAllD": "Safety: lets go of every held virtual input",
+"release": "Release",
+"tReleased": "All virtual inputs released",
+"dashTitle": "Dashboard",
+"dashSub": "Live stalk input and vehicle state",
+"stalkButtons": "Stalk buttons",
+"truck": "Truck",
+"cruise": "Cruise",
+"off": "OFF",
+"paused": "PAUSED",
+"teleOff": "Start ETS2 / ATS to see live data.",
+"retShort": "RET",
+"quick": "Quick settings",
+"slTitle": "Speed-limit cruise",
+"slHint": "Keeps cruise control at the navigation speed limit (plus the offset in Settings). Needs cruise step 5 in the game options. Toggle it here or with a mapped stalk button.",
+"mapTitle": "Mapping",
+"mapSub": "Press any stalk position - its row lights up. Pick a function for it.",
+"add": "Add",
+"clearAll": "Reset to defaults",
+"clearConfirm": "Replace all mappings with the default MOZA stalk layout?",
+"colButton": "Button",
+"colFunction": "Function",
+"colTrigger": "Trigger",
+"colParam": "Parameter",
+"colNote": "Note",
+"triggerHelp": "Press = instantly · Tap = short press · Long press = held longer than the long-press time · Double tap = two quick presses · Release = when the position is left. Give a button a second function with Add (e.g. Press = horn, Long press = air horn).",
+"setTitle": "Settings",
+"setSub": "Changes are saved automatically",
+"logTitle": "Log",
+"logSub": "Bridge and plugin messages",
+"clear": "Clear",
+"openFolder": "Open log folder",
+"lampL": "Left indicator",
+"lampR": "Right indicator",
+"lampPark": "Parking lights",
+"lampLow": "Low beam",
+"lampHigh": "High beam",
+"lampHaz": "Hazard lights",
+"lampWip": "Wipers",
+"lampPb": "Parking brake",
+"themeToggle": "Dark / light",
+"gLeft": "Left stalk",
+"gLight": "Light switch",
+"gCruise": "Cruise",
+"gRight": "Right stalk",
+"gRetarder": "Retarder",
+"gWipers": "Wipers & hazard",
+"gCustom": "Custom",
+"gGeneral": "General",
+"fn_None": "- none -",
+"fn_IndicatorLeft": "Indicator left",
+"fn_IndicatorRight": "Indicator right",
+"fn_IndicatorOff": "Indicator off",
+"fn_HighBeamToggle": "High beam toggle",
+"fn_HeadlightFlash": "Headlight flash",
+"fn_SpeedLimitCruiseToggle": "Speed-limit cruise on/off",
+"fn_LightsOff": "Lights off",
+"fn_LightsParking": "Parking lights",
+"fn_LightsLow": "Low beam",
+"fn_CruiseToggle": "Cruise on/off",
+"fn_CruiseResume": "Cruise resume",
+"fn_CruiseUp": "Cruise + (repeat)",
+"fn_CruiseDown": "Cruise - (repeat)",
+"fn_GearDrive": "Gear D",
+"fn_GearNeutral": "Gear N",
+"fn_GearReverse": "Gear R",
+"fn_GearPark": "Gear P (N + parking brake)",
+"fn_Horn": "Horn (hold)",
+"fn_AirHorn": "Air horn (hold)",
+"fn_ParkingBrakeToggle": "Parking brake toggle",
+"fn_RetarderUp": "Retarder +",
+"fn_RetarderDown": "Retarder -",
+"fn_RetarderOff": "Retarder off",
+"fn_RetarderLevel": "Retarder stage",
+"fn_WiperMist": "Wiper MIST (single wipe)",
+"fn_WiperOff": "Wiper OFF",
+"fn_WiperInt": "Wiper INT",
+"fn_WiperLow": "Wiper LO",
+"fn_WiperHigh": "Wiper HI",
+"fn_HazardToggle": "Hazard lights toggle",
+"fn_GameInputPulse": "Game control (tap)",
+"fn_GameInputHold": "Game control (hold)",
+"fn_KeyboardKey": "Keyboard key",
+"pLevel": "stage, e.g. 2",
+"pControl": "control name, e.g. beacon",
+"pKey": "key, e.g. F5",
+"leftStalk": "Left stalk",
+"rightStalk": "Right stalk",
+"cruiseStalk": "Cruise stalk",
+"otherButtons": "Other buttons",
+"notMapped": "not mapped",
+"movePrompt": "Move the stalk - pressed positions light up here.",
+"sStalk": "Stalk behaviour",
+"sGestures": "Long press & double tap",
+"sRetarder": "Retarder",
+"sCruise": "Cruise control",
+"sWipers": "Wipers & input",
+"sDevice": "Device",
+"sPlugin": "Game plugin",
+"sAppearance": "Appearance",
+"sNames": "Game control names",
+"s_EuLightLayout": "EU light stalk layout",
+"s_EuLightLayout_d": "Pull = headlight flash, push = high beam toggle",
+"s_ComfortIndicator": "3-blink comfort turn signal",
+"s_ComfortIndicator_d": "A short tap keeps the indicator on for about three flashes",
+"s_ComfortTapMaxMs": "Tap threshold",
+"s_ComfortTapMaxMs_d": "Shorter releases count as a tap",
+"s_ComfortDurationMs": "Comfort duration",
+"s_ComfortDurationMs_d": "How long the indicator stays on after a tap",
+"s_SyncOnConnect": "Apply stalk positions on connect",
+"s_SyncOnConnect_d": "Light switch, wiper switch, gear selector and indicators are applied when the game connects",
+"s_ReleaseParkingBrakeOnDrive": "Release parking brake on D / R",
+"s_ReleaseParkingBrakeOnDrive_d": "Selecting D or R releases the parking brake",
+"s_LongPressMs": "Long press time",
+"s_LongPressMs_d": "Hold at least this long for a long press",
+"s_DoubleTapMs": "Double tap window",
+"s_DoubleTapMs_d": "Maximum gap between the two presses",
+"gestureHint": "Choose Tap, Long press or Double tap in the Trigger column of a mapping row. A button with a double-tap row waits this long before its tap function runs.",
+"s_RightStalkRetarder": "Right stalk as retarder lever",
+"s_RightStalkRetarder_d": "The four latched right-stalk positions select retarder stages instead of D / N / R / P",
+"s_RetarderTopIsOff": "Top position = retarder off",
+"s_RetarderTopIsOff_d": "On: top (P) = off, then R, N, D = stages 1, 2, 3. Off: bottom (D) = off, stages upwards.",
+"retarderHint": "Single retarder functions (+ / - / off / stage) are also available in the mapping list. The plugin reports the current stage; the bridge steps until it matches.",
+"s_CruiseStep": "Cruise step",
+"s_CruiseStep_d": "Must match the in-game setting (km/h in ETS2, mph in ATS)",
+"s_SpeedLimitOffsetSteps": "Speed-limit offset",
+"s_SpeedLimitOffsetSteps_d": "Target = limit + offset × step",
+"s_SpeedLimitIntervalMs": "Adjust interval",
+"s_SpeedLimitIntervalMs_d": "Time between cruise steps",
+"s_ManualCruisePausesAuto": "Manual +/- pauses speed-limit mode",
+"s_ManualCruisePausesAuto_d": "Resumes when the speed limit changes",
+"s_CruiseRepeatDelayMs": "Hold repeat delay",
+"s_CruiseRepeatMs": "Hold repeat rate",
+"s_MistDurationMs": "MIST wipe time",
+"s_MistDurationMs_d": "MIST runs LO this long, then off",
+"s_DebounceMs": "Switch debounce",
+"s_DebounceMs_d": "A switch must be stable this long",
+"u_ms": "ms",
+"u_steps": "steps",
+"controller": "Controller",
+"controllerD": "The MOZA stalk is VID 346E / PID 0024",
+"selected": "selected",
+"noDevices": "No game controllers found",
+"refresh": "Refresh",
+"use": "Use",
+"hidHide": "Using HidHide? Add OpenStalkBridge.exe to its application list.",
+"tUsing": "Using VID {vid} / PID {pid}",
+"installEts2": "Install for ETS2",
+"installAts": "Install for ATS",
+"chooseFolder": "Choose game folder...",
+"pluginHint": "Copies the plugin to bin\\win_x64\\plugins. Restart the game afterwards and confirm the SDK dialog. Turn off \"Adaptive to ETS2/ATS\" in Pit House to avoid double inputs.",
+"theme": "Theme",
+"themeD": "Dark, light or follow Windows",
+"th_dark": "Dark",
+"th_light": "Light",
+"th_system": "System",
+"language": "Language",
+"languageD": "Interface language",
+"n_LeftBlinker": "Left blinker",
+"n_RightBlinker": "Right blinker",
+"n_Light": "Light modes",
+"n_HighBeam": "High beam",
+"n_Flash": "Headlight flash",
+"n_Hazard": "Hazard",
+"n_Horn": "Horn",
+"n_AirHorn": "Air horn",
+"n_Wipers": "Wipers",
+"n_WipersBack": "Wipers back",
+"n_Cruise": "Cruise on/off",
+"n_CruiseInc": "Cruise +",
+"n_CruiseDec": "Cruise -",
+"n_CruiseResume": "Cruise resume",
+"n_ParkingBrake": "Parking brake",
+"n_GearUp": "Shift up",
+"n_GearDown": "Shift down",
+"n_Neutral": "Neutral (optional)",
+"n_RetarderUp": "Retarder +",
+"n_RetarderDown": "Retarder -",
+"namesHint": "Game control names sent to the plugin. Each must also be listed in openstalk_inputs.txt next to the plugin DLL. Leave \"Neutral\" empty to shift with up/down.",
+"tr_Press": "Press",
+"tr_Tap": "Tap",
+"tr_LongPress": "Long press",
+"tr_DoubleTap": "Double tap",
+"tr_Release": "Release",
+"notePh": "Note",
+"remove": "Remove",
+"addNote": "Second function - type the button number",
+"sl_off": "off",
+"sl_on": "on",
+"sl_waitCruise": "waiting for cruise control",
+"sl_noLimit": "no speed limit available",
+"sl_paused": "paused (manual change) until the limit changes",
+"sl_stopped": "stopped - the game refused further steps (speed limiter?)",
+"sl_active": "active: limit {limit} {unit}, cruise {cruise} {unit}",
+"tNotFound": "{game} was not found in your Steam libraries - use 'Choose game folder...'",
+"tInstalled": "Plugin installed for {game}. Restart the game and confirm the SDK dialog.",
+"tDenied": "Access denied - close the game or run OpenStalk Bridge once as administrator.",
+"tCopyFail": "Could not copy the plugin (is the game running?) {msg}",
+"fn_HeadlightFlashOnce": "Headlight flash (single)",
+"fn_HeadlightFlasher": "Strobe (while held / switch on)",
+"s_FlashStyle": "Headlight flash behaviour",
+"s_FlashStyle_d": "While held: high beam stays on until you let go · Strobe: flashes on and off while held",
+"fs_hold": "While held",
+"fs_once": "Single flash",
+"fs_flasher": "Strobe",
+"s_FlashOnceMs": "Single flash length",
+"s_FlashOnceMs_d": "How long one traditional flash lasts",
+"s_FlasherMs": "Strobe rhythm",
+"s_FlasherMs_d": "On / off time of each strobe flash",
+"fn_CruiseOn": "Cruise ON",
+"fn_CruiseOff": "Cruise OFF",
+"fn_CruiseSetMinus": "Cruise SET / - (off: set speed, on: slower)",
+"fn_CruiseResPlus": "Cruise RES / + (off: resume, on: faster)",
+"fn_ParkingBrakeOn": "Parking brake on (if released)",
+"fn_ParkingBrakeOff": "Parking brake off (if applied)",
+"fn_BeaconOn": "Beacon on",
+"fn_BeaconOff": "Beacon off",
+"lampBc": "Beacon",
+"n_Beacon": "Beacon",
+"saved": "Saved",
+"tMissing": "Not in openstalk_inputs.txt, these will not work: {list}",
+"veh_truck": "Truck",
+"veh_bus": "Bus",
+"veh_coach": "Coach",
+"sWindows": "Windows",
+"s_StartWithWindows": "Start with Windows",
+"s_StartWithWindows_d": "Runs in the tray when you log in, ready before the game starts",
+"s_StartMinimized": "Start hidden in the tray",
+"s_StartMinimized_d": "When started with Windows, don't open the window",
+"s_CloseToTray": "Close button hides to tray",
+"s_CloseToTray_d": "The bridge keeps running; use Exit in the tray menu to quit"
+},
+"tr": {
+"stalk": "Stalk",
+"game": "Oyun",
+"connected": "bağlı",
+"waiting": "bekleniyor",
+"notConnected": "bağlı değil",
+"navDash": "Panel",
+"navMap": "Atamalar",
+"navSet": "Ayarlar",
+"navLog": "Kayıt",
+"releaseAllT": "Tüm girişleri bırak",
+"releaseAllD": "Güvenlik: basılı tutulan tüm sanal girişleri bırakır",
+"release": "Bırak",
+"tReleased": "Tüm sanal girişler bırakıldı",
+"dashTitle": "Panel",
+"dashSub": "Canlı stalk girişi ve araç durumu",
+"stalkButtons": "Stalk butonları",
+"truck": "Tır",
+"cruise": "Hız sabitleyici",
+"off": "KAPALI",
+"paused": "DURAKLATILDI",
+"teleOff": "Canlı verileri görmek için ETS2 / ATS'yi başlat.",
+"retShort": "RET",
+"quick": "Hızlı ayarlar",
+"slTitle": "Hız limitine göre cruise",
+"slHint": "Hız sabitleyiciyi navigasyondaki hız limitinde tutar (Ayarlar'daki ofset eklenir). Oyunda cruise adımı 5 olmalı. Buradan ya da atanmış bir stalk butonuyla açıp kapatabilirsin.",
+"mapTitle": "Atamalar",
+"mapSub": "Stalk'ta bir konuma bas, satırı yansın. O satıra bir fonksiyon seç.",
+"add": "Ekle",
+"clearAll": "Varsayılana dön",
+"clearConfirm": "Tüm atamalar varsayılan MOZA stalk düzeniyle değiştirilsin mi?",
+"colButton": "Buton",
+"colFunction": "Fonksiyon",
+"colTrigger": "Tetikleme",
+"colParam": "Parametre",
+"colNote": "Not",
+"triggerHelp": "Bas = anında · Dokun = kısa basış · Uzun bas = uzun basma süresinden fazla basılı tutma · Çift dokun = iki hızlı basış · Bırak = konumdan çıkınca. Bir butona ikinci fonksiyon vermek için Ekle'yi kullan (örn. Bas = korna, Uzun bas = havalı korna).",
+"setTitle": "Ayarlar",
+"setSub": "Değişiklikler otomatik kaydedilir",
+"logTitle": "Kayıt",
+"logSub": "Köprü ve plugin mesajları",
+"clear": "Temizle",
+"openFolder": "Kayıt klasörünü aç",
+"lampL": "Sol sinyal",
+"lampR": "Sağ sinyal",
+"lampPark": "Park lambaları",
+"lampLow": "Kısa far",
+"lampHigh": "Uzun far",
+"lampHaz": "Dörtlü flaşör",
+"lampWip": "Silecekler",
+"lampPb": "El freni",
+"themeToggle": "Koyu / açık",
+"gLeft": "Sol kol",
+"gLight": "Işık anahtarı",
+"gCruise": "Hız sabitleyici",
+"gRight": "Sağ kol",
+"gRetarder": "Retarder",
+"gWipers": "Silecek ve dörtlü",
+"gCustom": "Özel",
+"gGeneral": "Genel",
+"fn_None": "- yok -",
+"fn_IndicatorLeft": "Sol sinyal",
+"fn_IndicatorRight": "Sağ sinyal",
+"fn_IndicatorOff": "Sinyal kapalı",
+"fn_HighBeamToggle": "Uzun far aç/kapa",
+"fn_HeadlightFlash": "Selektör",
+"fn_SpeedLimitCruiseToggle": "Hız limiti cruise aç/kapa",
+"fn_LightsOff": "Farlar kapalı",
+"fn_LightsParking": "Park lambaları",
+"fn_LightsLow": "Kısa far",
+"fn_CruiseToggle": "Cruise aç/kapa",
+"fn_CruiseResume": "Cruise devam",
+"fn_CruiseUp": "Cruise + (tekrarlı)",
+"fn_CruiseDown": "Cruise - (tekrarlı)",
+"fn_GearDrive": "Vites D",
+"fn_GearNeutral": "Vites N",
+"fn_GearReverse": "Vites R",
+"fn_GearPark": "Vites P (N + el freni)",
+"fn_Horn": "Korna (basılı tut)",
+"fn_AirHorn": "Havalı korna (basılı tut)",
+"fn_ParkingBrakeToggle": "El freni aç/kapa",
+"fn_RetarderUp": "Retarder +",
+"fn_RetarderDown": "Retarder -",
+"fn_RetarderOff": "Retarder kapalı",
+"fn_RetarderLevel": "Retarder kademesi",
+"fn_WiperMist": "Silecek MIST (tek silme)",
+"fn_WiperOff": "Silecek KAPALI",
+"fn_WiperInt": "Silecek INT",
+"fn_WiperLow": "Silecek LO",
+"fn_WiperHigh": "Silecek HI",
+"fn_HazardToggle": "Dörtlü flaşör aç/kapa",
+"fn_GameInputPulse": "Oyun kontrolü (dokun)",
+"fn_GameInputHold": "Oyun kontrolü (basılı tut)",
+"fn_KeyboardKey": "Klavye tuşu",
+"pLevel": "kademe, örn. 2",
+"pControl": "kontrol adı, örn. beacon",
+"pKey": "tuş, örn. F5",
+"leftStalk": "Sol kol",
+"rightStalk": "Sağ kol",
+"cruiseStalk": "Cruise kolu",
+"otherButtons": "Diğer butonlar",
+"notMapped": "atanmadı",
+"movePrompt": "Kolu oynat - basılan konumlar burada yanar.",
+"sStalk": "Stalk davranışı",
+"sGestures": "Uzun basma ve çift dokunma",
+"sRetarder": "Retarder",
+"sCruise": "Hız sabitleyici",
+"sWipers": "Silecek ve giriş",
+"sDevice": "Cihaz",
+"sPlugin": "Oyun plugini",
+"sAppearance": "Görünüm",
+"sNames": "Oyun kontrol adları",
+"s_EuLightLayout": "AB ışık kolu düzeni",
+"s_EuLightLayout_d": "Çekince selektör, itince uzun far aç/kapa",
+"s_ComfortIndicator": "3 yanıp sönmeli konfor sinyali",
+"s_ComfortIndicator_d": "Kısa dokunuşta sinyal yaklaşık üç kez yanıp söner",
+"s_ComfortTapMaxMs": "Dokunma eşiği",
+"s_ComfortTapMaxMs_d": "Bundan kısa bırakmalar dokunma sayılır",
+"s_ComfortDurationMs": "Konfor süresi",
+"s_ComfortDurationMs_d": "Dokunuştan sonra sinyalin yanık kalma süresi",
+"s_SyncOnConnect": "Bağlanınca kol konumlarını uygula",
+"s_SyncOnConnect_d": "Oyun bağlandığında ışık anahtarı, silecek anahtarı, vites kolu ve sinyaller uygulanır",
+"s_ReleaseParkingBrakeOnDrive": "D / R seçince el frenini indir",
+"s_ReleaseParkingBrakeOnDrive_d": "D veya R seçildiğinde el freni indirilir",
+"s_LongPressMs": "Uzun basma süresi",
+"s_LongPressMs_d": "Uzun basma için en az bu kadar basılı tut",
+"s_DoubleTapMs": "Çift dokunma aralığı",
+"s_DoubleTapMs_d": "İki basış arasındaki en uzun süre",
+"gestureHint": "Atama satırının Tetikleme sütununda Dokun, Uzun bas ya da Çift dokun seç. Çift dokunma satırı olan bir buton, dokunma fonksiyonunu çalıştırmadan önce bu süre kadar bekler.",
+"s_RightStalkRetarder": "Sağ kol retarder kolu olsun",
+"s_RightStalkRetarder_d": "Sağ kolun dört sabit konumu D / N / R / P yerine retarder kademelerini seçer",
+"s_RetarderTopIsOff": "En üst konum = retarder kapalı",
+"s_RetarderTopIsOff_d": "Açık: üst (P) = kapalı, sonra R, N, D = 1, 2, 3. kademe. Kapalı: alt (D) = kapalı, kademeler yukarı doğru.",
+"retarderHint": "Tekli retarder fonksiyonları (+ / - / kapalı / kademe) atama listesinde de var. Plugin mevcut kademeyi bildirir, köprü hedefe ulaşana kadar kademe değiştirir.",
+"s_CruiseStep": "Cruise adımı",
+"s_CruiseStep_d": "Oyun ayarıyla aynı olmalı (ETS2'de km/s, ATS'de mph)",
+"s_SpeedLimitOffsetSteps": "Hız limiti ofseti",
+"s_SpeedLimitOffsetSteps_d": "Hedef = limit + ofset × adım",
+"s_SpeedLimitIntervalMs": "Ayar aralığı",
+"s_SpeedLimitIntervalMs_d": "Cruise adımları arasındaki süre",
+"s_ManualCruisePausesAuto": "Elle +/- hız limiti modunu duraklatır",
+"s_ManualCruisePausesAuto_d": "Hız limiti değişince devam eder",
+"s_CruiseRepeatDelayMs": "Basılı tutma tekrar gecikmesi",
+"s_CruiseRepeatMs": "Basılı tutma tekrar hızı",
+"s_MistDurationMs": "MIST silme süresi",
+"s_MistDurationMs_d": "MIST bu süre LO çalışır, sonra kapanır",
+"s_DebounceMs": "Anahtar titreşim filtresi",
+"s_DebounceMs_d": "Bir anahtar bu süre sabit kalmalı",
+"u_ms": "ms",
+"u_steps": "adım",
+"controller": "Kontrolcü",
+"controllerD": "MOZA stalk: VID 346E / PID 0024",
+"selected": "seçili",
+"noDevices": "Oyun kontrolcüsü bulunamadı",
+"refresh": "Yenile",
+"use": "Kullan",
+"hidHide": "HidHide kullanıyor musun? OpenStalkBridge.exe'yi uygulama listesine ekle.",
+"tUsing": "Kullanılıyor: VID {vid} / PID {pid}",
+"installEts2": "ETS2'ye kur",
+"installAts": "ATS'ye kur",
+"chooseFolder": "Oyun klasörü seç...",
+"pluginHint": "Plugini bin\\win_x64\\plugins klasörüne kopyalar. Sonra oyunu yeniden başlat ve SDK uyarısını onayla. Çift giriş olmaması için Pit House'ta \"Adaptive to ETS2/ATS\" seçeneğini kapat.",
+"theme": "Tema",
+"themeD": "Koyu, açık ya da Windows'a uy",
+"th_dark": "Koyu",
+"th_light": "Açık",
+"th_system": "Sistem",
+"language": "Dil",
+"languageD": "Arayüz dili",
+"n_LeftBlinker": "Sol sinyal",
+"n_RightBlinker": "Sağ sinyal",
+"n_Light": "Işık modları",
+"n_HighBeam": "Uzun far",
+"n_Flash": "Selektör",
+"n_Hazard": "Dörtlü",
+"n_Horn": "Korna",
+"n_AirHorn": "Havalı korna",
+"n_Wipers": "Silecekler",
+"n_WipersBack": "Silecek geri",
+"n_Cruise": "Cruise aç/kapa",
+"n_CruiseInc": "Cruise +",
+"n_CruiseDec": "Cruise -",
+"n_CruiseResume": "Cruise devam",
+"n_ParkingBrake": "El freni",
+"n_GearUp": "Vites yükselt",
+"n_GearDown": "Vites düşür",
+"n_Neutral": "Boş (isteğe bağlı)",
+"n_RetarderUp": "Retarder +",
+"n_RetarderDown": "Retarder -",
+"namesHint": "Plugine gönderilen oyun kontrol adları. Her biri plugin DLL'inin yanındaki openstalk_inputs.txt dosyasında da olmalı. Yükselt/düşür ile vites değiştirmek için \"Boş\" alanını boş bırak.",
+"tr_Press": "Bas",
+"tr_Tap": "Dokun",
+"tr_LongPress": "Uzun bas",
+"tr_DoubleTap": "Çift dokun",
+"tr_Release": "Bırak",
+"notePh": "Not",
+"remove": "Kaldır",
+"addNote": "İkinci fonksiyon - buton numarasını yaz",
+"sl_off": "kapalı",
+"sl_on": "açık",
+"sl_waitCruise": "hız sabitleyici bekleniyor",
+"sl_noLimit": "hız limiti bilgisi yok",
+"sl_paused": "duraklatıldı (elle değişiklik), limit değişince devam eder",
+"sl_stopped": "durdu - oyun daha fazla adımı kabul etmedi (hız sınırlayıcı?)",
+"sl_active": "aktif: limit {limit} {unit}, cruise {cruise} {unit}",
+"tNotFound": "{game} Steam kütüphanelerinde bulunamadı - 'Oyun klasörü seç...' kullan",
+"tInstalled": "Plugin {game} için kuruldu. Oyunu yeniden başlat ve SDK uyarısını onayla.",
+"tDenied": "Erişim reddedildi - oyunu kapat ya da OpenStalk Bridge'i bir kez yönetici olarak çalıştır.",
+"tCopyFail": "Plugin kopyalanamadı (oyun açık mı?) {msg}",
+"fn_HeadlightFlashOnce": "Selektör (tek sefer)",
+"fn_HeadlightFlasher": "Çakarlı (tuttukça / anahtar açıkken)",
+"s_FlashStyle": "Selektör davranışı",
+"s_FlashStyle_d": "Tuttukça yanar: kolu bırakana kadar uzun far açık kalır · Çakarlı: tuttuğun sürece far çakar gibi yanıp söner",
+"fs_hold": "Tuttukça yanar",
+"fs_once": "Tek yanıp söner",
+"fs_flasher": "Çakarlı",
+"s_FlashOnceMs": "Tek selektör süresi",
+"s_FlashOnceMs_d": "Tek bir klasik selektörün süresi",
+"s_FlasherMs": "Çakarlı ritmi",
+"s_FlasherMs_d": "Her çakmanın açık / kapalı süresi",
+"fn_CruiseOn": "Cruise AÇ",
+"fn_CruiseOff": "Cruise KAPAT",
+"fn_CruiseSetMinus": "Cruise SET / - (kapalıyken mevcut hız, açıkken yavaşla)",
+"fn_CruiseResPlus": "Cruise RES / + (kapalıyken eski hız, açıkken hızlan)",
+"fn_ParkingBrakeOn": "El frenini çek (inikse)",
+"fn_ParkingBrakeOff": "El frenini indir (çekiliyse)",
+"fn_BeaconOn": "Tepe lambası aç",
+"fn_BeaconOff": "Tepe lambası kapat",
+"lampBc": "Tepe lambası",
+"n_Beacon": "Tepe lambası",
+"saved": "Kaydedildi",
+"tMissing": "openstalk_inputs.txt içinde yok, bunlar çalışmaz: {list}",
+"veh_truck": "Tır",
+"veh_bus": "Otobüs",
+"veh_coach": "Şehirlerarası otobüs",
+"sWindows": "Windows",
+"s_StartWithWindows": "Windows ile başlat",
+"s_StartWithWindows_d": "Oturum açınca sistem tepsisinde çalışır, oyun açılmadan hazır olur",
+"s_StartMinimized": "Tepside gizli başlat",
+"s_StartMinimized_d": "Windows ile başladığında pencereyi açma",
+"s_CloseToTray": "Kapat düğmesi tepsiye küçültür",
+"s_CloseToTray_d": "Köprü çalışmaya devam eder; tamamen kapatmak için tepsi menüsünde Çıkış'ı kullan"
+},
+"de": {
+"stalk": "Hebel",
+"game": "Spiel",
+"connected": "verbunden",
+"waiting": "wartet",
+"notConnected": "nicht verbunden",
+"navDash": "Übersicht",
+"navMap": "Belegung",
+"navSet": "Einstellungen",
+"navLog": "Protokoll",
+"releaseAllT": "Alle Eingaben lösen",
+"releaseAllD": "Sicherheit: lässt alle gehaltenen virtuellen Eingaben los",
+"release": "Lösen",
+"tReleased": "Alle virtuellen Eingaben gelöst",
+"dashTitle": "Übersicht",
+"dashSub": "Live-Eingaben des Hebels und Fahrzeugzustand",
+"stalkButtons": "Hebel-Tasten",
+"truck": "Lkw",
+"cruise": "Tempomat",
+"off": "AUS",
+"paused": "PAUSIERT",
+"teleOff": "Starte ETS2 / ATS, um Live-Daten zu sehen.",
+"retShort": "RET",
+"quick": "Schnelleinstellungen",
+"slTitle": "Tempomat nach Tempolimit",
+"slHint": "Hält den Tempomat auf dem Tempolimit der Navigation (plus Versatz aus den Einstellungen). Im Spiel muss die Tempomat-Stufe 5 sein. Hier oder mit einer belegten Hebeltaste schalten.",
+"mapTitle": "Belegung",
+"mapSub": "Betätige eine Hebelposition - ihre Zeile leuchtet auf. Wähle eine Funktion dafür.",
+"add": "Hinzufügen",
+"clearAll": "Standard wiederherstellen",
+"clearConfirm": "Alle Belegungen durch das Standard-Layout des MOZA-Hebels ersetzen?",
+"colButton": "Taste",
+"colFunction": "Funktion",
+"colTrigger": "Auslöser",
+"colParam": "Parameter",
+"colNote": "Notiz",
+"triggerHelp": "Drücken = sofort · Tippen = kurzer Druck · Lang drücken = länger als die Langdruck-Zeit gehalten · Doppeltippen = zwei schnelle Drücke · Loslassen = beim Verlassen der Position. Eine zweite Funktion pro Taste mit Hinzufügen (z. B. Drücken = Hupe, Lang drücken = Drucklufthorn).",
+"setTitle": "Einstellungen",
+"setSub": "Änderungen werden automatisch gespeichert",
+"logTitle": "Protokoll",
+"logSub": "Meldungen von Bridge und Plugin",
+"clear": "Leeren",
+"openFolder": "Protokollordner öffnen",
+"lampL": "Blinker links",
+"lampR": "Blinker rechts",
+"lampPark": "Standlicht",
+"lampLow": "Abblendlicht",
+"lampHigh": "Fernlicht",
+"lampHaz": "Warnblinker",
+"lampWip": "Scheibenwischer",
+"lampPb": "Feststellbremse",
+"themeToggle": "Dunkel / hell",
+"gLeft": "Linker Hebel",
+"gLight": "Lichtschalter",
+"gCruise": "Tempomat",
+"gRight": "Rechter Hebel",
+"gRetarder": "Retarder",
+"gWipers": "Wischer & Warnblinker",
+"gCustom": "Benutzerdefiniert",
+"gGeneral": "Allgemein",
+"fn_None": "- keine -",
+"fn_IndicatorLeft": "Blinker links",
+"fn_IndicatorRight": "Blinker rechts",
+"fn_IndicatorOff": "Blinker aus",
+"fn_HighBeamToggle": "Fernlicht ein/aus",
+"fn_HeadlightFlash": "Lichthupe",
+"fn_SpeedLimitCruiseToggle": "Tempolimit-Tempomat ein/aus",
+"fn_LightsOff": "Licht aus",
+"fn_LightsParking": "Standlicht",
+"fn_LightsLow": "Abblendlicht",
+"fn_CruiseToggle": "Tempomat ein/aus",
+"fn_CruiseResume": "Tempomat fortsetzen",
+"fn_CruiseUp": "Tempomat + (wiederholt)",
+"fn_CruiseDown": "Tempomat - (wiederholt)",
+"fn_GearDrive": "Fahrstufe D",
+"fn_GearNeutral": "Fahrstufe N",
+"fn_GearReverse": "Fahrstufe R",
+"fn_GearPark": "Fahrstufe P (N + Feststellbremse)",
+"fn_Horn": "Hupe (halten)",
+"fn_AirHorn": "Drucklufthorn (halten)",
+"fn_ParkingBrakeToggle": "Feststellbremse umschalten",
+"fn_RetarderUp": "Retarder +",
+"fn_RetarderDown": "Retarder -",
+"fn_RetarderOff": "Retarder aus",
+"fn_RetarderLevel": "Retarder-Stufe",
+"fn_WiperMist": "Wischer MIST (einmal wischen)",
+"fn_WiperOff": "Wischer AUS",
+"fn_WiperInt": "Wischer INT",
+"fn_WiperLow": "Wischer LO",
+"fn_WiperHigh": "Wischer HI",
+"fn_HazardToggle": "Warnblinker ein/aus",
+"fn_GameInputPulse": "Spielsteuerung (tippen)",
+"fn_GameInputHold": "Spielsteuerung (halten)",
+"fn_KeyboardKey": "Tastaturtaste",
+"pLevel": "Stufe, z. B. 2",
+"pControl": "Steuerungsname, z. B. beacon",
+"pKey": "Taste, z. B. F5",
+"leftStalk": "Linker Hebel",
+"rightStalk": "Rechter Hebel",
+"cruiseStalk": "Tempomathebel",
+"otherButtons": "Weitere Tasten",
+"notMapped": "nicht belegt",
+"movePrompt": "Bewege den Hebel - betätigte Positionen leuchten hier auf.",
+"sStalk": "Hebelverhalten",
+"sGestures": "Lang drücken & Doppeltippen",
+"sRetarder": "Retarder",
+"sCruise": "Tempomat",
+"sWipers": "Wischer & Eingabe",
+"sDevice": "Gerät",
+"sPlugin": "Spiel-Plugin",
+"sAppearance": "Darstellung",
+"sNames": "Steuerungsnamen im Spiel",
+"s_EuLightLayout": "EU-Lichthebel-Belegung",
+"s_EuLightLayout_d": "Ziehen = Lichthupe, Drücken = Fernlicht ein/aus",
+"s_ComfortIndicator": "Komfortblinker (3x)",
+"s_ComfortIndicator_d": "Kurzes Antippen lässt den Blinker etwa dreimal blinken",
+"s_ComfortTapMaxMs": "Tipp-Schwelle",
+"s_ComfortTapMaxMs_d": "Kürzeres Loslassen zählt als Tippen",
+"s_ComfortDurationMs": "Komfortdauer",
+"s_ComfortDurationMs_d": "Wie lange der Blinker nach dem Tippen an bleibt",
+"s_SyncOnConnect": "Hebelpositionen beim Verbinden übernehmen",
+"s_SyncOnConnect_d": "Lichtschalter, Wischerschalter, Wählhebel und Blinker werden beim Verbinden übernommen",
+"s_ReleaseParkingBrakeOnDrive": "Feststellbremse bei D / R lösen",
+"s_ReleaseParkingBrakeOnDrive_d": "Wahl von D oder R löst die Feststellbremse",
+"s_LongPressMs": "Langdruck-Zeit",
+"s_LongPressMs_d": "Mindestens so lange halten für einen langen Druck",
+"s_DoubleTapMs": "Doppeltipp-Fenster",
+"s_DoubleTapMs_d": "Maximaler Abstand zwischen den beiden Drücken",
+"gestureHint": "Wähle Tippen, Lang drücken oder Doppeltippen in der Spalte Auslöser einer Belegungszeile. Eine Taste mit Doppeltipp-Zeile wartet so lange, bevor ihre Tipp-Funktion ausgeführt wird.",
+"s_RightStalkRetarder": "Rechter Hebel als Retarderhebel",
+"s_RightStalkRetarder_d": "Die vier Raststellungen des rechten Hebels wählen Retarderstufen statt D / N / R / P",
+"s_RetarderTopIsOff": "Oberste Position = Retarder aus",
+"s_RetarderTopIsOff_d": "An: oben (P) = aus, dann R, N, D = Stufe 1, 2, 3. Aus: unten (D) = aus, Stufen nach oben.",
+"retarderHint": "Einzelne Retarder-Funktionen (+ / - / aus / Stufe) gibt es auch in der Belegungsliste. Das Plugin meldet die aktuelle Stufe; die Bridge schaltet, bis sie passt.",
+"s_CruiseStep": "Tempomat-Schrittweite",
+"s_CruiseStep_d": "Muss der Spieleinstellung entsprechen (km/h in ETS2, mph in ATS)",
+"s_SpeedLimitOffsetSteps": "Tempolimit-Versatz",
+"s_SpeedLimitOffsetSteps_d": "Ziel = Limit + Versatz × Schritt",
+"s_SpeedLimitIntervalMs": "Anpassungsintervall",
+"s_SpeedLimitIntervalMs_d": "Zeit zwischen Tempomat-Schritten",
+"s_ManualCruisePausesAuto": "Manuelles +/- pausiert Tempolimit-Modus",
+"s_ManualCruisePausesAuto_d": "Läuft weiter, wenn sich das Tempolimit ändert",
+"s_CruiseRepeatDelayMs": "Wiederholverzögerung beim Halten",
+"s_CruiseRepeatMs": "Wiederholrate beim Halten",
+"s_MistDurationMs": "MIST-Wischdauer",
+"s_MistDurationMs_d": "MIST läuft so lange auf LO, dann aus",
+"s_DebounceMs": "Schalter-Entprellung",
+"s_DebounceMs_d": "Ein Schalter muss so lange stabil sein",
+"u_ms": "ms",
+"u_steps": "Schritte",
+"controller": "Controller",
+"controllerD": "Der MOZA-Hebel ist VID 346E / PID 0024",
+"selected": "ausgewählt",
+"noDevices": "Keine Gamecontroller gefunden",
+"refresh": "Aktualisieren",
+"use": "Verwenden",
+"hidHide": "HidHide in Verwendung? OpenStalkBridge.exe zur Anwendungsliste hinzufügen.",
+"tUsing": "Verwendet: VID {vid} / PID {pid}",
+"installEts2": "Für ETS2 installieren",
+"installAts": "Für ATS installieren",
+"chooseFolder": "Spielordner wählen...",
+"pluginHint": "Kopiert das Plugin nach bin\\win_x64\\plugins. Danach das Spiel neu starten und den SDK-Dialog bestätigen. In Pit House \"Adaptive to ETS2/ATS\" ausschalten, um doppelte Eingaben zu vermeiden.",
+"theme": "Design",
+"themeD": "Dunkel, hell oder wie Windows",
+"th_dark": "Dunkel",
+"th_light": "Hell",
+"th_system": "System",
+"language": "Sprache",
+"languageD": "Sprache der Oberfläche",
+"n_LeftBlinker": "Blinker links",
+"n_RightBlinker": "Blinker rechts",
+"n_Light": "Lichtmodi",
+"n_HighBeam": "Fernlicht",
+"n_Flash": "Lichthupe",
+"n_Hazard": "Warnblinker",
+"n_Horn": "Hupe",
+"n_AirHorn": "Drucklufthorn",
+"n_Wipers": "Wischer",
+"n_WipersBack": "Wischer zurück",
+"n_Cruise": "Tempomat ein/aus",
+"n_CruiseInc": "Tempomat +",
+"n_CruiseDec": "Tempomat -",
+"n_CruiseResume": "Tempomat fortsetzen",
+"n_ParkingBrake": "Feststellbremse",
+"n_GearUp": "Hochschalten",
+"n_GearDown": "Runterschalten",
+"n_Neutral": "Neutral (optional)",
+"n_RetarderUp": "Retarder +",
+"n_RetarderDown": "Retarder -",
+"namesHint": "Steuerungsnamen, die an das Plugin gehen. Jeder muss auch in openstalk_inputs.txt neben der Plugin-DLL stehen. \"Neutral\" leer lassen, um mit hoch/runter zu schalten.",
+"tr_Press": "Drücken",
+"tr_Tap": "Tippen",
+"tr_LongPress": "Lang drücken",
+"tr_DoubleTap": "Doppeltippen",
+"tr_Release": "Loslassen",
+"notePh": "Notiz",
+"remove": "Entfernen",
+"addNote": "Zweite Funktion - Tastennummer eintragen",
+"sl_off": "aus",
+"sl_on": "an",
+"sl_waitCruise": "wartet auf Tempomat",
+"sl_noLimit": "kein Tempolimit verfügbar",
+"sl_paused": "pausiert (manuelle Änderung) bis sich das Limit ändert",
+"sl_stopped": "gestoppt - das Spiel nimmt keine weiteren Schritte an (Begrenzer?)",
+"sl_active": "aktiv: Limit {limit} {unit}, Tempomat {cruise} {unit}",
+"tNotFound": "{game} wurde in deinen Steam-Bibliotheken nicht gefunden - 'Spielordner wählen...' verwenden",
+"tInstalled": "Plugin für {game} installiert. Spiel neu starten und den SDK-Dialog bestätigen.",
+"tDenied": "Zugriff verweigert - Spiel schließen oder OpenStalk Bridge einmal als Administrator starten.",
+"tCopyFail": "Plugin konnte nicht kopiert werden (läuft das Spiel?) {msg}",
+"fn_HeadlightFlashOnce": "Lichthupe (einmal)",
+"fn_HeadlightFlasher": "Stroboskop (beim Halten / Schalter an)",
+"s_FlashStyle": "Verhalten der Lichthupe",
+"s_FlashStyle_d": "Solange gehalten: Fernlicht bleibt an bis zum Loslassen · Stroboskop: blinkt an und aus, solange gehalten",
+"fs_hold": "Solange gehalten",
+"fs_once": "Einmal kurz",
+"fs_flasher": "Stroboskop",
+"s_FlashOnceMs": "Dauer einer Lichthupe",
+"s_FlashOnceMs_d": "Wie lange ein einzelnes Aufblenden dauert",
+"s_FlasherMs": "Stroboskop-Rhythmus",
+"s_FlasherMs_d": "An- / Aus-Zeit jedes Blitzes",
+"fn_CruiseOn": "Tempomat EIN",
+"fn_CruiseOff": "Tempomat AUS",
+"fn_CruiseSetMinus": "Tempomat SET / - (aus: Tempo setzen, an: langsamer)",
+"fn_CruiseResPlus": "Tempomat RES / + (aus: fortsetzen, an: schneller)",
+"fn_ParkingBrakeOn": "Feststellbremse an (wenn gelöst)",
+"fn_ParkingBrakeOff": "Feststellbremse lösen (wenn angezogen)",
+"fn_BeaconOn": "Rundumleuchte an",
+"fn_BeaconOff": "Rundumleuchte aus",
+"lampBc": "Rundumleuchte",
+"n_Beacon": "Rundumleuchte",
+"saved": "Gespeichert",
+"tMissing": "Fehlt in openstalk_inputs.txt, funktioniert nicht: {list}",
+"veh_truck": "Lkw",
+"veh_bus": "Bus",
+"veh_coach": "Reisebus",
+"sWindows": "Windows",
+"s_StartWithWindows": "Mit Windows starten",
+"s_StartWithWindows_d": "Läuft nach der Anmeldung im Infobereich, bereit bevor das Spiel startet",
+"s_StartMinimized": "Versteckt im Infobereich starten",
+"s_StartMinimized_d": "Beim Start mit Windows das Fenster nicht öffnen",
+"s_CloseToTray": "Schließen minimiert in den Infobereich",
+"s_CloseToTray_d": "Die Bridge läuft weiter; zum Beenden Beenden im Infobereich-Menü wählen"
+},
+"zh": {
+"stalk": "拨杆",
+"game": "游戏",
+"connected": "已连接",
+"waiting": "等待中",
+"notConnected": "未连接",
+"navDash": "仪表板",
+"navMap": "按键映射",
+"navSet": "设置",
+"navLog": "日志",
+"releaseAllT": "释放所有输入",
+"releaseAllD": "安全：松开所有按住的虚拟输入",
+"release": "释放",
+"tReleased": "已释放所有虚拟输入",
+"dashTitle": "仪表板",
+"dashSub": "实时拨杆输入与车辆状态",
+"stalkButtons": "拨杆按键",
+"truck": "卡车",
+"cruise": "定速巡航",
+"off": "关",
+"paused": "已暂停",
+"teleOff": "启动 ETS2 / ATS 以查看实时数据。",
+"retShort": "缓速",
+"quick": "快捷设置",
+"slTitle": "按限速巡航",
+"slHint": "将定速巡航保持在导航限速（加上设置中的偏移）。游戏中的巡航步进需设为 5。可在此处或通过已映射的拨杆按键开关。",
+"mapTitle": "按键映射",
+"mapSub": "拨动任意拨杆位置，对应行会亮起。为它选择一个功能。",
+"add": "添加",
+"clearAll": "恢复默认",
+"clearConfirm": "用 MOZA 拨杆的默认布局替换所有映射？",
+"colButton": "按键",
+"colFunction": "功能",
+"colTrigger": "触发方式",
+"colParam": "参数",
+"colNote": "备注",
+"triggerHelp": "按下 = 立即 · 短按 = 快速按一下 · 长按 = 按住超过长按时间 · 双击 = 快速按两次 · 松开 = 离开该位置时。用“添加”为按键设置第二个功能（例如：按下 = 喇叭，长按 = 气喇叭）。",
+"setTitle": "设置",
+"setSub": "更改会自动保存",
+"logTitle": "日志",
+"logSub": "桥接程序与插件消息",
+"clear": "清空",
+"openFolder": "打开日志文件夹",
+"lampL": "左转向灯",
+"lampR": "右转向灯",
+"lampPark": "示廓灯",
+"lampLow": "近光灯",
+"lampHigh": "远光灯",
+"lampHaz": "危险警示灯",
+"lampWip": "雨刮",
+"lampPb": "驻车制动",
+"themeToggle": "深色 / 浅色",
+"gLeft": "左拨杆",
+"gLight": "灯光开关",
+"gCruise": "定速巡航",
+"gRight": "右拨杆",
+"gRetarder": "缓速器",
+"gWipers": "雨刮与警示灯",
+"gCustom": "自定义",
+"gGeneral": "通用",
+"fn_None": "- 无 -",
+"fn_IndicatorLeft": "左转向灯",
+"fn_IndicatorRight": "右转向灯",
+"fn_IndicatorOff": "关闭转向灯",
+"fn_HighBeamToggle": "远光灯开关",
+"fn_HeadlightFlash": "闪灯",
+"fn_SpeedLimitCruiseToggle": "按限速巡航 开/关",
+"fn_LightsOff": "关闭灯光",
+"fn_LightsParking": "示廓灯",
+"fn_LightsLow": "近光灯",
+"fn_CruiseToggle": "巡航 开/关",
+"fn_CruiseResume": "巡航恢复",
+"fn_CruiseUp": "巡航 +（连续）",
+"fn_CruiseDown": "巡航 -（连续）",
+"fn_GearDrive": "D 挡",
+"fn_GearNeutral": "N 挡",
+"fn_GearReverse": "R 挡",
+"fn_GearPark": "P 挡（N + 驻车制动）",
+"fn_Horn": "喇叭（按住）",
+"fn_AirHorn": "气喇叭（按住）",
+"fn_ParkingBrakeToggle": "驻车制动切换",
+"fn_RetarderUp": "缓速器 +",
+"fn_RetarderDown": "缓速器 -",
+"fn_RetarderOff": "缓速器关闭",
+"fn_RetarderLevel": "缓速器挡位",
+"fn_WiperMist": "雨刮 MIST（单次）",
+"fn_WiperOff": "雨刮 关",
+"fn_WiperInt": "雨刮 INT",
+"fn_WiperLow": "雨刮 LO",
+"fn_WiperHigh": "雨刮 HI",
+"fn_HazardToggle": "危险警示灯开关",
+"fn_GameInputPulse": "游戏控制（点按）",
+"fn_GameInputHold": "游戏控制（按住）",
+"fn_KeyboardKey": "键盘按键",
+"pLevel": "挡位，例如 2",
+"pControl": "控制名称，例如 beacon",
+"pKey": "按键，例如 F5",
+"leftStalk": "左拨杆",
+"rightStalk": "右拨杆",
+"cruiseStalk": "巡航拨杆",
+"otherButtons": "其他按键",
+"notMapped": "未映射",
+"movePrompt": "拨动拨杆 - 按下的位置会在这里亮起。",
+"sStalk": "拨杆行为",
+"sGestures": "长按与双击",
+"sRetarder": "缓速器",
+"sCruise": "定速巡航",
+"sWipers": "雨刮与输入",
+"sDevice": "设备",
+"sPlugin": "游戏插件",
+"sAppearance": "外观",
+"sNames": "游戏控制名称",
+"s_EuLightLayout": "欧式灯光拨杆布局",
+"s_EuLightLayout_d": "拉 = 闪灯，推 = 远光灯开关",
+"s_ComfortIndicator": "三闪舒适转向灯",
+"s_ComfortIndicator_d": "轻点一下，转向灯闪烁约三次",
+"s_ComfortTapMaxMs": "轻点阈值",
+"s_ComfortTapMaxMs_d": "短于此时间的松开视为轻点",
+"s_ComfortDurationMs": "舒适持续时间",
+"s_ComfortDurationMs_d": "轻点后转向灯保持亮起的时间",
+"s_SyncOnConnect": "连接时应用拨杆位置",
+"s_SyncOnConnect_d": "游戏连接时应用灯光开关、雨刮开关、挡位选择和转向灯",
+"s_ReleaseParkingBrakeOnDrive": "选择 D / R 时松开驻车制动",
+"s_ReleaseParkingBrakeOnDrive_d": "选择 D 或 R 时自动松开驻车制动",
+"s_LongPressMs": "长按时间",
+"s_LongPressMs_d": "按住至少这么久才算长按",
+"s_DoubleTapMs": "双击间隔",
+"s_DoubleTapMs_d": "两次按下之间的最长间隔",
+"gestureHint": "在映射行的“触发方式”列中选择短按、长按或双击。带有双击行的按键会等待这段时间，再执行短按功能。",
+"s_RightStalkRetarder": "右拨杆作为缓速器手柄",
+"s_RightStalkRetarder_d": "右拨杆的四个锁定位置选择缓速器挡位，而不是 D / N / R / P",
+"s_RetarderTopIsOff": "最上位置 = 缓速器关闭",
+"s_RetarderTopIsOff_d": "开：最上 (P) = 关，然后 R、N、D = 1、2、3 挡。关：最下 (D) = 关，向上为各挡位。",
+"retarderHint": "映射列表中也有单独的缓速器功能（+ / - / 关 / 挡位）。插件会报告当前挡位，桥接程序会逐级调整直到一致。",
+"s_CruiseStep": "巡航步进",
+"s_CruiseStep_d": "必须与游戏设置一致（ETS2 为 km/h，ATS 为 mph）",
+"s_SpeedLimitOffsetSteps": "限速偏移",
+"s_SpeedLimitOffsetSteps_d": "目标 = 限速 + 偏移 × 步进",
+"s_SpeedLimitIntervalMs": "调整间隔",
+"s_SpeedLimitIntervalMs_d": "每次巡航步进之间的时间",
+"s_ManualCruisePausesAuto": "手动 +/- 暂停限速模式",
+"s_ManualCruisePausesAuto_d": "限速变化时恢复",
+"s_CruiseRepeatDelayMs": "按住重复延迟",
+"s_CruiseRepeatMs": "按住重复速率",
+"s_MistDurationMs": "MIST 刮水时间",
+"s_MistDurationMs_d": "MIST 以 LO 运行这么久，然后关闭",
+"s_DebounceMs": "开关防抖",
+"s_DebounceMs_d": "开关必须保持稳定这么久",
+"u_ms": "毫秒",
+"u_steps": "步",
+"controller": "控制器",
+"controllerD": "MOZA 拨杆为 VID 346E / PID 0024",
+"selected": "已选择",
+"noDevices": "未找到游戏控制器",
+"refresh": "刷新",
+"use": "使用",
+"hidHide": "使用 HidHide？请将 OpenStalkBridge.exe 加入其应用程序列表。",
+"tUsing": "正在使用 VID {vid} / PID {pid}",
+"installEts2": "安装到 ETS2",
+"installAts": "安装到 ATS",
+"chooseFolder": "选择游戏文件夹...",
+"pluginHint": "将插件复制到 bin\\win_x64\\plugins。之后重启游戏并确认 SDK 对话框。请在 Pit House 中关闭“Adaptive to ETS2/ATS”，避免重复输入。",
+"theme": "主题",
+"themeD": "深色、浅色或跟随 Windows",
+"th_dark": "深色",
+"th_light": "浅色",
+"th_system": "系统",
+"language": "语言",
+"languageD": "界面语言",
+"n_LeftBlinker": "左转向灯",
+"n_RightBlinker": "右转向灯",
+"n_Light": "灯光模式",
+"n_HighBeam": "远光灯",
+"n_Flash": "闪灯",
+"n_Hazard": "危险警示灯",
+"n_Horn": "喇叭",
+"n_AirHorn": "气喇叭",
+"n_Wipers": "雨刮",
+"n_WipersBack": "雨刮后退",
+"n_Cruise": "巡航 开/关",
+"n_CruiseInc": "巡航 +",
+"n_CruiseDec": "巡航 -",
+"n_CruiseResume": "巡航恢复",
+"n_ParkingBrake": "驻车制动",
+"n_GearUp": "升挡",
+"n_GearDown": "降挡",
+"n_Neutral": "空挡（可选）",
+"n_RetarderUp": "缓速器 +",
+"n_RetarderDown": "缓速器 -",
+"namesHint": "发送给插件的游戏控制名称。每个名称也必须写在插件 DLL 旁边的 openstalk_inputs.txt 中。“空挡”留空则通过升/降挡切换。",
+"tr_Press": "按下",
+"tr_Tap": "短按",
+"tr_LongPress": "长按",
+"tr_DoubleTap": "双击",
+"tr_Release": "松开",
+"notePh": "备注",
+"remove": "删除",
+"addNote": "第二功能 - 请输入按键编号",
+"sl_off": "关",
+"sl_on": "开",
+"sl_waitCruise": "等待定速巡航",
+"sl_noLimit": "没有限速信息",
+"sl_paused": "已暂停（手动调整），限速变化后恢复",
+"sl_stopped": "已停止 - 游戏不再接受调整（限速器？）",
+"sl_active": "运行中：限速 {limit} {unit}，巡航 {cruise} {unit}",
+"tNotFound": "在 Steam 库中未找到 {game} - 请使用“选择游戏文件夹...”",
+"tInstalled": "插件已安装到 {game}。请重启游戏并确认 SDK 对话框。",
+"tDenied": "访问被拒绝 - 请关闭游戏，或以管理员身份运行一次 OpenStalk Bridge。",
+"tCopyFail": "无法复制插件（游戏是否正在运行？）{msg}",
+"fn_HeadlightFlashOnce": "闪灯（单次）",
+"fn_HeadlightFlasher": "爆闪（按住 / 开关打开时）",
+"s_FlashStyle": "闪灯方式",
+"s_FlashStyle_d": "按住常亮：松开前远光一直亮 · 爆闪：按住时远光快速闪烁",
+"fs_hold": "按住常亮",
+"fs_once": "单次闪",
+"fs_flasher": "爆闪",
+"s_FlashOnceMs": "单次闪灯时长",
+"s_FlashOnceMs_d": "一次传统闪灯持续的时间",
+"s_FlasherMs": "爆闪节奏",
+"s_FlasherMs_d": "每次闪烁的亮 / 灭时间",
+"fn_CruiseOn": "巡航 开",
+"fn_CruiseOff": "巡航 关",
+"fn_CruiseSetMinus": "巡航 SET / -（关时设定当前速度，开时减速）",
+"fn_CruiseResPlus": "巡航 RES / +（关时恢复，开时加速）",
+"fn_ParkingBrakeOn": "拉起驻车制动（若已松开）",
+"fn_ParkingBrakeOff": "松开驻车制动（若已拉起）",
+"fn_BeaconOn": "警示灯开",
+"fn_BeaconOff": "警示灯关",
+"lampBc": "警示灯",
+"n_Beacon": "警示灯",
+"saved": "已保存",
+"tMissing": "openstalk_inputs.txt 中缺少以下项，将无法使用：{list}",
+"veh_truck": "卡车",
+"veh_bus": "公交车",
+"veh_coach": "大巴",
+"sWindows": "Windows",
+"s_StartWithWindows": "开机自动启动",
+"s_StartWithWindows_d": "登录后在托盘中运行，游戏启动前就已就绪",
+"s_StartMinimized": "启动时隐藏到托盘",
+"s_StartMinimized_d": "随 Windows 启动时不打开窗口",
+"s_CloseToTray": "关闭按钮最小化到托盘",
+"s_CloseToTray_d": "程序继续运行；要彻底退出，请使用托盘菜单中的“退出”"
+}
+};
+</script>
+<script>
+"use strict";
+// =====================================================================================
+// Bridge to the C# host (WebView2). Without a host the page runs in preview mode.
+// =====================================================================================
+const host = window.chrome && window.chrome.webview ? window.chrome.webview : null;
+const send = (o) => { if (host) host.postMessage(o); };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- i18n ----------
+let LANG = "en";
+function t(key, args){
+  let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.en[key] ?? key;
+  if (args) for (const k in args) s = s.split("{" + k + "}").join(args[k]);
+  return s;
+}
+function detectLang(){
+  const want = (cfg && cfg.Language) || (navigator.language || "en").slice(0, 2).toLowerCase();
+  return I18N[want] ? want : "en";
+}
+function applyStaticText(){
+  document.documentElement.lang = LANG;
+  $$("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  const tips = {lmpBc:"lampBc", lmpL:"lampL", lmpR:"lampR", lmpPark:"lampPark", lmpLow:"lampLow", lmpHigh:"lampHigh", lmpHaz:"lampHaz", lmpWip:"lampWip", lmpPb:"lampPb"};
+  for (const id in tips) $("#" + id).title = t(tips[id]);
+  $("#themeBtn").title = t("themeToggle");
+  $("#langSel").value = LANG;
+}
+
+const FN_GROUP = {
+  None:"gGeneral",
+  IndicatorLeft:"gLeft", IndicatorRight:"gLeft", IndicatorOff:"gLeft", HighBeamToggle:"gLeft", HeadlightFlash:"gLeft", HeadlightFlasher:"gLeft", SpeedLimitCruiseToggle:"gLeft",
+  LightsOff:"gLight", LightsParking:"gLight", LightsLow:"gLight",
+  CruiseOn:"gCruise", CruiseOff:"gCruise", CruiseSetMinus:"gCruise", CruiseResPlus:"gCruise", CruiseToggle:"gCruise", CruiseResume:"gCruise", CruiseUp:"gCruise", CruiseDown:"gCruise",
+  GearDrive:"gRight", GearNeutral:"gRight", GearReverse:"gRight", GearPark:"gRight", Horn:"gRight", AirHorn:"gRight", ParkingBrakeToggle:"gRight", ParkingBrakeOn:"gRight", ParkingBrakeOff:"gRight",
+  RetarderUp:"gRetarder", RetarderDown:"gRetarder", RetarderOff:"gRetarder", RetarderLevel:"gRetarder",
+  WiperMist:"gWipers", WiperOff:"gWipers", WiperInt:"gWipers", WiperLow:"gWipers", WiperHigh:"gWipers", HazardToggle:"gWipers", BeaconOn:"gWipers", BeaconOff:"gWipers",
+  GameInputPulse:"gCustom", GameInputHold:"gCustom", KeyboardKey:"gCustom",
+};
+const FN_PARAM = {RetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHold:"pControl", KeyboardKey:"pKey"};
+const GROUPS = ["gLeft","gLight","gCruise","gRight","gRetarder","gWipers","gCustom","gGeneral"];
+const TRIGGERS = ["Press","Tap","LongPress","DoubleTap","Release"];
+const fnLabel = (f) => t("fn_" + f);
+function fnOptions(){
+  return GROUPS.map(g => `<optgroup label="${esc(t(g))}">` +
+    Object.keys(FN_GROUP).filter(k => FN_GROUP[k] === g).map(k => `<option value="${k}">${esc(fnLabel(k))}</option>`).join("") + `</optgroup>`).join("");
+}
+
+const MATRIX = [{name:"leftStalk", from:1, to:10}, {name:"rightStalk", from:11, to:24}, {name:"cruiseStalk", from:25, to:28}];
+
+const SETTINGS = [
+  {title:"sStalk", items:[
+    {k:"EuLightLayout",t:"toggle"},
+    {k:"FlashStyle",t:"seg",opts:["hold","flasher"]},
+    {k:"FlasherMs",t:"range",u:"ms",min:100,max:600,step:10},
+    {k:"ComfortIndicator",t:"toggle"},
+    {k:"ComfortTapMaxMs",t:"range",u:"ms",min:150,max:900,step:10},
+    {k:"ComfortDurationMs",t:"range",u:"ms",min:800,max:4000,step:50},
+    {k:"SyncOnConnect",t:"toggle"},
+    {k:"ReleaseParkingBrakeOnDrive",t:"toggle"},
+  ]},
+  {title:"sGestures", items:[
+    {k:"LongPressMs",t:"range",u:"ms",min:250,max:1500,step:25},
+    {k:"DoubleTapMs",t:"range",u:"ms",min:150,max:700,step:10},
+  ], hint:"gestureHint"},
+  {title:"sRetarder", items:[
+    {k:"RightStalkRetarder",t:"toggle"},
+    {k:"RetarderTopIsOff",t:"toggle"},
+  ], hint:"retarderHint"},
+  {title:"sCruise", items:[
+    {k:"CruiseStep",t:"range",u:"",min:1,max:10,step:1},
+    {k:"SpeedLimitOffsetSteps",t:"range",u:"steps",min:-4,max:4,step:1},
+    {k:"SpeedLimitIntervalMs",t:"range",u:"ms",min:100,max:1000,step:20},
+    {k:"ManualCruisePausesAuto",t:"toggle"},
+    {k:"CruiseRepeatDelayMs",t:"range",u:"ms",min:150,max:1000,step:10},
+    {k:"CruiseRepeatMs",t:"range",u:"ms",min:60,max:600,step:10},
+  ]},
+  {title:"sWipers", items:[
+    {k:"MistDurationMs",t:"range",u:"ms",min:500,max:4000,step:50},
+    {k:"DebounceMs",t:"range",u:"ms",min:0,max:60,step:1},
+  ]},
+  {title:"sWindows", items:[
+    {k:"StartWithWindows",t:"toggle"},
+    {k:"StartMinimized",t:"toggle"},
+    {k:"CloseToTray",t:"toggle"},
+  ]},
+  {title:"sDevice", custom:"device"},
+  {title:"sPlugin", custom:"plugin"},
+  {title:"sAppearance", custom:"theme"},
+  {title:"sNames", custom:"names", span:true},
+];
+const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard","Beacon","Horn","AirHorn","Wipers","WipersBack","Cruise","CruiseInc",
+  "CruiseDec","CruiseResume","ParkingBrake","GearUp","GearDown","Neutral","RetarderUp","RetarderDown"];
+
+let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0;
+
+// =====================================================================================
+// Theme & language
+// =====================================================================================
+const SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+function resolvedTheme(){ const th = cfg?.Theme || "dark"; return th === "system" ? (mq.matches ? "dark" : "light") : th; }
+function applyTheme(){
+  const th = resolvedTheme();
+  document.documentElement.dataset.theme = th;
+  $("#themeBtn").innerHTML = th === "dark" ? SUN : MOON;
+  send({cmd:"theme", dark: th === "dark"});
+}
+mq.addEventListener("change", applyTheme);
+$("#themeBtn").onclick = () => { if (!cfg) return; cfg.Theme = resolvedTheme() === "dark" ? "light" : "dark"; applyTheme(); renderSettings(); save(); };
+function setLanguage(l){ cfg.Language = l; LANG = detectLang(); renderAll(); save(); }
+$("#langSel").onchange = e => setLanguage(e.target.value);
+
+// =====================================================================================
+// Navigation, toast, save
+// =====================================================================================
+function moveNavInd(){ const a = $(".nav.active"); if (a) $("#navInd").style.transform = `translateY(${a.offsetTop}px)`; }
+$$(".nav[data-page]").forEach(b => b.onclick = () => {
+  if (page === b.dataset.page) return;
+  page = b.dataset.page;
+  $$(".nav[data-page]").forEach(x => x.classList.toggle("active", x === b));
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+  $("main").scrollTop = 0;
+  moveNavInd();
+});
+window.addEventListener("resize", () => { moveNavInd(); placeGearInd(); });
+requestAnimationFrame(moveNavInd);
+
+// ---- gear selector highlight slides between P / R / N / D ----
+let gearSel = "";
+function placeGearInd(){
+  const ind = $("#gearInd"), el = gearSel ? $("#g" + gearSel) : null;
+  if (!el) { ind.style.opacity = 0; return; }
+  ind.style.width = el.offsetWidth + "px";
+  ind.style.transform = `translateX(${el.offsetLeft}px)`;
+  ind.style.opacity = 1;
+}
+
+// ---- smooth speed readout ----
+let spTarget = 0, spShown = 0;
+(function speedLoop(){
+  spShown += (spTarget - spShown) * 0.18;
+  if (Math.abs(spTarget - spShown) < 0.05) spShown = spTarget;
+  const node = $("#spd").firstChild, v = String(Math.round(spShown));
+  if (node.nodeValue !== v) node.nodeValue = v;
+  requestAnimationFrame(speedLoop);
+})();
+
+function flashSaved(){
+  $$(".saved").forEach(el => el.classList.add("show"));
+  clearTimeout(flashSaved._t); flashSaved._t = setTimeout(() => $$(".saved").forEach(el => el.classList.remove("show")), 1400);
+}
+$("#navRelease").onclick = () => { send({cmd:"releaseAll"}); toast(t("tReleased")); };
+
+function toast(msg, kind){
+  const el = $("#toast"); el.textContent = msg; el.className = "toast show " + (kind || "");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.className = "toast", 2800);
+}
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = 0; send({cmd:"saveConfig", config:cfg}); flashSaved(); }, 350); }
+
+// =====================================================================================
+// Settings controls
+// =====================================================================================
+function toggleHtml(k, checked){ return `<label class="switch"><input type="checkbox" data-k="${k}" ${checked ? "checked" : ""}><span></span></label>`; }
+function rangeHtml(it, v){
+  const p = ((v - it.min) / (it.max - it.min)) * 100;
+  const u = it.u ? t("u_" + it.u) : "";
+  return `<div class="range"><input type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${v}" style="--p:${p}%"><span class="v"><span>${v}</span> <small>${u}</small></span></div>`;
+}
+function settingHtml(it){
+  const v = cfg[it.k];
+  const ctl = it.t === "toggle" ? toggleHtml(it.k, v)
+            : it.t === "seg" ? `<div class="seg" data-segk="${it.k}">${it.opts.map(o => `<button data-v="${o}" class="${v === o ? "on" : ""}">${esc(t("fs_" + o))}</button>`).join("")}</div>`
+            : rangeHtml(it, v);
+  const d = t("s_" + it.k + "_d");
+  return `<div class="setting"><div class="txt"><div class="t">${esc(t("s_" + it.k))}</div>${d && d !== "s_" + it.k + "_d" ? `<div class="d">${esc(d)}</div>` : ""}</div>${ctl}</div>`;
+}
+function bindSettingInputs(root){
+  $$("[data-segk]", root).forEach(seg => $$("button", seg).forEach(b => b.onclick = () => {
+    cfg[seg.dataset.segk] = b.dataset.v;
+    $$(`[data-segk="${seg.dataset.segk}"] button`).forEach(x => x.classList.toggle("on", x.dataset.v === b.dataset.v));
+    save();
+  }));
+  $$("input[data-k]", root).forEach(inp => {
+    if (inp.type === "checkbox") inp.onchange = () => { cfg[inp.dataset.k] = inp.checked; syncInputs(inp); save(); };
+    else inp.oninput = () => {
+      const v = Number(inp.value); cfg[inp.dataset.k] = v;
+      inp.style.setProperty("--p", ((v - inp.min) / (inp.max - inp.min)) * 100 + "%");
+      inp.parentElement.querySelector(".v span").textContent = v;
+      syncInputs(inp); save();
+    };
+  });
+}
+function syncInputs(src){
+  $$(`input[data-k="${src.dataset.k}"]`).forEach(o => {
+    if (o === src) return;
+    if (o.type === "checkbox") o.checked = src.checked;
+    else { o.value = src.value; o.style.setProperty("--p", src.style.getPropertyValue("--p")); const sp = o.parentElement.querySelector(".v span"); if (sp) sp.textContent = src.value; }
+  });
+}
+
+function renderQuick(){
+  const items = [{k:"EuLightLayout",t:"toggle"},{k:"ComfortIndicator",t:"toggle"},{k:"RightStalkRetarder",t:"toggle"}];
+  $("#quick").innerHTML = items.map(settingHtml).join("") +
+    `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
+  bindSettingInputs($("#quick"));
+  $("#qRelease").onclick = () => { send({cmd:"releaseAll"}); toast(t("tReleased")); };
+}
+
+function renderSettings(){
+  const root = $("#settings");
+  root.innerHTML = SETTINGS.map(sec => {
+    let body = "";
+    if (sec.items) body = sec.items.map(settingHtml).join("") + (sec.hint ? `<div class="hint">${esc(t(sec.hint))}</div>` : "");
+    else if (sec.custom === "device") body = `
+      <div class="setting"><div class="txt"><div class="t">${esc(t("controller"))}</div><div class="d">${esc(t("controllerD"))}</div></div></div>
+      <div class="row-inline"><select class="field" id="devSel" style="flex:1">${devices.map((d, j) => `<option value="${j}">VID ${d.vid} · PID ${d.pid}${d.vid === cfg.DeviceVid && d.pid === cfg.DevicePid ? "  (" + esc(t("selected")) + ")" : ""}</option>`).join("") || `<option>${esc(t("noDevices"))}</option>`}</select>
+        <button class="btn sm" id="devRefresh">${esc(t("refresh"))}</button><button class="btn sm" id="devUse">${esc(t("use"))}</button></div>
+      <div class="row-inline" style="margin-top:10px"><input class="field" style="width:110px" id="vid" value="${esc(cfg.DeviceVid)}" placeholder="VID"><input class="field" style="width:110px" id="pid" value="${esc(cfg.DevicePid)}" placeholder="PID"></div>
+      <div class="hint">${esc(t("hidHide"))}</div>`;
+    else if (sec.custom === "plugin") body = `
+      <div class="row-inline"><button class="btn primary sm" data-inst="ets2">${esc(t("installEts2"))}</button><button class="btn primary sm" data-inst="ats">${esc(t("installAts"))}</button><button class="btn sm" data-inst="browse">${esc(t("chooseFolder"))}</button></div>
+      <div class="hint">${esc(t("pluginHint"))}</div>`;
+    else if (sec.custom === "theme") body = `
+      <div class="setting"><div class="txt"><div class="t">${esc(t("theme"))}</div><div class="d">${esc(t("themeD"))}</div></div>
+        <div class="seg" id="themeSeg">${["dark","light","system"].map(th => `<button data-th="${th}" class="${(cfg.Theme || "dark") === th ? "on" : ""}">${esc(t("th_" + th))}</button>`).join("")}</div></div>
+      <div class="setting"><div class="txt"><div class="t">${esc(t("language"))}</div><div class="d">${esc(t("languageD"))}</div></div>
+        <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+    else if (sec.custom === "names") body = `
+      <div class="names">${NAMES.map(k => `<label>${esc(t("n_" + k))}<input class="field" data-name="${k}" value="${esc(cfg.Names?.[k] ?? "")}"></label>`).join("")}</div>
+      <div class="hint">${esc(t("namesHint"))}</div>`;
+    return `<div class="card${sec.span ? " span2" : ""}"><div class="card-h"><h2>${esc(t(sec.title))}</h2></div>${body}</div>`;
+  }).join("");
+
+  bindSettingInputs(root);
+  $("#devRefresh").onclick = () => send({cmd:"refreshDevices"});
+  $("#devUse").onclick = () => { const d = devices[Number($("#devSel").value)]; if (d) { cfg.DeviceVid = d.vid; cfg.DevicePid = d.pid; renderSettings(); save(); toast(t("tUsing", {vid:d.vid, pid:d.pid})); } };
+  $("#vid").onchange = e => { cfg.DeviceVid = e.target.value.trim(); save(); };
+  $("#pid").onchange = e => { cfg.DevicePid = e.target.value.trim(); save(); };
+  $$("[data-inst]").forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.inst}));
+  $$("#themeSeg button").forEach(b => b.onclick = () => { cfg.Theme = b.dataset.th; applyTheme(); renderSettings(); save(); });
+  $$("#langSeg button").forEach(b => b.onclick = () => setLanguage(b.dataset.lang));
+  $$("[data-name]").forEach(inp => inp.oninput = () => { cfg.Names[inp.dataset.name] = inp.value.trim(); save(); });
+}
+
+// =====================================================================================
+// Mapping
+// =====================================================================================
+const STALK_BUTTONS = 28;
+function ensureRows(extra){
+  let changed = false;
+  const need = new Set(); for (let n = 1; n <= STALK_BUTTONS; n++) need.add(n); (extra || []).forEach(n => need.add(n));
+  for (const n of need) if (!cfg.Bindings.some(b => b.Button === n)) { cfg.Bindings.push({Button:n,Trigger:"Press",Function:"None",Param:"",Note:""}); changed = true; }
+  cfg.Bindings.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
+  return changed;
+}
+function renderMapping(){
+  const list = $("#maplist");
+  const opts = fnOptions();
+  const trig = TRIGGERS.map(x => `<option value="${x}">${esc(t("tr_" + x))}</option>`).join("");
+  list.innerHTML = cfg.Bindings.map((b, i) => {
+    const pk = FN_PARAM[b.Function];
+    return `<div class="mrow ${b.Function === "None" ? "none" : ""}" data-i="${i}" data-b="${b.Button}">
+      <div class="chip"><input type="number" min="0" max="255" class="btnno ${b.Button ? "" : "unset"}" value="${b.Button || ""}" placeholder="-"></div>
+      <select class="field fn">${opts}</select>
+      <select class="field trig">${trig}</select>
+      <input class="field param" placeholder="${pk ? esc(t(pk)) : ""}" value="${esc(b.Param)}" ${pk ? "" : "disabled"}>
+      <input class="field note" placeholder="${esc(t("notePh"))}" value="${esc(b.Note)}">
+      <div class="acts"><button class="mini del" title="${esc(t("remove"))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div></div>`;
+  }).join("");
+  $$(".mrow", list).forEach(row => {
+    const b = cfg.Bindings[+row.dataset.i];
+    $(".fn", row).value = b.Function;
+    $(".trig", row).value = TRIGGERS.includes(b.Trigger) ? b.Trigger : "Press";
+  });
+  lastPressedKey = "-";
+}
+$("#maplist").addEventListener("input", e => {
+  const row = e.target.closest(".mrow"); if (!row) return;
+  const b = cfg.Bindings[+row.dataset.i];
+  if (e.target.classList.contains("btnno")) { b.Button = Math.max(0, Math.min(255, parseInt(e.target.value || "0", 10) || 0)); e.target.classList.toggle("unset", !b.Button); row.dataset.b = b.Button; renderMatrix(); }
+  else if (e.target.classList.contains("param")) b.Param = e.target.value;
+  else if (e.target.classList.contains("note")) b.Note = e.target.value;
+  save();
+});
+$("#maplist").addEventListener("change", e => {
+  const row = e.target.closest(".mrow"); if (!row) return;
+  const b = cfg.Bindings[+row.dataset.i];
+  if (e.target.classList.contains("fn")) {
+    b.Function = e.target.value;
+    const pk = FN_PARAM[b.Function], p = $(".param", row);
+    p.disabled = !pk; p.placeholder = pk ? t(pk) : "";
+    if (b.Function === "RetarderLevel" && !b.Param) { b.Param = "1"; p.value = "1"; }
+    row.classList.toggle("none", b.Function === "None");
+    renderMatrix(); save();
+  } else if (e.target.classList.contains("trig")) { b.Trigger = e.target.value; save(); }
+});
+$("#maplist").addEventListener("click", e => {
+  const row = e.target.closest(".mrow"); if (!row) return;
+  if (e.target.closest(".del")) { cfg.Bindings.splice(+row.dataset.i, 1); renderMapping(); renderMatrix(); save(); }
+});
+$("#btnAdd").onclick = () => {
+  cfg.Bindings.push({Button:0,Trigger:"LongPress",Function:"GameInputPulse",Param:"",Note:t("addNote")});
+  renderMapping(); save();
+  const m = $("main"); m.scrollTo({top:m.scrollHeight, behavior:"smooth"});
+};
+$("#btnReset").onclick = () => { if (confirm(t("clearConfirm"))) send({cmd:"resetMapping"}); };
+$("#btnClearLog").onclick = () => { $("#console").innerHTML = ""; logCount = 0; };
+$("#btnLogFolder").onclick = () => send({cmd:"openLogFolder"});
+$("#slToggle").onchange = () => send({cmd:"toggleSpeedLimit"});
+
+// =====================================================================================
+// Button matrix
+// =====================================================================================
+function renderMatrix(){
+  const mapped = new Map();
+  for (const b of cfg.Bindings) if (b.Button && b.Function !== "None") { const a = mapped.get(b.Button) || []; a.push(fnLabel(b.Function)); mapped.set(b.Button, a); }
+  $("#matrix").innerHTML = MATRIX.map(g => {
+    let cells = "";
+    for (let n = g.from; n <= g.to; n++) {
+      const f = mapped.get(n);
+      cells += `<div class="cell ${f ? "mapped" : ""}" data-b="${n}" title="${f ? esc(f.join(", ")) : esc(t("notMapped"))}">${n}</div>`;
+    }
+    return `<div><div class="grp-label">${esc(t(g.name))}</div><div class="cells">${cells}</div></div>`;
+  }).join("") + `<div id="otherGrp" style="display:none"><div class="grp-label">${esc(t("otherButtons"))}</div><div class="cells" id="otherCells"></div></div>`;
+  lastPressedKey = "-";
+}
+
+// =====================================================================================
+// Live state
+// =====================================================================================
+let lastPressedKey = "", prevPressed = new Set();
+function revealRow(n){
+  const row = $(`#maplist .mrow[data-b="${n}"]`); if (!row) return;
+  const m = $("main"), r = row.getBoundingClientRect(), v = m.getBoundingClientRect();
+  if (r.top < v.top + 70 || r.bottom > v.bottom - 10) row.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function slText(sl){
+  if (!sl) return "";
+  if (sl.code === "active") return t("sl_active", {limit:sl.limit, cruise:sl.cruise, unit:sl.unit || ""});
+  return t("sl_" + (sl.code || "off"));
+}
+function onState(s){
+  st = s;
+  if (!cfg) return;  // config always arrives first; this only guards against a reordered message
+  $("#pillStalk").classList.toggle("on", s.device.active);
+  $("#pillStalkSub").textContent = s.device.active ? t("connected") : t("waiting");
+  $("#devInfo").textContent = `VID ${s.device.vid} · PID ${s.device.pid}`;
+  const gname = s.plugin.game === "eut2" ? "ETS2" : s.plugin.game === "ats" ? "ATS" : (s.plugin.game || "");
+  $("#pillGame").classList.toggle("on", s.plugin.connected);
+  $("#pillGameSub").textContent = s.plugin.connected ? gname + (s.plugin.version ? " · v" + s.plugin.version : "") : t("notConnected");
+
+  const pressed = new Set(s.pressed);
+  const key = s.pressed.join(",");
+  if (key !== lastPressedKey) {
+    lastPressedKey = key;
+    $$("#matrix .cell").forEach(c => c.classList.toggle("down", pressed.has(+c.dataset.b)));
+    const other = s.pressed.filter(n => n < 1 || n > 28);
+    $("#otherGrp").style.display = other.length ? "" : "none";
+    $("#otherCells").innerHTML = other.map(n => `<div class="cell down">${n}</div>`).join("");
+    if (s.pressed.length) {
+      $("#lastPress").animate([{opacity:.3, transform:"translateY(3px)"},{opacity:1, transform:"none"}], {duration:220, easing:"ease-out"});
+      $("#lastPress").innerHTML = s.pressed.map(n => {
+        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None").map(b => fnLabel(b.Function) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
+        return `<b>#${n}</b> ${f.length ? esc(f.join(", ")) : esc(t("notMapped"))}`;
+      }).join(" &nbsp;·&nbsp; ");
+    }
+    const unknown = s.pressed.filter(n => !cfg.Bindings.some(b => b.Button === n));
+    if (unknown.length) { ensureRows(unknown); renderMapping(); renderMatrix(); save(); }
+    $$("#maplist .mrow").forEach(r => { const b = cfg.Bindings[+r.dataset.i]; r.classList.toggle("down", !!b && b.Button > 0 && pressed.has(b.Button)); });
+    const fresh = s.pressed.filter(n => !prevPressed.has(n));
+    if (fresh.length && page === "map") revealRow(fresh[fresh.length - 1]);
+    prevPressed = pressed;
+  }
+
+  const veh = s.vehicle || {kind:"truck"};
+  const vk = "veh_" + (veh.kind || "truck");
+  const vt = $("#vehTitle");
+  if (vt.dataset.t !== vk) { vt.dataset.t = vk; vt.textContent = t(vk); }
+  $("#vehName").textContent = s.plugin.connected ? [veh.brand, veh.name].filter(Boolean).join(" ") : "";
+  const tl = s.tele;
+  $("#teleOff").style.display = tl.valid ? "none" : "";
+  const f = tl.factor || 3.6;
+  spTarget = tl.valid ? Math.abs(tl.speed) * f : 0;
+  $("#unit").textContent = tl.unit || "km/h";
+  const cc = $("#ccVal");
+  if (tl.valid && tl.cruise > 0.3) { cc.textContent = Math.round(tl.cruise * f); cc.classList.remove("off"); } else { cc.textContent = t("off"); cc.classList.add("off"); }
+  const sign = $("#sign");
+  const signTxt = tl.valid && tl.limit > 0.3 ? String(Math.round(tl.limit * f)) : "--";
+  if (sign.textContent !== signTxt) {
+    sign.textContent = signTxt; sign.classList.toggle("none", signTxt === "--");
+    if (signTxt !== "--") sign.animate([{transform:"scale(1.22)"},{transform:"scale(1)"}], {duration:420, easing:"cubic-bezier(.3,1.6,.5,1)"});
+  }
+  $("#pausedTag").textContent = tl.valid && tl.paused ? t("paused") : "";
+  const L = (id, on) => $(id).classList.toggle("on", !!(tl.valid && on));
+  L("#lmpL", tl.llb); L("#lmpR", tl.lrb); L("#lmpPark", tl.lp && !tl.lo); L("#lmpLow", tl.lo); L("#lmpHigh", tl.hi);
+  L("#lmpHaz", tl.hz); L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
+  const g = tl.gear | 0, sel = !tl.valid ? "" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
+  ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));
+  if (sel !== gearSel) { gearSel = sel; placeGearInd(); }
+  $("#gD sub").textContent = g > 0 ? g : ""; $("#gR sub").textContent = g < 0 ? -g : "";
+  const rt = tl.valid ? (tl.retarder | 0) : 0;
+  $("#retVal").textContent = rt; $("#gRet").classList.toggle("on", rt > 0);
+
+  $("#slToggle").checked = s.sl.on;
+  $("#slStatus").textContent = slText(s.sl);
+
+  if (s.log && s.log.length) {
+    const c = $("#console"), stick = c.scrollTop + c.clientHeight >= c.scrollHeight - 30;
+    const frag = document.createDocumentFragment();
+    for (const line of s.log) {
+      const d = document.createElement("div"); d.textContent = line;
+      if (/warn|lost|giving up|refused|not found|unknown|stopped/i.test(line)) d.className = "w";
+      if (/error|failed|denied/i.test(line)) d.className = "e";
+      frag.appendChild(d); logCount++;
+    }
+    c.appendChild(frag);
+    while (logCount > 1500) { c.firstChild.remove(); logCount--; }
+    if (stick) c.scrollTop = c.scrollHeight;
+  }
+}
+
+function renderAll(){
+  requestAnimationFrame(() => { moveNavInd(); placeGearInd(); });
+  applyStaticText(); applyTheme(); renderQuick(); renderSettings(); renderMatrix();
+  if (!st || !st.pressed.length) $("#lastPress").textContent = t("movePrompt");
+  if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#maplist"))) renderMapping();
+  if (st) onState(st);
+}
+function onConfig(m){
+  cfg = m.config; devices = m.devices || [];
+  if (!cfg.Names) cfg.Names = {};
+  if (ensureRows()) save();
+  LANG = detectLang();
+  renderAll();
+}
+function onMessage(m){
+  if (m.type === "state") onState(m);
+  else if (m.type === "config") onConfig(m);
+  else if (m.type === "toast") toast(m.key ? t(m.key, m.args || {}) : m.text, m.kind);
+  else if (m.type === "devices") { devices = m.devices || []; if (cfg) renderSettings(); }
+}
+if (host) { host.addEventListener("message", e => onMessage(e.data)); send({cmd:"ready"}); }
+else startPreview();
+
+// =====================================================================================
+// Preview mode (opened in a normal browser)
+// =====================================================================================
+function startPreview(){
+  $("#previewBadge").style.display = "";
+  const assign = {1:"LightsOff",2:"LightsParking",3:"LightsLow",4:"HighBeamToggle",6:"HeadlightFlash",7:"HeadlightFlasher",8:"IndicatorRight",10:"IndicatorLeft",
+    11:"BeaconOff",12:"BeaconOn",13:"HazardToggle",14:"WiperMist",15:"WiperOff",16:"WiperInt",17:"WiperLow",18:"WiperHigh",19:"Horn",20:"ParkingBrakeToggle",
+    21:"GearDrive",22:"GearNeutral",23:"GearReverse",24:"GearPark",25:"CruiseOn",26:"CruiseSetMinus",27:"CruiseResPlus",28:"CruiseOff"};
+  const bindings = Object.entries(assign).map(([n, f]) => ({Button:+n,Trigger:"Press",Function:f,Param:"",Note:""}));
+  bindings.push({Button:24,Trigger:"Release",Function:"ParkingBrakeOff",Param:"",Note:""});
+  onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
+    LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
+    CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
+    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,
+    Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
+      WipersBack:"wipersback",Cruise:"cruectrl",CruiseInc:"cruectrlinc",CruiseDec:"cruectrldec",CruiseResume:"cruectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
+      RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},
+    Bindings:bindings}, devices:[{vid:"346E",pid:"0024"},{vid:"346E",pid:"0002"}]});
+  let tick = 0, pressed = [1], blink = false, sl = true;
+  $("#slToggle").onchange = () => { sl = !sl; };
+  setInterval(() => {
+    tick++;
+    if (tick % 4 === 0) blink = !blink;
+    if (tick % 20 === 0) { const pool = [1,2,3,4,6,7,8,10,12,13,14,16,19,20,22,23,24,25,26,27]; pressed = [pool[Math.floor(Math.random() * pool.length)]]; }
+    onState({
+      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:"eut2",version:"1.2.0"}, vehicle:{kind:"truck",brand:"Scania",name:"S"},
+      pressed: pressed.slice(),
+      tele:{valid:true,speed:22 + Math.sin(tick / 30) * 3,cruise:22.2,limit:22.2,factor:3.6,unit:"km/h",lb:pressed.includes(10),rb:pressed.includes(8),llb:pressed.includes(10) && blink,lrb:pressed.includes(8) && blink,
+        hz:false,pb:pressed.includes(24),lp:!pressed.includes(1),lo:pressed.includes(3),hi:pressed.includes(4) || pressed.includes(6),wp:pressed.some(n => n >= 16 && n <= 18),bc:pressed.includes(12),en:true,gear:pressed.includes(23) ? -1 : pressed.includes(24) ? 0 : 6,retarder:0,paused:false},
+      sl:{on:sl,code:sl ? "active" : "off",limit:80,cruise:80,unit:"km/h"},
+      log: tick === 1 ? ["00:28:10.512  Plugin connected","00:28:10.514  Stalk active: VID_346E PID_0024"] : [],
+    });
+  }, 80);
+}
+</script>
+</body>
+</html>

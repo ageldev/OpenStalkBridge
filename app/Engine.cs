@@ -6,7 +6,7 @@ namespace OpenStalkBridge
 {
     /// <summary>
     /// Turns confirmed stalk switch changes into game inputs.
-    /// Stateful functions (indicators, lights, gears, wipers) are closed-loop: the engine pulses the
+    /// Stateful functions (indicators, lights, gears, retarder, beacon) are closed-loop: the engine pulses the
     /// game control and checks telemetry until the game state matches the stalk, with a retry limit.
     /// Runs entirely on the UI thread (ButtonEvent + Tick).
     /// </summary>
@@ -50,6 +50,23 @@ namespace OpenStalkBridge
         private int _gearTries;
         private long _gearCooldown;
 
+        // headlight flash (strobe; "once" is kept for old configs)
+        private long? _flashOnceOffAt;
+        private bool _flasherActive, _flasherOn;
+        private long _flasherNext;
+        private bool _flashSetByUs;
+
+        // beacon
+        private bool _beaconTarget, _beaconEnforce;
+        private int _beaconTries;
+        private long _beaconCooldown;
+
+        // retarder
+        private int _retTarget;
+        private bool _retEnforce;
+        private int _retTries;
+        private long _retCooldown;
+
         // wipers
         private int _wiperAssumed;
         private long? _mistReturnAt;
@@ -57,6 +74,16 @@ namespace OpenStalkBridge
         // speed-limit cruise
         public bool SpeedLimitMode { get; private set; }
         public string SpeedLimitStatus { get; private set; } = "off";
+        /// <summary>off | on | waitCruise | noLimit | paused | stopped | active (UI translates it).</summary>
+        public string SpeedLimitCode { get; private set; } = "off";
+        public double SpeedLimitValue { get; private set; }
+        public double SpeedLimitCruise { get; private set; }
+
+        private void SetSl(string code, string text)
+        {
+            SpeedLimitCode = code;
+            SpeedLimitStatus = text;
+        }
         private long _slNext;
         private double _slLastLimit = -1;
         private bool _slSuspended, _slVerify;
@@ -66,7 +93,7 @@ namespace OpenStalkBridge
         // sync-on-connect
         private long? _syncAt;
 
-        /// <summary>Raised for every confirmed button change (for learn mode / UI).</summary>
+        /// <summary>Raised for every confirmed (debounced) button change.</summary>
         public event Action<int, bool>? ConfirmedButton;
 
         public Engine(PipeClient game, AppConfig cfg)
@@ -79,6 +106,8 @@ namespace OpenStalkBridge
 
         public IReadOnlyCollection<int> ConfirmedButtons => _confirmed;
 
+        private bool CruiseActive => _t.Valid && _t.Cruise > 0.3;
+
         // =========================================================================================
         // Input from the HID reader (raw) -> debounce -> handlers
         // =========================================================================================
@@ -89,39 +118,118 @@ namespace OpenStalkBridge
             if (_cfg.DebounceMs <= 0) Confirm(button, down, Environment.TickCount64);
         }
 
+        private sealed class Gesture
+        {
+            public long DownAt;
+            public bool LongFired;
+            public bool DoubleActive;
+            public long TapPendingUntil;
+        }
+
+        private readonly Dictionary<int, Gesture> _gest = new Dictionary<int, Gesture>();
+
+        private bool Has(int button, Trigger t)
+        {
+            foreach (var b in _cfg.Bindings)
+                if (b.Button == button && b.Trigger == t && b.Function != Fn.None) return true;
+            return false;
+        }
+
+        private void RunTrigger(int button, Trigger t, bool down, long now, bool momentary)
+        {
+            foreach (var b in _cfg.Bindings.ToList())
+                if (b.Button == button && b.Trigger == t) Run(b, down, now, button, momentary);
+        }
+
         private void Confirm(int button, bool down, long now)
         {
             if (down ? !_confirmed.Add(button) : !_confirmed.Remove(button)) return; // no change
             ConfirmedButton?.Invoke(button, down);
-            foreach (var b in _cfg.Bindings)
+            if (button == 0) return;
+            if (!_gest.TryGetValue(button, out var g)) _gest[button] = g = new Gesture();
+
+            if (down)
             {
-                if (b.Button != button || b.Button == 0) continue;
-                if (b.Trigger == Trigger.Release)
+                g.DownAt = now;
+                g.LongFired = false;
+                g.DoubleActive = false;
+                if (g.TapPendingUntil > 0 && now <= g.TapPendingUntil)
                 {
-                    if (!down) Run(b, true, now, button, momentary: true);
+                    g.TapPendingUntil = 0;
+                    g.DoubleActive = true;
+                    RunTrigger(button, Trigger.DoubleTap, true, now, false);
                 }
-                else
+                RunTrigger(button, Trigger.Press, true, now, false);
+            }
+            else
+            {
+                RunTrigger(button, Trigger.Press, false, now, false);
+                RunTrigger(button, Trigger.Release, true, now, true);
+                if (g.DoubleActive)
                 {
-                    Run(b, down, now, button, momentary: false);
+                    g.DoubleActive = false;
+                    RunTrigger(button, Trigger.DoubleTap, false, now, false);
+                    return;
+                }
+                if (g.LongFired)
+                {
+                    RunTrigger(button, Trigger.LongPress, false, now, false);
+                    return;
+                }
+                if (now - g.DownAt < _cfg.LongPressMs)
+                {
+                    if (Has(button, Trigger.DoubleTap)) g.TapPendingUntil = now + Math.Max(100, _cfg.DoubleTapMs);
+                    else RunTrigger(button, Trigger.Tap, true, now, true);
                 }
             }
         }
 
-        private Fn Resolve(Fn fn)
+        private void GestureTick(long now)
         {
+            foreach (var kv in _gest)
+            {
+                int b = kv.Key;
+                var g = kv.Value;
+                if (_confirmed.Contains(b) && !g.LongFired && !g.DoubleActive &&
+                    now - g.DownAt >= _cfg.LongPressMs && Has(b, Trigger.LongPress))
+                {
+                    g.LongFired = true;
+                    RunTrigger(b, Trigger.LongPress, true, now, false);
+                }
+                if (g.TapPendingUntil > 0 && now > g.TapPendingUntil)
+                {
+                    g.TapPendingUntil = 0;
+                    if (!_confirmed.Contains(b)) RunTrigger(b, Trigger.Tap, true, now, true);
+                }
+            }
+        }
+
+        private (Fn Func, int Level) Resolve(Binding b)
+        {
+            Fn fn = b.Function;
             if (_cfg.EuLightLayout)
             {
-                if (fn == Fn.HighBeamToggle) return Fn.HeadlightFlash;
-                if (fn == Fn.HeadlightFlash) return Fn.HighBeamToggle;
+                if (fn == Fn.HighBeamToggle) fn = Fn.HeadlightFlash;
+                else if (fn == Fn.HeadlightFlash || fn == Fn.HeadlightFlashOnce || fn == Fn.HeadlightFlasher) fn = Fn.HighBeamToggle;
             }
-            return fn;
+            // "Headlight flash" follows the flash behaviour setting
+            if (fn == Fn.HeadlightFlash)
+                fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
+            if (_cfg.RightStalkRetarder)
+            {
+                int idx = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
+                if (idx >= 0) return (Fn.RetarderLevel, _cfg.RetarderTopIsOff ? idx : 3 - idx);
+            }
+            int level = 0;
+            if (fn == Fn.RetarderLevel) int.TryParse((b.Param ?? "").Trim(), out level);
+            return (fn, level);
         }
 
         /// <param name="momentary">Release-trigger bindings fire a press without a matching hold.</param>
         private void Run(Binding b, bool down, long now, int button, bool momentary)
         {
             var n = _cfg.Names;
-            Fn fn = Resolve(b.Function);
+            var (fn, level) = Resolve(b);
             switch (fn)
             {
                 case Fn.IndicatorLeft:
@@ -159,6 +267,15 @@ namespace OpenStalkBridge
                     else Hold(n.Flash, down);
                     break;
 
+                case Fn.HeadlightFlashOnce:
+                    if (down) FlashOnce(now);
+                    break;
+                case Fn.HeadlightFlasher:
+                    if (momentary) { if (down) FlashOnce(now); }
+                    else if (down) { _flasherActive = true; _flasherOn = false; _flasherNext = now; }
+                    else StopFlasher();
+                    break;
+
                 case Fn.LightsOff: if (down) SetLights(0); break;
                 case Fn.LightsParking: if (down) SetLights(1); break;
                 case Fn.LightsLow: if (down) SetLights(2); break;
@@ -168,6 +285,33 @@ namespace OpenStalkBridge
                     break;
 
                 case Fn.CruiseToggle: if (down) _game.Pulse(n.Cruise); break;
+                case Fn.CruiseOn:
+                    if (down && !CruiseActive) _game.Pulse(n.Cruise);
+                    break;
+                case Fn.CruiseOff:
+                    if (down && CruiseActive) _game.Pulse(n.Cruise);
+                    break;
+                case Fn.CruiseSetMinus:
+                case Fn.CruiseResPlus:
+                {
+                    bool plus = fn == Fn.CruiseResPlus;
+                    if (!down) { _repeats.Remove(button); break; }
+                    if (!CruiseActive)
+                    {
+                        // off: SET takes the current speed, RES resumes the last set speed
+                        _game.Pulse(plus ? n.CruiseResume : n.Cruise);
+                        break;
+                    }
+                    string input = plus ? n.CruiseInc : n.CruiseDec;
+                    _game.Pulse(input);
+                    if (!momentary) _repeats[button] = (input, now + _cfg.CruiseRepeatDelayMs);
+                    if (SpeedLimitMode && _cfg.ManualCruisePausesAuto && !_slSuspended)
+                    {
+                        _slSuspended = true;
+                        SetSl("paused", "paused (manual change) until the limit changes");
+                    }
+                    break;
+                }
                 case Fn.CruiseResume: if (down) _game.Pulse(n.CruiseResume); break;
                 case Fn.CruiseUp:
                 case Fn.CruiseDown:
@@ -180,7 +324,7 @@ namespace OpenStalkBridge
                         if (SpeedLimitMode && _cfg.ManualCruisePausesAuto && !_slSuspended)
                         {
                             _slSuspended = true;
-                            SpeedLimitStatus = "paused (manual change) until the limit changes";
+                            SetSl("paused", "paused (manual change) until the limit changes");
                         }
                     }
                     else _repeats.Remove(button);
@@ -201,6 +345,14 @@ namespace OpenStalkBridge
                 case Fn.ParkingBrakeToggle:
                     if (down) _game.Pulse(n.ParkingBrake);
                     break;
+                case Fn.ParkingBrakeOn:
+                    if (down && _t.Valid && !_t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                    break;
+                case Fn.ParkingBrakeOff:
+                    if (down && _t.Valid && _t.ParkingBrake && !_cfg.RightStalkRetarder) _game.Pulse(n.ParkingBrake);
+                    break;
+                case Fn.BeaconOn: if (down) SetBeacon(true); break;
+                case Fn.BeaconOff: if (down) SetBeacon(false); break;
                 case Fn.HazardToggle:
                     if (down) _game.Pulse(n.Hazard);
                     break;
@@ -210,6 +362,19 @@ namespace OpenStalkBridge
                 case Fn.WiperInt: if (down) SetWiper(1); break;
                 case Fn.WiperLow: if (down) SetWiper(2); break;
                 case Fn.WiperHigh: if (down) SetWiper(3); break;
+
+                case Fn.RetarderUp:
+                    if (down) { _retEnforce = false; _game.Pulse(n.RetarderUp); }
+                    break;
+                case Fn.RetarderDown:
+                    if (down) { _retEnforce = false; _game.Pulse(n.RetarderDown); }
+                    break;
+                case Fn.RetarderOff:
+                    if (down) SetRetarder(0);
+                    break;
+                case Fn.RetarderLevel:
+                    if (down) SetRetarder(level);
+                    break;
 
                 case Fn.GameInputPulse:
                     if (down) _game.Pulse(b.Param);
@@ -254,12 +419,27 @@ namespace OpenStalkBridge
                 }
             }
 
+            GestureTick(now);
+
             // cruise +/- auto-repeat
             foreach (var kv in _repeats.ToList())
             {
                 if (now < kv.Value.Next) continue;
                 _game.Pulse(kv.Value.Input);
                 _repeats[kv.Key] = (kv.Value.Input, now + _cfg.CruiseRepeatMs);
+            }
+
+            // single flash / flasher
+            if (_flashOnceOffAt.HasValue && now >= _flashOnceOffAt.Value)
+            {
+                _flashOnceOffAt = null;
+                if (!_flasherActive) SetFlash(false);
+            }
+            if (_flasherActive && now >= _flasherNext)
+            {
+                _flasherOn = !_flasherOn;
+                SetFlash(_flasherOn);
+                _flasherNext = now + Math.Max(80, _cfg.FlasherMs);
             }
 
             // comfort indicator expiry
@@ -287,6 +467,8 @@ namespace OpenStalkBridge
             ReconcileIndicator(now);
             ReconcileLights(now);
             ReconcileGear(now);
+            ReconcileRetarder(now);
+            ReconcileBeacon(now);
             if (!_t.Wipers && _wiperAssumed != 0 && !_mistReturnAt.HasValue) _wiperAssumed = 0;
             SpeedLimitTick(now);
         }
@@ -395,6 +577,61 @@ namespace OpenStalkBridge
         }
 
         // =========================================================================================
+        // Beacon (closed loop on truck.light.beacon)
+        // =========================================================================================
+
+        private void SetBeacon(bool on)
+        {
+            _beaconTarget = on;
+            _beaconEnforce = true;
+            _beaconTries = 0;
+            _beaconCooldown = 0;
+        }
+
+        private void ReconcileBeacon(long now)
+        {
+            if (!_beaconEnforce || now < _beaconCooldown) return;
+            if (_t.Beacon == _beaconTarget) { _beaconEnforce = false; return; }
+            if (_beaconTries >= 3)
+            {
+                _beaconEnforce = false;
+                Log.Write("Beacon: game did not switch - truck without beacon, or 'beacon' missing in openstalk_inputs.txt");
+                return;
+            }
+            _game.Pulse(_cfg.Names.Beacon);
+            _beaconTries++;
+            _beaconCooldown = now + 300;
+        }
+
+        // =========================================================================================
+        // Retarder (closed loop on truck.brake.retarder)
+        // =========================================================================================
+
+        private void SetRetarder(int level)
+        {
+            _retTarget = Math.Max(0, Math.Min(10, level));
+            _retEnforce = true;
+            _retTries = 0;
+            _retCooldown = 0;
+        }
+
+        private void ReconcileRetarder(long now)
+        {
+            if (!_retEnforce || now < _retCooldown) return;
+            int cur = _t.Retarder;
+            if (cur == _retTarget) { _retEnforce = false; return; }
+            if (_retTries >= 10)
+            {
+                _retEnforce = false;
+                Log.Write($"Retarder: stopped at {cur} (target {_retTarget}) - fewer stages on this truck, or retarder inputs missing in openstalk_inputs.txt");
+                return;
+            }
+            _game.Pulse(cur < _retTarget ? _cfg.Names.RetarderUp : _cfg.Names.RetarderDown);
+            _retTries++;
+            _retCooldown = now + 220;
+        }
+
+        // =========================================================================================
         // Wipers (telemetry only says on/off, so the speed position is tracked here)
         // =========================================================================================
 
@@ -426,14 +663,14 @@ namespace OpenStalkBridge
         // Speed-limit cruise
         // =========================================================================================
 
-        private void ToggleSpeedLimitMode()
+        public void ToggleSpeedLimitMode()
         {
             SpeedLimitMode = !SpeedLimitMode;
             _slSuspended = false;
             _slVerify = false;
             _slStuck = 0;
             _slLastLimit = -1;
-            SpeedLimitStatus = SpeedLimitMode ? "on" : "off";
+            SetSl(SpeedLimitMode ? "on" : "off", SpeedLimitMode ? "on" : "off");
             Log.Write("Speed-limit cruise mode " + (SpeedLimitMode ? "ON" : "OFF"));
         }
 
@@ -442,8 +679,8 @@ namespace OpenStalkBridge
             if (!SpeedLimitMode || now < _slNext) return;
             _slNext = now + Math.Max(100, _cfg.SpeedLimitIntervalMs);
 
-            if (_t.Cruise < 0.3) { SpeedLimitStatus = "waiting for cruise control"; _slVerify = false; return; }
-            if (_t.NavLimit < 0.3) { SpeedLimitStatus = "no speed limit available"; _slVerify = false; return; }
+            if (_t.Cruise < 0.3) { SetSl("waitCruise", "waiting for cruise control"); _slVerify = false; return; }
+            if (_t.NavLimit < 0.3) { SetSl("noLimit", "no speed limit available"); _slVerify = false; return; }
 
             if (Math.Abs(_t.NavLimit - _slLastLimit) > 0.05)
             {
@@ -462,7 +699,7 @@ namespace OpenStalkBridge
                 if (_slStuck >= 3)
                 {
                     _slSuspended = true;
-                    SpeedLimitStatus = "stopped (game refused steps - speed limiter?)";
+                    SetSl("stopped", "stopped (game refused steps - speed limiter?)");
                     Log.Write("Speed-limit cruise: game does not accept further steps, stopping until the limit changes");
                     return;
                 }
@@ -473,7 +710,9 @@ namespace OpenStalkBridge
             double targetU = _t.NavLimit * f + _cfg.SpeedLimitOffsetSteps * step;
             double ccU = _t.Cruise * f;
             double diff = targetU - ccU;
-            SpeedLimitStatus = $"active: limit {Math.Round(_t.NavLimit * f)} {_t.Unit}, cruise {Math.Round(ccU)} {_t.Unit}";
+            SpeedLimitValue = Math.Round(_t.NavLimit * f);
+            SpeedLimitCruise = Math.Round(ccU);
+            SetSl("active", $"active: limit {SpeedLimitValue} {_t.Unit}, cruise {SpeedLimitCruise} {_t.Unit}");
 
             if (diff >= step / 2) Step(_cfg.Names.CruiseInc);
             else if (diff <= -step / 2) Step(_cfg.Names.CruiseDec);
@@ -484,6 +723,30 @@ namespace OpenStalkBridge
                 _slCcAtSend = _t.Cruise;
                 _slVerify = true;
             }
+        }
+
+        // =========================================================================================
+        // Headlight flash helpers
+        // =========================================================================================
+
+        private void SetFlash(bool on)
+        {
+            if (on == _flashSetByUs) return;
+            _flashSetByUs = on;
+            _game.Set(_cfg.Names.Flash, on);
+        }
+
+        private void FlashOnce(long now)
+        {
+            SetFlash(true);
+            _flashOnceOffAt = now + Math.Max(80, _cfg.FlashOnceMs);
+        }
+
+        private void StopFlasher()
+        {
+            _flasherActive = false;
+            _flasherOn = false;
+            if (!_flashOnceOffAt.HasValue) SetFlash(false);
         }
 
         // =========================================================================================
@@ -524,10 +787,13 @@ namespace OpenStalkBridge
             _repeats.Clear();
             foreach (var k in _heldKeys) KeySender.Send(k, false);
             _heldKeys.Clear();
-            _indEnforce = _lightEnforce = _gearEnforce = false;
+            _indEnforce = _lightEnforce = _gearEnforce = _retEnforce = _beaconEnforce = false;
             _comfortOffAt = null;
             _mistReturnAt = null;
             _syncAt = null;
+            _flashOnceOffAt = null;
+            _flasherActive = _flasherOn = false;
+            _flashSetByUs = false;
         }
 
         /// <summary>Device lost: forget switch states so nothing stays "pressed".</summary>
@@ -535,6 +801,7 @@ namespace OpenStalkBridge
         {
             _raw.Clear();
             _confirmed.Clear();
+            _gest.Clear();
             _indicatorButtonsDown.Clear();
         }
 
@@ -544,7 +811,7 @@ namespace OpenStalkBridge
             {
                 Fn.IndicatorLeft, Fn.IndicatorRight, Fn.LightsOff, Fn.LightsParking, Fn.LightsLow,
                 Fn.GearDrive, Fn.GearNeutral, Fn.GearReverse, Fn.GearPark,
-                Fn.WiperOff, Fn.WiperInt, Fn.WiperLow, Fn.WiperHigh,
+                Fn.WiperOff, Fn.WiperInt, Fn.WiperLow, Fn.WiperHigh, Fn.BeaconOn, Fn.BeaconOff,
             };
             foreach (var b in _cfg.Bindings)
             {

@@ -16,7 +16,9 @@ namespace OpenStalkBridge
         IndicatorRight,
         IndicatorOff,
         HighBeamToggle,
-        HeadlightFlash,
+        HeadlightFlash,       // on while held
+        HeadlightFlashOnce,   // one traditional flash
+        HeadlightFlasher,     // repeated flashing while held
         LightsOff,
         LightsParking,
         LightsLow,
@@ -26,6 +28,10 @@ namespace OpenStalkBridge
         CruiseResume,
         CruiseUp,
         CruiseDown,
+        CruiseOn,        // turns cruise on only if it is off
+        CruiseOff,       // turns cruise off only if it is on
+        CruiseSetMinus,  // SET/-: off -> set current speed, on -> slower (repeat)
+        CruiseResPlus,   // RES/+: off -> resume last speed, on -> faster (repeat)
         // Right stalk
         GearDrive,
         GearNeutral,
@@ -34,6 +40,8 @@ namespace OpenStalkBridge
         Horn,
         AirHorn,
         ParkingBrakeToggle,
+        ParkingBrakeOn,   // only if released
+        ParkingBrakeOff,  // only if applied
         // Wipers / misc
         WiperMist,
         WiperOff,
@@ -41,6 +49,13 @@ namespace OpenStalkBridge
         WiperLow,
         WiperHigh,
         HazardToggle,
+        BeaconOn,
+        BeaconOff,
+        // Retarder
+        RetarderUp,
+        RetarderDown,
+        RetarderOff,
+        RetarderLevel,
         // Fully custom
         GameInputPulse,
         GameInputHold,
@@ -49,8 +64,11 @@ namespace OpenStalkBridge
 
     public enum Trigger
     {
-        Press,
-        Release,
+        Press,      // instantly when pressed (held functions stay on while held)
+        Release,    // when the position is left
+        Tap,        // short press (waits for the double-tap window if the button also has a DoubleTap row)
+        LongPress,  // held longer than LongPressMs
+        DoubleTap,  // two presses within DoubleTapMs
     }
 
     public sealed class Binding
@@ -85,6 +103,9 @@ namespace OpenStalkBridge
         [Description("Shift up (N->D, R->N)")] public string GearUp { get; set; } = "gearup";
         [Description("Shift down (N->R, D->N)")] public string GearDown { get; set; } = "geardown";
         [Description("Optional direct neutral control (e.g. gear0). Empty = use up/down.")] public string Neutral { get; set; } = "";
+        [Description("Beacon")] public string Beacon { get; set; } = "beacon";
+        [Description("Retarder +")] public string RetarderUp { get; set; } = "retarderup";
+        [Description("Retarder -")] public string RetarderDown { get; set; } = "retarderdown";
 
         public override string ToString() => "(game control names)";
     }
@@ -115,6 +136,34 @@ namespace OpenStalkBridge
         [Category("1. Stalk behaviour"), DisplayName("Release parking brake when D/R selected"),
          Description("Selecting D or R releases the parking brake if it is applied.")]
         public bool ReleaseParkingBrakeOnDrive { get; set; } = false;
+
+        // ---- headlight flash ----
+        [Category("1. Stalk behaviour"), DisplayName("Headlight flash behaviour"),
+         Description("hold = on while held, flasher = strobe while held.")]
+        public string FlashStyle { get; set; } = "hold";
+
+        [Browsable(false)]
+        public int FlashOnceMs { get; set; } = 300; // used when a strobe binding is only tapped
+
+        [Category("1. Stalk behaviour"), DisplayName("Flasher rhythm (ms)"),
+         Description("On and off time of each flash while the flasher is held.")]
+        public int FlasherMs { get; set; } = 250;
+
+        // ---- gestures ----
+        [Category("1. Stalk behaviour"), DisplayName("Long press time (ms)")]
+        public int LongPressMs { get; set; } = 600;
+
+        [Category("1. Stalk behaviour"), DisplayName("Double tap window (ms)")]
+        public int DoubleTapMs { get; set; } = 350;
+
+        // ---- retarder ----
+        [Category("2. Cruise"), DisplayName("Right stalk as retarder lever"),
+         Description("The four latched right-stalk positions select retarder stages instead of D/N/R/P.")]
+        public bool RightStalkRetarder { get; set; } = false;
+
+        [Category("2. Cruise"), DisplayName("Retarder: top position = off"),
+         Description("On: top position (P) = off, then R, N, D = stages 1, 2, 3 downwards. Off: bottom (D) = off, stages upwards.")]
+        public bool RetarderTopIsOff { get; set; } = true;
 
         // ---- cruise ----
         [Category("2. Cruise"), DisplayName("Cruise step (5 recommended)"),
@@ -165,6 +214,27 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public string LastGamePath { get; set; } = "";
 
+        /// <summary>UI theme: dark, light or system.</summary>
+        [Browsable(false)]
+        public string Theme { get; set; } = "dark";
+
+        // ---- Windows integration ----
+        /// <summary>Mirrors the HKCU Run entry (the registry is the source of truth).</summary>
+        [Browsable(false)]
+        public bool StartWithWindows { get; set; } = false;
+
+        /// <summary>When started with Windows, stay in the tray instead of opening the window.</summary>
+        [Browsable(false)]
+        public bool StartMinimized { get; set; } = true;
+
+        /// <summary>The window's X button hides to the tray; Exit is in the tray menu.</summary>
+        [Browsable(false)]
+        public bool CloseToTray { get; set; } = true;
+
+        /// <summary>UI language: en, tr, de, zh. Empty = follow Windows.</summary>
+        [Browsable(false)]
+        public string Language { get; set; } = "";
+
         // ------------------------------------------------------------------------------------
 
         public static string FilePath
@@ -193,9 +263,12 @@ namespace OpenStalkBridge
                     var cfg = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(FilePath), JsonOptions());
                     if (cfg != null)
                     {
+                        if (string.IsNullOrEmpty(cfg.Language)) cfg.Language = AutoStart.InstallerLanguage();
                         cfg.Names ??= new GameInputNames();
                         cfg.Bindings ??= new List<Binding>();
-                        if (cfg.Bindings.Count == 0) cfg.Bindings = DefaultBindings();
+                        // empty list, or the all-"None" list of earlier versions -> real defaults
+                        if (cfg.Bindings.Count == 0 || cfg.Bindings.TrueForAll(b => b.Function == Fn.None))
+                            cfg.Bindings = DefaultBindings();
                         return cfg;
                     }
                 }
@@ -204,7 +277,7 @@ namespace OpenStalkBridge
             {
                 Log.Write("Config could not be read, using defaults: " + ex.Message);
             }
-            return new AppConfig { Bindings = DefaultBindings() };
+            return new AppConfig { Bindings = DefaultBindings(), Language = AutoStart.InstallerLanguage() };
         }
 
         public void Save()
@@ -212,40 +285,51 @@ namespace OpenStalkBridge
             File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions()));
         }
 
-        /// <summary>Wizard steps: what to physically do, and which function it maps to.</summary>
-        public static readonly (string Prompt, Fn Function)[] WizardSteps =
-        {
-            ("LEFT stalk: move to LEFT indicator (latched)", Fn.IndicatorLeft),
-            ("LEFT stalk: move to RIGHT indicator (latched)", Fn.IndicatorRight),
-            ("LEFT stalk: PULL towards you", Fn.HighBeamToggle),
-            ("LEFT stalk: PUSH / hold away from you", Fn.HeadlightFlash),
-            ("LEFT stalk: press the rocker (speed-limit cruise)", Fn.SpeedLimitCruiseToggle),
-            ("LEFT light ring: position 0 (off)  - skip if nothing lights up", Fn.LightsOff),
-            ("LEFT light ring: position 1 (parking lights)", Fn.LightsParking),
-            ("LEFT light ring: position 2 (low beam)", Fn.LightsLow),
-            ("Cruise: rotary/end control (resume)", Fn.CruiseResume),
-            ("Cruise: pull (on/off)", Fn.CruiseToggle),
-            ("Cruise: hold UP (+)", Fn.CruiseUp),
-            ("Cruise: hold DOWN (-)", Fn.CruiseDown),
-            ("RIGHT stalk: D position", Fn.GearDrive),
-            ("RIGHT stalk: N position", Fn.GearNeutral),
-            ("RIGHT stalk: R position", Fn.GearReverse),
-            ("RIGHT stalk: P position", Fn.GearPark),
-            ("RIGHT stalk: PULL (horn)", Fn.Horn),
-            ("RIGHT stalk: push DOWN past lowest position (parking brake)", Fn.ParkingBrakeToggle),
-            ("Front wiper ring: MIST", Fn.WiperMist),
-            ("Front wiper ring: OFF  - skip if nothing lights up", Fn.WiperOff),
-            ("Front wiper ring: INT", Fn.WiperInt),
-            ("Front wiper ring: LO", Fn.WiperLow),
-            ("Front wiper ring: HI", Fn.WiperHigh),
-            ("Rear wiper ring: turn DOWN momentarily from OFF (hazard lights)", Fn.HazardToggle),
-        };
-
+        /// <summary>
+        /// Default layout of the MOZA multi-function stalk (button numbers as reported by Windows).
+        /// Unknown positions stay "None": press them on the Mapping page and pick a function.
+        /// </summary>
         public static List<Binding> DefaultBindings()
         {
+            var known = new Dictionary<int, (Fn Func, string Note)>
+            {
+                [1] = (Fn.LightsOff, "Light switch: all lights off"),
+                [2] = (Fn.LightsParking, "Light switch: parking lights"),
+                [3] = (Fn.LightsLow, "Light switch: low beam"),
+                [4] = (Fn.HighBeamToggle, "Left stalk: high beam"),
+                [6] = (Fn.HeadlightFlash, "Left stalk: headlight flash"),
+                [7] = (Fn.HeadlightFlasher, "Fog switch (no fog lights in game): strobe"),
+                [8] = (Fn.IndicatorRight, "Left stalk: right indicator"),
+                [9] = (Fn.None, "Left stalk centre - indicators cancel themselves, leave empty"),
+                [10] = (Fn.IndicatorLeft, "Left stalk: left indicator"),
+                [11] = (Fn.BeaconOff, "REAR ring OFF (no rear wiper in game): beacon off"),
+                [12] = (Fn.BeaconOn, "REAR ring ON (no rear wiper in game): beacon on"),
+                [13] = (Fn.HazardToggle, "REAR washer slider: hazard lights"),
+                [14] = (Fn.WiperMist, "Wiper switch: MIST (single wipe)"),
+                [15] = (Fn.WiperOff, "Wiper switch: OFF"),
+                [16] = (Fn.WiperInt, "Wiper switch: INT"),
+                [17] = (Fn.WiperLow, "Wiper switch: LO"),
+                [18] = (Fn.WiperHigh, "Wiper switch: HI"),
+                [19] = (Fn.Horn, "Right stalk: washer button - horn"),
+                [20] = (Fn.ParkingBrakeToggle, "Right stalk: push - parking brake"),
+                [21] = (Fn.GearDrive, "Right stalk: rest position - D"),
+                [22] = (Fn.GearNeutral, "Right stalk: one up - N"),
+                [23] = (Fn.GearReverse, "Right stalk: two up - R"),
+                [24] = (Fn.GearPark, "Right stalk: top - P (N + parking brake)"),
+                [25] = (Fn.CruiseOn, "Cruise stalk: ON"),
+                [26] = (Fn.CruiseSetMinus, "Cruise stalk: SET / -"),
+                [27] = (Fn.CruiseResPlus, "Cruise stalk: RES / +"),
+                [28] = (Fn.CruiseOff, "Cruise stalk: OFF (pull)"),
+            };
             var list = new List<Binding>();
-            foreach (var s in WizardSteps)
-                list.Add(new Binding { Button = 0, Function = s.Function, Note = s.Prompt });
+            for (int n = 1; n <= 28; n++)
+            {
+                var b = new Binding { Button = n, Function = Fn.None };
+                if (known.TryGetValue(n, out var k)) { b.Function = k.Func; b.Note = k.Note; }
+                list.Add(b);
+            }
+            // leaving P releases the parking brake
+            list.Add(new Binding { Button = 24, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
             return list;
         }
     }

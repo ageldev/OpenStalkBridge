@@ -14,8 +14,8 @@ namespace OpenStalkBridge
         public string GameId;
         public double Speed, Cruise, NavLimit;   // m/s
         public bool ParkingBrake, LBlinker, RBlinker, LBlinkerLight, RBlinkerLight, Hazard;
-        public bool LightParking, LightLow, LightHigh, Wipers, Engine, Paused;
-        public int Gear;
+        public bool LightParking, LightLow, LightHigh, Beacon, Wipers, Engine, Paused;
+        public int Gear, Retarder;
 
         public bool IsAts => GameId == "ats";
         public double UnitFactor => IsAts ? 2.2369363 : 3.6; // m/s -> mph / km/h
@@ -39,6 +39,23 @@ namespace OpenStalkBridge
         public string GameId { get; private set; } = "";
         public string PluginVersion { get; private set; } = "";
         public string[] PluginInputs { get; private set; } = Array.Empty<string>();
+        public string VehicleId { get; private set; } = "";
+        public string VehicleBrand { get; private set; } = "";
+        public string VehicleName { get; private set; } = "";
+
+        /// <summary>truck, bus or coach - guessed from the vehicle id / brand / model the game reports.</summary>
+        public string VehicleKind
+        {
+            get
+            {
+                string s = (VehicleId + " " + VehicleBrand + " " + VehicleName).ToLowerInvariant();
+                string[] coach = { "coach", "tourismo", "travego", "setra", "irizar", "neoplan", "van hool", "vanhool", "temsa", "tourliner", "intouro", "skyliner" };
+                string[] bus = { "bus", "citaro", "urbino", "solaris", "lion's city", "lions city", "citea", "crealis", "ebusco", "intercity", "capacity" };
+                foreach (var k in coach) if (s.Contains(k)) return "coach";
+                foreach (var k in bus) if (s.Contains(k)) return "bus";
+                return "truck";
+            }
+        }
 
         /// <summary>Raised on the reader thread.</summary>
         public event Action<bool>? ConnectionChanged;
@@ -127,6 +144,7 @@ namespace OpenStalkBridge
                         try { p?.Dispose(); } catch { }
                         _pipe = null;
                         _tele.Valid = false;
+                        VehicleId = VehicleBrand = VehicleName = "";
                     }
                     if (wasConnected)
                     {
@@ -141,7 +159,6 @@ namespace OpenStalkBridge
 
         private void WriteLoop()
         {
-            byte[] nl = { (byte)'\n' };
             while (_running)
             {
                 if (!_sendQueue.TryTake(out string? line, 100) || line == null) continue;
@@ -188,13 +205,23 @@ namespace OpenStalkBridge
                         case "lp": t.LightParking = b; break;
                         case "lo": t.LightLow = b; break;
                         case "hi": t.LightHigh = b; break;
+                        case "bc": t.Beacon = b; break;
                         case "wp": t.Wipers = b; break;
                         case "en": t.Engine = b; break;
                         case "g": t.Gear = (int)d; break;
+                        case "rt": t.Retarder = (int)d; break;
                         case "pa": t.Paused = b; break;
                     }
                 }
                 lock (_lock) _tele = t;
+            }
+            else if (line.StartsWith("V ", StringComparison.Ordinal))
+            {
+                string[] parts = line.Substring(2).Split('\t');
+                VehicleId = parts.Length > 0 ? parts[0].Trim() : "";
+                VehicleBrand = parts.Length > 1 ? parts[1].Trim() : "";
+                VehicleName = parts.Length > 2 ? parts[2].Trim() : "";
+                Log.Write($"Vehicle: {VehicleBrand} {VehicleName} ({VehicleId}) -> {VehicleKind}");
             }
             else if (line.StartsWith("LOG ", StringComparison.Ordinal))
             {
