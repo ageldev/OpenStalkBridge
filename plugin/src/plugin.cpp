@@ -46,7 +46,7 @@
 
 namespace {
 
-constexpr const char* PLUGIN_VERSION = "1.2.1";
+constexpr const char* PLUGIN_VERSION = "1.2.2";
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
 constexpr int TELEMETRY_PERIOD_MS = 50;
@@ -222,10 +222,30 @@ const char* const DEFAULT_INPUTS[][2] = {
     {"geardown", "Shift down"},
 };
 // Registered as a second device, so an unknown name here cannot break the main stalk device.
+// Direct-state controls (exact light mode, gear, wiper position, retarder stage, held blinkers) live here.
 const char* const DEFAULT_EXTRA[][2] = {
     {"retarderup", "Retarder +"},
     {"retarderdown", "Retarder -"},
     {"beacon", "Beacon"},
+    {"lblinkerh", "Left blinker held"},
+    {"rblinkerh", "Right blinker held"},
+    {"lightoff", "Lights off"},
+    {"lightpark", "Parking lights"},
+    {"lighton", "Low beam"},
+    {"gear0", "Neutral"},
+    {"drive", "Drive"},
+    {"reverse", "Reverse"},
+    {"wipers0", "Wipers position 0"},
+    {"wipers1", "Wipers position 1"},
+    {"wipers2", "Wipers position 2"},
+    {"wipers3", "Wipers position 3"},
+    {"wipers4", "Wipers position 4"},
+    {"retarder0", "Retarder stage 0"},
+    {"retarder1", "Retarder stage 1"},
+    {"retarder2", "Retarder stage 2"},
+    {"retarder3", "Retarder stage 3"},
+    {"retarder4", "Retarder stage 4"},
+    {"retarder5", "Retarder stage 5"},
 };
 
 // The SDK only accepts these characters:

@@ -376,7 +376,7 @@ namespace OpenStalkBridge
             var have = new HashSet<string>(_pipe.PluginInputs, StringComparer.Ordinal);
             var used = new HashSet<string>(StringComparer.Ordinal);
             foreach (var p in typeof(GameInputNames).GetProperties())
-                if (p.GetValue(_cfg.Names) is string v && !string.IsNullOrWhiteSpace(v)) used.Add(v.Trim());
+                if (!p.Name.EndsWith("Prefix", StringComparison.Ordinal) && p.GetValue(_cfg.Names) is string v && !string.IsNullOrWhiteSpace(v)) used.Add(v.Trim());
             foreach (var b in _cfg.Bindings)
                 if ((b.Function == Fn.GameInputPulse || b.Function == Fn.GameInputHold) && !string.IsNullOrWhiteSpace(b.Param)) used.Add(b.Param.Trim());
             var missing = used.Where(u => !have.Contains(u)).OrderBy(u => u).ToList();

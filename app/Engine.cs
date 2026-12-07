@@ -108,6 +108,10 @@ namespace OpenStalkBridge
 
         private bool CruiseActive => _t.Valid && _t.Cruise > 0.3;
 
+        /// <summary>True when the plugin registered this game control (so a direct-state control can be used).</summary>
+        private bool GameHas(string name) => !string.IsNullOrEmpty(name) && Array.IndexOf(_game.PluginInputs, name) >= 0
+            && Array.IndexOf(_game.RejectedControls.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries), name) < 0;
+
         // =========================================================================================
         // Input from the HID reader (raw) -> debounce -> handlers
         // =========================================================================================
@@ -477,24 +481,40 @@ namespace OpenStalkBridge
         // Indicators
         // =========================================================================================
 
+        private const int IndicatorSettleMs = 700;
+
         private void SetIndicator(Side s)
         {
+            if (s == _indTarget && (_indEnforce || UseBlinkerHold)) return;   // already working on it: do not restart the retry cycle
             _indTarget = s;
             _indEnforce = true;
             _indTries = 0;
-            _indCooldown = 0;
+            // keep the cooldown of a pulse that was just sent, so its result is read before deciding again
         }
+
+        // Hold-type blinker controls (lblinkerh / rblinkerh): the signal is on exactly while the control is held,
+        // so a latched stalk keeps it on and nothing can toggle it back. Falls back to the toggle controls.
+        private bool _holdL, _holdR;
+        private bool UseBlinkerHold => GameHas(_cfg.Names.LeftBlinkerHold) && GameHas(_cfg.Names.RightBlinkerHold);
 
         private void ReconcileIndicator(long now)
         {
+            if (UseBlinkerHold)
+            {
+                bool wl = _indTarget == Side.Left, wr = _indTarget == Side.Right;
+                if (wl != _holdL) { _holdL = wl; _game.Set(_cfg.Names.LeftBlinkerHold, wl); }
+                if (wr != _holdR) { _holdR = wr; _game.Set(_cfg.Names.RightBlinkerHold, wr); }
+                _indEnforce = false;
+                return;
+            }
             if (!_indEnforce || now < _indCooldown) return;
             bool wantL = _indTarget == Side.Left, wantR = _indTarget == Side.Right;
             bool l = _t.LBlinker, r = _t.RBlinker;
             if (l == wantL && r == wantR) { _indEnforce = false; return; }
-            if (_indTries >= 4)
+            if (_indTries >= 3)
             {
                 _indEnforce = false;
-                Log.Write($"Indicator: game did not reach '{_indTarget}' - giving up");
+                Log.Write($"Indicator: game did not reach '{_indTarget}' (game: left={l}, right={r}) - giving up");
                 return;
             }
             var n = _cfg.Names;
@@ -503,7 +523,9 @@ namespace OpenStalkBridge
             else if (wantL && !l) _game.Pulse(n.LeftBlinker);
             else if (wantR && !r) _game.Pulse(n.RightBlinker);
             _indTries++;
-            _indCooldown = now + 250;
+            // one toggle at a time: wait until the game has surely applied it and telemetry has caught up,
+            // otherwise a second pulse toggles the signal straight back off
+            _indCooldown = now + IndicatorSettleMs;
         }
 
         // =========================================================================================
@@ -529,9 +551,11 @@ namespace OpenStalkBridge
                 Log.Write($"Lights: game did not reach mode {_lightTarget} (now {cur}) - giving up");
                 return;
             }
-            _game.Pulse(_cfg.Names.Light);
+            var ln = _cfg.Names;
+            string direct = _lightTarget == 0 ? ln.LightOff : _lightTarget == 1 ? ln.LightPark : ln.LightOn;
+            _game.Pulse(GameHas(direct) ? direct : ln.Light);   // direct control: repeating it is harmless
             _lightTries++;
-            _lightCooldown = now + 350;
+            _lightCooldown = now + 600;
         }
 
         // =========================================================================================
@@ -568,7 +592,9 @@ namespace OpenStalkBridge
                 Log.Write($"Gear: could not reach {(_gearTarget > 0 ? "D" : _gearTarget < 0 ? "R" : "N")} (displayed gear {g}). Automatic transmission?");
                 return;
             }
-            if (_gearTarget == 0 && !string.IsNullOrWhiteSpace(n.Neutral)) _game.Pulse(n.Neutral);
+            if (_gearTarget == 0 && GameHas(n.Neutral)) _game.Pulse(n.Neutral);
+            else if (_gearTarget > 0 && GameHas(n.Drive)) _game.Pulse(n.Drive);
+            else if (_gearTarget < 0 && GameHas(n.Reverse)) _game.Pulse(n.Reverse);
             else if (_gearTarget > 0) _game.Pulse(n.GearUp);
             else if (_gearTarget < 0) _game.Pulse(n.GearDown);
             else _game.Pulse(g > 0 ? n.GearDown : n.GearUp);
@@ -626,7 +652,9 @@ namespace OpenStalkBridge
                 Log.Write($"Retarder: stopped at {cur} (target {_retTarget}) - fewer stages on this truck, or retarder inputs missing in openstalk_inputs.txt");
                 return;
             }
-            _game.Pulse(cur < _retTarget ? _cfg.Names.RetarderUp : _cfg.Names.RetarderDown);
+            string stage = _cfg.Names.RetarderStagePrefix + _retTarget;
+            if (_retTarget <= 5 && GameHas(stage)) _game.Pulse(stage);
+            else _game.Pulse(cur < _retTarget ? _cfg.Names.RetarderUp : _cfg.Names.RetarderDown);
             _retTries++;
             _retCooldown = now + 220;
         }
@@ -639,6 +667,8 @@ namespace OpenStalkBridge
         {
             _mistReturnAt = null;
             var n = _cfg.Names;
+            string level = n.WipersLevelPrefix + pos;
+            if (GameHas(level)) { _game.Pulse(level); _wiperAssumed = pos; return; }   // direct wiper position
             int cur = _t.Valid && !_t.Wipers ? 0 : _wiperAssumed;
             if (_t.Valid && _t.Wipers && cur == 0) cur = 1; // changed outside the bridge
             int diff = pos - cur;
@@ -785,6 +815,7 @@ namespace OpenStalkBridge
         {
             _holds.Clear();
             _repeats.Clear();
+            _holdL = _holdR = false;
             foreach (var k in _heldKeys) KeySender.Send(k, false);
             _heldKeys.Clear();
             _indEnforce = _lightEnforce = _gearEnforce = _retEnforce = _beaconEnforce = false;

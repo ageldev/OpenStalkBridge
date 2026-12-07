@@ -94,6 +94,7 @@ namespace OpenStalkBridge
             if (CruiseInc == "cruectrlinc") CruiseInc = "cruiectrlinc";
             if (CruiseDec == "cruectrldec") CruiseDec = "cruiectrldec";
             if (CruiseResume == "cruectrlres") CruiseResume = "cruiectrlres";
+            if (string.IsNullOrWhiteSpace(Neutral)) Neutral = "gear0";
         }
 
         [Description("Left blinker")] public string LeftBlinker { get; set; } = "lblinker";
@@ -113,7 +114,16 @@ namespace OpenStalkBridge
         [Description("Parking brake")] public string ParkingBrake { get; set; } = "parkingbrake";
         [Description("Shift up (N->D, R->N)")] public string GearUp { get; set; } = "gearup";
         [Description("Shift down (N->R, D->N)")] public string GearDown { get; set; } = "geardown";
-        [Description("Optional direct neutral control (e.g. gear0). Empty = use up/down.")] public string Neutral { get; set; } = "";
+        [Description("Direct neutral (gear0). Empty = use up/down.")] public string Neutral { get; set; } = "gear0";
+        [Description("Direct drive (automatic). Empty = use shift up.")] public string Drive { get; set; } = "drive";
+        [Description("Direct reverse (automatic). Empty = use shift down.")] public string Reverse { get; set; } = "reverse";
+        [Description("Left blinker, held (on while held)")] public string LeftBlinkerHold { get; set; } = "lblinkerh";
+        [Description("Right blinker, held (on while held)")] public string RightBlinkerHold { get; set; } = "rblinkerh";
+        [Description("Lights off (direct)")] public string LightOff { get; set; } = "lightoff";
+        [Description("Parking lights (direct)")] public string LightPark { get; set; } = "lightpark";
+        [Description("Low beam (direct)")] public string LightOn { get; set; } = "lighton";
+        [Description("Direct wiper position prefix: wipers0 = off ... wipers3 = fast")] public string WipersLevelPrefix { get; set; } = "wipers";
+        [Description("Direct retarder stage prefix: retarder0 ... retarder5")] public string RetarderStagePrefix { get; set; } = "retarder";
         [Description("Beacon")] public string Beacon { get; set; } = "beacon";
         [Description("Retarder +")] public string RetarderUp { get; set; } = "retarderup";
         [Description("Retarder -")] public string RetarderDown { get; set; } = "retarderdown";

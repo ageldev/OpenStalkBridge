@@ -1,13 +1,13 @@
 # OpenStalk Bridge - virtual input list
-# openstalk-inputs v4
+# openstalk-inputs v5
 # Copy next to openstalk_plugin.dll  (<game>\bin\win_x64\plugins\)
 #
 # Each line:  <game control name> | <display name>
 # Names are ETS2/ATS control names (the "mix <name>" entries in controls.sii).
 # Add any extra control you want to trigger from a custom mapping
 # (function "GameInputPulse" / "GameInputHold" in the app, Param = the name here).
-# If the game log shows "Unable to register input device", remove the name that
-# the game does not know and restart the game.
+# Display names may only use letters, digits, space, "_" and "." (+ and - are turned into words).
+# If the game does not know a name, the app shows it in red; remove or fix that line.
 
 lblinker     | Left blinker
 rblinker     | Right blinker
@@ -28,15 +28,34 @@ gearup       | Shift up
 geardown     | Shift down
 
 # ---------------------------------------------------------------------------
-# [extra] inputs are registered as a SECOND device ("OpenStalk Bridge (extra)").
+# [extra] inputs are registered as a SECOND device ("OpenStalk Bridge extra").
 # If the game does not know one of these names, only this extra device fails;
 # the stalk keeps working. Put anything you are unsure about here.
 # Remove the leading '#' to enable a line, then use it in a custom mapping.
 [extra]
 retarderup   | Retarder +
 retarderdown | Retarder -
-# gear0        | Neutral
 beacon       | Beacon
+# direct-state controls: exact position in one press (used automatically when present)
+lblinkerh    | Left blinker held
+rblinkerh    | Right blinker held
+lightoff     | Lights off
+lightpark    | Parking lights
+lighton      | Low beam
+gear0        | Neutral
+drive        | Drive
+reverse      | Reverse
+wipers0      | Wipers position 0
+wipers1      | Wipers position 1
+wipers2      | Wipers position 2
+wipers3      | Wipers position 3
+wipers4      | Wipers position 4
+retarder0    | Retarder stage 0
+retarder1    | Retarder stage 1
+retarder2    | Retarder stage 2
+retarder3    | Retarder stage 3
+retarder4    | Retarder stage 4
+retarder5    | Retarder stage 5
 # trlbrake     | Trailer brake
 # engbrakeup   | Engine brake +
 # engbrakedwn  | Engine brake -
