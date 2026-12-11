@@ -617,6 +617,7 @@ namespace OpenStalkBridge
         // The selector stalk passes through the positions in between (24 -> 23 -> 22 -> 21), so wait until it
         // has settled and send only the final gear.
         private const int GearSettleMs = 180;
+        private string? _gearHold;   // selector control currently held (drive / reverse / gear0)
 
         private void SetGear(int target, bool park)
         {
@@ -633,7 +634,7 @@ namespace OpenStalkBridge
             if (!_gearEnforce || now < _gearCooldown) return;
             var n = _cfg.Names;
 
-            // Direct selector controls (drive / reverse / gear0): send once and trust the game.
+            // Direct selector controls (drive / reverse / gear0): held while the stalk is in that position.
             // Retrying on telemetry made the gearbox hop between gears (displayed gear is not reliable at standstill).
             string direct = _gearTarget > 0 ? n.Drive : _gearTarget < 0 ? n.Reverse : n.Neutral;
             string shifter = _game.ShifterType;
@@ -647,7 +648,14 @@ namespace OpenStalkBridge
             // direct selector controls only work in automatic modes; sequential uses shift up / down below
             if (shifter != "manual" && GameHas(direct))
             {
-                _game.Pulse(direct);
+                // Hold the selector control for as long as the stalk is in that position, like a real gear
+                // selector does. A short press was taken back to N by the game right after the shift.
+                if (_gearHold != direct)
+                {
+                    if (_gearHold != null) _game.Set(_gearHold, false);
+                    _gearHold = direct;
+                    _game.Set(direct, true);
+                }
                 Log.Write($"Gear: {(_gearTarget > 0 ? "D" : _gearTarget < 0 ? "R" : _parkPending ? "P" : "N")}");
                 if (_parkPending) SetParkingBrake(true, now);
                 if (_releasePbPending) SetParkingBrake(false, now);
@@ -895,6 +903,7 @@ namespace OpenStalkBridge
             foreach (var k in _heldKeys) KeySender.Send(k, false);
             _heldKeys.Clear();
             _indEnforce = _lightEnforce = _gearEnforce = _retEnforce = _beaconEnforce = false;
+            _gearHold = null;
             _indRelease = null;
             _comfortOffAt = null;
             _mistReturnAt = null;
