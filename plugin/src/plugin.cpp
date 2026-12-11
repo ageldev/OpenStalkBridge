@@ -46,7 +46,7 @@
 
 namespace {
 
-constexpr const char* PLUGIN_VERSION = "1.2.4";
+constexpr const char* PLUGIN_VERSION = "1.2.5";
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
 constexpr int TELEMETRY_PERIOD_MS = 50;
@@ -105,6 +105,8 @@ bool g_paused = true;
 std::string g_gameId = "unknown";
 std::string g_vehicleId, g_vehicleBrand, g_vehicleName;  // from the "truck" configuration event
 unsigned g_vehicleSeq = 0;
+std::string g_shifterType;      // "arcade", "automatic", "manual" (sequential) or "hshifter" - from the controls config
+unsigned g_shifterSeq = 0;
 std::deque<std::pair<int, std::string>> g_gameLogQueue; // flushed on the game thread
 std::deque<std::string> g_appLogQueue;                  // forwarded to the app
 
@@ -440,6 +442,7 @@ void serve_client(HANDLE h) {
     auto lastRx = clock_type::now();
     auto lastTx = clock_type::now() - std::chrono::seconds(1);
     unsigned sentVehicleSeq = ~0u;
+    unsigned sentShifterSeq = ~0u;
 
     log_msg(SCS_LOG_TYPE_message, "App connected");
 
@@ -486,6 +489,10 @@ void serve_client(HANDLE h) {
             std::string out = build_telemetry_line();
             {
                 std::lock_guard<std::mutex> lk(g_mx);
+                if (sentShifterSeq != g_shifterSeq) {
+                    sentShifterSeq = g_shifterSeq;
+                    if (!g_shifterType.empty()) out += "C shifter=" + g_shifterType + "\n";
+                }
                 if (sentVehicleSeq != g_vehicleSeq) {
                     sentVehicleSeq = g_vehicleSeq;
                     out += "V " + g_vehicleId + "\t" + g_vehicleBrand + "\t" + g_vehicleName + "\n";
@@ -618,7 +625,18 @@ std::string clean(const char* s) {
 
 SCSAPI_VOID tele_config(const scs_event_t, const void* const event_info, const scs_context_t) {
     const auto* cfg = static_cast<const scs_telemetry_configuration_t*>(event_info);
-    if (!cfg || !cfg->id || std::strcmp(cfg->id, SCS_TELEMETRY_CONFIG_truck) != 0) return;
+    if (!cfg || !cfg->id) return;
+    if (std::strcmp(cfg->id, "controls") == 0) {   // SCS_TELEMETRY_CONFIG_controls
+        for (const scs_named_value_t* a = cfg->attributes; a && a->name; ++a) {
+            if (a->value.type == SCS_VALUE_TYPE_string && std::strcmp(a->name, "shifter.type") == 0) {
+                std::lock_guard<std::mutex> lk(g_mx);
+                g_shifterType = clean(a->value.value_string.value);
+                ++g_shifterSeq;
+            }
+        }
+        return;
+    }
+    if (std::strcmp(cfg->id, SCS_TELEMETRY_CONFIG_truck) != 0) return;
     std::string id, brand, name;
     for (const scs_named_value_t* a = cfg->attributes; a && a->name; ++a) {
         if (a->value.type != SCS_VALUE_TYPE_string) continue;

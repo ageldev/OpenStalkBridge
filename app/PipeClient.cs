@@ -41,6 +41,8 @@ namespace OpenStalkBridge
         public string[] PluginInputs { get; private set; } = Array.Empty<string>();
         /// <summary>Control names the game refused to register (reported by the plugin), "" if none.</summary>
         public volatile string RejectedControls = "";
+        /// <summary>Game transmission mode: "automatic", "arcade", "manual" (sequential), "hshifter", or "" if unknown.</summary>
+        public volatile string ShifterType = "";
         public string VehicleId { get; private set; } = "";
         public string VehicleBrand { get; private set; } = "";
         public string VehicleName { get; private set; } = "";
@@ -147,6 +149,7 @@ namespace OpenStalkBridge
                         _pipe = null;
                         _tele.Valid = false;
                         VehicleId = VehicleBrand = VehicleName = "";
+                        ShifterType = "";
                     }
                     if (wasConnected)
                     {
@@ -216,6 +219,12 @@ namespace OpenStalkBridge
                     }
                 }
                 lock (_lock) _tele = t;
+            }
+            else if (line.StartsWith("C shifter=", StringComparison.Ordinal))
+            {
+                string st = line.Substring(10).Trim();
+                if (st != ShifterType) Log.Write("Game transmission: " + st);
+                ShifterType = st;
             }
             else if (line.StartsWith("V ", StringComparison.Ordinal))
             {

@@ -636,7 +636,16 @@ namespace OpenStalkBridge
             // Direct selector controls (drive / reverse / gear0): send once and trust the game.
             // Retrying on telemetry made the gearbox hop between gears (displayed gear is not reliable at standstill).
             string direct = _gearTarget > 0 ? n.Drive : _gearTarget < 0 ? n.Reverse : n.Neutral;
-            if (GameHas(direct))
+            string shifter = _game.ShifterType;
+            if (shifter == "hshifter")
+            {
+                // an H-shifter decides the gear itself (and forces N when its lever is in neutral)
+                _gearEnforce = false;
+                Log.Write("Gear: the game transmission is set to H-shifter - P/R/N/D needs Automatic (Options > Controls)");
+                return;
+            }
+            // direct selector controls only work in automatic modes; sequential uses shift up / down below
+            if (shifter != "manual" && GameHas(direct))
             {
                 _game.Pulse(direct);
                 Log.Write($"Gear: {(_gearTarget > 0 ? "D" : _gearTarget < 0 ? "R" : _parkPending ? "P" : "N")}");

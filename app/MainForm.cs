@@ -35,6 +35,7 @@ namespace OpenStalkBridge
         private readonly NotifyIcon _tray = new NotifyIcon { Text = "OpenStalk Bridge", Visible = false };
         private bool _inputsChecked;
         private string _rejectedShown = "";
+        private string _shifterShown = "";
         private bool _startHidden;      // launched with --minimized: stay in the tray
         private bool _exiting;          // real exit (tray menu), not just closing the window
         private bool _trayHintShown;
@@ -332,6 +333,13 @@ namespace OpenStalkBridge
             }
 
             if (!_inputsChecked && _pipe.Connected && _pipe.PluginInputs.Length > 0) CheckPluginInputs();
+            string shifter = _pipe.ShifterType;
+            if (shifter != _shifterShown)
+            {
+                _shifterShown = shifter;
+                if (shifter == "hshifter")
+                    ToastKey("tShifter", "err", "The game transmission is set to H-shifter. Switch it to Automatic in Options > Controls, otherwise the gear selector cannot work.", null);
+            }
             string rejected = _pipe.RejectedControls;
             if (rejected.Length > 0 && rejected != _rejectedShown)
             {
