@@ -361,10 +361,10 @@ namespace OpenStalkBridge
                     if (down) _game.Pulse(n.ParkingBrake);
                     break;
                 case Fn.ParkingBrakeOn:
-                    if (down && _t.Valid && !_t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                    if (down) SetParkingBrake(true, now);
                     break;
                 case Fn.ParkingBrakeOff:
-                    if (down && _t.Valid && _t.ParkingBrake && !_cfg.RightStalkRetarder) _game.Pulse(n.ParkingBrake);
+                    if (down && !_cfg.RightStalkRetarder) SetParkingBrake(false, now);
                     break;
                 case Fn.BeaconOn: if (down) SetBeacon(true); break;
                 case Fn.BeaconOff: if (down) SetBeacon(false); break;
@@ -600,12 +600,30 @@ namespace OpenStalkBridge
         // Gear selector D / N / R / P
         // =========================================================================================
 
+        // Parking brake to a definite state. The game control is a toggle and telemetry lags a little, so two
+        // requests close together (P released + new gear selected) must not toggle it twice.
+        private long _pbLastPulse = -10000;
+        private bool _pbLastWanted;
+        private void SetParkingBrake(bool on, long now)
+        {
+            if (!_t.Valid) return;
+            if (now - _pbLastPulse < 900) { if (_pbLastWanted == on) return; }   // same request already on its way
+            else if (_t.ParkingBrake == on) return;
+            _game.Pulse(_cfg.Names.ParkingBrake);
+            _pbLastPulse = now;
+            _pbLastWanted = on;
+        }
+
+        // The selector stalk passes through the positions in between (24 -> 23 -> 22 -> 21), so wait until it
+        // has settled and send only the final gear.
+        private const int GearSettleMs = 180;
+
         private void SetGear(int target, bool park)
         {
             _gearTarget = target;
             _gearEnforce = true;
             _gearTries = 0;
-            _gearCooldown = 0;
+            _gearCooldown = Environment.TickCount64 + GearSettleMs;
             _parkPending = park;
             _releasePbPending = target != 0 && _cfg.ReleaseParkingBrakeOnDrive;
         }
@@ -621,8 +639,9 @@ namespace OpenStalkBridge
             if (GameHas(direct))
             {
                 _game.Pulse(direct);
-                if (_parkPending && _t.Valid && !_t.ParkingBrake) _game.Pulse(n.ParkingBrake);
-                if (_releasePbPending && _t.Valid && _t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                Log.Write($"Gear: {(_gearTarget > 0 ? "D" : _gearTarget < 0 ? "R" : _parkPending ? "P" : "N")}");
+                if (_parkPending) SetParkingBrake(true, now);
+                if (_releasePbPending) SetParkingBrake(false, now);
                 _parkPending = _releasePbPending = false;
                 _gearEnforce = false;
                 return;
@@ -632,8 +651,8 @@ namespace OpenStalkBridge
             if (ok)
             {
                 _gearEnforce = false;
-                if (_parkPending && !_t.ParkingBrake) _game.Pulse(n.ParkingBrake);
-                if (_releasePbPending && _t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                if (_parkPending) SetParkingBrake(true, now);
+                if (_releasePbPending) SetParkingBrake(false, now);
                 _parkPending = _releasePbPending = false;
                 return;
             }

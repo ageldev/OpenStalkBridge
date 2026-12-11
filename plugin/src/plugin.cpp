@@ -46,12 +46,16 @@
 
 namespace {
 
-constexpr const char* PLUGIN_VERSION = "1.2.3";
+constexpr const char* PLUGIN_VERSION = "1.2.4";
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
 constexpr int TELEMETRY_PERIOD_MS = 50;
-constexpr int PULSE_ON_FRAMES = 3;   // frames an input stays pressed for one PULSE
-constexpr int PULSE_GAP_FRAMES = 3;  // frames released between two queued pulses
+constexpr int PULSE_ON_FRAMES = 3;   // frames an input stays pressed for one PULSE (at least)
+constexpr int PULSE_GAP_FRAMES = 3;  // frames released between two queued pulses (at least)
+// ...and at least this long in milliseconds: at 300+ fps three frames are only ~10 ms, which some
+// controls (gear selector, parking brake) ignore.
+constexpr unsigned long long PULSE_ON_MS = 70;
+constexpr unsigned long long PULSE_GAP_MS = 50;
 constexpr int MAX_QUEUED_PULSES = 20;
 
 using clock_type = std::chrono::steady_clock;
@@ -67,6 +71,7 @@ struct InputSlot {
     int pulsesPending = 0;   // queued PULSEs
     bool pulseOn = false;    // currently inside a pulse
     int phaseFrames = 0;     // frames left in current pulse-on / gap phase
+    unsigned long long phaseUntil = 0;  // GetTickCount64() time the current phase lasts at least until
     bool reported = false;   // last value reported to the game
 };
 
@@ -164,19 +169,22 @@ void release_all() {
 
 // g_mx must be held; advances pulse state machines by one frame
 void step_frame_locked(size_t begin, size_t end) {
+    const unsigned long long now = GetTickCount64();
     for (size_t i = begin; i < end && i < g_slots.size(); ++i) {
         InputSlot& s = g_slots[i];
+        if (s.phaseFrames > 0) --s.phaseFrames;
+        const bool phaseDone = s.phaseFrames <= 0 && now >= s.phaseUntil;
         if (s.pulseOn) {
-            if (--s.phaseFrames <= 0) {
+            if (phaseDone) {
                 s.pulseOn = false;
                 s.phaseFrames = PULSE_GAP_FRAMES;
+                s.phaseUntil = now + PULSE_GAP_MS;
             }
-        } else if (s.phaseFrames > 0) {
-            --s.phaseFrames;
-        } else if (s.pulsesPending > 0) {
+        } else if (phaseDone && s.pulsesPending > 0) {
             --s.pulsesPending;
             s.pulseOn = true;
             s.phaseFrames = PULSE_ON_FRAMES;
+            s.phaseUntil = now + PULSE_ON_MS;
         }
     }
 }

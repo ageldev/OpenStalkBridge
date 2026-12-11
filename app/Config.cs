@@ -369,7 +369,7 @@ namespace OpenStalkBridge
                 [17] = (Fn.WiperLow, "Wiper switch: LO"),
                 [18] = (Fn.WiperHigh, "Wiper switch: HI"),
                 [19] = (Fn.Horn, "Right stalk: washer button - horn"),
-                [20] = (Fn.ParkingBrakeToggle, "Right stalk: push - parking brake"),
+                [20] = (Fn.ParkingBrakeToggle, "Right stalk: bottom (spring) - parking brake on / off"),
                 [21] = (Fn.GearDrive, "Right stalk: rest position - D"),
                 [22] = (Fn.GearNeutral, "Right stalk: one up - N"),
                 [23] = (Fn.GearReverse, "Right stalk: two up - R"),
