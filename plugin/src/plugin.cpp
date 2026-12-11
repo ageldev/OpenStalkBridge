@@ -46,7 +46,7 @@
 
 namespace {
 
-constexpr const char* PLUGIN_VERSION = "1.2.2";
+constexpr const char* PLUGIN_VERSION = "1.2.3";
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
 constexpr int TELEMETRY_PERIOD_MS = 50;

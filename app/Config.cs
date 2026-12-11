@@ -154,6 +154,10 @@ namespace OpenStalkBridge
          Description("How long the indicator stays on after a tap (about 3 flashes = 1900).")]
         public int ComfortDurationMs { get; set; } = 1900;
 
+        [Category("1. Stalk behavior"), DisplayName("Signal stalk centre button"),
+         Description("Button the left stalk reports in its centre position (9 on the MOZA stalk). The stalk only pulses the signal button when it latches; returning to the centre tells a tap from a latch. 0 = off.")]
+        public int IndicatorCenterButton { get; set; } = 9;
+
         [Category("1. Stalk behavior"), DisplayName("Apply latched positions on connect"),
          Description("When the game connects, apply the current light ring / wiper ring / gear selector / indicator positions.")]
         public bool SyncOnConnect { get; set; } = true;

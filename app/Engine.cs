@@ -150,6 +150,10 @@ namespace OpenStalkBridge
             if (down ? !_confirmed.Add(button) : !_confirmed.Remove(button)) return; // no change
             ConfirmedButton?.Invoke(button, down);
             if (button == 0) return;
+            if (button == _cfg.IndicatorCenterButton
+                || _cfg.Bindings.Any(x => x.Button == button && (x.Function == Fn.IndicatorLeft || x.Function == Fn.IndicatorRight)))
+                Log.Write($"Signal stalk: button {button} {(down ? "on" : "off")}");   // helps tuning the latch detection
+            if (button == _cfg.IndicatorCenterButton && down) OnIndicatorCenter(now);
             if (!_gest.TryGetValue(button, out var g)) _gest[button] = g = new Gesture();
 
             if (down)
@@ -252,6 +256,13 @@ namespace OpenStalkBridge
                         _indicatorButtonsDown.Remove(button);
                         if (_indTarget != side) break; // already replaced by another position
                         long held = now - _indPressAt[(int)side];
+                        if (!momentary && _cfg.IndicatorCenterButton > 0 && _centerSeen)
+                        {
+                            // The MOZA stalk only pulses the signal button when it latches, so a release says nothing.
+                            // Decide by the centre position: back to centre right away = tap, otherwise latched.
+                            _indRelease = (side, held < _cfg.ComfortTapMaxMs, now + CenterWindowMs);
+                            break;
+                        }
                         if (_cfg.ComfortIndicator && held < _cfg.ComfortTapMaxMs)
                             _comfortOffAt = Math.Max(now, _indPressAt[(int)side] + _cfg.ComfortDurationMs);
                         else
@@ -446,6 +457,13 @@ namespace OpenStalkBridge
                 _flasherNext = now + Math.Max(80, _cfg.FlasherMs);
             }
 
+            // signal released without returning to the centre position: the stalk is latched, keep the signal on
+            if (_indRelease.HasValue && now >= _indRelease.Value.Until)
+            {
+                _indRelease = null;
+                _comfortOffAt = null;
+            }
+
             // comfort indicator expiry
             if (_comfortOffAt.HasValue && now >= _comfortOffAt.Value)
             {
@@ -482,6 +500,26 @@ namespace OpenStalkBridge
         // =========================================================================================
 
         private const int IndicatorSettleMs = 700;
+        private const int CenterWindowMs = 350;
+        private bool _centerSeen;
+        private (Side Side, bool Short, long Until)? _indRelease;
+
+        /// <summary>The left stalk reached its centre position (configurable button, 9 on the MOZA stalk).</summary>
+        private void OnIndicatorCenter(long now)
+        {
+            _centerSeen = true;
+            if (_indRelease.HasValue)
+            {
+                var r = _indRelease.Value;
+                _indRelease = null;
+                if (r.Short && _cfg.ComfortIndicator && _indTarget == r.Side)
+                    _comfortOffAt = Math.Max(now, _indPressAt[(int)r.Side] + _cfg.ComfortDurationMs);
+                else SetIndicator(Side.Off);
+                return;
+            }
+            // a latched stalk was moved back to the centre
+            if (_indTarget != Side.Off && _indicatorButtonsDown.Count == 0 && !_comfortOffAt.HasValue) SetIndicator(Side.Off);
+        }
 
         private void SetIndicator(Side s)
         {
@@ -576,6 +614,19 @@ namespace OpenStalkBridge
         {
             if (!_gearEnforce || now < _gearCooldown) return;
             var n = _cfg.Names;
+
+            // Direct selector controls (drive / reverse / gear0): send once and trust the game.
+            // Retrying on telemetry made the gearbox hop between gears (displayed gear is not reliable at standstill).
+            string direct = _gearTarget > 0 ? n.Drive : _gearTarget < 0 ? n.Reverse : n.Neutral;
+            if (GameHas(direct))
+            {
+                _game.Pulse(direct);
+                if (_parkPending && _t.Valid && !_t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                if (_releasePbPending && _t.Valid && _t.ParkingBrake) _game.Pulse(n.ParkingBrake);
+                _parkPending = _releasePbPending = false;
+                _gearEnforce = false;
+                return;
+            }
             int g = _t.Gear;
             bool ok = _gearTarget > 0 ? g > 0 : _gearTarget < 0 ? g < 0 : g == 0;
             if (ok)
@@ -592,10 +643,7 @@ namespace OpenStalkBridge
                 Log.Write($"Gear: could not reach {(_gearTarget > 0 ? "D" : _gearTarget < 0 ? "R" : "N")} (displayed gear {g}). Automatic transmission?");
                 return;
             }
-            if (_gearTarget == 0 && GameHas(n.Neutral)) _game.Pulse(n.Neutral);
-            else if (_gearTarget > 0 && GameHas(n.Drive)) _game.Pulse(n.Drive);
-            else if (_gearTarget < 0 && GameHas(n.Reverse)) _game.Pulse(n.Reverse);
-            else if (_gearTarget > 0) _game.Pulse(n.GearUp);
+            if (_gearTarget > 0) _game.Pulse(n.GearUp);
             else if (_gearTarget < 0) _game.Pulse(n.GearDown);
             else _game.Pulse(g > 0 ? n.GearDown : n.GearUp);
             _gearTries++;
@@ -819,6 +867,7 @@ namespace OpenStalkBridge
             foreach (var k in _heldKeys) KeySender.Send(k, false);
             _heldKeys.Clear();
             _indEnforce = _lightEnforce = _gearEnforce = _retEnforce = _beaconEnforce = false;
+            _indRelease = null;
             _comfortOffAt = null;
             _mistReturnAt = null;
             _syncAt = null;
