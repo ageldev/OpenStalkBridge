@@ -1,0 +1,95 @@
+name: Bug report
+description: Something does not work as expected in the app or in the game
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! The more details you give, the faster it can be fixed.
+        Türkçe, Deutsch or 中文 are fine too.
+
+  - type: input
+    id: version
+    attributes:
+      label: OpenStalk Bridge version
+      description: Shown next to the logo in the app (top left), e.g. v1.2.9
+      placeholder: v1.2.9
+    validations:
+      required: true
+
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Euro Truck Simulator 2
+        - American Truck Simulator
+        - Both
+        - Not game related (app only)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Setup (installer)
+        - Portable (zip)
+        - Built from source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is affected?
+      multiple: true
+      options:
+        - Turn signals / comfort signal
+        - Lights / high beam / flash
+        - Wipers
+        - Gear selector (P / R / N / D)
+        - Retarder
+        - Cruise control
+        - Horn
+        - Plugin installation
+        - Stalk not detected
+        - Settings / mapping page
+        - Other
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Latched the left turn signal
+        2. Expected: signal stays on
+        3. Actual: it turned off after 3 blinks
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: |
+        In the app open **Log → Open log folder** and drag the newest log file here.
+        If possible, reproduce the problem first and attach the log right after.
+      placeholder: Drag & drop the log file here
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Other controllers or shifters connected (e.g. H-shifter), other SDK plugins installed, screenshots…
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick checks
+      options:
+        - label: The Dashboard shows the plugin as installed and the game as connected
+        - label: I clicked OK on the "Advanced SDK features" message when the game started
