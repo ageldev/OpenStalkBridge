@@ -82,6 +82,20 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 .sg .btn{height:44px;padding:0 22px;font-size:14px}
 .setup .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
 .setup .foot b{color:var(--text)}
+.upd{display:flex;align-items:center;gap:16px;margin-bottom:16px;padding:16px 20px;border-radius:var(--r);background:linear-gradient(135deg,rgba(46,204,113,.14),transparent 55%),var(--panel);border:1px solid rgba(46,204,113,.55);animation:setupIn .5s var(--ease)}
+.upd[hidden]{display:none}
+.upd .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(46,204,113,.16);color:#2ecc71}
+.upd .tx{flex:1;min-width:0}
+.upd h2{font-size:16px;margin:0 0 3px}
+.upd p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.upd .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.upd .btn.go{background:#2ecc71;border-color:#2ecc71;color:#fff;box-shadow:0 6px 18px rgba(46,204,113,.3)}
+.upd .btn.go:hover{filter:brightness(1.06)}
+.wordmark .ver.new{color:#2ecc71;cursor:pointer}
+.wordmark .ver.new::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#2ecc71;margin-left:4px;vertical-align:1px;box-shadow:0 0 6px #2ecc71}
+.updrow{display:flex;align-items:center;gap:12px;margin-top:4px}
+.updrow .st{flex:1;color:var(--muted);font-size:13px}
+.updrow .st.ok{color:#2ecc71}.updrow .st.err{color:var(--danger,#e5484d)}
 html.theme-switch *, html.theme-switch *::before, html.theme-switch *::after{transition:none !important}
 ::view-transition-old(root), ::view-transition-new(root){animation-duration:.28s}
 .g-dash{grid-template-columns:1.25fr 1fr}
@@ -301,6 +315,7 @@ body{animation:appIn .45s var(--ease) both}
     <!-- ================= DASHBOARD ================= -->
     <section class="page active" id="page-dash">
       <div class="page-head"><div><h1 data-t="dashTitle"></h1><p data-t="dashSub"></p></div></div>
+      <div class="upd" id="updCard" hidden></div>
       <div class="setup" id="setupCard" hidden></div>
       <div class="grid g-dash">
         <div class="card">
@@ -509,6 +524,22 @@ const I18N = {
 "sDevice": "Device",
 "sPlugin": "Game plugin",
 "sAppearance": "Appearance",
+"sUpdates": "Updates",
+"s_CheckForUpdates": "Check for updates automatically",
+"s_CheckForUpdates_d": "Looks for a new version on GitHub at start and every 6 hours. Nothing is downloaded or installed without you.",
+"updCheckNow": "Check now",
+"updChecking": "Checking…",
+"updLatest": "You have the latest version (v{v}).",
+"updError": "Could not reach GitHub. Check your internet connection and try again.",
+"updAvail": "Version {v} is available.",
+"updTitle": "Update available: v{v}",
+"updTextSetup": "You have v{cur}. Download the installer and run it: the app is updated in place and your settings are kept.",
+"updTextZip": "You have v{cur}. Download the new zip and replace the old folder: your settings are stored separately and are kept.",
+"updDownload": "Download",
+"updNotes": "What's new",
+"updSkip": "Skip this version",
+"updLater": "Later",
+"updVerTip": "Update available: v{v}",
 "sNames": "Game control names",
 "s_EuLightLayout": "EU light stalk layout",
 "s_EuLightLayout_d": "Pull = headlight flash, push = high beam toggle",
@@ -770,6 +801,22 @@ const I18N = {
 "sDevice": "Cihaz",
 "sPlugin": "Oyun plugini",
 "sAppearance": "Görünüm",
+"sUpdates": "Güncellemeler",
+"s_CheckForUpdates": "Güncellemeleri otomatik denetle",
+"s_CheckForUpdates_d": "Açılışta ve 6 saatte bir GitHub'da yeni sürüm olup olmadığına bakar. Sen istemeden hiçbir şey indirilmez ya da kurulmaz.",
+"updCheckNow": "Şimdi denetle",
+"updChecking": "Denetleniyor…",
+"updLatest": "En güncel sürümü kullanıyorsun (v{v}).",
+"updError": "GitHub'a ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.",
+"updAvail": "{v} sürümü çıktı.",
+"updTitle": "Yeni sürüm var: v{v}",
+"updTextSetup": "Şu an v{cur} kullanıyorsun. Kurulum dosyasını indirip çalıştır; uygulama yerinde güncellenir, ayarların korunur.",
+"updTextZip": "Şu an v{cur} kullanıyorsun. Yeni zip'i indirip eski klasörün yerine koy; ayarların ayrı saklandığı için korunur.",
+"updDownload": "İndir",
+"updNotes": "Yenilikler",
+"updSkip": "Bu sürümü atla",
+"updLater": "Sonra",
+"updVerTip": "Yeni sürüm var: v{v}",
 "sNames": "Oyun kontrol adları",
 "s_EuLightLayout": "AB ışık kolu düzeni",
 "s_EuLightLayout_d": "Çekince selektör, itince uzun far aç/kapa",
@@ -1031,6 +1078,22 @@ const I18N = {
 "sDevice": "Gerät",
 "sPlugin": "Spiel-Plugin",
 "sAppearance": "Darstellung",
+"sUpdates": "Updates",
+"s_CheckForUpdates": "Automatisch nach Updates suchen",
+"s_CheckForUpdates_d": "Sucht beim Start und alle 6 Stunden auf GitHub nach einer neuen Version. Ohne dich wird nichts heruntergeladen oder installiert.",
+"updCheckNow": "Jetzt prüfen",
+"updChecking": "Wird geprüft…",
+"updLatest": "Du hast die neueste Version (v{v}).",
+"updError": "GitHub ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+"updAvail": "Version {v} ist verfügbar.",
+"updTitle": "Update verfügbar: v{v}",
+"updTextSetup": "Du nutzt v{cur}. Lade das Setup herunter und starte es: Die App wird aktualisiert, deine Einstellungen bleiben erhalten.",
+"updTextZip": "Du nutzt v{cur}. Lade die neue ZIP herunter und ersetze den alten Ordner: Deine Einstellungen werden separat gespeichert und bleiben erhalten.",
+"updDownload": "Herunterladen",
+"updNotes": "Neuerungen",
+"updSkip": "Diese Version überspringen",
+"updLater": "Später",
+"updVerTip": "Update verfügbar: v{v}",
 "sNames": "Steuerungsnamen im Spiel",
 "s_EuLightLayout": "EU-Lichthebel-Belegung",
 "s_EuLightLayout_d": "Ziehen = Lichthupe, Drücken = Fernlicht ein/aus",
@@ -1292,6 +1355,22 @@ const I18N = {
 "sDevice": "设备",
 "sPlugin": "游戏插件",
 "sAppearance": "外观",
+"sUpdates": "更新",
+"s_CheckForUpdates": "自动检查更新",
+"s_CheckForUpdates_d": "启动时及每 6 小时在 GitHub 上检查新版本。未经你确认，不会下载或安装任何内容。",
+"updCheckNow": "立即检查",
+"updChecking": "正在检查…",
+"updLatest": "已是最新版本 (v{v})。",
+"updError": "无法连接 GitHub。请检查网络连接后重试。",
+"updAvail": "新版本 {v} 已发布。",
+"updTitle": "有可用更新：v{v}",
+"updTextSetup": "当前版本 v{cur}。下载并运行安装程序即可原地更新，设置会保留。",
+"updTextZip": "当前版本 v{cur}。下载新的 zip 并替换旧文件夹，设置单独保存，不会丢失。",
+"updDownload": "下载",
+"updNotes": "更新内容",
+"updSkip": "跳过此版本",
+"updLater": "稍后",
+"updVerTip": "有可用更新：v{v}",
 "sNames": "游戏控制名称",
 "s_EuLightLayout": "欧式灯光拨杆布局",
 "s_EuLightLayout_d": "拉 = 闪灯，推 = 远光灯开关",
@@ -1519,6 +1598,7 @@ const SETTINGS = [
   {title:"sDevice", custom:"device"},
   {title:"sPlugin", custom:"plugin"},
   {title:"sAppearance", custom:"theme"},
+  {title:"sUpdates", custom:"updates"},
   {title:"sNames", custom:"names", span:true},
 ];
 const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard","Beacon","Horn","AirHorn","Wipers","WipersBack","Cruise","CruiseInc",
@@ -1666,12 +1746,14 @@ function renderSettings(){
         <div class="seg" id="themeSeg">${["dark","light","system"].map(th => `<button data-th="${th}" class="${(cfg.Theme || "dark") === th ? "on" : ""}">${esc(t("th_" + th))}</button>`).join("")}</div></div>
       <div class="setting"><div class="txt"><div class="t">${esc(t("language"))}</div><div class="d">${esc(t("languageD"))}</div></div>
         <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+    else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
+      <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
     else if (sec.custom === "names") body = `
       <div class="names">${NAMES.map(k => `<label>${esc(t("n_" + k))}<input class="field" data-name="${k}" value="${esc(cfg.Names?.[k] ?? "")}"></label>`).join("")}</div>
       <div class="hint">${esc(t("namesHint"))}</div>`;
     // weight ~ card height, used to balance the two columns
     const w = sec.items ? sec.items.length + 1.2 + (sec.hint ? 0.6 : 0)
-            : ({device:4.2, plugin:2.6, theme:3.2, names:6}[sec.custom] || 3);
+            : ({device:4.2, plugin:2.6, theme:3.2, updates:2.6, names:6}[sec.custom] || 3);
     return {html:`<div class="card${sec.span ? " span2" : ""}"><div class="card-h"><h2>${esc(t(sec.title))}</h2></div>${body}</div>`, w, span:!!sec.span};
   });
   // masonry: put each card into the shorter column, full-width cards below
@@ -1689,6 +1771,54 @@ function renderSettings(){
   $$("#themeSeg button").forEach(b => b.onclick = () => { cfg.Theme = b.dataset.th; applyTheme(); renderSettings(); save(); });
   $$("#langSeg button").forEach(b => b.onclick = () => setLanguage(b.dataset.lang));
   $$("[data-name]").forEach(inp => inp.oninput = () => { cfg.Names[inp.dataset.name] = inp.value.trim(); save(); });
+  $("#updCheck").onclick = () => { updManual = true; updDismissed = false; send({cmd:"checkUpdates"}); };
+  renderUpdate();
+}
+
+// =====================================================================================
+// Updates (the host checks GitHub; nothing is downloaded without a click)
+// =====================================================================================
+let upd = null, updStatus = "", updManual = false, updDismissed = false;
+function onUpdate(m){
+  if (m.status === "checking") updStatus = "checking";
+  else if (m.status === "error") { updStatus = "error"; if (updManual) toast(t("updError"), "err"); updManual = false; }
+  else if (m.status === "latest" || m.status === "none") {
+    upd = null; updStatus = "latest";
+    if (m.status === "latest" && updManual) toast(t("updLatest", {v: m.current || appVersion}));
+    updManual = false;
+  } else if (m.status === "available") {
+    upd = m; updStatus = "available";
+    if (updManual) { upd.skipped = false; updManual = false; }
+  }
+  renderUpdate();
+}
+function renderUpdate(){
+  const card = $("#updCard"), ver = $("#appVer");
+  const show = upd && !upd.skipped && !updDismissed;
+  if (show) {
+    card.innerHTML = `<div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>
+      <div class="tx"><h2>${esc(t("updTitle", {v: upd.version}))}</h2><p>${esc(t(upd.installed ? "updTextSetup" : "updTextZip", {cur: upd.current || appVersion}))}</p></div>
+      <div class="acts"><button class="btn sm go" id="updGo">${esc(t("updDownload"))}</button><button class="btn sm" id="updNotes">${esc(t("updNotes"))}</button>
+        <button class="btn sm ghost" id="updSkip">${esc(t("updSkip"))}</button><button class="btn sm ghost" id="updLater">${esc(t("updLater"))}</button></div>`;
+    $("#updGo").onclick = () => send({cmd:"downloadUpdate"});
+    $("#updNotes").onclick = () => send({cmd:"openReleaseNotes"});
+    $("#updSkip").onclick = () => { upd.skipped = true; send({cmd:"skipUpdate"}); renderUpdate(); };
+    $("#updLater").onclick = () => { updDismissed = true; renderUpdate(); };
+  }
+  card.hidden = !show;
+  // small green dot next to the version: an update exists (also when the card was closed)
+  const has = !!upd;
+  ver.classList.toggle("new", has);
+  ver.title = has ? t("updVerTip", {v: upd.version}) : "";
+  ver.onclick = has ? () => { updDismissed = false; upd.skipped = false; $('.nav[data-page="dash"]').click(); renderUpdate(); } : null;
+  const stEl = $("#updStatus");
+  if (stEl) {
+    const txt = updStatus === "checking" ? t("updChecking") : updStatus === "error" ? t("updError")
+              : updStatus === "available" && upd ? t("updAvail", {v: upd.version}) : updStatus === "latest" ? t("updLatest", {v: appVersion}) : "";
+    stEl.textContent = txt;
+    stEl.className = "st " + (updStatus === "available" ? "ok" : updStatus === "error" ? "err" : "");
+    const b = $("#updCheck"); if (b) b.disabled = updStatus === "checking";
+  }
 }
 
 // =====================================================================================
@@ -1956,6 +2086,7 @@ function onMessage(m){
   else if (m.type === "config") onConfig(m);
   else if (m.type === "toast") toast(m.key ? t(m.key, m.args || {}) : m.text, m.kind);
   else if (m.type === "devices") { devices = m.devices || []; if (cfg) renderSettings(); }
+  else if (m.type === "update") onUpdate(m);
 }
 if (host) { host.addEventListener("message", e => onMessage(e.data)); send({cmd:"ready"}); }
 else startPreview();
@@ -1973,7 +2104,7 @@ function startPreview(){
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
     LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
-    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,
+    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},

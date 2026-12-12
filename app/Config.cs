@@ -264,6 +264,15 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public string Language { get; set; } = "";
 
+        // ---- Updates ----
+        /// <summary>Check GitHub for a newer release at start and every few hours.</summary>
+        [Browsable(false)]
+        public bool CheckForUpdates { get; set; } = true;
+
+        /// <summary>A release the user chose to skip ("Skip this version"); no card for it.</summary>
+        [Browsable(false)]
+        public string SkippedVersion { get; set; } = "";
+
         // ------------------------------------------------------------------------------------
 
         public static string FilePath

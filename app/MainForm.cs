@@ -39,6 +39,10 @@ namespace OpenStalkBridge
         private bool _startHidden;      // launched with --minimized: stay in the tray
         private bool _exiting;          // real exit (tray menu), not just closing the window
         private bool _trayHintShown;
+        private UpdateInfo? _update;                // newer release found on GitHub (null = none / not checked)
+        private bool _updChecking;
+        private bool _updBalloonShown;
+        private readonly Timer _updTimer = new Timer { Interval = 6 * 60 * 60 * 1000 }; // re-check every 6 h
         private System.Threading.EventWaitHandle? _showEvent;
 
         private static readonly JsonSerializerOptions JsonOpts = CreateJsonOptions();
@@ -96,6 +100,8 @@ namespace OpenStalkBridge
             _ui.Tick += (s, e) => UiTick();
 
             _tray.DoubleClick += (s, e) => ShowFromTray();
+            _tray.BalloonTipClicked += (s, e) => ShowFromTray();
+            _updTimer.Tick += (s, e) => _ = CheckUpdatesAsync(false);
             _tray.ContextMenuStrip = BuildTrayMenu();
             _tray.Visible = true;
             Resize += (s, e) =>
@@ -135,16 +141,19 @@ namespace OpenStalkBridge
 
         private static readonly Dictionary<string, string[]> TrayText = new Dictionary<string, string[]>
         {
-            // open, exit, still-running hint
-            // open, exit, still-running hint, WebView2 missing
+            // open, exit, still-running hint, WebView2 missing, update available
             ["en"] = new[] { "Open OpenStalk Bridge", "Exit", "OpenStalk Bridge keeps running in the tray. Right-click the icon to exit.",
-                             "The interface needs the Microsoft Edge WebView2 Runtime. It is built into Windows 11; on other systems install it from:" },
+                             "The interface needs the Microsoft Edge WebView2 Runtime. It is built into Windows 11; on other systems install it from:",
+                             "Version {0} is available. Click here to see what's new." },
             ["tr"] = new[] { "OpenStalk Bridge'i aç", "Çıkış", "OpenStalk Bridge sistem tepsisinde çalışmaya devam ediyor. Kapatmak için simgeye sağ tıkla.",
-                             "Arayüz için Microsoft Edge WebView2 Runtime gerekiyor. Windows 11'de hazır gelir; diğer sistemlerde buradan kurabilirsin:" },
+                             "Arayüz için Microsoft Edge WebView2 Runtime gerekiyor. Windows 11'de hazır gelir; diğer sistemlerde buradan kurabilirsin:",
+                             "{0} sürümü çıktı. Yenilikleri görmek için tıkla." },
             ["de"] = new[] { "OpenStalk Bridge öffnen", "Beenden", "OpenStalk Bridge läuft im Infobereich weiter. Zum Beenden mit Rechtsklick auf das Symbol.",
-                             "Die Oberfläche benötigt die Microsoft Edge WebView2 Runtime. Unter Windows 11 ist sie enthalten, sonst hier installieren:" },
+                             "Die Oberfläche benötigt die Microsoft Edge WebView2 Runtime. Unter Windows 11 ist sie enthalten, sonst hier installieren:",
+                             "Version {0} ist verfügbar. Hier klicken, um die Neuerungen zu sehen." },
             ["zh"] = new[] { "打开 OpenStalk Bridge", "退出", "OpenStalk Bridge 仍在托盘中运行。右键单击图标即可退出。",
-                             "界面需要 Microsoft Edge WebView2 Runtime。Windows 11 已自带；其他系统请从以下地址安装：" },
+                             "界面需要 Microsoft Edge WebView2 Runtime。Windows 11 已自带；其他系统请从以下地址安装：",
+                             "新版本 {0} 已发布。点击此处查看更新内容。" },
         };
 
         private string[] TrayStrings()
@@ -210,6 +219,9 @@ namespace OpenStalkBridge
             _pipe.Start();
             _tick.Start();
             _ui.Start();
+            _updTimer.Start();
+            // first check a few seconds after start, so it never slows down startup
+            System.Threading.Tasks.Task.Delay(8000).ContinueWith(t => BeginInvokeSafe(() => _ = CheckUpdatesAsync(false)));
         }
 
         protected override async void OnLoad(EventArgs e)
@@ -271,6 +283,7 @@ namespace OpenStalkBridge
             catch { }
             _tick.Stop();
             _ui.Stop();
+            _updTimer.Stop();
             _pipe.Dispose();
             _hid.Dispose();
             _tray.Visible = false;
@@ -420,6 +433,28 @@ namespace OpenStalkBridge
                     case "ready":
                         _uiReady = true;
                         PushConfig();
+                        if (_update != null) PostUpdate(false);
+                        break;
+                    case "checkUpdates":
+                        _ = CheckUpdatesAsync(true);
+                        break;
+                    case "downloadUpdate":
+                        if (_update != null)
+                        {
+                            string url = IsInstalled ? _update.SetupUrl : _update.ZipUrl;
+                            OpenUrl(string.IsNullOrEmpty(url) ? _update.PageUrl : url);
+                        }
+                        break;
+                    case "openReleaseNotes":
+                        OpenUrl(_update?.PageUrl ?? UpdateChecker.ReleasesPage);
+                        break;
+                    case "skipUpdate":
+                        if (_update != null)
+                        {
+                            _cfg.SkippedVersion = _update.Version;
+                            SaveQuiet();
+                            PostUpdate(false);
+                        }
                         break;
                     case "saveConfig":
                         ApplyConfigFromUi(root.GetProperty("config").GetRawText());
@@ -465,10 +500,84 @@ namespace OpenStalkBridge
             incoming.Bindings ??= new List<Binding>();
             if (string.IsNullOrEmpty(incoming.LastGamePath)) incoming.LastGamePath = _cfg.LastGamePath;
             incoming.DefaultsVersion = Math.Max(incoming.DefaultsVersion, _cfg.DefaultsVersion);
+            incoming.SkippedVersion = _cfg.SkippedVersion; // only changed by "Skip this version"
+            bool updatesTurnedOn = incoming.CheckForUpdates && !_cfg.CheckForUpdates;
             if (incoming.StartWithWindows != AutoStart.IsEnabled()) AutoStart.Set(incoming.StartWithWindows);
             _cfg = incoming;
             ApplyDeviceIds();
             SaveQuiet();
+            if (updatesTurnedOn) _ = CheckUpdatesAsync(false);
+        }
+
+        // ==========================================================================================
+        // Updates
+        // ==========================================================================================
+
+        /// <summary>Installed with the Setup (Inno Setup puts its uninstaller next to the exe) or portable.</summary>
+        private static bool IsInstalled => File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
+
+        /// <summary>
+        /// Asks GitHub for the latest release. Automatic checks respect the setting and stay silent on errors;
+        /// a manual check (button in Settings) always runs and reports the result.
+        /// </summary>
+        private async System.Threading.Tasks.Task CheckUpdatesAsync(bool manual)
+        {
+            if (_updChecking) return;
+            if (!manual && !_cfg.CheckForUpdates) return;
+            _updChecking = true;
+            if (manual) Post(new { type = "update", status = "checking", current = AppVersion });
+            UpdateInfo? info;
+            try { info = await UpdateChecker.GetLatestAsync(); }
+            finally { _updChecking = false; }
+
+            if (info == null)
+            {
+                if (manual) Post(new { type = "update", status = "error", current = AppVersion });
+                return;
+            }
+            if (!UpdateChecker.IsNewer(info.Version, AppVersion))
+            {
+                _update = null;
+                Log.Write($"Update check: {AppVersion} is the latest version");
+                if (manual) Post(new { type = "update", status = "latest", current = AppVersion });
+                else Post(new { type = "update", status = "none", current = AppVersion });
+                return;
+            }
+
+            bool isNew = _update?.Version != info.Version;
+            _update = info;
+            if (isNew) Log.Write($"Update available: {info.Version} (installed {AppVersion})");
+            PostUpdate(manual);
+
+            bool skipped = info.Version == _cfg.SkippedVersion;
+            if (!manual && !skipped && !Visible && !_updBalloonShown)
+            {
+                _updBalloonShown = true;
+                try { _tray.ShowBalloonTip(6000, "OpenStalk Bridge", string.Format(TrayStrings()[4], info.Version), ToolTipIcon.Info); } catch { }
+            }
+        }
+
+        /// <summary>Tell the UI about the known update. manual = the user asked, so show it even if skipped.</summary>
+        private void PostUpdate(bool manual)
+        {
+            if (_update == null) return;
+            Post(new
+            {
+                type = "update",
+                status = "available",
+                version = _update.Version,
+                current = AppVersion,
+                skipped = !manual && _update.Version == _cfg.SkippedVersion,
+                installed = IsInstalled,
+                notes = _update.Notes,
+            });
+        }
+
+        private static void OpenUrl(string url)
+        {
+            if (!url.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)) return; // only our release links
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) { Log.Write("Could not open browser: " + ex.Message); }
         }
 
         private void SaveQuiet()

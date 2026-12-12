@@ -16,6 +16,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 
 | | **OpenStalk Bridge** | MOZA Truck Stalk Bridge ¹ | Stalk bound directly in the game ² |
 |---|:---:|:---:|:---:|
+| Price | Free | – | Free |
 | Source code | **Open (GPL-3.0)** | Closed | – |
 | Stalk and truck stay in sync (game state is checked) | ✅ | ✅ | ❌ |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
@@ -28,9 +29,15 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
+| **Beacon** on the REAR ring | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
 | Live dashboard (lamps, gear, speed limit, retarder) | ✅ | ❌ | ❌ |
+| Truck / bus / coach detection | ✅ | ❌ | ❌ |
 | Releases every input if the stalk or game disconnects | ✅ | ✅ | – |
+| Installer with language choice, tray app, start with Windows | ✅ | ❌ | – |
+| Interface languages | **EN · TR · DE · 中文** | – | – |
+| Dark / light theme | ✅ | ❌ | – |
+| Windows version | 10 and 11 | 11 | 10 and 11 |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
@@ -64,6 +71,7 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 * **Guided setup** – a large card on the Dashboard installs the game plugin in one click and tells you when the plugin in the game is outdated.
 * **Checks your game settings** – warns in red if the game does not know a control name, or if the transmission is set to H-shifter (P / R / N / D needs *Automatic*).
 * **Tray app** – starts with Windows if you want, close button hides to the tray.
+* **Update notifications** – tells you when a new version is out, with a direct download link. Nothing is installed without your click, and you can turn it off.
 * **Languages** – English, Türkçe, Deutsch, 中文. Dark and light theme.
 
 ## What it does – and what it doesn't
@@ -176,6 +184,7 @@ Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı
 * **Kolay kurulum.** Panel'deki büyük kart oyun eklentisini tek tıkla kurar, oyundaki eklenti eskiyse de haber verir.
 * **Oyun ayarlarını kontrol eder.** Oyun bir kontrol adını tanımazsa ya da şanzıman H-shifter'da kalmışsa (P / R / N / D için *Otomatik* gerekir) kırmızı uyarı verir.
 * **Arka planda çalışır.** İstersen Windows'la birlikte açılır. Pencereyi kapatınca uygulama kapanmaz, saatin yanına küçülür.
+* **Güncelleme bildirimi.** Yeni sürüm çıkınca haber verir, tek tıkla indirirsin. Sen tıklamadan hiçbir şey kurulmaz, istersen kapatabilirsin.
 * **Dil ve tema.** Türkçe, English, Deutsch, 中文. Koyu ve açık tema.
 
 ### Ne yapar, ne yapmaz?
@@ -288,6 +297,7 @@ Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt 
 * **Geführte Einrichtung** – eine große Karte in der Übersicht installiert das Spiel-Plugin mit einem Klick und meldet, wenn das Plugin im Spiel veraltet ist.
 * **Prüft Ihre Spieleinstellungen** – warnt rot, wenn das Spiel einen Steuerungsnamen nicht kennt oder das Getriebe auf H-Schaltung steht (P / R / N / D braucht *Automatik*).
 * **Infobereich-App** – startet auf Wunsch mit Windows, die Schließen-Taste minimiert in den Infobereich.
+* **Update-Hinweis** – meldet neue Versionen mit direktem Download-Link. Ohne Ihren Klick wird nichts installiert, und der Hinweis lässt sich abschalten.
 * **Sprachen** – English, Türkçe, Deutsch, 中文. Dunkles und helles Design.
 
 ### Was es macht – und was nicht
@@ -400,6 +410,7 @@ OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行
 * **引导式安装** – 仪表板上的大卡片一键安装游戏插件，并在游戏中的插件过旧时提醒你。
 * **检查游戏设置** – 游戏不认识某个控制名称，或变速箱设为 H 档时（P / R / N / D 需要 *自动*），会以红色提示。
 * **托盘程序** – 可随 Windows 启动，关闭按钮会最小化到托盘。
+* **更新提醒** – 有新版本时提示并提供下载链接。未经你点击不会安装任何内容，也可以关闭此功能。
 * **语言** – English、Türkçe、Deutsch、中文。深色与浅色主题。
 
 ### 它做什么，不做什么
