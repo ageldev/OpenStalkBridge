@@ -67,6 +67,13 @@ namespace OpenStalkBridge
             try { appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? appIcon; } catch { }
             Icon = appIcon;
             _tray.Icon = appIcon;
+            try
+            {
+                // blue tile for the notification area: the dark app icon disappears on a dark taskbar
+                using var ts = Assembly.GetExecutingAssembly().GetManifestResourceStream("tray.ico");
+                if (ts != null) _tray.Icon = new Icon(ts, SystemInformation.SmallIconSize);
+            }
+            catch { }
             Controls.Add(_web);
 
             ApplyDeviceIds();

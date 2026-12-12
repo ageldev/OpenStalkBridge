@@ -261,6 +261,10 @@ namespace OpenStalkBridge
                             // The MOZA stalk only pulses the signal button when it latches, so a release says nothing.
                             // Decide by the centre position: back to centre right away = tap, otherwise latched.
                             _indRelease = (side, held < _cfg.ComfortTapMaxMs, now + CenterWindowMs);
+                            // The centre report can arrive a moment BEFORE the signal button's release (the HID
+                            // report order is not fixed). Then the stalk is already back: decide right now.
+                            int c = _cfg.IndicatorCenterButton;
+                            if (_confirmed.Contains(c) || _centerDownAt >= _indPressAt[(int)side]) OnIndicatorCenter(now, fromRelease: true);
                             break;
                         }
                         if (_cfg.ComfortIndicator && held < _cfg.ComfortTapMaxMs)
@@ -462,6 +466,7 @@ namespace OpenStalkBridge
             {
                 _indRelease = null;
                 _comfortOffAt = null;
+                Log.Write("Signal: stalk latched (no return to centre) - signal stays on");
             }
 
             // comfort indicator expiry
@@ -500,14 +505,16 @@ namespace OpenStalkBridge
         // =========================================================================================
 
         private const int IndicatorSettleMs = 700;
-        private const int CenterWindowMs = 350;
+        private const int CenterWindowMs = 600;
+        private long _centerDownAt = -1;
         private bool _centerSeen;
         private (Side Side, bool Short, long Until)? _indRelease;
 
         /// <summary>The left stalk reached its centre position (configurable button, 9 on the MOZA stalk).</summary>
-        private void OnIndicatorCenter(long now)
+        private void OnIndicatorCenter(long now, bool fromRelease = false)
         {
             _centerSeen = true;
+            if (!fromRelease) _centerDownAt = now;
             if (_indRelease.HasValue)
             {
                 var r = _indRelease.Value;

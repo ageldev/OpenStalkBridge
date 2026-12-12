@@ -10,7 +10,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>OpenStalkBridge</AssemblyName>
     <RootNamespace>OpenStalkBridge</RootNamespace>
-    <Version>1.2.5</Version>
+    <Version>1.2.7</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="ui\index.html" LogicalName="ui.index.html" />
+    <EmbeddedResource Include="tray.ico" LogicalName="tray.ico" />
   </ItemGroup>
 
 </Project>

@@ -6,6 +6,10 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 
 **English** · [Türkçe](#türkçe) · [Deutsch](#deutsch) · [中文](#中文)
 
+![OpenStalk Bridge dashboard: turn signals, lights, gear and speed-limit cruise live](docs/media/dashboard.gif)
+
+📖 **[A tour of OpenStalk Bridge, with animations](docs/ARTICLE.md)**
+
 ---
 
 ## How it compares
@@ -55,14 +59,17 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 * **Ready out of the box** – all 28 stalk buttons have a sensible default function.
 * **Fully customizable** – press any stalk position and its row lights up on the Mapping page; pick a new function in one click.
 * **Several functions per position** – Press, Tap, Long press, Double tap or Release (e.g. press = horn, long press = air horn).
-* **Smart turn signals** – the game state is checked, so the stalk and the truck never disagree. Optional **3-blink comfort signal** for lane changes.
+* **Turn signals that behave like a real stalk** – a latched stalk keeps the signal on until you bring it back to the centre; a short tap gives the **3-blink comfort signal** for lane changes. The app tells a tap from a latch by watching the centre position, because the MOZA stalk only pulses its signal buttons.
 * **Light switch, high beam and headlight flash** – flash while held, or **strobe** while held. Optional **EU layout** (pull = flash, push = high beam).
-* **Gear selector P / R / N / D** – P selects neutral and applies the parking brake; leaving P releases it again.
+* **Gear selector P / R / N / D** – each latched lever position is a gear, held like a real selector, so the gearbox cannot jump back to N. P selects neutral and applies the parking brake; leaving P releases it. The spring position at the bottom toggles the parking brake.
+* **Exact positions in one step** – lights, gear, wipers and retarder use the game's direct controls (e.g. *low beam*, *wipers position 2*, *retarder stage 3*) instead of cycling through modes, so nothing gets out of step.
 * **Cruise control** – ON, OFF, SET/– and RES/+ work like on a real truck. **Speed-limit cruise** follows the navigation speed limit, with an optional offset.
 * **Retarder** – single functions, or turn the right stalk into a retarder lever with one switch.
 * **Wipers** MIST / OFF / INT / LO / HI, **hazard lights** and **beacon** on the rear ring.
 * **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance; detects truck, bus or coach.
 * **Safety first** – every held input is released if the stalk is unplugged, the game closes or the app stops.
+* **Guided setup** – a large card on the Dashboard installs the game plugin in one click and tells you when the plugin in the game is outdated.
+* **Checks your game settings** – warns in red if the game does not know a control name, or if the transmission is set to H-shifter (P / R / N / D needs *Automatic*).
 * **Tray app** – starts with Windows if you want, close button hides to the tray.
 * **Languages** – English, Türkçe, Deutsch, 中文. Dark and light theme.
 
@@ -104,7 +111,7 @@ It does **not** change game files, inject into the game's memory, simulate key p
 | Stalk position | Function |
 |---|---|
 | Lever positions from top: P / R / N / D | Gear selector (P = neutral + parking brake) |
-| Push forward | Parking brake on / off |
+| Lowest position (spring) | Parking brake on / off |
 | Washer button | Horn |
 | Wiper slider MIST / OFF / INT / LO / HI | Front wipers |
 | REAR ring OFF / ON | Beacon off / on |
@@ -147,7 +154,7 @@ OpenStalk Bridge is an independent community project. It is not made, endorsed o
 
 OpenStalk Bridge ücretsiz ve açık kaynaklıdır, resmi bir MOZA uygulaması değildir. Arka planda, saatin yanındaki simgede sessizce çalışır. Oyunu açtığında zaten hazır olur.
 
-Diğer seçeneklerle farkını görmek için yukarıdaki **How it compares** tablosuna göz at.
+Diğer seçeneklerle farkını görmek için yukarıdaki **How it compares** tablosuna göz at. Animasyonlu tanıtım için: **[makale (İngilizce)](docs/ARTICLE.md)**.
 
 ### İndirme ve gereksinimler
 
@@ -164,14 +171,17 @@ Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı
 * **Kurar kurmaz çalışır.** Kolun 28 butonunun hepsine mantıklı bir görev atanmış olarak gelir.
 * **Her şeyi değiştirebilirsin.** Atamalar sayfasındayken kolu oynat, o konumun satırı yanar. Yeni görevi tek tıkla seçersin.
 * **Bir konuma birden fazla görev.** Basınca, kısa dokununca, uzun basınca, çift dokununca ya da bırakınca ayrı ayrı şeyler yaptırabilirsin. Örneğin basınca korna, uzun basınca havalı korna.
-* **Akıllı sinyal.** Uygulama oyundaki durumu sürekli kontrol eder, kol bir şey tır başka bir şey göstermez. Şerit değiştirirken işine yarayacak **3 kez yanıp sönen konfor sinyali** de var.
+* **Gerçek kol gibi sinyal.** Kolu kilitlersen sinyal sen ortaya alana kadar yanar. Kısa dokunursan şerit değiştirmek için **3 kez yanıp söner**. MOZA kolu sinyal butonuna sadece kısa bir an bastığı için uygulama dokunuşla kilitlemeyi kolun orta konumuna bakarak ayırır.
 * **Far anahtarı, uzun far ve selektör.** Selektör ister kolu tuttuğun sürece yanar, ister tuttuğun sürece **çakarlı** yanıp söner. İstersen **AB düzenine** de geçebilirsin: kolu çekince selektör, itince uzun far.
-* **P / R / N / D vites kolu.** P'ye alınca vites boşa düşer ve el freni çekilir. P'den çıkınca el freni kendiliğinden iner.
+* **P / R / N / D vites kolu.** Kolun her kilitli konumu bir vites. Uygulama vitesi gerçek bir vites kolu gibi basılı tutar, şanzıman kendi kendine N'ye dönmez. P'ye alınca vites boşa düşer ve el freni çekilir, P'den çıkınca el freni iner. En alttaki yaylı konum el frenini çeker ya da indirir.
+* **Tek hamlede doğru konum.** Far, vites, silecek ve retarder için oyunun doğrudan kontrolleri kullanılır (örneğin *kısa far*, *silecek 2. kademe*, *retarder 3. kademe*). Modlar arasında tek tek dolaşılmadığı için kol ile oyun hiç kopmaz.
 * **Hız sabitleyici.** ON, OFF, SET/– ve RES/+ gerçek tırdaki gibi çalışır. **Hız limitine göre cruise** açıksa hız sabitleyici navigasyondaki hız sınırını takip eder. İstersen sınırın biraz üstünde ya da altında gidecek şekilde ayarlayabilirsin.
 * **Retarder.** Tek tek tuşlara atayabilir ya da tek bir ayarla sağ kolu komple retarder koluna çevirebilirsin.
 * **Silecekler** (MIST / OFF / INT / LO / HI), **dörtlüler** ve arka halkada **tepe lambası**.
 * **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Tır mı, otobüs mü, şehirlerarası otobüs mü kullandığını da kendisi anlar.
 * **Güvenli.** Kol çıkarılırsa, oyun kapanırsa ya da uygulama durursa basılı kalan her şeyi bırakır. Korna çalar halde kalmaz, selektör yanık kalmaz.
+* **Kolay kurulum.** Panel'deki büyük kart oyun eklentisini tek tıkla kurar, oyundaki eklenti eskiyse de haber verir.
+* **Oyun ayarlarını kontrol eder.** Oyun bir kontrol adını tanımazsa ya da şanzıman H-shifter'da kalmışsa (P / R / N / D için *Otomatik* gerekir) kırmızı uyarı verir.
 * **Arka planda çalışır.** İstersen Windows'la birlikte açılır. Pencereyi kapatınca uygulama kapanmaz, saatin yanına küçülür.
 * **Dil ve tema.** Türkçe, English, Deutsch, 中文. Koyu ve açık tema.
 
@@ -213,7 +223,7 @@ Oyun dosyalarına **dokunmaz**, oyunun belleğine müdahale etmez, veri toplamaz
 | Kolda | Oyunda |
 |---|---|
 | Yukarıdan aşağı P / R / N / D | Vites (P = boş + el freni) |
-| Kolu ileri itmek | El frenini çek / indir |
+| En alt (yaylı) konum | El frenini çek / indir |
 | Ön yıkama düğmesi | Korna |
 | Silecek anahtarı MIST / OFF / INT / LO / HI | Ön silecekler |
 | REAR halkası OFF / ON | Tepe lambasını kapat / aç |
@@ -273,14 +283,17 @@ Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt 
 * **Sofort einsatzbereit** – alle 28 Tasten des Hebels haben eine sinnvolle Standardfunktion.
 * **Frei anpassbar** – auf der Seite Belegung eine Hebelposition betätigen, ihre Zeile leuchtet auf; mit einem Klick eine neue Funktion wählen.
 * **Mehrere Funktionen pro Position** – Drücken, Tippen, Lang drücken, Doppeltippen oder Loslassen (z. B. Drücken = Hupe, Lang drücken = Drucklufthorn).
-* **Intelligente Blinker** – der Spielzustand wird geprüft, Hebel und Lkw sind immer gleich. Optionaler **Komfortblinker (3x)** für Spurwechsel.
+* **Blinker wie beim echten Hebel** – eingerastet bleibt der Blinker an, bis Sie den Hebel in die Mitte zurückführen; kurzes Antippen gibt den **Komfortblinker (3x)** für Spurwechsel. Weil der MOZA-Hebel seine Blinkertasten nur kurz auslöst, unterscheidet die App Antippen und Einrasten an der Mittelstellung.
 * **Lichtschalter, Fernlicht und Lichthupe** – Lichthupe solange gehalten oder als **Stroboskop**. Optionales **EU-Layout** (Ziehen = Lichthupe, Drücken = Fernlicht).
-* **Wählhebel P / R / N / D** – P schaltet auf Neutral und zieht die Feststellbremse an; beim Verlassen von P wird sie wieder gelöst.
+* **Wählhebel P / R / N / D** – jede Raststellung ist eine Fahrstufe und wird wie bei einem echten Wählhebel gehalten, das Getriebe springt nicht auf N zurück. P schaltet auf Neutral und zieht die Feststellbremse an; beim Verlassen von P wird sie gelöst. Die federnde unterste Stellung schaltet die Feststellbremse an / aus.
+* **Genaue Stellung in einem Schritt** – Licht, Fahrstufe, Scheibenwischer und Retarder nutzen die direkten Steuerungen des Spiels (z. B. *Abblendlicht*, *Wischer Stufe 2*, *Retarder Stufe 3*) statt durch Modi zu schalten, so geraten Hebel und Spiel nie auseinander.
 * **Tempomat** – ON, OFF, SET/– und RES/+ funktionieren wie im echten Lkw. Der **Tempolimit-Tempomat** folgt dem Tempolimit der Navigation, optional mit Versatz.
 * **Retarder** – einzelne Funktionen, oder mit einem Schalter den ganzen rechten Hebel zum Retarderhebel machen.
 * **Scheibenwischer** MIST / OFF / INT / LO / HI, **Warnblinker** und **Rundumleuchte** am hinteren Ring.
 * **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick; erkennt Lkw, Bus oder Reisebus.
 * **Sicherheit zuerst** – alle gehaltenen Eingaben werden gelöst, wenn der Hebel abgesteckt wird, das Spiel schließt oder die App stoppt.
+* **Geführte Einrichtung** – eine große Karte in der Übersicht installiert das Spiel-Plugin mit einem Klick und meldet, wenn das Plugin im Spiel veraltet ist.
+* **Prüft Ihre Spieleinstellungen** – warnt rot, wenn das Spiel einen Steuerungsnamen nicht kennt oder das Getriebe auf H-Schaltung steht (P / R / N / D braucht *Automatik*).
 * **Infobereich-App** – startet auf Wunsch mit Windows, die Schließen-Taste minimiert in den Infobereich.
 * **Sprachen** – English, Türkçe, Deutsch, 中文. Dunkles und helles Design.
 
@@ -322,7 +335,7 @@ Es verändert **keine** Spieldateien, greift nicht in den Speicher des Spiels ei
 | Hebelposition | Funktion |
 |---|---|
 | Hebelstellungen von oben: P / R / N / D | Wählhebel (P = Neutral + Feststellbremse) |
-| Nach vorn drücken | Feststellbremse an / aus |
+| Unterste Stellung (federnd) | Feststellbremse an / aus |
 | Waschtaste | Hupe |
 | Wischerschieber MIST / OFF / INT / LO / HI | Frontscheibenwischer |
 | REAR-Ring OFF / ON | Rundumleuchte aus / an |
@@ -382,14 +395,17 @@ OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行
 * **开箱即用** – 拨杆的 28 个按键全部有合理的默认功能。
 * **完全可自定义** – 在"按键映射"页拨动任意拨杆位置，对应行会亮起；一键选择新功能。
 * **每个位置可设多个功能** – 按下、短按、长按、双击或松开（例如：按下 = 喇叭，长按 = 气喇叭）。
-* **智能转向灯** – 会检查游戏状态，拨杆与卡车始终一致。可选 **三闪舒适转向灯**，适合变道。
+* **像真拨杆一样的转向灯** – 拨杆锁定时转向灯一直亮，直到拨回中间位置；轻拨一下则 **三闪舒适转向灯**，适合变道。由于 MOZA 拨杆只会短暂触发转向按键，程序通过中间位置来区分轻拨与锁定。
 * **灯光开关、远光灯与闪灯** – 闪灯可选按住常亮或按住 **爆闪**。可选 **欧式布局**（拉 = 闪灯，推 = 远光灯）。
-* **P / R / N / D 挡位** – P 挂空挡并拉起驻车制动；离开 P 时自动松开。
+* **P / R / N / D 挡位** – 每个锁定位置对应一个挡位，并像真实挡杆一样保持，变速箱不会自己跳回 N。P 挂空挡并拉起驻车制动，离开 P 时自动松开。最下方的弹簧位置用于开 / 关驻车制动。
+* **一步到位** – 灯光、挡位、雨刮和缓速器使用游戏的直接控制项（例如 *近光灯*、*雨刮 2 挡*、*缓速器 3 级*），不再逐个循环切换，拨杆与游戏不会错位。
 * **定速巡航** – ON、OFF、SET/– 和 RES/+ 与真车一样工作。**按限速巡航** 跟随导航限速，可设偏移。
 * **缓速器** – 单独功能，或一键把整个右拨杆变成缓速器手柄。
 * **雨刮** MIST / OFF / INT / LO / HI、**危险警示灯**，以及后环上的 **警示灯（爆闪灯）**。
 * **实时仪表板** – 速度、巡航、限速、灯光、挡位和缓速器一目了然；可识别卡车、公交车或大巴。
 * **安全第一** – 拔下拨杆、关闭游戏或程序停止时，所有按住的输入都会被释放。
+* **引导式安装** – 仪表板上的大卡片一键安装游戏插件，并在游戏中的插件过旧时提醒你。
+* **检查游戏设置** – 游戏不认识某个控制名称，或变速箱设为 H 档时（P / R / N / D 需要 *自动*），会以红色提示。
 * **托盘程序** – 可随 Windows 启动，关闭按钮会最小化到托盘。
 * **语言** – English、Türkçe、Deutsch、中文。深色与浅色主题。
 
@@ -431,7 +447,7 @@ OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方
 | 拨杆位置 | 功能 |
 |---|---|
 | 拨杆位置从上到下：P / R / N / D | 挡位选择（P = 空挡 + 驻车制动） |
-| 向前推 | 驻车制动开 / 关 |
+| 最下方（弹簧）位置 | 驻车制动开 / 关 |
 | 洗涤按钮 | 喇叭 |
 | 雨刮滑块 MIST / OFF / INT / LO / HI | 前雨刮 |
 | REAR 环 OFF / ON | 警示灯关 / 开 |
