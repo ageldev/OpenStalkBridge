@@ -18,6 +18,11 @@ add_library(openstalk_plugin SHARED src/plugin.cpp src/openstalk_plugin.def)
 target_include_directories(openstalk_plugin PRIVATE "${SCS_SDK_DIR}/include")
 target_compile_features(openstalk_plugin PRIVATE cxx_std_17)
 target_compile_definitions(openstalk_plugin PRIVATE UNICODE _UNICODE _CRT_SECURE_NO_WARNINGS)
+# version comes from build.ps1 (the app's <Version>), so app and plugin always show the same number
+set(OSB_VERSION "" CACHE STRING "Version string compiled into the plugin")
+if(OSB_VERSION)
+  target_compile_definitions(openstalk_plugin PRIVATE OSB_VERSION="${OSB_VERSION}")
+endif()
 
 if(MSVC)
   # Static CRT: no Visual C++ redistributable needed on the player's PC

@@ -218,7 +218,7 @@ namespace OpenStalkBridge
             if (_cfg.EuLightLayout)
             {
                 if (fn == Fn.HighBeamToggle) fn = Fn.HeadlightFlash;
-                else if (fn == Fn.HeadlightFlash || fn == Fn.HeadlightFlashOnce || fn == Fn.HeadlightFlasher) fn = Fn.HighBeamToggle;
+                else if (fn == Fn.HeadlightFlash) fn = Fn.HighBeamToggle;   // only push / pull swap; a strobe switch stays a strobe
             }
             // "Headlight flash" follows the flash behavior setting
             if (fn == Fn.HeadlightFlash)

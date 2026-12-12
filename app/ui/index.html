@@ -43,6 +43,9 @@ button,input,select{font:inherit;color:inherit}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(255,77,94,.16);transition:all .3s var(--ease)}
 .pill.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(47,212,122,.18),0 0 10px rgba(47,212,122,.6)}
 .pill .sub{color:var(--muted);font-weight:500}
+.pill.on.warn .dot{background:var(--warn,#ffb020);box-shadow:0 0 0 3px rgba(255,176,32,.18),0 0 10px rgba(255,176,32,.6)}
+.pill.warn .sub b{color:var(--warn,#ffb020);font-weight:700}
+.wordmark .ver{font-size:8.5px;letter-spacing:.08em;color:var(--faint);margin-left:6px;font-weight:600}
 .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;transition:all .2s var(--ease)}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
 .preview-badge{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);border:1px dashed var(--accent);padding:4px 9px;border-radius:8px}
@@ -167,6 +170,10 @@ select.field option,select.field optgroup{background:var(--panel);color:var(--te
 .maplist{display:flex;flex-direction:column;gap:8px}
 .mrow{display:grid;grid-template-columns:70px minmax(190px,1.2fr) 150px minmax(120px,.8fr) minmax(120px,1.3fr) 40px;gap:10px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--panel);border:1px solid var(--line);transition:all .2s var(--ease)}
 .mrow:hover{border-color:var(--line-2)}
+.mrow .eff{grid-column:2 / -1;margin-top:-2px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mrow .eff b{color:var(--accent);font-weight:700}
+.mrow .eff .why{padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:600}
+.mrow.over .fn{opacity:.55;text-decoration:line-through;text-decoration-color:var(--faint)}
 .mrow.down{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft),var(--panel) 75%);box-shadow:0 0 0 3px var(--accent-soft),0 8px 24px var(--accent-glow)}
 .mrow.none .fn{color:var(--faint)}
 .chip{position:relative}
@@ -268,7 +275,7 @@ body{animation:appIn .45s var(--ease) both}
     </div>
   </div>
   <header class="topbar">
-    <div class="wordmark">OPENSTALK<small>BRIDGE</small></div>
+    <div class="wordmark">OPENSTALK<small>BRIDGE<span class="ver" id="appVer"></span></small></div>
     <div class="pills">
       <div class="pill" id="pillStalk"><span class="dot"></span><span data-t="stalk"></span><span class="sub" id="pillStalkSub"></span></div>
       <div class="pill" id="pillGame"><span class="dot"></span><span data-t="game"></span><span class="sub" id="pillGameSub"></span></div>
@@ -447,6 +454,10 @@ const I18N = {
 "gWipers": "Wipers & hazard",
 "gCustom": "Custom",
 "gGeneral": "General",
+"pluginOld": "update plugin",
+"pluginOldHint": "The plugin in the game is older than the app (v{v}). Close the game and click Update on the Dashboard.",
+"effInUse": "In use:",
+"effNotUsed": "not used",
 "fn_None": "- none -",
 "fn_IndicatorLeft": "Left turn signal",
 "fn_IndicatorRight": "Right turn signal",
@@ -704,6 +715,10 @@ const I18N = {
 "gWipers": "Silecek ve dörtlü",
 "gCustom": "Özel",
 "gGeneral": "Genel",
+"pluginOld": "eklentiyi güncelle",
+"pluginOldHint": "Oyundaki eklenti uygulamadan eski (v{v}). Oyunu kapat ve Panel'deki Güncelle'ye bas.",
+"effInUse": "Şu an:",
+"effNotUsed": "kullanılmıyor",
 "fn_None": "- yok -",
 "fn_IndicatorLeft": "Sol sinyal",
 "fn_IndicatorRight": "Sağ sinyal",
@@ -961,6 +976,10 @@ const I18N = {
 "gWipers": "Wischer & Warnblinker",
 "gCustom": "Benutzerdefiniert",
 "gGeneral": "Allgemein",
+"pluginOld": "Plugin aktualisieren",
+"pluginOldHint": "Das Plugin im Spiel ist älter als die App (v{v}). Spiel schließen und in der Übersicht auf Aktualisieren klicken.",
+"effInUse": "Aktiv:",
+"effNotUsed": "nicht verwendet",
 "fn_None": "- keine -",
 "fn_IndicatorLeft": "Blinker links",
 "fn_IndicatorRight": "Blinker rechts",
@@ -1218,6 +1237,10 @@ const I18N = {
 "gWipers": "雨刮与警示灯",
 "gCustom": "自定义",
 "gGeneral": "通用",
+"pluginOld": "请更新插件",
+"pluginOldHint": "游戏中的插件版本旧于程序 (v{v})。请关闭游戏，然后在仪表板点击“更新”。",
+"effInUse": "当前：",
+"effNotUsed": "未使用",
 "fn_None": "- 无 -",
 "fn_IndicatorLeft": "左转向灯",
 "fn_IndicatorRight": "右转向灯",
@@ -1590,14 +1613,16 @@ function settingHtml(it){
   const d = t("s_" + it.k + "_d");
   return `<div class="setting"><div class="txt"><div class="t">${esc(t("s_" + it.k))}</div>${d && d !== "s_" + it.k + "_d" ? `<div class="d">${esc(d)}</div>` : ""}</div>${ctl}</div>`;
 }
+const LAYOUT_KEYS = ["EuLightLayout", "RightStalkRetarder", "RetarderTopIsOff", "FlashStyle"];
+function layoutChanged(k){ if (LAYOUT_KEYS.includes(k)) { renderMapping(); lastPressedKey = "-"; } }
 function bindSettingInputs(root){
   $$("[data-segk]", root).forEach(seg => $$("button", seg).forEach(b => b.onclick = () => {
     cfg[seg.dataset.segk] = b.dataset.v;
     $$(`[data-segk="${seg.dataset.segk}"] button`).forEach(x => x.classList.toggle("on", x.dataset.v === b.dataset.v));
-    save();
+    layoutChanged(seg.dataset.segk); save();
   }));
   $$("input[data-k]", root).forEach(inp => {
-    if (inp.type === "checkbox") inp.onchange = () => { cfg[inp.dataset.k] = inp.checked; syncInputs(inp); save(); };
+    if (inp.type === "checkbox") inp.onchange = () => { cfg[inp.dataset.k] = inp.checked; syncInputs(inp); layoutChanged(inp.dataset.k); save(); };
     else inp.oninput = () => {
       const v = Number(inp.value); cfg[inp.dataset.k] = v;
       inp.style.setProperty("--p", ((v - inp.min) / (inp.max - inp.min)) * 100 + "%");
@@ -1677,19 +1702,40 @@ function ensureRows(extra){
   cfg.Bindings.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
   return changed;
 }
+// What a binding really does right now, after the layout settings (mirrors Engine.Resolve)
+function effective(b){
+  let fn = b.Function, why = null;
+  if (cfg.EuLightLayout) {
+    if (fn === "HighBeamToggle") { fn = "HeadlightFlash"; why = "s_EuLightLayout"; }
+    else if (fn === "HeadlightFlash") { fn = "HighBeamToggle"; why = "s_EuLightLayout"; }
+  }
+  if (fn === "HeadlightFlash" && cfg.FlashStyle === "flasher") { fn = "HeadlightFlasher"; why = why || "s_FlashStyle"; }
+  if (cfg.RightStalkRetarder) {
+    const idx = {GearPark:0, GearReverse:1, GearNeutral:2, GearDrive:3}[fn];
+    if (idx !== undefined) {
+      const lvl = cfg.RetarderTopIsOff ? idx : 3 - idx;
+      return {label: lvl === 0 ? fnLabel("RetarderOff") : fnLabel("RetarderLevel") + " " + lvl, why: "s_RightStalkRetarder"};
+    }
+    if (fn === "ParkingBrakeOff") return {label: t("effNotUsed"), why: "s_RightStalkRetarder"};
+  }
+  return fn === b.Function ? null : {label: fnLabel(fn), why};
+}
+function effLabel(b){ const e = effective(b); return e ? e.label : fnLabel(b.Function); }
+
 function renderMapping(){
   const list = $("#maplist");
   const opts = fnOptions();
   const trig = TRIGGERS.map(x => `<option value="${x}">${esc(t("tr_" + x))}</option>`).join("");
   list.innerHTML = cfg.Bindings.map((b, i) => {
     const pk = FN_PARAM[b.Function];
-    return `<div class="mrow ${b.Function === "None" ? "none" : ""}" data-i="${i}" data-b="${b.Button}">
+    const ef = b.Function === "None" ? null : effective(b);
+    return `<div class="mrow ${b.Function === "None" ? "none" : ""} ${ef ? "over" : ""}" data-i="${i}" data-b="${b.Button}">
       <div class="chip"><input type="number" min="0" max="255" class="btnno ${b.Button ? "" : "unset"}" value="${b.Button || ""}" placeholder="-"></div>
       <select class="field fn">${opts}</select>
       <select class="field trig">${trig}</select>
       <input class="field param" placeholder="${pk ? esc(t(pk)) : ""}" value="${esc(b.Param)}" ${pk ? "" : "disabled"}>
       <input class="field note" placeholder="${esc(t("notePh"))}" value="${esc(b.Note)}">
-      <div class="acts"><button class="mini del" title="${esc(t("remove"))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div></div>`;
+      <div class="acts"><button class="mini del" title="${esc(t("remove"))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div>${ef ? `<div class="eff">${esc(t("effInUse"))} <b>${esc(ef.label)}</b> <span class="why">${esc(t(ef.why))}</span></div>` : ""}</div>`;
   }).join("");
   $$(".mrow", list).forEach(row => {
     const b = cfg.Bindings[+row.dataset.i];
@@ -1716,6 +1762,7 @@ $("#maplist").addEventListener("change", e => {
     if (b.Function === "RetarderLevel" && !b.Param) { b.Param = "1"; p.value = "1"; }
     row.classList.toggle("none", b.Function === "None");
     renderMatrix(); save();
+    if (row.classList.contains("over") || (b.Function !== "None" && effective(b))) renderMapping();
   } else if (e.target.classList.contains("trig")) { b.Trigger = e.target.value; save(); }
 });
 $("#maplist").addEventListener("click", e => {
@@ -1800,7 +1847,13 @@ function onState(s){
   $("#devInfo").textContent = `VID ${s.device.vid} · PID ${s.device.pid}`;
   const gname = s.plugin.game === "eut2" ? "ETS2" : s.plugin.game === "ats" ? "ATS" : (s.plugin.game || "");
   $("#pillGame").classList.toggle("on", s.plugin.connected);
-  $("#pillGameSub").textContent = s.plugin.connected ? gname + (s.plugin.version ? " · v" + s.plugin.version : "") : t("notConnected");
+  // the plugin in the game should be the same version as the app; otherwise ask to update it
+  const pluginOld = s.plugin.connected && appVersion && s.plugin.version && s.plugin.version !== appVersion;
+  $("#pillGame").classList.toggle("warn", !!pluginOld);
+  $("#pillGameSub").innerHTML = s.plugin.connected
+    ? esc(gname + (s.plugin.version ? " · v" + s.plugin.version : "")) + (pluginOld ? ` · <b>${esc(t("pluginOld"))}</b>` : "")
+    : esc(t("notConnected"));
+  $("#pillGame").title = pluginOld ? t("pluginOldHint").replace("{v}", appVersion) : "";
   renderSetup(s);
 
   const pressed = new Set(s.pressed);
@@ -1814,7 +1867,7 @@ function onState(s){
     if (s.pressed.length) {
       $("#lastPress").animate([{opacity:.3, transform:"translateY(3px)"},{opacity:1, transform:"none"}], {duration:220, easing:"ease-out"});
       $("#lastPress").innerHTML = s.pressed.map(n => {
-        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None").map(b => fnLabel(b.Function) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
+        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None").map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
         return `<b>#${n}</b> ${f.length ? esc(f.join(", ")) : esc(t("notMapped"))}`;
       }).join(" &nbsp;·&nbsp; ");
     }
@@ -1882,8 +1935,10 @@ function renderAll(){
   if (st) onState(st);
 }
 let autoDefaultsAsked = false;
+let appVersion = "";
 function onConfig(m){
   cfg = m.config; devices = m.devices || [];
+  if (m.appVersion) { appVersion = m.appVersion; $("#appVer").textContent = "v" + appVersion; }
   if (!cfg.Names) cfg.Names = {};
   // safety net: a config with no function at all gets the default layout (asked once per start)
   const binds = cfg.Bindings || [];

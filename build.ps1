@@ -15,8 +15,13 @@ $build = Join-Path $PSScriptRoot "build\plugin"
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 if (Test-Path "$PSScriptRoot\dist-installer") { Remove-Item "$PSScriptRoot\dist-installer" -Recurse -Force }
 
+# one version number for everything: the <Version> in the app's .csproj
+[xml]$proj = Get-Content "$PSScriptRoot\app\OpenStalkBridge.csproj"
+$version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+Write-Host "Version $version"
+
 Write-Host "== Plugin (C++) ==" -ForegroundColor Cyan
-Run cmake @("-S", "$PSScriptRoot\plugin", "-B", $build, "-A", "x64", "-DSCS_SDK_DIR=$SdkDir")
+Run cmake @("-S", "$PSScriptRoot\plugin", "-B", $build, "-A", "x64", "-DSCS_SDK_DIR=$SdkDir", "-DOSB_VERSION=$version")
 Run cmake @("--build", $build, "--config", "Release")
 
 Write-Host "== App (C#) ==" -ForegroundColor Cyan
@@ -33,8 +38,6 @@ Copy-Item "$PSScriptRoot\README.md" $dist
 $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($iscc) {
     Write-Host "== Installer ==" -ForegroundColor Cyan
-    [xml]$proj = Get-Content "$PSScriptRoot\app\OpenStalkBridge.csproj"
-    $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
     Run $iscc @("/DMyAppVersion=$version", "$PSScriptRoot\installer\OpenStalkBridge.iss")
     Write-Host "Installer -> $PSScriptRoot\dist-installer" -ForegroundColor Green
 } else {

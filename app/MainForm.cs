@@ -320,10 +320,13 @@ namespace OpenStalkBridge
         private object DeviceList() =>
             HidReader.Enumerate().Select(d => new { vid = d.Vid.ToString("X4"), pid = d.Pid.ToString("X4") }).ToList();
 
+        private static readonly string AppVersion =
+            (Assembly.GetExecutingAssembly().GetName().Version is Version v) ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+
         private void PushConfig()
         {
             _cfg.StartWithWindows = AutoStart.IsEnabled();
-            Post(new { type = "config", config = _cfg, devices = DeviceList() });
+            Post(new { type = "config", config = _cfg, devices = DeviceList(), appVersion = AppVersion });
         }
 
         private void UiTick()
