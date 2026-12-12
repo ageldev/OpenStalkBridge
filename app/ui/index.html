@@ -79,6 +79,8 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 .sg .btn{height:44px;padding:0 22px;font-size:14px}
 .setup .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
 .setup .foot b{color:var(--text)}
+html.theme-switch *, html.theme-switch *::before, html.theme-switch *::after{transition:none !important}
+::view-transition-old(root), ::view-transition-new(root){animation-duration:.28s}
 .g-dash{grid-template-columns:1.25fr 1fr}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);transition:background .3s var(--ease),border-color .3s var(--ease)}
 .card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -1509,9 +1511,14 @@ const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 const mq = window.matchMedia("(prefers-color-scheme: dark)");
 function resolvedTheme(){ const th = cfg?.Theme || "dark"; return th === "system" ? (mq.matches ? "dark" : "light") : th; }
 function applyTheme(){
-  const th = resolvedTheme();
-  document.documentElement.dataset.theme = th;
-  $("#themeBtn").innerHTML = th === "dark" ? SUN : MOON;
+  const th = resolvedTheme(), root = document.documentElement;
+  const go = () => { root.dataset.theme = th; $("#themeBtn").innerHTML = th === "dark" ? SUN : MOON; };
+  if (root.dataset.theme && root.dataset.theme !== th) {
+    // switch the whole page at once: element transitions would otherwise show a mix of both themes
+    root.classList.add("theme-switch");
+    if (document.startViewTransition) document.startViewTransition(go).finished.finally(() => root.classList.remove("theme-switch"));
+    else { go(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switch"))); }
+  } else go();
   send({cmd:"theme", dark: th === "dark"});
 }
 mq.addEventListener("change", applyTheme);
