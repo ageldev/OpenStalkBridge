@@ -1,4 +1,5 @@
-# The SCS SDK headers are third-party files: keep them out of the language statistics
-plugin/sdk/** linguist-vendored
+# Third-party files (SCS SDK headers): keep them out of the language statistics
+**/sdk/** linguist-vendored
+*.h linguist-vendored
+*.c linguist-vendored
 docs/** linguist-documentation
-
