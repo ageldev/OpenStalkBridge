@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ageldev.github.io/OpenStalkBridge/sitemap.xml
