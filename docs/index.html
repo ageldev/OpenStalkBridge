@@ -13,6 +13,11 @@
 <link rel="alternate" hreflang="zh" href="https://ageldev.github.io/OpenStalkBridge/zh/">
 <link rel="alternate" hreflang="x-default" href="https://ageldev.github.io/OpenStalkBridge/">
 <meta name="theme-color" content="#0b0c0f">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('osb-theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
+document.documentElement.dataset.theme=t;})();
+</script>
 <!-- Google Search Console verification tag goes here (only needed on the English page) -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
@@ -25,13 +30,13 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OpenStalk Bridge", "applicationCategory": "GameApplication", "operatingSystem": "Windows 10, Windows 11", "softwareVersion": "1.2.9", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "description": "Free, open-source app that makes the MOZA Multi-function Stalk work like a real truck stalk in Euro Truck Simulator 2 and American Truck Simulator: turn signals, lights, high beam, P/R/N/D, cruise control, wipers and retarder.", "downloadUrl": "https://github.com/ageldev/OpenStalkBridge/releases/latest", "codeRepository": "https://github.com/ageldev/OpenStalkBridge", "screenshot": "https://ageldev.github.io/OpenStalkBridge/media/dashboard.gif"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Why do my MOZA stalk indicators not work properly in ETS2 / ATS?", "acceptedAnswer": {"@type": "Answer", "text": "The MOZA stalk only sends a short button press when it latches, so a direct binding just toggles the indicator in the game and the stalk and the cab quickly get out of sync. OpenStalk Bridge reads the stalk position and keeps the signal on while the stalk is latched; a short tap gives a 3-blink comfort signal."}}, {"@type": "Question", "name": "Does it work with American Truck Simulator?", "acceptedAnswer": {"@type": "Answer", "text": "Yes – Euro Truck Simulator 2 and American Truck Simulator, Steam and non-Steam versions."}}, {"@type": "Question", "name": "Do I need MOZA Pit House?", "acceptedAnswer": {"@type": "Answer", "text": "OpenStalk Bridge does not need it. If you use Pit House, turn off \"Adaptive to ETS2/ATS\" for the stalk, otherwise every input arrives twice. Also remove any stalk bindings in the game's controls."}}, {"@type": "Question", "name": "Why does the gear lever stay in N?", "acceptedAnswer": {"@type": "Answer", "text": "P / R / N / D needs the game's transmission set to Automatic (Options → Controls). The app warns you if it is set to H-shifter."}}, {"@type": "Question", "name": "Does it modify game files? Is it safe?", "acceptedAnswer": {"@type": "Answer", "text": "No game files are changed. It uses the game's official SCS SDK plugin interface, does not connect to the internet and collects no data. The full source code is public on GitHub."}}, {"@type": "Question", "name": "Windows shows \"Windows protected your PC\". What now?", "acceptedAnswer": {"@type": "Answer", "text": "The installer is not code-signed yet, so SmartScreen does not know it. Click More info → Run anyway. The SHA-256 checksums are listed on the release page."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free, no ads, open source under GPL-3.0."}}]}</script>
 <style>
-:root{--bg:#0b0c0f;--panel:#14161a;--panel2:#1b1e23;--line:#262a31;--text:#eef1f5;--muted:#9aa3af;--accent:#ff6a1a;--accent2:#ff8f4d;--ok:#2fd47a;--r:18px}
+:root{--hdr:rgba(11,12,15,.82);--glow:rgba(255,106,26,.35);--soft:rgba(255,106,26,.12);--shotsh:0 30px 80px rgba(0,0,0,.55);--bg:#0b0c0f;--panel:#14161a;--panel2:#1b1e23;--line:#262a31;--text:#eef1f5;--muted:#9aa3af;--accent:#ff6a1a;--accent2:#ff8f4d;--ok:#2fd47a;--r:18px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-header{position:sticky;top:0;z-index:5;background:rgba(11,12,15,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:var(--hdr);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:14px;height:64px}
 .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,#30343b,#1a1c20 55%,#0f1013);border:1px solid #3a3e46}
 .word{font-weight:800;letter-spacing:.2em;font-size:14px;line-height:1.1}
@@ -39,17 +44,17 @@ header .wrap{display:flex;align-items:center;gap:14px;height:64px}
 nav{margin-left:auto;display:flex;gap:22px;font-size:14px}
 nav a{text-decoration:none;color:var(--muted)} nav a:hover{color:var(--text)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .2s}
-.btn.primary{background:linear-gradient(140deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 10px 28px rgba(255,106,26,.35)}
+.btn.primary{background:linear-gradient(140deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 10px 28px var(--glow)}
 .btn.ghost{border:1px solid var(--line);background:var(--panel)}
 .btn:hover{transform:translateY(-1px)}
 .hero{padding:72px 0 36px;text-align:center}
-.tag{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(255,106,26,.12);color:var(--accent2);font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:18px}
+.tag{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--accent2);font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:18px}
 h1{font-size:clamp(32px,5vw,54px);line-height:1.08;margin:0 auto 18px;max-width:880px;letter-spacing:-.02em}
 h1 span{color:var(--accent)}
 .lead{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:720px;margin:0 auto 30px}
 .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .meta{margin-top:16px;color:var(--muted);font-size:13px}
-.shot{margin:44px auto 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.shot{margin:44px auto 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shotsh)}
 .shot img{display:block;width:100%;height:auto}
 section{padding:72px 0}
 h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;letter-spacing:-.01em}
@@ -58,7 +63,7 @@ h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;letter-spacing:-.01em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .card h3{margin:0 0 6px;font-size:17px}
 .card p{margin:0;color:var(--muted);font-size:14.5px}
-.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,106,26,.12);color:var(--accent2);margin-bottom:14px;font-size:19px}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent2);margin-bottom:14px;font-size:19px}
 .split{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:center}
 .split img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--line)}
 ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
@@ -82,7 +87,17 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
 .lang{position:relative;margin-left:8px}
 .lang button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer;display:flex;gap:6px;align-items:center}
 .lang ul{display:none;position:absolute;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:140px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-.lang:hover ul,.lang:focus-within ul{display:block}
+.lang.open ul{display:block}
+/* light theme (same blue accent as the app's light mode) */
+[data-theme="light"]{--bg:#f4f6f9;--panel:#ffffff;--panel2:#eef1f5;--line:#dfe3ea;--text:#12151a;--muted:#5b6472;--accent:#2f80f5;--accent2:#4d97ff;
+  --hdr:rgba(244,246,249,.85);--glow:rgba(47,128,245,.32);--soft:rgba(47,128,245,.10);--shotsh:0 24px 60px rgba(20,30,50,.18)}
+[data-theme="light"] .lang ul{box-shadow:0 14px 40px rgba(20,30,50,.15)}
+body{transition:background-color .25s,color .25s}
+.tbtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;width:36px;height:34px;display:grid;place-items:center;cursor:pointer;margin-left:8px;font-size:16px}
+.tbtn:hover,.lang button:hover{border-color:var(--muted)}
+/* screenshots follow the theme */
+[data-theme="light"] .only-dark{display:none!important}
+html:not([data-theme="light"]) .only-light{display:none!important}
 .lang li a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14px}
 .lang li a:hover,.lang li a.on{background:var(--panel2);color:var(--text)}
 @media (max-width:860px){nav{display:none}.lang{margin-left:auto}}
@@ -106,7 +121,8 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
       <a href="#faq">FAQ</a>
       <a href="https://github.com/ageldev/OpenStalkBridge">GitHub</a>
     </nav>
-    <div class="lang"><button aria-label="Language">🌐 English ▾</button><ul><li><a href="" hreflang="en" lang="en" class=on>English</a></li><li><a href="tr/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="zh/" hreflang="zh" lang="zh">中文</a></li></ul></div>
+    <div class="lang" id="lang"><button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language">🌐 English ▾</button><ul><li><a href="" hreflang="en" lang="en" class=on>English</a></li><li><a href="tr/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="zh/" hreflang="zh" lang="zh">中文</a></li></ul></div>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Light / dark theme" title="Light / dark theme"></button>
   </div>
 </header>
 
@@ -121,7 +137,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
         <a class="btn ghost" href="https://github.com/ageldev/OpenStalkBridge">View on GitHub</a>
       </div>
       <div class="meta">Version 1.2.9 · Windows 10 / 11 (64-bit) · GPL-3.0</div>
-      <div class="shot"><img src="media/dashboard.gif" width="1280" height="476" alt="OpenStalk Bridge dashboard: turn signals, low and high beam, hazard lights, gear D and speed-limit cruise control at 80 km/h" loading="eager"></div>
+      <div class="shot"><img class="only-dark" src="media/dashboard.gif" width="1280" height="476" alt="OpenStalk Bridge dashboard: turn signals, low and high beam, hazard lights, gear D and speed-limit cruise control at 80 km/h" loading="lazy"><img class="only-light" src="media/dashboard_light.gif" width="1280" height="476" alt="OpenStalk Bridge dashboard: turn signals, low and high beam, hazard lights, gear D and speed-limit cruise control at 80 km/h" loading="lazy"></div>
     </div>
   </div>
 
@@ -148,13 +164,13 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
         <ol class="steps"><li><b>Close the game</b> and run <b>OpenStalkBridge-Setup.exe</b>.</li><li>On the Dashboard, click <b>Install</b> for ETS2 and/or ATS – the app finds your Steam libraries itself.</li><li><b>Start the game</b> and click <b>OK</b> on the "Advanced SDK features" message.</li></ol>
         <div class="note"><b>Pit House:</b> turn off "Adaptive to ETS2/ATS" for the stalk.<br><b>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D:</b> set the game's transmission to <b>Automatic</b>.</div>
       </div>
-      <img src="media/setup.gif" width="1280" height="760" alt="Setup card in OpenStalk Bridge: install the game plugin with one click" loading="lazy">
+      <div><img class="only-dark" src="media/setup.gif" width="1280" height="760" alt="Setup card in OpenStalk Bridge: install the game plugin with one click" loading="lazy"><img class="only-light" src="media/setup_light.gif" width="1280" height="760" alt="Setup card in OpenStalk Bridge: install the game plugin with one click" loading="lazy"></div>
     </div>
   </section>
 
   <section id="mapping" style="padding-top:0">
     <div class="wrap split">
-      <img src="media/mapping.gif" width="1280" height="760" alt="Mapping page: the row of the stalk position you move lights up" loading="lazy">
+      <div><img class="only-dark" src="media/mapping.gif" width="1280" height="760" alt="Mapping page: the row of the stalk position you move lights up" loading="lazy"><img class="only-light" src="media/mapping_light.gif" width="1280" height="760" alt="Mapping page: the row of the stalk position you move lights up" loading="lazy"></div>
       <div>
         <h2>Make it yours</h2>
         <p class="sub" style="margin-bottom:14px">Move the stalk and the matching row lights up and scrolls into view. Pick a new function and you are done.</p>
@@ -190,5 +206,17 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
     <div>An independent community project, not affiliated with or endorsed by MOZA Racing or SCS Software.</div>
   </div>
 </footer>
+<script>
+(function(){
+  var lang=document.getElementById('lang'), btn=lang.querySelector('button');
+  btn.addEventListener('click',function(e){e.stopPropagation();var o=lang.classList.toggle('open');btn.setAttribute('aria-expanded',o);});
+  document.addEventListener('click',function(e){if(!lang.contains(e.target)){lang.classList.remove('open');btn.setAttribute('aria-expanded','false');}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lang.classList.remove('open');});
+  var tb=document.getElementById('themeBtn'), root=document.documentElement;
+  function icon(){tb.textContent=root.dataset.theme==='light'?'🌙':'☀️';}
+  icon();
+  tb.addEventListener('click',function(){var t=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=t;try{localStorage.setItem('osb-theme',t)}catch(e){}icon();});
+})();
+</script>
 </body>
 </html>
