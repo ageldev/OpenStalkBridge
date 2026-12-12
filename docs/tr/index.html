@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenStalk Bridge – ETS2 ve ATS için MOZA Multi-function Stalk (ücretsiz, açık kaynak)</title>
+<meta name="description" content="MOZA Multi-function Stalk&#x27;u Euro Truck Simulator 2 ve American Truck Simulator&#x27;da gerçek bir tır kolu gibi çalıştıran ücretsiz ve açık kaynak uygulama: sinyal, farlar, uzun far, P/R/N/D, hız sabitleyici, silecek ve retarder.">
+<meta name="keywords" content="MOZA stalk, MOZA sinyal kolu, MOZA Multi-function Stalk, ETS2, ATS, Euro Truck Simulator 2, MOZA stalk ETS2, MOZA sinyal çalışmıyor, ETS2 sinyal kolu, vites kolu, Pit House">
+<link rel="canonical" href="https://ageldev.github.io/OpenStalkBridge/tr/">
+<link rel="alternate" hreflang="en" href="https://ageldev.github.io/OpenStalkBridge/">
+<link rel="alternate" hreflang="tr" href="https://ageldev.github.io/OpenStalkBridge/tr/">
+<link rel="alternate" hreflang="de" href="https://ageldev.github.io/OpenStalkBridge/de/">
+<link rel="alternate" hreflang="zh" href="https://ageldev.github.io/OpenStalkBridge/zh/">
+<link rel="alternate" hreflang="x-default" href="https://ageldev.github.io/OpenStalkBridge/">
+<meta name="theme-color" content="#0b0c0f">
+<!-- Google Search Console verification tag goes here (only needed on the English page) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="OpenStalk Bridge – ETS2 ve ATS için MOZA Multi-function Stalk">
+<meta property="og:description" content="Ücretsiz ve açık kaynak: sinyal, farlar, P/R/N/D, hız sabitleyici ve daha fazlası gerçek bir tır kolu gibi çalışır.">
+<meta property="og:url" content="https://ageldev.github.io/OpenStalkBridge/tr/">
+<meta property="og:image" content="https://ageldev.github.io/OpenStalkBridge/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231a1c20'/%3E%3Cg stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M7.6 10.9 3.4 9.6' stroke-width='2'/%3E%3Cpath d='M16.4 10.9l4.2-1.3' stroke-width='2'/%3E%3Cpath d='M7.9 14.1 4.3 15.9' stroke-width='1.7'/%3E%3C/g%3E%3Crect x='7.2' y='7.6' width='9.6' height='8.8' rx='3.4' fill='%23fff'/%3E%3Ccircle cx='12' cy='12' r='2.3' fill='%231a1c20'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OpenStalk Bridge", "applicationCategory": "GameApplication", "operatingSystem": "Windows 10, Windows 11", "softwareVersion": "1.2.9", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "description": "MOZA Multi-function Stalk'u Euro Truck Simulator 2 ve American Truck Simulator'da gerçek bir tır kolu gibi çalıştıran ücretsiz ve açık kaynak uygulama: sinyal, farlar, uzun far, P/R/N/D, hız sabitleyici, silecek ve retarder.", "downloadUrl": "https://github.com/ageldev/OpenStalkBridge/releases/latest", "codeRepository": "https://github.com/ageldev/OpenStalkBridge", "screenshot": "https://ageldev.github.io/OpenStalkBridge/media/dashboard.gif"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "tr", "mainEntity": [{"@type": "Question", "name": "MOZA kolun sinyalleri ETS2 / ATS'de neden düzgün çalışmıyor?", "acceptedAnswer": {"@type": "Answer", "text": "MOZA kolu kilitlendiğinde sinyal butonuna sadece kısa bir an basıyor. Oyunda doğrudan atayınca bu basış sinyali sadece açıp kapatıyor, kol ile kabin de kısa sürede birbirinden kopuyor. OpenStalk Bridge kolun konumunu okuyor ve kol kilitliyken sinyali yanık tutuyor. Kısa dokunuşta 3 kez yanıp söner."}}, {"@type": "Question", "name": "American Truck Simulator'da da çalışıyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Euro Truck Simulator 2 ve American Truck Simulator'da, Steam ve Steam dışı sürümlerde çalışıyor."}}, {"@type": "Question", "name": "MOZA Pit House gerekli mi?", "acceptedAnswer": {"@type": "Answer", "text": "OpenStalk Bridge için gerekli değil. Pit House kullanıyorsan kolun \"Adaptive to ETS2/ATS\" seçeneğini kapat, yoksa her basış iki kere gider. Oyunun kontrol ayarlarındaki kol atamalarını da sil."}}, {"@type": "Question", "name": "Vites kolu neden N'de kalıyor?", "acceptedAnswer": {"@type": "Answer", "text": "P / R / N / D için oyunda şanzımanın Otomatik olması gerekiyor (Seçenekler → Kontroller). Şanzıman H-shifter'da kaldıysa uygulama seni uyarır."}}, {"@type": "Question", "name": "Oyun dosyalarını değiştiriyor mu? Güvenli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hiçbir oyun dosyasına dokunmuyor. Oyunun resmi SCS SDK eklenti arayüzünü kullanıyor, internete bağlanmıyor ve veri toplamıyor. Kaynak kodunun tamamı GitHub'da herkese açık."}}, {"@type": "Question", "name": "Windows \"Bilgisayarınız korundu\" diyor. Ne yapmalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Kurulum dosyası henüz dijital olarak imzalı değil, o yüzden SmartScreen onu tanımıyor. Ek bilgi → Yine de çalıştır'a bas. SHA-256 kontrol kodları release sayfasında yazıyor."}}, {"@type": "Question", "name": "Ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Ücretsiz, reklamsız ve GPL-3.0 lisanslı açık kaynak."}}]}</script>
+<style>
+:root{--bg:#0b0c0f;--panel:#14161a;--panel2:#1b1e23;--line:#262a31;--text:#eef1f5;--muted:#9aa3af;--accent:#ff6a1a;--accent2:#ff8f4d;--ok:#2fd47a;--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,12,15,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,#30343b,#1a1c20 55%,#0f1013);border:1px solid #3a3e46}
+.word{font-weight:800;letter-spacing:.2em;font-size:14px;line-height:1.1}
+.word small{display:block;font-weight:600;letter-spacing:.42em;font-size:8.5px;color:var(--muted)}
+nav{margin-left:auto;display:flex;gap:22px;font-size:14px}
+nav a{text-decoration:none;color:var(--muted)} nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .2s}
+.btn.primary{background:linear-gradient(140deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 10px 28px rgba(255,106,26,.35)}
+.btn.ghost{border:1px solid var(--line);background:var(--panel)}
+.btn:hover{transform:translateY(-1px)}
+.hero{padding:72px 0 36px;text-align:center}
+.tag{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(255,106,26,.12);color:var(--accent2);font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.08;margin:0 auto 18px;max-width:880px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:720px;margin:0 auto 30px}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.meta{margin-top:16px;color:var(--muted);font-size:13px}
+.shot{margin:44px auto 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.shot img{display:block;width:100%;height:auto}
+section{padding:72px 0}
+h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 34px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,106,26,.12);color:var(--accent2);margin-bottom:14px;font-size:19px}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:center}
+.split img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--line)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px;color:var(--muted)}
+ol.steps li b{color:var(--text)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--accent2);font-weight:800}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin-top:8px}
+.note b{color:var(--text)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--accent2);font-weight:800}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin:10px 0 0}
+.langs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.langs span{padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:860px){.split{grid-template-columns:1fr}nav{display:none}}
+
+.lang{position:relative;margin-left:8px}
+.lang button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer;display:flex;gap:6px;align-items:center}
+.lang ul{display:none;position:absolute;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:140px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.lang:hover ul,.lang:focus-within ul{display:block}
+.lang li a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14px}
+.lang li a:hover,.lang li a.on{background:var(--panel2);color:var(--text)}
+@media (max-width:860px){nav{display:none}.lang{margin-left:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="../tr/" aria-label="OpenStalk Bridge">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs><mask id="h"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#000"/></mask></defs>
+        <g stroke="#fff"><path d="M7.6 10.9 3.4 9.6" stroke-width="2"/><path d="M3.4 9.6 1.9 9.1" stroke-width="3"/><path d="M16.4 10.9l4.2-1.3" stroke-width="2"/><path d="M20.6 9.6l1.5-.5" stroke-width="3"/><path d="M7.9 14.1 4.3 15.9" stroke-width="1.7"/><path d="M4.3 15.9l-1 .5" stroke-width="2.6"/></g>
+        <rect x="7.2" y="7.6" width="9.6" height="8.8" rx="3.4" fill="#fff" mask="url(#h)"/>
+      </svg>
+    </a>
+    <div class="word">OPENSTALK<small>BRIDGE</small></div>
+    <nav>
+      <a href="#features">Özellikler</a>
+      <a href="#setup">Kurulum</a>
+      <a href="#faq">SSS</a>
+      <a href="https://github.com/ageldev/OpenStalkBridge">GitHub</a>
+    </nav>
+    <div class="lang"><button aria-label="Dil">🌐 Türkçe ▾</button><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../tr/" hreflang="tr" lang="tr" class=on>Türkçe</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li></ul></div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div class="tag">Ücretsiz · Açık kaynak · ETS2 &amp; ATS</div>
+      <h1><span>MOZA Multi-function Stalk</span>, gerçek bir tır kolu gibi çalışsın</h1>
+      <p class="lead">Kilitlenince yanık kalan sinyaller, oyunla hep aynı konumda duran far anahtarı, P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D vites kolu, hız sabitleyici, silecek ve retarder. Euro Truck Simulator 2 ve American Truck Simulator'da.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/ageldev/OpenStalkBridge/releases/latest">⬇ Windows için indir</a>
+        <a class="btn ghost" href="https://github.com/ageldev/OpenStalkBridge">GitHub'da incele</a>
+      </div>
+      <div class="meta">Sürüm 1.2.9 · Windows 10 / 11 (64 bit) · GPL-3.0</div>
+      <div class="shot"><img src="../media/dashboard.gif" width="1280" height="476" alt="OpenStalk Bridge paneli: sinyaller, kısa ve uzun far, dörtlüler, D vitesi ve 80 km/s hız limitine göre cruise" loading="eager"></div>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>MOZA kolu ETS2'de neden oyunla uyumsuz kalıyor?</h2>
+      <p class="sub">Kolun kilitli konumları var, ama oyun sadece buton görüyor. Sinyali kilitlediğinde kol sadece kısa bir basış gönderiyor. Oyunda doğrudan atanınca bu basış sinyali bir açıp bir kapatıyor. Birkaç dakika sonra kol ortadayken kabinde sinyal yanıyor, far anahtarı <i>kısa far</i> derken tırda park lambaları yanıyor, vites kolu da hiçbir işe yaramıyor.</p>
+      <p class="sub">OpenStalk Bridge kol ile oyunun arasına giriyor. Her konumun ne <b>anlama</b> geldiğini biliyor ve oyuna tam olarak bunu söylüyor. Bunu oyunun resmi SDK eklenti arayüzü üzerinden yapıyor.</p>
+    </div>
+  </section>
+
+  <section id="features" style="padding-top:0">
+    <div class="wrap">
+      <h2>Özellikler</h2>
+      <p class="sub">Hazır bir düzenle kurar kurmaz çalışır. İstersen her konumu değiştirebilirsin.</p>
+      <div class="grid"><div class="card"><div class="ic">↔</div><h3>Gerçek kol gibi sinyal</h3><p>Kol kilitliyken sinyal, kol ortaya dönene kadar yanık kalır. Kısa dokunursan şerit değiştirmek için 3 kez yanıp söner.</p></div><div class="card"><div class="ic">☀</div><h3>Farlar hep oyunla aynı</h3><p>Far anahtarı, uzun far ve selektör oyunun doğrudan kontrollerini kullanır. Selektör tuttukça yanar ya da çakarlı yanıp söner. İstersen AB düzeni.</p></div><div class="card"><div class="ic">P</div><h3>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D vites kolu</h3><p>Kolun her konumu bir vites ve gerçek vites kolu gibi tutulur. P'ye alınca boşa düşer ve el freni çekilir, P'den çıkınca el freni iner.</p></div><div class="card"><div class="ic">⏱</div><h3>Hız sabitleyici</h3><p>ON / OFF / SET– / RES+, ayrıca navigasyondaki hız sınırını takip eden, istersen biraz üstünde ya da altında giden hız limitine göre cruise.</p></div><div class="card"><div class="ic">≋</div><h3>Silecek, retarder, dörtlüler</h3><p>MIST / INT / LO / HI silecekler, retarder kademeleri (sağ kol retarder koluna da dönüşebilir), dörtlüler ve tepe lambası.</p></div><div class="card"><div class="ic">⚙</div><h3>Her konumu değiştir</h3><p>Basma, kısa dokunma, uzun basma, çift dokunma ve bırakma ayrı ayrı görev alabilir. İstersen klavye tuşu da gönderir.</p></div><div class="card"><div class="ic">◉</div><h3>Canlı panel</h3><p>Hız, cruise, hız sınırı, lambalar, vites ve retarder tek bakışta. Tır mı, otobüs mü, şehirlerarası otobüs mü kullandığını da anlar.</p></div><div class="card"><div class="ic">✓</div><h3>Güvenli ve kolay</h3><p>Kurulum programı, saatin yanında simge, istersen Windows'la birlikte açılır. Kol çıkarılırsa ya da oyun kapanırsa basılı kalan her şeyi bırakır.</p></div></div>
+    </div>
+  </section>
+
+  <section id="setup" style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <h2>Bir dakikada kurulum</h2>
+        <ol class="steps"><li><b>Oyunu kapat</b> ve <b>OpenStalkBridge-Setup.exe</b>'yi çalıştır.</li><li>Panel'de ETS2 ve/veya ATS için <b>Kur</b>'a bas. Uygulama Steam kütüphanelerini kendisi bulur.</li><li><b>Oyunu aç</b> ve "Gelişmiş SDK özellikleri" uyarısında <b>OK</b>'a bas.</li></ol>
+        <div class="note"><b>Pit House:</b> kolun "Adaptive to ETS2/ATS" seçeneğini kapat.<br><b>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D:</b> oyunda şanzımanı <b>Otomatik</b> yap.</div>
+      </div>
+      <img src="../media/setup.gif" width="1280" height="760" alt="OpenStalk Bridge kurulum kartı: oyun eklentisini tek tıkla kur" loading="lazy">
+    </div>
+  </section>
+
+  <section id="mapping" style="padding-top:0">
+    <div class="wrap split">
+      <img src="../media/mapping.gif" width="1280" height="760" alt="Atamalar sayfası: oynattığın kol konumunun satırı yanar" loading="lazy">
+      <div>
+        <h2>Kendine göre ayarla</h2>
+        <p class="sub" style="margin-bottom:14px">Kolu oynat, ilgili satır yanar ve ekrana kayar. Yeni görevi seç, o kadar.</p>
+        <p class="sub" style="margin-bottom:0">Koyu ve açık tema. Uygulamanın tamamı, kurulum programı dahil, dört dilde:</p>
+        <div class="langs"><span>English</span><span>Türkçe</span><span>Deutsch</span><span>中文</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <h2>Sık sorulan sorular</h2>
+      <p class="sub">ETS2 ve ATS'de MOZA kolu hakkında en çok sorulanlar.</p>
+      <details><summary>MOZA kolun sinyalleri ETS2 / ATS'de neden düzgün çalışmıyor?</summary><p>MOZA kolu kilitlendiğinde sinyal butonuna sadece kısa bir an basıyor. Oyunda doğrudan atayınca bu basış sinyali sadece açıp kapatıyor, kol ile kabin de kısa sürede birbirinden kopuyor. OpenStalk Bridge kolun konumunu okuyor ve kol kilitliyken sinyali yanık tutuyor. Kısa dokunuşta 3 kez yanıp söner.</p></details><details><summary>American Truck Simulator'da da çalışıyor mu?</summary><p>Evet. Euro Truck Simulator 2 ve American Truck Simulator'da, Steam ve Steam dışı sürümlerde çalışıyor.</p></details><details><summary>MOZA Pit House gerekli mi?</summary><p>OpenStalk Bridge için gerekli değil. Pit House kullanıyorsan kolun "Adaptive to ETS2/ATS" seçeneğini kapat, yoksa her basış iki kere gider. Oyunun kontrol ayarlarındaki kol atamalarını da sil.</p></details><details><summary>Vites kolu neden N'de kalıyor?</summary><p>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D için oyunda şanzımanın <b>Otomatik</b> olması gerekiyor (Seçenekler → Kontroller). Şanzıman H-shifter'da kaldıysa uygulama seni uyarır.</p></details><details><summary>Oyun dosyalarını değiştiriyor mu? Güvenli mi?</summary><p>Hiçbir oyun dosyasına dokunmuyor. Oyunun resmi SCS SDK eklenti arayüzünü kullanıyor, internete bağlanmıyor ve veri toplamıyor. Kaynak kodunun tamamı GitHub'da herkese açık.</p></details><details><summary>Windows "Bilgisayarınız korundu" diyor. Ne yapmalıyım?</summary><p>Kurulum dosyası henüz dijital olarak imzalı değil, o yüzden SmartScreen onu tanımıyor. <b>Ek bilgi → Yine de çalıştır</b>'a bas. SHA-256 kontrol kodları release sayfasında yazıyor.</p></details><details><summary>Ücretsiz mi?</summary><p>Evet. Ücretsiz, reklamsız ve GPL-3.0 lisanslı açık kaynak.</p></details>
+    </div>
+  </section>
+
+  <section style="padding-top:0;text-align:center">
+    <div class="wrap">
+      <h2>Yola çıkmaya hazır mısın?</h2>
+      <p class="sub" style="margin:0 auto 26px">Kurulum dosyasını indir, bir kere Kur'a bas, kolun gerçek bir tır kolu gibi çalışsın.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/ageldev/OpenStalkBridge/releases/latest">⬇ Windows için indir</a>
+        <a class="btn ghost" href="https://github.com/ageldev/OpenStalkBridge/issues">Hata bildir</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 OpenStalk Bridge contributors · <a href="https://github.com/ageldev/OpenStalkBridge/blob/main/LICENSE">GPL-3.0</a> · <a href="https://github.com/ageldev/OpenStalkBridge">GitHub</a></div>
+    <div>Bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Software ile bağlantısı yoktur, onlar tarafından onaylanmamıştır.</div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenStalk Bridge – MOZA Multi-function Stalk für ETS2 &amp; ATS (kostenlos, Open Source)</title>
+<meta name="description" content="Kostenlose Open-Source-App, mit der der MOZA Multi-function Stalk in Euro Truck Simulator 2 und American Truck Simulator wie ein echter Lkw-Lenkstockhebel funktioniert: Blinker, Licht, Fernlicht, P/R/N/D, Tempomat, Scheibenwischer und Retarder.">
+<meta name="keywords" content="MOZA Lenkstockhebel, MOZA Multi-function Stalk, MOZA Stalk ETS2, ETS2, ATS, Euro Truck Simulator 2, American Truck Simulator, MOZA Blinker funktioniert nicht, Wählhebel, Pit House">
+<link rel="canonical" href="https://ageldev.github.io/OpenStalkBridge/de/">
+<link rel="alternate" hreflang="en" href="https://ageldev.github.io/OpenStalkBridge/">
+<link rel="alternate" hreflang="tr" href="https://ageldev.github.io/OpenStalkBridge/tr/">
+<link rel="alternate" hreflang="de" href="https://ageldev.github.io/OpenStalkBridge/de/">
+<link rel="alternate" hreflang="zh" href="https://ageldev.github.io/OpenStalkBridge/zh/">
+<link rel="alternate" hreflang="x-default" href="https://ageldev.github.io/OpenStalkBridge/">
+<meta name="theme-color" content="#0b0c0f">
+<!-- Google Search Console verification tag goes here (only needed on the English page) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="OpenStalk Bridge – MOZA Multi-function Stalk für ETS2 &amp; ATS">
+<meta property="og:description" content="Kostenlos &amp; Open Source: Blinker, Licht, P/R/N/D, Tempomat und mehr funktionieren wie beim echten Lkw.">
+<meta property="og:url" content="https://ageldev.github.io/OpenStalkBridge/de/">
+<meta property="og:image" content="https://ageldev.github.io/OpenStalkBridge/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231a1c20'/%3E%3Cg stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M7.6 10.9 3.4 9.6' stroke-width='2'/%3E%3Cpath d='M16.4 10.9l4.2-1.3' stroke-width='2'/%3E%3Cpath d='M7.9 14.1 4.3 15.9' stroke-width='1.7'/%3E%3C/g%3E%3Crect x='7.2' y='7.6' width='9.6' height='8.8' rx='3.4' fill='%23fff'/%3E%3Ccircle cx='12' cy='12' r='2.3' fill='%231a1c20'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OpenStalk Bridge", "applicationCategory": "GameApplication", "operatingSystem": "Windows 10, Windows 11", "softwareVersion": "1.2.9", "inLanguage": "de", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "description": "Kostenlose Open-Source-App, mit der der MOZA Multi-function Stalk in Euro Truck Simulator 2 und American Truck Simulator wie ein echter Lkw-Lenkstockhebel funktioniert: Blinker, Licht, Fernlicht, P/R/N/D, Tempomat, Scheibenwischer und Retarder.", "downloadUrl": "https://github.com/ageldev/OpenStalkBridge/releases/latest", "codeRepository": "https://github.com/ageldev/OpenStalkBridge", "screenshot": "https://ageldev.github.io/OpenStalkBridge/media/dashboard.gif"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "de", "mainEntity": [{"@type": "Question", "name": "Warum funktionieren die Blinker meines MOZA-Hebels in ETS2 / ATS nicht richtig?", "acceptedAnswer": {"@type": "Answer", "text": "Der MOZA-Hebel sendet beim Einrasten nur einen kurzen Tastendruck. Direkt im Spiel belegt, schaltet das den Blinker nur um, und Hebel und Cockpit geraten schnell aus dem Takt. OpenStalk Bridge liest die Stellung des Hebels und hält den Blinker an, solange er eingerastet ist; kurzes Antippen gibt den Komfortblinker (3x)."}}, {"@type": "Question", "name": "Funktioniert es auch mit American Truck Simulator?", "acceptedAnswer": {"@type": "Answer", "text": "Ja – mit Euro Truck Simulator 2 und American Truck Simulator, Steam- und Nicht-Steam-Versionen."}}, {"@type": "Question", "name": "Brauche ich MOZA Pit House?", "acceptedAnswer": {"@type": "Answer", "text": "OpenStalk Bridge braucht es nicht. Wenn Sie Pit House verwenden, schalten Sie „Adaptive to ETS2/ATS“ für den Hebel aus, sonst kommt jede Eingabe doppelt an. Entfernen Sie außerdem die Hebel-Belegungen in der Steuerung des Spiels."}}, {"@type": "Question", "name": "Warum bleibt der Wählhebel auf N?", "acceptedAnswer": {"@type": "Answer", "text": "P / R / N / D braucht im Spiel das Getriebe Automatik (Optionen → Steuerung). Die App warnt, wenn H-Schaltung eingestellt ist."}}, {"@type": "Question", "name": "Verändert es Spieldateien? Ist es sicher?", "acceptedAnswer": {"@type": "Answer", "text": "Es werden keine Spieldateien verändert. Die App nutzt die offizielle SCS-SDK-Plugin-Schnittstelle, verbindet sich nicht mit dem Internet und sammelt keine Daten. Der komplette Quellcode ist auf GitHub öffentlich."}}, {"@type": "Question", "name": "Windows zeigt „Der Computer wurde durch Windows geschützt“. Was tun?", "acceptedAnswer": {"@type": "Answer", "text": "Das Installationsprogramm ist noch nicht digital signiert, daher kennt SmartScreen es nicht. Klicken Sie auf Weitere Informationen → Trotzdem ausführen. Die SHA-256-Prüfsummen stehen auf der Release-Seite."}}, {"@type": "Question", "name": "Ist es kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Kostenlos, ohne Werbung, Open Source unter GPL-3.0."}}]}</script>
+<style>
+:root{--bg:#0b0c0f;--panel:#14161a;--panel2:#1b1e23;--line:#262a31;--text:#eef1f5;--muted:#9aa3af;--accent:#ff6a1a;--accent2:#ff8f4d;--ok:#2fd47a;--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,12,15,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,#30343b,#1a1c20 55%,#0f1013);border:1px solid #3a3e46}
+.word{font-weight:800;letter-spacing:.2em;font-size:14px;line-height:1.1}
+.word small{display:block;font-weight:600;letter-spacing:.42em;font-size:8.5px;color:var(--muted)}
+nav{margin-left:auto;display:flex;gap:22px;font-size:14px}
+nav a{text-decoration:none;color:var(--muted)} nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .2s}
+.btn.primary{background:linear-gradient(140deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 10px 28px rgba(255,106,26,.35)}
+.btn.ghost{border:1px solid var(--line);background:var(--panel)}
+.btn:hover{transform:translateY(-1px)}
+.hero{padding:72px 0 36px;text-align:center}
+.tag{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(255,106,26,.12);color:var(--accent2);font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.08;margin:0 auto 18px;max-width:880px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:720px;margin:0 auto 30px}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.meta{margin-top:16px;color:var(--muted);font-size:13px}
+.shot{margin:44px auto 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.shot img{display:block;width:100%;height:auto}
+section{padding:72px 0}
+h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 34px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,106,26,.12);color:var(--accent2);margin-bottom:14px;font-size:19px}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:center}
+.split img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--line)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px;color:var(--muted)}
+ol.steps li b{color:var(--text)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--accent2);font-weight:800}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin-top:8px}
+.note b{color:var(--text)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--accent2);font-weight:800}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin:10px 0 0}
+.langs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.langs span{padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:860px){.split{grid-template-columns:1fr}nav{display:none}}
+
+.lang{position:relative;margin-left:8px}
+.lang button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer;display:flex;gap:6px;align-items:center}
+.lang ul{display:none;position:absolute;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:140px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.lang:hover ul,.lang:focus-within ul{display:block}
+.lang li a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14px}
+.lang li a:hover,.lang li a.on{background:var(--panel2);color:var(--text)}
+@media (max-width:860px){nav{display:none}.lang{margin-left:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="../de/" aria-label="OpenStalk Bridge">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs><mask id="h"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#000"/></mask></defs>
+        <g stroke="#fff"><path d="M7.6 10.9 3.4 9.6" stroke-width="2"/><path d="M3.4 9.6 1.9 9.1" stroke-width="3"/><path d="M16.4 10.9l4.2-1.3" stroke-width="2"/><path d="M20.6 9.6l1.5-.5" stroke-width="3"/><path d="M7.9 14.1 4.3 15.9" stroke-width="1.7"/><path d="M4.3 15.9l-1 .5" stroke-width="2.6"/></g>
+        <rect x="7.2" y="7.6" width="9.6" height="8.8" rx="3.4" fill="#fff" mask="url(#h)"/>
+      </svg>
+    </a>
+    <div class="word">OPENSTALK<small>BRIDGE</small></div>
+    <nav>
+      <a href="#features">Funktionen</a>
+      <a href="#setup">Einrichtung</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/ageldev/OpenStalkBridge">GitHub</a>
+    </nav>
+    <div class="lang"><button aria-label="Sprache">🌐 Deutsch ▾</button><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../tr/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="../de/" hreflang="de" lang="de" class=on>Deutsch</a></li><li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li></ul></div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div class="tag">Kostenlos · Open Source · ETS2 &amp; ATS</div>
+      <h1>Der <span>MOZA Multi-function Stalk</span> wie ein echter Lkw-Hebel</h1>
+      <p class="lead">Blinker, die eingerastet an bleiben, ein Lichtschalter, der immer zum Spiel passt, ein Wählhebel P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D, Tempomat, Scheibenwischer und Retarder – in Euro Truck Simulator 2 und American Truck Simulator.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/ageldev/OpenStalkBridge/releases/latest">⬇ Für Windows herunterladen</a>
+        <a class="btn ghost" href="https://github.com/ageldev/OpenStalkBridge">Auf GitHub ansehen</a>
+      </div>
+      <div class="meta">Version 1.2.9 · Windows 10 / 11 (64 Bit) · GPL-3.0</div>
+      <div class="shot"><img src="../media/dashboard.gif" width="1280" height="476" alt="OpenStalk-Bridge-Übersicht: Blinker, Abblend- und Fernlicht, Warnblinker, Fahrstufe D und Tempomat nach Tempolimit bei 80 km/h" loading="eager"></div>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>Warum der MOZA-Hebel in ETS2 aus dem Takt gerät</h2>
+      <p class="sub">Der Hebel hat Raststellungen, das Spiel sieht aber nur Tasten. Rastet der Blinker ein, sendet der Hebel nur einen kurzen Tastendruck – direkt im Spiel belegt, schaltet das den Blinker einfach um. Nach ein paar Minuten blinkt es im Cockpit, obwohl der Hebel in der Mitte steht, der Lichtschalter steht auf <i>Abblendlicht</i>, während der Lkw nur Standlicht hat, und der Wählhebel tut gar nichts.</p>
+      <p class="sub">OpenStalk Bridge sitzt zwischen Hebel und Spiel. Es weiß, was jede Stellung <b>bedeutet</b>, und teilt dem Spiel genau das mit – über die offizielle SDK-Plugin-Schnittstelle des Spiels.</p>
+    </div>
+  </section>
+
+  <section id="features" style="padding-top:0">
+    <div class="wrap">
+      <h2>Funktionen</h2>
+      <p class="sub">Funktioniert sofort mit einer fertigen Belegung – und jede Stellung lässt sich ändern.</p>
+      <div class="grid"><div class="card"><div class="ic">↔</div><h3>Blinker wie beim echten Hebel</h3><p>Eingerastet bleibt der Blinker an, bis der Hebel in die Mitte zurückkehrt. Kurzes Antippen gibt den Komfortblinker (3x) für Spurwechsel.</p></div><div class="card"><div class="ic">☀</div><h3>Licht passt immer</h3><p>Lichtschalter, Fernlicht und Lichthupe nutzen die direkten Steuerungen des Spiels. Lichthupe solange gehalten oder als Stroboskop. Optional EU-Belegung.</p></div><div class="card"><div class="ic">P</div><h3>Wählhebel P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D</h3><p>Jede Hebelstellung ist eine Fahrstufe und wird wie bei einem echten Wählhebel gehalten. P schaltet auf Neutral und zieht die Feststellbremse an; beim Verlassen von P wird sie gelöst.</p></div><div class="card"><div class="ic">⏱</div><h3>Tempomat</h3><p>ON / OFF / SET– / RES+, dazu Tempomat nach Tempolimit, der dem Tempolimit der Navigation folgt – mit optionalem Versatz.</p></div><div class="card"><div class="ic">≋</div><h3>Wischer, Retarder, Warnblinker</h3><p>Scheibenwischer MIST / INT / LO / HI, Retarder-Stufen (der rechte Hebel kann zum Retarderhebel werden), Warnblinker und Rundumleuchte.</p></div><div class="card"><div class="ic">⚙</div><h3>Jede Stellung neu belegen</h3><p>Drücken, Antippen, langes Drücken, Doppeltippen und Loslassen können jeweils etwas anderes tun – oder eine Taste senden.</p></div><div class="card"><div class="ic">◉</div><h3>Live-Übersicht</h3><p>Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Fahrstufe und Retarder auf einen Blick. Erkennt, ob Sie Lkw, Bus oder Reisebus fahren.</p></div><div class="card"><div class="ic">✓</div><h3>Sicher und einfach</h3><p>Installationsprogramm, Tray-Symbol, optional Start mit Windows. Alles wird gelöst, wenn der Hebel abgesteckt oder das Spiel beendet wird.</p></div></div>
+    </div>
+  </section>
+
+  <section id="setup" style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <h2>In einer Minute eingerichtet</h2>
+        <ol class="steps"><li><b>Spiel schließen</b> und <b>OpenStalkBridge-Setup.exe</b> ausführen.</li><li>In der Übersicht für ETS2 und/oder ATS auf <b>Installieren</b> klicken – die App findet Ihre Steam-Bibliotheken selbst.</li><li><b>Spiel starten</b> und die Meldung „Advanced SDK features“ mit <b>OK</b> bestätigen.</li></ol>
+        <div class="note"><b>Pit House:</b> „Adaptive to ETS2/ATS“ für den Hebel ausschalten.<br><b>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D:</b> im Spiel das Getriebe auf <b>Automatik</b> stellen.</div>
+      </div>
+      <img src="../media/setup.gif" width="1280" height="760" alt="Einrichtungskarte in OpenStalk Bridge: Spiel-Plugin mit einem Klick installieren" loading="lazy">
+    </div>
+  </section>
+
+  <section id="mapping" style="padding-top:0">
+    <div class="wrap split">
+      <img src="../media/mapping.gif" width="1280" height="760" alt="Belegungsseite: die Zeile der bewegten Hebelstellung leuchtet auf" loading="lazy">
+      <div>
+        <h2>Ganz nach Ihrem Geschmack</h2>
+        <p class="sub" style="margin-bottom:14px">Bewegen Sie den Hebel – die passende Zeile leuchtet auf und scrollt ins Bild. Neue Funktion wählen, fertig.</p>
+        <p class="sub" style="margin-bottom:0">Dunkles und helles Design, und die ganze App – inklusive Installationsprogramm – in vier Sprachen:</p>
+        <div class="langs"><span>English</span><span>Türkçe</span><span>Deutsch</span><span>中文</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <p class="sub">Häufige Fragen zum MOZA-Hebel in ETS2 und ATS.</p>
+      <details><summary>Warum funktionieren die Blinker meines MOZA-Hebels in ETS2 / ATS nicht richtig?</summary><p>Der MOZA-Hebel sendet beim Einrasten nur einen kurzen Tastendruck. Direkt im Spiel belegt, schaltet das den Blinker nur um, und Hebel und Cockpit geraten schnell aus dem Takt. OpenStalk Bridge liest die Stellung des Hebels und hält den Blinker an, solange er eingerastet ist; kurzes Antippen gibt den Komfortblinker (3x).</p></details><details><summary>Funktioniert es auch mit American Truck Simulator?</summary><p>Ja – mit Euro Truck Simulator 2 und American Truck Simulator, Steam- und Nicht-Steam-Versionen.</p></details><details><summary>Brauche ich MOZA Pit House?</summary><p>OpenStalk Bridge braucht es nicht. Wenn Sie Pit House verwenden, schalten Sie „Adaptive to ETS2/ATS“ für den Hebel aus, sonst kommt jede Eingabe doppelt an. Entfernen Sie außerdem die Hebel-Belegungen in der Steuerung des Spiels.</p></details><details><summary>Warum bleibt der Wählhebel auf N?</summary><p>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D braucht im Spiel das Getriebe <b>Automatik</b> (Optionen → Steuerung). Die App warnt, wenn H-Schaltung eingestellt ist.</p></details><details><summary>Verändert es Spieldateien? Ist es sicher?</summary><p>Es werden keine Spieldateien verändert. Die App nutzt die offizielle SCS-SDK-Plugin-Schnittstelle, verbindet sich nicht mit dem Internet und sammelt keine Daten. Der komplette Quellcode ist auf GitHub öffentlich.</p></details><details><summary>Windows zeigt „Der Computer wurde durch Windows geschützt“. Was tun?</summary><p>Das Installationsprogramm ist noch nicht digital signiert, daher kennt SmartScreen es nicht. Klicken Sie auf <b>Weitere Informationen → Trotzdem ausführen</b>. Die SHA-256-Prüfsummen stehen auf der Release-Seite.</p></details><details><summary>Ist es kostenlos?</summary><p>Ja. Kostenlos, ohne Werbung, Open Source unter GPL-3.0.</p></details>
+    </div>
+  </section>
+
+  <section style="padding-top:0;text-align:center">
+    <div class="wrap">
+      <h2>Bereit für die Fahrt?</h2>
+      <p class="sub" style="margin:0 auto 26px">Installationsprogramm herunterladen, einmal auf Installieren klicken – und Ihr Hebel verhält sich wie im echten Lkw.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/ageldev/OpenStalkBridge/releases/latest">⬇ Für Windows herunterladen</a>
+        <a class="btn ghost" href="https://github.com/ageldev/OpenStalkBridge/issues">Fehler melden</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 OpenStalk Bridge contributors · <a href="https://github.com/ageldev/OpenStalkBridge/blob/main/LICENSE">GPL-3.0</a> · <a href="https://github.com/ageldev/OpenStalkBridge">GitHub</a></div>
+    <div>Ein unabhängiges Community-Projekt, nicht mit MOZA Racing oder SCS Software verbunden oder von ihnen unterstützt.</div>
+  </div>
+</footer>
+</body>
+</html>
