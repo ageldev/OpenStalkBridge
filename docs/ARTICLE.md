@@ -31,7 +31,7 @@ After updating the app, the card reminds you to update the plugin in the game to
 
 ## 2. A dashboard that shows what the truck is really doing
 
-![Live dashboard: tap = three blinks, latched = stays on, flash, cruise at the speed limit](media/dashboard.gif)
+![Live dashboard: tap = three blinks, latched = stays on, flash, high beam, hazard lights, cruise at the speed limit](media/dashboard.gif)
 
 On the left you see every stalk button as you move it. On the right you see what the game reports back: speed, cruise control, the speed limit, lamps, the selected gear and the retarder. The title follows your vehicle (**Truck**, **Bus** or **Coach**).
 
@@ -40,7 +40,9 @@ What happens in the animation:
 1. **A short tap** on the signal: three blinks, then off. That is the comfort signal for lane changes.
 2. **A latched signal**: it stays on until the stalk goes back to the centre.
 3. **Headlight flash** while the stalk is pulled.
-4. Throughout, **speed-limit cruise** holds the cruise control at the navigation's speed limit.
+4. **High beam** switched on (blue lamp) and off again.
+5. **Hazard lights**: both indicators blink, and so does the hazard switch lamp.
+6. Throughout, **speed-limit cruise** holds the cruise control at the navigation's speed limit.
 
 ### Telling a tap from a latch
 

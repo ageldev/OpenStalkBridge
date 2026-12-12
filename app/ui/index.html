@@ -1840,7 +1840,8 @@ function onState(s){
   $("#pausedTag").textContent = tl.valid && tl.paused ? t("paused") : "";
   const L = (id, on) => $(id).classList.toggle("on", !!(tl.valid && on));
   L("#lmpL", tl.llb); L("#lmpR", tl.lrb); L("#lmpPark", tl.lp && !tl.lo); L("#lmpLow", tl.lo); L("#lmpHigh", tl.hi);
-  L("#lmpHaz", tl.hz); L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
+  L("#lmpHaz", tl.hz && (tl.llb || tl.lrb));   // hazard switch light blinks with the indicators, like in the cab
+  L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
   const g = tl.gear | 0, sel = !tl.valid ? "" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
   ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));
   if (sel !== gearSel) { gearSel = sel; placeGearInd(); }
