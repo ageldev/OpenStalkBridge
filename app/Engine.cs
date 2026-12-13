@@ -225,6 +225,8 @@ namespace OpenStalkBridge
                 fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
             if (_t.GameId == "acevo")
             {
+                // the fog switch (strobe in ETS2) is the rear rain light in AC EVO
+                if (b.Function == Fn.HeadlightFlasher) return (Fn.RainLight, 0);
                 // A car has no P / R / N / D stalk: in Assetto Corsa EVO the right stalk is the wiper stalk,
                 // like in a real car (rest = off, then up: interval, low, high; spring down = single wipe).
                 switch (fn)
@@ -392,6 +394,10 @@ namespace OpenStalkBridge
                     break;
 
                 case Fn.WiperMist: if (down) WiperMist(now); break;
+                case Fn.RainLight:
+                    if (momentary) { if (down) _game.Pulse(AcEvoLink.RainLightInput); }
+                    else _game.Set(AcEvoLink.RainLightInput, down);
+                    break;
                 case Fn.WiperOff: if (down) SetWiper(0); break;
                 case Fn.WiperInt: if (down) SetWiper(1); break;
                 case Fn.WiperLow: if (down) SetWiper(2); break;
@@ -956,7 +962,7 @@ namespace OpenStalkBridge
             foreach (var b in _cfg.Bindings)
             {
                 if (b.Button == 0 || b.Trigger != Trigger.Press || !_confirmed.Contains(b.Button)) continue;
-                if (!latched.Contains(b.Function)) continue;
+                if (!latched.Contains(b.Function) && !(b.Function == Fn.HeadlightFlasher && _t.GameId == "acevo")) continue;
                 if (b.Function == Fn.IndicatorLeft || b.Function == Fn.IndicatorRight)
                 {
                     // held long already -> plain latched indicator

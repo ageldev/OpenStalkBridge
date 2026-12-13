@@ -26,6 +26,7 @@ namespace OpenStalkBridge
         private const int OffInstr = 1488;        // SMEvoInstrumentation
         private const int OffLight = OffInstr + 0;
         private const int OffWiper = OffInstr + 3;
+        private const int OffRain = OffInstr + 4;
         private const int OffLeft = OffInstr + 5;
         private const int OffRight = OffInstr + 6;
         private const int OffFlash = OffInstr + 7;
@@ -35,7 +36,10 @@ namespace OpenStalkBridge
 
         private const int KeyDownMs = 70;   // a key is held this long, so the game surely sees it
         private const int KeyGapMs = 50;
-        private const int StepWaitMs = 380; // wait after a cycle step before reading the result
+        private const int StepWaitMs = 250; // wait after a cycle step before reading the result
+
+        /// <summary>Pseudo control name for the rear rain light (only AC EVO has it).</summary>
+        public const string RainLightInput = "acevo.rainlight";
 
         private readonly Func<AppConfig> _cfg;
         private MemoryMappedFile? _mmf;
@@ -60,6 +64,15 @@ namespace OpenStalkBridge
         private readonly StepLoop _lights, _wipers;
         private int _lightBase = -1;   // 0 off, 1 parking, 2 low beam (from the stalk)
         private bool _highBeam;
+
+        // real headlight flash: jump to the high beam stage while the stalk is pulled, then go back
+        private bool _flashing;
+        private int _flashRestore = -1;
+
+        // rain light (closed loop on the shared memory flag)
+        private bool? _rainTarget;
+        private int _rainTries;
+        private long _rainNext;
 
         /// <summary>Raised on the polling (UI) thread.</summary>
         public event Action<bool>? ConnectionChanged;
@@ -103,7 +116,8 @@ namespace OpenStalkBridge
             var k = _cfg().AcEvo;
             count = Math.Max(1, Math.Min(10, count));
 
-            if (input == n.LightOff) SetLightBase(0);
+            if (input == RainLightInput) { _rainTarget = _buf[OffRain] == 0; _rainTries = 0; }
+            else if (input == n.LightOff) SetLightBase(0);
             else if (input == n.LightPark) SetLightBase(1);
             else if (input == n.LightOn) SetLightBase(2);
             else if (input == n.HighBeam)
@@ -139,6 +153,12 @@ namespace OpenStalkBridge
             if (string.IsNullOrWhiteSpace(input)) return;
             var n = _cfg().Names;
             var k = _cfg().AcEvo;
+            if (input == RainLightInput) { _rainTarget = on; _rainTries = 0; return; }
+            if (input == n.Flash && _cfg().AcEvoRealFlash && !string.IsNullOrWhiteSpace(k.HighBeamDirect))
+            {
+                RealFlash(on, k.HighBeamDirect);
+                return;
+            }
             string key = input == n.Flash ? k.Flash
                        : input == n.Horn || input == n.AirHorn ? k.Horn
                        : "";
@@ -163,6 +183,50 @@ namespace OpenStalkBridge
             _taps.Clear();
             _lights.Stop();
             _wipers.Stop();
+            _rainTarget = null;
+            _flashing = false;
+            _flashRestore = -1;
+        }
+
+        /// <summary>
+        /// Like a real car: while the stalk is pulled the high beam is on (AC EVO's "Light Stage 3" jumps there
+        /// directly, from any stage), on release the lights go back to the stage they had before.
+        /// </summary>
+        private void RealFlash(bool on, string highBeamKey)
+        {
+            if (on)
+            {
+                if (_flashing || !_connected) return;
+                _flashing = true;
+                int cur = _buf[OffLight];
+                if (cur >= 3) { _flashRestore = -1; return; }   // high beam already on: nothing to flash
+                _flashRestore = cur;
+                _lights.Cancel();
+                Tap(highBeamKey);
+            }
+            else
+            {
+                if (!_flashing) return;
+                _flashing = false;
+                if (_flashRestore >= 0) _lights.Start(_flashRestore, "flash end");
+                _flashRestore = -1;
+            }
+        }
+
+        private void RainTick(long now)
+        {
+            if (!_rainTarget.HasValue || now < _rainNext) return;
+            bool cur = _buf[OffRain] != 0;
+            if (cur == _rainTarget.Value) { _rainTarget = null; return; }
+            if (_rainTries >= 3)
+            {
+                Log.Write("AC EVO rain light: the game did not switch it - is the Rain Lights key bound in the game?");
+                _rainTarget = null;
+                return;
+            }
+            Tap(_cfg().AcEvo.RainLights);
+            _rainTries++;
+            _rainNext = now + 400;
         }
 
         // =========================================================================================
@@ -217,6 +281,7 @@ namespace OpenStalkBridge
             LogStateChanges();
             _lights.Tick(now);
             _wipers.Tick(now);
+            RainTick(now);
             TapTick(now);
         }
 
@@ -237,7 +302,7 @@ namespace OpenStalkBridge
 
         private void LogStateChanges()
         {
-            string s = $"light={_buf[OffLight]} wiper={_buf[OffWiper]} L={_buf[OffLeft]} R={_buf[OffRight]} hazard={_buf[OffHazard]} flash={_buf[OffFlash]}";
+            string s = $"light={_buf[OffLight]} wiper={_buf[OffWiper]} rain={_buf[OffRain]} L={_buf[OffLeft]} R={_buf[OffRight]} hazard={_buf[OffHazard]} flash={_buf[OffFlash]}";
             if (s == _lastState) return;
             _lastState = s;
             Log.Write("AC EVO state: " + s);
@@ -286,6 +351,7 @@ namespace OpenStalkBridge
             }
 
             public void Stop() { _active = false; _max = 99; }
+            public void Cancel() => _active = false;
 
             public void Tick(long now)
             {

@@ -543,6 +543,8 @@ const I18N = {
 "sNames": "Game control names",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "Control Assetto Corsa EVO",
+"s_AcEvoRealFlash": "Real headlight flash",
+"s_AcEvoRealFlash_d": "Pulling the stalk switches the high beam on while held, like in a real car. Off: the game's racing flash (Flashing Lights).",
 "s_AcEvoEnabled_d": "While you drive AC EVO, OpenStalk reads the car's lights, signals and wipers and keeps them in step with the stalk.",
 "acevoHint": "One-time setup in AC EVO: in Controls, remove the stalk from the controls below and bind these keys instead. In Assists, turn off Automatic Headlights and Automatic Wipers.",
 "acevoKeysHint": "Key names: NumPad0–9, F1–F12, A–Z … Leave Horn empty to keep it on the wheel. Keys are only sent while AC EVO is the window in front.",
@@ -826,6 +828,8 @@ const I18N = {
 "sNames": "Oyun kontrol adları",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "Assetto Corsa EVO'yu kontrol et",
+"s_AcEvoRealFlash": "Gerçek selektör",
+"s_AcEvoRealFlash_d": "Kolu çektiğin sürece uzun farlar yanar, gerçek arabadaki gibi. Kapalıysa oyunun pist selektörü (Flashing Lights) kullanılır.",
 "s_AcEvoEnabled_d": "AC EVO'da sürerken OpenStalk arabanın farlarını, sinyallerini ve sileceklerini okur ve kolla aynı tutar.",
 "acevoHint": "AC EVO'da bir kerelik ayar: Controls'ta aşağıdaki kontrollerden kolu kaldır, yerine bu tuşları ata. Assists'te Automatic Headlights ve Automatic Wipers'ı kapat.",
 "acevoKeysHint": "Tuş adları: NumPad0–9, F1–F12, A–Z … Korna direksiyonda kalsın istiyorsan Horn'u boş bırak. Tuşlar sadece AC EVO öndeki pencereyken gönderilir.",
@@ -1109,6 +1113,8 @@ const I18N = {
 "sNames": "Steuerungsnamen im Spiel",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "Assetto Corsa EVO steuern",
+"s_AcEvoRealFlash": "Echte Lichthupe",
+"s_AcEvoRealFlash_d": "Solange der Hebel gezogen ist, leuchtet das Fernlicht – wie im echten Auto. Aus: die Renn-Lichthupe des Spiels (Flashing Lights).",
 "s_AcEvoEnabled_d": "Während du AC EVO fährst, liest OpenStalk Licht, Blinker und Scheibenwischer des Autos und hält sie im Einklang mit dem Hebel.",
 "acevoHint": "Einmalig in AC EVO: Unter Controls den Hebel bei den Steuerungen unten entfernen und stattdessen diese Tasten belegen. Unter Assists Automatic Headlights und Automatic Wipers ausschalten.",
 "acevoKeysHint": "Tastennamen: NumPad0–9, F1–F12, A–Z … Horn leer lassen, um die Hupe am Lenkrad zu behalten. Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist.",
@@ -1392,6 +1398,8 @@ const I18N = {
 "sNames": "游戏控制名称",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "控制 Assetto Corsa EVO",
+"s_AcEvoRealFlash": "真实超车灯",
+"s_AcEvoRealFlash_d": "拉住拨杆时远光灯亮起，如同真车。关闭时使用游戏的赛道闪灯（Flashing Lights）。",
 "s_AcEvoEnabled_d": "驾驶 AC EVO 时，OpenStalk 读取车辆的灯光、转向灯和雨刷状态，并与拨杆保持一致。",
 "acevoHint": "在 AC EVO 中设置一次：在 Controls 中移除下列控制上的拨杆绑定，改为绑定这些按键。在 Assists 中关闭 Automatic Headlights 和 Automatic Wipers。",
 "acevoKeysHint": "按键名称：NumPad0–9、F1–F12、A–Z… Horn 留空则喇叭仍由方向盘控制。仅当 AC EVO 为前台窗口时才发送按键。",
@@ -1586,7 +1594,7 @@ const MATRIX = [{name:"leftStalk", from:1, to:10}, {name:"rightStalk", from:11, 
 // Assetto Corsa EVO: OpenStalk presses these keys; the same keys are bound in the game (names as the game shows them)
 const ACEVO_KEYS = [
   ["LeftIndicator","Left Direction Indicator"], ["RightIndicator","Right Direction Indicator"],
-  ["Hazard","Hazard Lights"], ["Flash","Flashing Lights"],
+  ["Hazard","Hazard Lights"], ["Flash","Flashing Lights"], ["HighBeamDirect","Light Stage 3"], ["RainLights","Rain Lights"],
   ["LightUp","Light Cycle +"], ["LightDown","Light Cycle -"],
   ["WiperUp","Wiper Cycle +"], ["WiperDown","Wiper Cycle -"],
   ["Horn","Horn"],
@@ -1781,7 +1789,7 @@ function renderSettings(){
         <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
     else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
       <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
-    else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"}) + `
+    else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"}) + settingHtml({k:"AcEvoRealFlash",t:"toggle"}) + `
       <div class="hint" style="margin:6px 0 10px">${esc(t("acevoHint"))}</div>
       <div class="names">${ACEVO_KEYS.map(([k, label]) => `<label>${esc(label)}<input class="field" data-acevo="${k}" value="${esc(cfg.AcEvo?.[k] ?? "")}" placeholder="—"></label>`).join("")}</div>
       <div class="hint">${esc(t("acevoKeysHint"))}</div>`;
@@ -1790,7 +1798,7 @@ function renderSettings(){
       <div class="hint">${esc(t("namesHint"))}</div>`;
     // weight ~ card height, used to balance the two columns
     const w = sec.items ? sec.items.length + 1.2 + (sec.hint ? 0.6 : 0)
-            : ({device:4.2, plugin:2.6, theme:3.2, updates:2.6, names:6, acevo:5}[sec.custom] || 3);
+            : ({device:4.2, plugin:2.6, theme:3.2, updates:2.6, names:6, acevo:6}[sec.custom] || 3);
     return {html:`<div class="card${sec.span ? " span2" : ""}"><div class="card-h"><h2>${esc(t(sec.title))}</h2></div>${body}</div>`, w, span:!!sec.span};
   });
   // masonry: put each card into the shorter column, full-width cards below
@@ -2142,7 +2150,7 @@ function startPreview(){
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
     LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
-    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",AcEvoEnabled:true,AcEvo:{LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"NumPad6",LightDown:"NumPad4",WiperUp:"NumPad3",WiperDown:"NumPad1",Horn:""},
+    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",AcEvoEnabled:true,AcEvoRealFlash:true,AcEvo:{RainLights:"NumPad2",HighBeamDirect:"NumPad0",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"NumPad6",LightDown:"NumPad4",WiperUp:"NumPad3",WiperDown:"NumPad1",Horn:""},
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},

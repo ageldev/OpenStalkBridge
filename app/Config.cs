@@ -52,6 +52,7 @@ namespace OpenStalkBridge
         HazardToggle,
         BeaconOn,
         BeaconOff,
+        RainLight,        // on while the switch is on (AC EVO: rear rain light)
         // Retarder
         RetarderUp,
         RetarderDown,
@@ -98,6 +99,8 @@ namespace OpenStalkBridge
         public string WiperUp { get; set; } = "NumPad3";      // Wiper Cycle +
         public string WiperDown { get; set; } = "NumPad1";    // Wiper Cycle -
         public string Horn { get; set; } = "";               // empty = the horn stays on the wheel
+        public string RainLights { get; set; } = "NumPad2";
+        public string HighBeamDirect { get; set; } = "NumPad0"; // Light Stage 3 (used for the real headlight flash)
     }
 
     [TypeConverter(typeof(ExpandableObjectConverter))]
@@ -264,6 +267,10 @@ namespace OpenStalkBridge
 
         [Browsable(false)]
         public AcEvoKeys AcEvo { get; set; } = new AcEvoKeys();
+
+        /// <summary>AC EVO: pulling the stalk flashes the high beam (like a real car) instead of the game's racing flash.</summary>
+        [Browsable(false)]
+        public bool AcEvoRealFlash { get; set; } = true;
 
         [Browsable(false)]
         public string LastGamePath { get; set; } = "";
