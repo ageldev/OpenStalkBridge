@@ -83,6 +83,23 @@ namespace OpenStalkBridge
         public Binding Clone() => (Binding)MemberwiseClone();
     }
 
+    /// <summary>
+    /// Keyboard keys OpenStalk presses in Assetto Corsa EVO. The same keys must be bound in the game
+    /// (Controls). Names are System.Windows.Forms.Keys names, e.g. "NumPad7", "F9", "K".
+    /// </summary>
+    public sealed class AcEvoKeys
+    {
+        public string LeftIndicator { get; set; } = "NumPad7";
+        public string RightIndicator { get; set; } = "NumPad9";
+        public string Hazard { get; set; } = "NumPad8";
+        public string Flash { get; set; } = "NumPad5";
+        public string LightUp { get; set; } = "NumPad6";      // Light Cycle +
+        public string LightDown { get; set; } = "NumPad4";    // Light Cycle -
+        public string WiperUp { get; set; } = "NumPad3";      // Wiper Cycle +
+        public string WiperDown { get; set; } = "NumPad1";    // Wiper Cycle -
+        public string Horn { get; set; } = "";               // empty = the horn stays on the wheel
+    }
+
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public sealed class GameInputNames
     {
@@ -240,6 +257,14 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public List<Binding> Bindings { get; set; } = new List<Binding>();
 
+        // ---- Assetto Corsa EVO ----
+        /// <summary>Drive Assetto Corsa EVO through keyboard keys (bound in the game) and its shared memory.</summary>
+        [Browsable(false)]
+        public bool AcEvoEnabled { get; set; } = true;
+
+        [Browsable(false)]
+        public AcEvoKeys AcEvo { get; set; } = new AcEvoKeys();
+
         [Browsable(false)]
         public string LastGamePath { get; set; } = "";
 
@@ -303,6 +328,7 @@ namespace OpenStalkBridge
                     {
                         if (string.IsNullOrEmpty(cfg.Language)) cfg.Language = AutoStart.InstallerLanguage();
                         cfg.Names ??= new GameInputNames();
+                        cfg.AcEvo ??= new AcEvoKeys();
                         cfg.Names.FixKnownWrongNames();
                         cfg.Bindings ??= new List<Binding>();
                         // configs from earlier versions: give every still-empty button its default function,

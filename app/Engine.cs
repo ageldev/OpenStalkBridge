@@ -14,7 +14,7 @@ namespace OpenStalkBridge
     {
         private enum Side { Off, Left, Right }
 
-        private readonly PipeClient _game;
+        private readonly IGameLink _game;
         private AppConfig _cfg;
         private TeleSnapshot _t;
 
@@ -96,7 +96,7 @@ namespace OpenStalkBridge
         /// <summary>Raised for every confirmed (debounced) button change.</summary>
         public event Action<int, bool>? ConfirmedButton;
 
-        public Engine(PipeClient game, AppConfig cfg)
+        public Engine(IGameLink game, AppConfig cfg)
         {
             _game = game;
             _cfg = cfg;
@@ -223,6 +223,21 @@ namespace OpenStalkBridge
             // "Headlight flash" follows the flash behavior setting
             if (fn == Fn.HeadlightFlash)
                 fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
+            if (_t.GameId == "acevo")
+            {
+                // A car has no P / R / N / D stalk: in Assetto Corsa EVO the right stalk is the wiper stalk,
+                // like in a real car (rest = off, then up: interval, low, high; spring down = single wipe).
+                switch (fn)
+                {
+                    case Fn.GearDrive: return (Fn.WiperOff, 0);
+                    case Fn.GearNeutral: return (Fn.WiperInt, 0);
+                    case Fn.GearReverse: return (Fn.WiperLow, 0);
+                    case Fn.GearPark: return (Fn.WiperHigh, 0);
+                    case Fn.ParkingBrakeToggle: return (Fn.WiperMist, 0);
+                    case Fn.ParkingBrakeOn:
+                    case Fn.ParkingBrakeOff: return (Fn.None, 0);
+                }
+            }
             if (_cfg.RightStalkRetarder)
             {
                 int idx = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
@@ -628,6 +643,7 @@ namespace OpenStalkBridge
 
         private void SetGear(int target, bool park)
         {
+            if (_t.GameId == "acevo") return;   // cars in AC EVO have no P / R / N / D selector control
             _gearTarget = target;
             _gearEnforce = true;
             _gearTries = 0;

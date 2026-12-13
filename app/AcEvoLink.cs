@@ -1,0 +1,409 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.MemoryMappedFiles;
+using System.Runtime.InteropServices;
+
+namespace OpenStalkBridge
+{
+    /// <summary>
+    /// Assetto Corsa EVO: reads the game state from its shared memory ("Local\acevo_pmf_graphics") and operates the
+    /// game with keyboard keys that the user binds in the game's Controls. Lights and wipers are stepped with the
+    /// game's "cycle +/-" controls until the shared memory shows the wanted stage (the game's direct "stage N"
+    /// controls toggle and cannot be used blindly). Keys are only sent while the game window is in front.
+    /// </summary>
+    public sealed class AcEvoLink : IGameLink, IDisposable
+    {
+        private const string MapName = @"Local\acevo_pmf_graphics";
+        private const string ProcessName = "AssettoCorsaEVO";
+
+        // Offsets in SPageFileGraphicEvo (verified in game, AC EVO 0.8)
+        private const int OffStatus = 4;          // ACEVO_STATUS: 2 = driving, 3 = paused
+        private const int OffEngineRunning = 50;
+        private const int OffSpeedKmh = 58;       // short
+        private const int OffGear = 68;           // short: 0 = R, 1 = N, 2+ = forward
+        private const int OffInstr = 1488;        // SMEvoInstrumentation
+        private const int OffLight = OffInstr + 0;
+        private const int OffWiper = OffInstr + 3;
+        private const int OffLeft = OffInstr + 5;
+        private const int OffRight = OffInstr + 6;
+        private const int OffFlash = OffInstr + 7;
+        private const int OffHazard = OffInstr + 8;
+        private const int ReadLen = OffInstr + 16;
+        private const int StatusLive = 2;
+
+        private const int KeyDownMs = 70;   // a key is held this long, so the game surely sees it
+        private const int KeyGapMs = 50;
+        private const int StepWaitMs = 380; // wait after a cycle step before reading the result
+
+        private readonly Func<AppConfig> _cfg;
+        private MemoryMappedFile? _mmf;
+        private MemoryMappedViewAccessor? _view;
+        private readonly byte[] _buf = new byte[ReadLen];
+        private long _nextOpenTry;
+        private int _lastPacket = int.MinValue;
+        private long _lastPacketChange;
+        private long _nextFocusCheck;
+        private bool _focused, _live, _connected;
+        private TeleSnapshot _tele;
+        private string _lastState = "";
+        private readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
+
+        // key output
+        private readonly Queue<string> _taps = new Queue<string>();
+        private string? _tapKey;
+        private long _tapUpAt, _tapNextAt;
+        private readonly HashSet<string> _held = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // stage loops
+        private readonly StepLoop _lights, _wipers;
+        private int _lightBase = -1;   // 0 off, 1 parking, 2 low beam (from the stalk)
+        private bool _highBeam;
+
+        /// <summary>Raised on the polling (UI) thread.</summary>
+        public event Action<bool>? ConnectionChanged;
+
+        public AcEvoLink(Func<AppConfig> cfg)
+        {
+            _cfg = cfg;
+            _lights = new StepLoop("Lights", () => _tele.Valid ? _buf[OffLight] : -1,
+                () => _cfg().AcEvo.LightUp, () => _cfg().AcEvo.LightDown, Tap);
+            _wipers = new StepLoop("Wipers", () => _tele.Valid ? _buf[OffWiper] : -1,
+                () => _cfg().AcEvo.WiperUp, () => _cfg().AcEvo.WiperDown, Tap);
+        }
+
+        // =========================================================================================
+        // IGameLink
+        // =========================================================================================
+
+        public bool Connected => _connected;
+        public TeleSnapshot Telemetry => _tele;
+        public string RejectedControls => "";
+        public string ShifterType => "";
+
+        /// <summary>Direct controls this link understands (the engine prefers them over cycling controls).</summary>
+        public string[] PluginInputs
+        {
+            get
+            {
+                var n = _cfg().Names;
+                return new[]
+                {
+                    n.LightOff, n.LightPark, n.LightOn,
+                    n.WipersLevelPrefix + "0", n.WipersLevelPrefix + "1", n.WipersLevelPrefix + "2", n.WipersLevelPrefix + "3",
+                };
+            }
+        }
+
+        public void Pulse(string input, int count = 1)
+        {
+            if (string.IsNullOrWhiteSpace(input) || !_connected) return;
+            var n = _cfg().Names;
+            var k = _cfg().AcEvo;
+            count = Math.Max(1, Math.Min(10, count));
+
+            if (input == n.LightOff) SetLightBase(0);
+            else if (input == n.LightPark) SetLightBase(1);
+            else if (input == n.LightOn) SetLightBase(2);
+            else if (input == n.HighBeam)
+            {
+                int cur = _buf[OffLight];
+                if (cur >= 3) _highBeam = false;
+                else if (cur == 2) _highBeam = true;
+                else return;   // like a real car: high beam needs the low beam on
+                _lightBase = 2;
+                _lights.Start(LightTarget, "high beam " + (_highBeam ? "on" : "off"));
+            }
+            else if (input.StartsWith(n.WipersLevelPrefix, StringComparison.Ordinal)
+                     && int.TryParse(input.Substring(n.WipersLevelPrefix.Length), out int lvl))
+                _wipers.Start(Math.Max(0, Math.Min(5, lvl)), "stalk");
+            else
+            {
+                string key = input == n.LeftBlinker ? k.LeftIndicator
+                           : input == n.RightBlinker ? k.RightIndicator
+                           : input == n.Hazard ? k.Hazard
+                           : input == n.Flash ? k.Flash
+                           : input == n.Horn || input == n.AirHorn ? k.Horn
+                           : input == n.Light ? k.LightUp
+                           : input == n.Wipers ? k.WiperUp
+                           : input == n.WipersBack ? k.WiperDown
+                           : "";
+                if (key.Length == 0) { WarnOnce(input, $"AC EVO: '{input}' has no key in Assetto Corsa EVO - ignored"); return; }
+                for (int i = 0; i < count; i++) Tap(key);
+            }
+        }
+
+        public void Set(string input, bool on)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return;
+            var n = _cfg().Names;
+            var k = _cfg().AcEvo;
+            string key = input == n.Flash ? k.Flash
+                       : input == n.Horn || input == n.AirHorn ? k.Horn
+                       : "";
+            if (key.Length == 0)
+            {
+                if (on) Pulse(input);   // the rest are toggles / stages
+                return;
+            }
+            if (on)
+            {
+                if (!_connected || !_focused) return;
+                if (_held.Add(key)) KeySender.Send(key, true);
+            }
+            else if (_held.Remove(key)) KeySender.Send(key, false);
+        }
+
+        public void ReleaseAll()
+        {
+            foreach (var key in _held) KeySender.Send(key, false);
+            _held.Clear();
+            if (_tapKey != null) { KeySender.Send(_tapKey, false); _tapKey = null; }
+            _taps.Clear();
+            _lights.Stop();
+            _wipers.Stop();
+        }
+
+        // =========================================================================================
+        // Polling (UI thread, every ~10 ms)
+        // =========================================================================================
+
+        public void Poll()
+        {
+            long now = Environment.TickCount64;
+            bool enabled = _cfg().AcEvoEnabled;
+            if (!enabled) { if (_view != null) Close(); SetConnected(false); return; }
+
+            if (_view == null)
+            {
+                if (now >= _nextOpenTry) { _nextOpenTry = now + 2000; TryOpen(); }
+                if (_view == null) { SetConnected(false); return; }
+            }
+            try { _view!.ReadArray(0, _buf, 0, ReadLen); }
+            catch (Exception ex) { Log.Write("AC EVO: read failed (" + ex.Message + ")"); Close(); SetConnected(false); return; }
+
+            int packet = BitConverter.ToInt32(_buf, 0);
+            if (packet != _lastPacket) { _lastPacket = packet; _lastPacketChange = now; }
+            _live = now - _lastPacketChange < 1500 && _buf[OffStatus] == StatusLive;
+
+            if (now >= _nextFocusCheck)
+            {
+                _nextFocusCheck = now + 300;
+                _focused = _live && GameInFront();
+            }
+
+            _tele = !_live ? default : new TeleSnapshot
+            {
+                Valid = true,
+                GameId = "acevo",
+                Speed = Math.Max(0, (int)BitConverter.ToInt16(_buf, OffSpeedKmh)) / 3.6,
+                LBlinker = _buf[OffLeft] != 0,
+                RBlinker = _buf[OffRight] != 0,
+                LBlinkerLight = _buf[OffLeft] != 0,
+                RBlinkerLight = _buf[OffRight] != 0,
+                Hazard = _buf[OffHazard] != 0,
+                LightParking = _buf[OffLight] >= 1,
+                LightLow = _buf[OffLight] >= 2,
+                LightHigh = _buf[OffLight] >= 3,
+                Wipers = _buf[OffWiper] > 0,
+                Engine = _buf[OffEngineRunning] != 0,
+                Gear = BitConverter.ToInt16(_buf, OffGear) - 1,
+            };
+
+            SetConnected(_live && _focused);
+            if (!_connected) return;
+
+            LogStateChanges();
+            _lights.Tick(now);
+            _wipers.Tick(now);
+            TapTick(now);
+        }
+
+        private void SetConnected(bool c)
+        {
+            if (c == _connected) return;
+            _connected = c;
+            if (!c)
+            {
+                ReleaseAll();
+                _lightBase = -1;
+                _highBeam = false;
+            }
+            Log.Write(c ? "AC EVO: driving - the stalk now controls Assetto Corsa EVO"
+                        : (_live ? "AC EVO: game window is not in front - paused" : "AC EVO: not driving"));
+            ConnectionChanged?.Invoke(c);
+        }
+
+        private void LogStateChanges()
+        {
+            string s = $"light={_buf[OffLight]} wiper={_buf[OffWiper]} L={_buf[OffLeft]} R={_buf[OffRight]} hazard={_buf[OffHazard]} flash={_buf[OffFlash]}";
+            if (s == _lastState) return;
+            _lastState = s;
+            Log.Write("AC EVO state: " + s);
+        }
+
+        // =========================================================================================
+        // Lights / wipers
+        // =========================================================================================
+
+        private int LightTarget => _lightBase == 2 && _highBeam ? 3 : Math.Max(0, _lightBase);
+
+        private void SetLightBase(int b)
+        {
+            if (b == _lightBase) return;   // repeated requests must not restart the loop (see StepLoop)
+            _lightBase = b;
+            if (b < 2) _highBeam = false;
+            _lights.Start(LightTarget, "stalk");
+        }
+
+        /// <summary>
+        /// Steps a game stage with "+" / "-" keys until the shared memory shows the target. Stops at the nearest
+        /// stage when the car does not have the target (overshoot) and learns the top stage when "+" wraps around.
+        /// </summary>
+        private sealed class StepLoop
+        {
+            private readonly string _name;
+            private readonly Func<int> _read;
+            private readonly Func<string> _up, _down;
+            private readonly Action<string> _tap;
+            private int _target = -1, _dir, _tries, _prev = -1, _max = 99;
+            private long _next;
+            private bool _active;
+
+            public StepLoop(string name, Func<int> read, Func<string> up, Func<string> down, Action<string> tap)
+            {
+                _name = name; _read = read; _up = up; _down = down; _tap = tap;
+            }
+
+            public void Start(int target, string reason)
+            {
+                _target = Math.Min(target, _max);
+                _active = true;
+                _tries = 0;
+                _dir = 0;
+                _prev = -1;
+            }
+
+            public void Stop() { _active = false; _max = 99; }
+
+            public void Tick(long now)
+            {
+                if (!_active || now < _next) return;
+                int cur = _read();
+                if (cur < 0) return;
+                if (cur == _target) { _active = false; return; }
+
+                if (_dir > 0 && _prev >= 0 && cur < _prev)
+                {
+                    // "+" wrapped around: the previous stage was the highest one
+                    _max = _prev;
+                    _target = Math.Min(_target, _max);
+                    Log.Write($"AC EVO {_name}: this car has stages up to {_max}");
+                    if (cur == _target) { _active = false; return; }
+                }
+                else if ((_dir > 0 && cur > _target) || (_dir < 0 && cur < _target))
+                {
+                    Log.Write($"AC EVO {_name}: stage {_target} not available on this car, staying at {cur}");
+                    _active = false;
+                    return;
+                }
+                if (_tries >= 8)
+                {
+                    Log.Write($"AC EVO {_name}: did not reach stage {_target} (now {cur}) - is the key bound in the game?");
+                    _active = false;
+                    return;
+                }
+                _dir = cur < _target ? 1 : -1;
+                string key = _dir > 0 ? _up() : _down();
+                if (string.IsNullOrWhiteSpace(key)) { _active = false; return; }
+                _tap(key);
+                _prev = cur;
+                _tries++;
+                _next = now + StepWaitMs;
+            }
+        }
+
+        // =========================================================================================
+        // Keyboard output
+        // =========================================================================================
+
+        private void Tap(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key) || !_connected) return;
+            if (_taps.Count < 20) _taps.Enqueue(key);
+        }
+
+        private void TapTick(long now)
+        {
+            if (_tapKey != null)
+            {
+                if (now < _tapUpAt) return;
+                KeySender.Send(_tapKey, false);
+                _tapKey = null;
+                _tapNextAt = now + KeyGapMs;
+            }
+            if (_taps.Count == 0 || now < _tapNextAt || !_focused) return;
+            string key = _taps.Dequeue();
+            if (!KeySender.Send(key, true)) return;
+            _tapKey = key;
+            _tapUpAt = now + KeyDownMs;
+        }
+
+        private void WarnOnce(string id, string msg)
+        {
+            if (_warned.Add(id)) Log.Write(msg);
+        }
+
+        // =========================================================================================
+        // Shared memory / window
+        // =========================================================================================
+
+        private void TryOpen()
+        {
+            try
+            {
+                _mmf = MemoryMappedFile.OpenExisting(MapName, MemoryMappedFileRights.Read);
+                _view = _mmf.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
+                if (_view.Capacity < ReadLen) { Log.Write("AC EVO: shared memory too small - game version not supported"); Close(); return; }
+                _lastPacket = int.MinValue;
+                _lastPacketChange = 0;
+                Log.Write("AC EVO: game found");
+            }
+            catch (FileNotFoundException) { Close(); }
+            catch (Exception ex) { WarnOnce("open", "AC EVO: cannot read the game data: " + ex.Message); Close(); }
+        }
+
+        private void Close()
+        {
+            try { _view?.Dispose(); } catch { }
+            try { _mmf?.Dispose(); } catch { }
+            _view = null;
+            _mmf = null;
+            _live = false;
+            _tele = default;
+        }
+
+        private static bool GameInFront()
+        {
+            try
+            {
+                IntPtr h = GetForegroundWindow();
+                if (h == IntPtr.Zero) return false;
+                GetWindowThreadProcessId(h, out uint pid);
+                using var p = Process.GetProcessById((int)pid);
+                return string.Equals(p.ProcessName, ProcessName, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
+        }
+
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        public void Dispose()
+        {
+            ReleaseAll();
+            Close();
+        }
+    }
+}

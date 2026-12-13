@@ -43,8 +43,8 @@ namespace OpenStalkBridge
         private bool _updChecking;
         private bool _updBalloonShown;
         private readonly Timer _updTimer = new Timer { Interval = 6 * 60 * 60 * 1000 }; // re-check every 6 h
-        private readonly AcEvoProbe _evo = new AcEvoProbe();                            // AC EVO diagnostics (read-only)
-        private readonly Timer _evoTimer = new Timer { Interval = 100 };
+        private readonly AcEvoLink _evo;       // Assetto Corsa EVO (shared memory + keyboard)
+        private readonly GameRouter _router;   // AC EVO while it is driven, otherwise the ETS2/ATS plugin
         private System.Threading.EventWaitHandle? _showEvent;
 
         private static readonly JsonSerializerOptions JsonOpts = CreateJsonOptions();
@@ -61,7 +61,9 @@ namespace OpenStalkBridge
             _cfg = AppConfig.Load();
             _cfg.StartWithWindows = AutoStart.IsEnabled();
             _startHidden = startMinimized && _cfg.StartMinimized;
-            _engine = new Engine(_pipe, _cfg);
+            _evo = new AcEvoLink(() => _cfg);
+            _router = new GameRouter(_pipe, _evo);
+            _engine = new Engine(_router, _cfg);
 
             Text = "OpenStalk Bridge";
             ClientSize = new Size(1280, 800);
@@ -98,13 +100,17 @@ namespace OpenStalkBridge
                 else _engine.OnGameDisconnected();
             });
 
-            _tick.Tick += (s, e) => _engine.Tick();
+            _tick.Tick += (s, e) => { _evo.Poll(); _engine.Tick(); };
+            _evo.ConnectionChanged += connected =>
+            {
+                if (connected) _engine.OnGameConnected();
+                else _engine.OnGameDisconnected();
+            };
             _ui.Tick += (s, e) => UiTick();
 
             _tray.DoubleClick += (s, e) => ShowFromTray();
             _tray.BalloonTipClicked += (s, e) => ShowFromTray();
             _updTimer.Tick += (s, e) => _ = CheckUpdatesAsync(false);
-            _evoTimer.Tick += (s, e) => _evo.Poll();
             _tray.ContextMenuStrip = BuildTrayMenu();
             _tray.Visible = true;
             Resize += (s, e) =>
@@ -223,7 +229,6 @@ namespace OpenStalkBridge
             _tick.Start();
             _ui.Start();
             _updTimer.Start();
-            _evoTimer.Start();
             // first check a few seconds after start, so it never slows down startup
             System.Threading.Tasks.Task.Delay(8000).ContinueWith(t => BeginInvokeSafe(() => _ = CheckUpdatesAsync(false)));
         }
@@ -288,7 +293,6 @@ namespace OpenStalkBridge
             _tick.Stop();
             _ui.Stop();
             _updTimer.Stop();
-            _evoTimer.Stop();
             _evo.Dispose();
             _pipe.Dispose();
             _hid.Dispose();
@@ -382,14 +386,17 @@ namespace OpenStalkBridge
             if (!_uiReady) return;
             // game/plugin check for the setup card: every ~5 s, and only while the game is not connected
             if (!_pipe.Connected && (_gamesStatus == null || _uiCount % 60 == 0)) RefreshGameStatus();
-            var t = _pipe.Telemetry;
+            var t = _router.Telemetry;
+            bool evo = _router.IsAcEvo;
             Post(new
             {
                 games = _gamesStatus,
                 type = "state",
                 device = new { active = _hid.DeviceActive, vid = _hid.WantVid.ToString("X4"), pid = _hid.WantPid.ToString("X4") },
-                plugin = new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
-                vehicle = new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName },
+                plugin = evo ? new { connected = true, game = "acevo", version = AppVersion }
+                             : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
+                vehicle = evo ? new { kind = "car", brand = "", name = "" }
+                              : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
                 {

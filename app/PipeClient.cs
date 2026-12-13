@@ -23,7 +23,7 @@ namespace OpenStalkBridge
     }
 
     /// <summary>Named-pipe client to the game plugin. Reconnects automatically.</summary>
-    public sealed class PipeClient : IDisposable
+    public sealed class PipeClient : IDisposable, IGameLink
     {
         public const string PipeName = "OpenStalkBridge";
 
@@ -35,14 +35,17 @@ namespace OpenStalkBridge
         private TeleSnapshot _tele;
         private long _lastRx;
 
-        public volatile bool Connected;
+        private volatile bool _connected;
+        public bool Connected { get => _connected; private set => _connected = value; }
         public string GameId { get; private set; } = "";
         public string PluginVersion { get; private set; } = "";
         public string[] PluginInputs { get; private set; } = Array.Empty<string>();
         /// <summary>Control names the game refused to register (reported by the plugin), "" if none.</summary>
-        public volatile string RejectedControls = "";
+        private volatile string _rejected = "";
+        public string RejectedControls { get => _rejected; private set => _rejected = value; }
         /// <summary>Game transmission mode: "automatic", "arcade", "manual" (sequential), "hshifter", or "" if unknown.</summary>
-        public volatile string ShifterType = "";
+        private volatile string _shifter = "";
+        public string ShifterType { get => _shifter; private set => _shifter = value; }
         public string VehicleId { get; private set; } = "";
         public string VehicleBrand { get; private set; } = "";
         public string VehicleName { get; private set; } = "";
