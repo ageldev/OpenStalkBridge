@@ -43,6 +43,8 @@ namespace OpenStalkBridge
         private bool _updChecking;
         private bool _updBalloonShown;
         private readonly Timer _updTimer = new Timer { Interval = 6 * 60 * 60 * 1000 }; // re-check every 6 h
+        private readonly AcEvoProbe _evo = new AcEvoProbe();                            // AC EVO diagnostics (read-only)
+        private readonly Timer _evoTimer = new Timer { Interval = 100 };
         private System.Threading.EventWaitHandle? _showEvent;
 
         private static readonly JsonSerializerOptions JsonOpts = CreateJsonOptions();
@@ -102,6 +104,7 @@ namespace OpenStalkBridge
             _tray.DoubleClick += (s, e) => ShowFromTray();
             _tray.BalloonTipClicked += (s, e) => ShowFromTray();
             _updTimer.Tick += (s, e) => _ = CheckUpdatesAsync(false);
+            _evoTimer.Tick += (s, e) => _evo.Poll();
             _tray.ContextMenuStrip = BuildTrayMenu();
             _tray.Visible = true;
             Resize += (s, e) =>
@@ -220,6 +223,7 @@ namespace OpenStalkBridge
             _tick.Start();
             _ui.Start();
             _updTimer.Start();
+            _evoTimer.Start();
             // first check a few seconds after start, so it never slows down startup
             System.Threading.Tasks.Task.Delay(8000).ContinueWith(t => BeginInvokeSafe(() => _ = CheckUpdatesAsync(false)));
         }
@@ -284,6 +288,8 @@ namespace OpenStalkBridge
             _tick.Stop();
             _ui.Stop();
             _updTimer.Stop();
+            _evoTimer.Stop();
+            _evo.Dispose();
             _pipe.Dispose();
             _hid.Dispose();
             _tray.Visible = false;
