@@ -100,7 +100,6 @@ namespace OpenStalkBridge
         public string WiperDown { get; set; } = "NumPad1";    // Wiper Cycle -
         public string Horn { get; set; } = "";               // empty = the horn stays on the wheel
         public string RainLights { get; set; } = "NumPad2";
-        public string HighBeamDirect { get; set; } = "NumPad0"; // Light Stage 3 (used for the real headlight flash)
     }
 
     [TypeConverter(typeof(ExpandableObjectConverter))]
@@ -268,9 +267,17 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public AcEvoKeys AcEvo { get; set; } = new AcEvoKeys();
 
-        /// <summary>AC EVO: pulling the stalk flashes the high beam (like a real car) instead of the game's racing flash.</summary>
+        /// <summary>The user has finished the one-time AC EVO setup (hides the setup card).</summary>
         [Browsable(false)]
-        public bool AcEvoRealFlash { get; set; } = true;
+        public bool AcEvoSetupDone { get; set; }
+
+        /// <summary>AC EVO blinks slower than ETS2/ATS: comfort signal duration there (3 blinks).</summary>
+        [Browsable(false)]
+        public int AcEvoComfortDurationMs { get; set; } = 2700;
+
+        /// <summary>Game seen last ("truck" = ETS2/ATS, "acevo"); the UI opens in that layout when no game runs.</summary>
+        [Browsable(false)]
+        public string LastGame { get; set; } = "truck";
 
         [Browsable(false)]
         public string LastGamePath { get; set; } = "";

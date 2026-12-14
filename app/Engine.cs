@@ -285,7 +285,7 @@ namespace OpenStalkBridge
                             break;
                         }
                         if (_cfg.ComfortIndicator && held < _cfg.ComfortTapMaxMs)
-                            _comfortOffAt = Math.Max(now, _indPressAt[(int)side] + _cfg.ComfortDurationMs);
+                            _comfortOffAt = Math.Max(now, _indPressAt[(int)side] + ComfortMs);
                         else
                             SetIndicator(Side.Off);
                     }
@@ -395,6 +395,7 @@ namespace OpenStalkBridge
 
                 case Fn.WiperMist: if (down) WiperMist(now); break;
                 case Fn.RainLight:
+                    if (_t.GameId != "acevo") break;   // only Assetto Corsa EVO has a rain light
                     if (momentary) { if (down) _game.Pulse(AcEvoLink.RainLightInput); }
                     else _game.Set(AcEvoLink.RainLightInput, down);
                     break;
@@ -541,7 +542,7 @@ namespace OpenStalkBridge
                 var r = _indRelease.Value;
                 _indRelease = null;
                 if (r.Short && _cfg.ComfortIndicator && _indTarget == r.Side)
-                    _comfortOffAt = Math.Max(now, _indPressAt[(int)r.Side] + _cfg.ComfortDurationMs);
+                    _comfortOffAt = Math.Max(now, _indPressAt[(int)r.Side] + ComfortMs);
                 else SetIndicator(Side.Off);
                 return;
             }
@@ -646,6 +647,9 @@ namespace OpenStalkBridge
         // has settled and send only the final gear.
         private const int GearSettleMs = 180;
         private string? _gearHold;   // selector control currently held (drive / reverse / gear0)
+
+        /// <summary>Comfort signal length: AC EVO blinks slower than ETS2/ATS.</summary>
+        private int ComfortMs => _t.GameId == "acevo" ? _cfg.AcEvoComfortDurationMs : _cfg.ComfortDurationMs;
 
         private void SetGear(int target, bool park)
         {

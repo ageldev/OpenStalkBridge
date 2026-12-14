@@ -1,6 +1,6 @@
 # OpenStalk Bridge
 
-Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2** and **American Truck Simulator** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
+Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2**, **American Truck Simulator** and **Assetto Corsa EVO** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
 
 OpenStalk Bridge is free, open source and unofficial. It runs quietly in the system tray and is ready before you start the game.
 
@@ -16,6 +16,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 
 | | **OpenStalk Bridge** | MOZA Truck Stalk Bridge ¹ | Stalk bound directly in the game ² |
 |---|:---:|:---:|:---:|
+| Price | Free | – | Free |
 | Source code | **Open (GPL-3.0)** | Closed | – |
 | Stalk and truck stay in sync (game state is checked) | ✅ | ✅ | ❌ |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
@@ -28,9 +29,15 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
+| **Beacon** on the REAR ring | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
 | Live dashboard (lamps, gear, speed limit, retarder) | ✅ | ❌ | ❌ |
+| Truck / bus / coach detection | ✅ | ❌ | ❌ |
 | Releases every input if the stalk or game disconnects | ✅ | ✅ | – |
+| Installer with language choice, tray app, start with Windows | ✅ | ❌ | – |
+| Interface languages | **EN · TR · DE · 中文** | – | – |
+| Dark / light theme | ✅ | ❌ | – |
+| Windows version | 10 and 11 | 11 | 10 and 11 |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the truck easily get out of step. ⚠️ = partly possible.
@@ -59,7 +66,7 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 * **Cruise control** – ON, OFF, SET/– and RES/+ work like on a real truck. **Speed-limit cruise** follows the navigation speed limit, with an optional offset.
 * **Retarder** – single functions, or turn the right stalk into a retarder lever with one switch.
 * **Wipers** MIST / OFF / INT / LO / HI, **hazard lights** and **beacon** on the rear ring.
-* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance; detects truck or coach.
+* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance; detects truck, bus or coach.
 * **Safety first** – every held input is released if the stalk is unplugged, the game closes or the app stops.
 * **Guided setup** – a large card on the Dashboard installs the game plugin in one click and tells you when the plugin in the game is outdated.
 * **Checks your game settings** – warns in red if the game does not know a control name, or if the transmission is set to H-shifter (P / R / N / D needs *Automatic*).
@@ -121,6 +128,29 @@ It does **not** change game files, inject into the game's memory, simulate key p
 
 Speed-limit cruise is switched on the Dashboard, or map it to any button you like.
 
+## Assetto Corsa EVO
+
+![OpenStalk Bridge in Assetto Corsa EVO: car layout with signals, lights, rain light and wipers](docs/media/acevo_dashboard.png)
+
+Bound directly in AC EVO, the stalk falls out of step with the car at once: a signal stays on after the stalk is back in the middle, the lights and wipers jump. OpenStalk Bridge reads the car's state from AC EVO's shared memory and keeps it in step with the stalk, just like in ETS2/ATS. The app switches to a car layout by itself when you drive AC EVO.
+
+* Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal
+* Light switch and high beam follow the stalk, step by step with the game's own light stages
+* Right stalk = wiper stalk, like in a real car (rest = off, then interval / low / high, spring down = single wipe)
+* Fog switch = rear rain light, headlight flash while pulled, hazard lights
+* Keys are only sent while AC EVO is the window in front
+
+**One-time setup:** in AC EVO **Assists** turn off *Automatic Headlights* and *Automatic Wipers*. In **Controls**, remove the stalk from the light, signal, wiper, hazard and rain light controls and bind the keys shown in OpenStalk (Dashboard card, or Settings → Assetto Corsa EVO):
+
+| AC EVO control | Key |
+|---|---|
+| Left / Right Direction Indicator | Num 7 / Num 9 |
+| Hazard Lights | Num 8 |
+| Flashing Lights | Num 5 |
+| Rain Lights | Num 2 |
+| Light Cycle + / − | Num 6 / Num 4 |
+| Wiper Cycle + / − | Num 3 / Num 1 |
+
 ## Troubleshooting
 
 * **"Game: not connected"** – install the plugin again (Settings → Game plugin) with the game closed, then confirm the SDK message when the game starts.
@@ -144,7 +174,7 @@ OpenStalk Bridge is an independent community project. It is not made, endorsed o
 
 ## Türkçe
 
-**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2** ve **American Truck Simulator**'da gerçek bir tırdaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder ve daha fazlası hazır gelir.
+**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2**, **American Truck Simulator** ve **Assetto Corsa EVO**'da gerçek bir araçtaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder ve daha fazlası hazır gelir.
 
 OpenStalk Bridge ücretsiz ve açık kaynaklıdır, resmi bir MOZA uygulaması değildir. Arka planda, saatin yanındaki simgede sessizce çalışır. Oyunu açtığında zaten hazır olur.
 
@@ -172,7 +202,7 @@ Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı
 * **Hız sabitleyici.** ON, OFF, SET/– ve RES/+ gerçek tırdaki gibi çalışır. **Hız limitine göre cruise** açıksa hız sabitleyici navigasyondaki hız sınırını takip eder. İstersen sınırın biraz üstünde ya da altında gidecek şekilde ayarlayabilirsin.
 * **Retarder.** Tek tek tuşlara atayabilir ya da tek bir ayarla sağ kolu komple retarder koluna çevirebilirsin.
 * **Silecekler** (MIST / OFF / INT / LO / HI), **dörtlüler** ve arka halkada **tepe lambası**.
-* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Tır mı, otobüs mü kullandığını da kendisi anlar.
+* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Tır mı, otobüs mü, şehirlerarası otobüs mü kullandığını da kendisi anlar.
 * **Güvenli.** Kol çıkarılırsa, oyun kapanırsa ya da uygulama durursa basılı kalan her şeyi bırakır. Korna çalar halde kalmaz, selektör yanık kalmaz.
 * **Kolay kurulum.** Panel'deki büyük kart oyun eklentisini tek tıkla kurar, oyundaki eklenti eskiyse de haber verir.
 * **Oyun ayarlarını kontrol eder.** Oyun bir kontrol adını tanımazsa ya da şanzıman H-shifter'da kalmışsa (P / R / N / D için *Otomatik* gerekir) kırmızı uyarı verir.
@@ -234,6 +264,20 @@ Oyun dosyalarına **dokunmaz**, oyunun belleğine müdahale etmez, veri toplamaz
 
 Hız limitine göre cruise'u Panel'den açıp kapatabilir ya da istediğin bir tuşa atayabilirsin.
 
+### Assetto Corsa EVO
+
+![OpenStalk Bridge in Assetto Corsa EVO: car layout with signals, lights, rain light and wipers](docs/media/acevo_dashboard.png)
+
+Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol ortaya dönse de sinyal açık kalıyor, farlar ve silecekler kafasına göre değişiyor. OpenStalk Bridge arabanın durumunu AC EVO'nun paylaşılan belleğinden okur ve ETS2/ATS'deki gibi kolla senkron tutar. AC EVO'yu sürdüğünde uygulama kendiliğinden araba görünümüne geçer.
+
+* Kol ortaya dönünce sinyal söner, kısa dokunuşta 3 kez yanıp söner
+* Far düğmesi ve uzun far kolu takip eder, oyunun kendi far kademeleriyle adım adım
+* Sağ kol gerçek arabadaki gibi silecek kolu (dinlenme = kapalı, sonra aralıklı / yavaş / hızlı, aşağı yay = tek silme)
+* Sis düğmesi = arka yağmur lambası; selektör çektiğin sürece; dörtlüler
+* Tuşlar sadece AC EVO öndeki pencereyken gönderilir
+
+**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat. **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden kolu kaldır, OpenStalk'ın gösterdiği tuşları ata (Panel'deki kart ya da Ayarlar → Assetto Corsa EVO): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+
 ### Sorun mu var?
 
 * **"Oyun: bağlı değil"** yazıyor: Oyun kapalıyken eklentiyi tekrar kur (Ayarlar → Oyun plugini). Oyun açılınca SDK uyarısını onaylamayı unutma.
@@ -257,7 +301,7 @@ OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Soft
 
 ## Deutsch
 
-Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2** und **American Truck Simulator** wie im echten Lkw: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
+Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2**, **American Truck Simulator** und **Assetto Corsa EVO** wie im echten Fahrzeug: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
 
 OpenStalk Bridge ist kostenlos, quelloffen und inoffiziell. Es läuft unauffällig im Infobereich und ist bereit, bevor du das Spiel startest.
 
@@ -285,7 +329,7 @@ Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt 
 * **Tempomat** – ON, OFF, SET/– und RES/+ funktionieren wie im echten Lkw. Der **Tempolimit-Tempomat** folgt dem Tempolimit der Navigation, optional mit Versatz.
 * **Retarder** – einzelne Funktionen, oder mit einem Schalter den ganzen rechten Hebel zum Retarderhebel machen.
 * **Scheibenwischer** MIST / OFF / INT / LO / HI, **Warnblinker** und **Rundumleuchte** am hinteren Ring.
-* **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick; erkennt Lkw oder Reisebus.
+* **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick; erkennt Lkw, Bus oder Reisebus.
 * **Sicherheit zuerst** – alle gehaltenen Eingaben werden gelöst, wenn der Hebel abgesteckt wird, das Spiel schließt oder die App stoppt.
 * **Geführte Einrichtung** – eine große Karte in der Übersicht installiert das Spiel-Plugin mit einem Klick und meldet, wenn das Plugin im Spiel veraltet ist.
 * **Prüft Ihre Spieleinstellungen** – warnt rot, wenn das Spiel einen Steuerungsnamen nicht kennt oder das Getriebe auf H-Schaltung steht (P / R / N / D braucht *Automatik*).
@@ -347,6 +391,20 @@ Es verändert **keine** Spieldateien, greift nicht in den Speicher des Spiels ei
 
 Der Tempolimit-Tempomat wird in der Übersicht geschaltet oder auf eine beliebige Taste gelegt.
 
+### Assetto Corsa EVO
+
+![OpenStalk Bridge in Assetto Corsa EVO: car layout with signals, lights, rain light and wipers](docs/media/acevo_dashboard.png)
+
+Direkt in AC EVO belegt, verliert der Hebel sofort den Gleichlauf mit dem Auto: Der Blinker bleibt an, obwohl der Hebel in der Mitte ist, Licht und Wischer springen. OpenStalk Bridge liest den Zustand des Autos aus dem Shared Memory von AC EVO und hält ihn wie in ETS2/ATS im Einklang mit dem Hebel. Beim Fahren in AC EVO wechselt die App von selbst auf eine Auto-Ansicht.
+
+* Blinker stellen sich zurück, sobald der Hebel in die Mitte kommt; kurzes Antippen = 3× Komfortblinker
+* Lichtschalter und Fernlicht folgen dem Hebel, Stufe für Stufe mit den Lichtstufen des Spiels
+* Rechter Hebel = Wischerhebel wie im echten Auto (Ruhe = aus, dann Intervall / langsam / schnell, nach unten gefedert = einmal wischen)
+* Nebelschalter = hinteres Regenlicht, Lichthupe solange gezogen, Warnblinker
+* Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist
+
+**Einmalige Einrichtung:** In AC EVO unter **Assists** *Automatic Headlights* und *Automatic Wipers* ausschalten. Unter **Controls** den Hebel bei Licht, Blinkern, Wischern, Warnblinker und Regenlicht entfernen und die in OpenStalk angezeigten Tasten belegen (Karte auf der Übersicht oder Einstellungen → Assetto Corsa EVO): Num 7 / Num 9 Blinker, Num 8 Warnblinker, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+
 ### Fehlerbehebung
 
 * **"Spiel: nicht verbunden"** – Plugin bei geschlossenem Spiel erneut installieren (Einstellungen → Spiel-Plugin) und beim Spielstart den SDK-Hinweis bestätigen.
@@ -370,7 +428,7 @@ OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA
 
 ## 中文
 
-让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2** 和 **美国卡车模拟** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
+让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2**、**美国卡车模拟** 和 **Assetto Corsa EVO** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
 
 OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行，在你启动游戏之前就已准备就绪。
 
@@ -459,6 +517,20 @@ OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方
 | RES / + | 关闭时：恢复上次速度 · 开启时：加速（按住连续） |
 
 按限速巡航可在仪表板中开关，也可映射到任意按键。
+
+### Assetto Corsa EVO
+
+![OpenStalk Bridge in Assetto Corsa EVO: car layout with signals, lights, rain light and wipers](docs/media/acevo_dashboard.png)
+
+直接在 AC EVO 中绑定时，拨杆很快就会与车辆状态脱节：拨杆回中后转向灯仍亮，灯光和雨刷随意跳变。OpenStalk Bridge 从 AC EVO 的共享内存读取车辆状态，并像在 ETS2/ATS 中一样让它与拨杆保持一致。驾驶 AC EVO 时，应用会自动切换为轿车界面。
+
+* 拨杆回中时转向灯自动熄灭；轻拨一下 = 闪三次的舒适转向灯
+* 灯光开关和远光灯跟随拨杆，按游戏自身的灯光档位逐级切换
+* 右拨杆即雨刷拨杆，与真车一致（静止 = 关，向上依次为间歇 / 慢 / 快，向下回弹 = 单次刮刷）
+* 雾灯开关 = 后雨灯；拉住时超车灯；双闪
+* 仅当 AC EVO 为前台窗口时才发送按键
+
+**一次性设置：** 在 AC EVO 的 **Assists** 中关闭 *Automatic Headlights* 和 *Automatic Wipers*。在 **Controls** 中移除灯光、转向灯、雨刷、双闪和雨灯上的拨杆绑定，改为绑定 OpenStalk 显示的按键（主页卡片或 设置 → Assetto Corsa EVO）：Num 7 / Num 9 转向灯，Num 8 双闪，Num 5 Flashing Lights，Num 2 Rain Lights，Num 6 / Num 4 Light Cycle + / −，Num 3 / Num 1 Wiper Cycle + / −。
 
 ### 故障排除
 

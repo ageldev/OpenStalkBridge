@@ -35,6 +35,7 @@ namespace OpenStalkBridge
         private IGameLink Active => _evo.Connected ? _evo : _pipe;
 
         public bool IsAcEvo => _evo.Connected;
+        public string AcEvoCar => AcEvoLink.Pretty(_evo.CarModel);
         public bool Connected => Active.Connected;
         public TeleSnapshot Telemetry => Active.Telemetry;
         public string[] PluginInputs => Active.PluginInputs;

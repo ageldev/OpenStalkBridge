@@ -31,7 +31,11 @@ namespace OpenStalkBridge
         private const int OffRight = OffInstr + 6;
         private const int OffFlash = OffInstr + 7;
         private const int OffHazard = OffInstr + 8;
-        private const int ReadLen = OffInstr + 16;
+        // char[33] car_model: after the driver name / surname. Its offset depends on the alignment of the nested
+        // session / timing structs (4 or 8 bytes), so both candidates are checked and the one holding a valid name wins.
+        private static readonly int[] OffCarModel = { 3086, 3090 };
+        private const int CarModelLen = 33;
+        private const int ReadLen = 3090 + CarModelLen;
         private const int StatusLive = 2;
 
         private const int KeyDownMs = 70;   // a key is held this long, so the game surely sees it
@@ -49,9 +53,14 @@ namespace OpenStalkBridge
         private int _lastPacket = int.MinValue;
         private long _lastPacketChange;
         private long _nextFocusCheck;
-        private bool _focused, _live, _connected;
+        private bool _focused, _live, _connected, _found;
         private TeleSnapshot _tele;
         private string _lastState = "";
+        private string _carModel = "";
+        private long _nextCarRead;
+
+        /// <summary>Car model of the player's car ("" if unknown), as the game reports it.</summary>
+        public string CarModel => _connected ? _carModel : "";
         private readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
 
         // key output
@@ -64,10 +73,6 @@ namespace OpenStalkBridge
         private readonly StepLoop _lights, _wipers;
         private int _lightBase = -1;   // 0 off, 1 parking, 2 low beam (from the stalk)
         private bool _highBeam;
-
-        // real headlight flash: jump to the high beam stage while the stalk is pulled, then go back
-        private bool _flashing;
-        private int _flashRestore = -1;
 
         // rain light (closed loop on the shared memory flag)
         private bool? _rainTarget;
@@ -154,11 +159,6 @@ namespace OpenStalkBridge
             var n = _cfg().Names;
             var k = _cfg().AcEvo;
             if (input == RainLightInput) { _rainTarget = on; _rainTries = 0; return; }
-            if (input == n.Flash && _cfg().AcEvoRealFlash && !string.IsNullOrWhiteSpace(k.HighBeamDirect))
-            {
-                RealFlash(on, k.HighBeamDirect);
-                return;
-            }
             string key = input == n.Flash ? k.Flash
                        : input == n.Horn || input == n.AirHorn ? k.Horn
                        : "";
@@ -184,33 +184,6 @@ namespace OpenStalkBridge
             _lights.Stop();
             _wipers.Stop();
             _rainTarget = null;
-            _flashing = false;
-            _flashRestore = -1;
-        }
-
-        /// <summary>
-        /// Like a real car: while the stalk is pulled the high beam is on (AC EVO's "Light Stage 3" jumps there
-        /// directly, from any stage), on release the lights go back to the stage they had before.
-        /// </summary>
-        private void RealFlash(bool on, string highBeamKey)
-        {
-            if (on)
-            {
-                if (_flashing || !_connected) return;
-                _flashing = true;
-                int cur = _buf[OffLight];
-                if (cur >= 3) { _flashRestore = -1; return; }   // high beam already on: nothing to flash
-                _flashRestore = cur;
-                _lights.Cancel();
-                Tap(highBeamKey);
-            }
-            else
-            {
-                if (!_flashing) return;
-                _flashing = false;
-                if (_flashRestore >= 0) _lights.Start(_flashRestore, "flash end");
-                _flashRestore = -1;
-            }
         }
 
         private void RainTick(long now)
@@ -250,6 +223,15 @@ namespace OpenStalkBridge
             int packet = BitConverter.ToInt32(_buf, 0);
             if (packet != _lastPacket) { _lastPacket = packet; _lastPacketChange = now; }
             _live = now - _lastPacketChange < 1500 && _buf[OffStatus] == StatusLive;
+            if (now - _lastPacketChange > 10000)
+            {
+                // no new data for a while (game closed or long in the menus): let go of the shared memory, so the
+                // game can always create it fresh when it starts again
+                Close();
+                _nextOpenTry = now + 3000;
+                SetConnected(false);
+                return;
+            }
 
             if (now >= _nextFocusCheck)
             {
@@ -271,9 +253,14 @@ namespace OpenStalkBridge
                 LightLow = _buf[OffLight] >= 2,
                 LightHigh = _buf[OffLight] >= 3,
                 Wipers = _buf[OffWiper] > 0,
+                WiperLevel = _buf[OffWiper],
+                RainLight = _buf[OffRain] != 0,
+                Flash = _buf[OffFlash] != 0,
                 Engine = _buf[OffEngineRunning] != 0,
                 Gear = BitConverter.ToInt16(_buf, OffGear) - 1,
             };
+
+            if (_live && now >= _nextCarRead) { _nextCarRead = now + 2000; ReadCarModel(); }
 
             SetConnected(_live && _focused);
             if (!_connected) return;
@@ -298,6 +285,47 @@ namespace OpenStalkBridge
             Log.Write(c ? "AC EVO: driving - the stalk now controls Assetto Corsa EVO"
                         : (_live ? "AC EVO: game window is not in front - paused" : "AC EVO: not driving"));
             ConnectionChanged?.Invoke(c);
+        }
+
+        private void ReadCarModel()
+        {
+            string found = "";
+            foreach (int off in OffCarModel)
+            {
+                string s = ReadAscii(off, CarModelLen);
+                if (s.Length >= 2) { found = s; break; }
+            }
+            if (found == _carModel) return;
+            _carModel = found;
+            if (found.Length > 0) Log.Write("AC EVO: car " + found);
+        }
+
+        /// <summary>A NUL-terminated printable ASCII string, or "" if the bytes are not one.</summary>
+        private string ReadAscii(int off, int len)
+        {
+            int end = -1;
+            for (int i = 0; i < len; i++)
+            {
+                byte c = _buf[off + i];
+                if (c == 0) { end = i; break; }
+                if (c < 0x20 || c > 0x7E) return "";
+            }
+            if (end <= 0) return "";
+            return System.Text.Encoding.ASCII.GetString(_buf, off, end).Trim();
+        }
+
+        /// <summary>"bmw_m2_cs_racing" -> "BMW M2 CS Racing"-like display text (keeps names that already have spaces).</summary>
+        public static string Pretty(string model)
+        {
+            if (string.IsNullOrWhiteSpace(model) || model.Contains(' ')) return model;
+            var parts = model.Replace('-', '_').Split('_', StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string p = parts[i];
+                bool shortAlnum = p.Length <= 3 || System.Linq.Enumerable.Any(p, char.IsDigit);
+                parts[i] = shortAlnum ? p.ToUpperInvariant() : char.ToUpperInvariant(p[0]) + p.Substring(1);
+            }
+            return string.Join(" ", parts);
         }
 
         private void LogStateChanges()
@@ -351,7 +379,6 @@ namespace OpenStalkBridge
             }
 
             public void Stop() { _active = false; _max = 99; }
-            public void Cancel() => _active = false;
 
             public void Tick(long now)
             {
@@ -433,10 +460,11 @@ namespace OpenStalkBridge
                 _view = _mmf.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
                 if (_view.Capacity < ReadLen) { Log.Write("AC EVO: shared memory too small - game version not supported"); Close(); return; }
                 _lastPacket = int.MinValue;
-                _lastPacketChange = 0;
-                Log.Write("AC EVO: game found");
+                _lastPacketChange = Environment.TickCount64;
+                if (!_found) Log.Write("AC EVO: game found");
+                _found = true;
             }
-            catch (FileNotFoundException) { Close(); }
+            catch (FileNotFoundException) { _found = false; Close(); }
             catch (Exception ex) { WarnOnce("open", "AC EVO: cannot read the game data: " + ex.Message); Close(); }
         }
 
@@ -448,6 +476,7 @@ namespace OpenStalkBridge
             _mmf = null;
             _live = false;
             _tele = default;
+            _carModel = "";
         }
 
         private static bool GameInFront()

@@ -16,6 +16,8 @@ namespace OpenStalkBridge
         public bool ParkingBrake, LBlinker, RBlinker, LBlinkerLight, RBlinkerLight, Hazard;
         public bool LightParking, LightLow, LightHigh, Beacon, Wipers, Engine, Paused;
         public int Gear, Retarder;
+        public int WiperLevel;              // AC EVO: wiper stage (ETS2/ATS: 0)
+        public bool RainLight, Flash;       // AC EVO only
 
         public bool IsAts => GameId == "ats";
         public double UnitFactor => IsAts ? 2.2369363 : 3.6; // m/s -> mph / km/h

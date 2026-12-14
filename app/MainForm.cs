@@ -388,6 +388,8 @@ namespace OpenStalkBridge
             if (!_pipe.Connected && (_gamesStatus == null || _uiCount % 60 == 0)) RefreshGameStatus();
             var t = _router.Telemetry;
             bool evo = _router.IsAcEvo;
+            string? playing = evo ? "acevo" : _pipe.Connected ? "truck" : null;
+            if (playing != null && playing != _cfg.LastGame) { _cfg.LastGame = playing; SaveQuiet(); }
             Post(new
             {
                 games = _gamesStatus,
@@ -395,7 +397,7 @@ namespace OpenStalkBridge
                 device = new { active = _hid.DeviceActive, vid = _hid.WantVid.ToString("X4"), pid = _hid.WantPid.ToString("X4") },
                 plugin = evo ? new { connected = true, game = "acevo", version = AppVersion }
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
-                vehicle = evo ? new { kind = "car", brand = "", name = "" }
+                vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar }
                               : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
@@ -406,10 +408,12 @@ namespace OpenStalkBridge
                     pb = t.ParkingBrake, lb = t.LBlinker, rb = t.RBlinker, llb = t.LBlinkerLight, lrb = t.RBlinkerLight,
                     hz = t.Hazard, lp = t.LightParking, lo = t.LightLow, hi = t.LightHigh, bc = t.Beacon, wp = t.Wipers, en = t.Engine,
                     gear = t.Gear, retarder = t.Retarder, paused = t.Paused,
+                    wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash,
                 },
                 sl = new { on = _engine.SpeedLimitMode, status = _engine.SpeedLimitStatus, code = _engine.SpeedLimitCode,
                            limit = _engine.SpeedLimitValue, cruise = _engine.SpeedLimitCruise, unit = t.Unit },
                 log = logs,
+                lastGame = _cfg.LastGame,
             });
         }
 
@@ -514,6 +518,8 @@ namespace OpenStalkBridge
             if (string.IsNullOrEmpty(incoming.LastGamePath)) incoming.LastGamePath = _cfg.LastGamePath;
             incoming.DefaultsVersion = Math.Max(incoming.DefaultsVersion, _cfg.DefaultsVersion);
             incoming.SkippedVersion = _cfg.SkippedVersion; // only changed by "Skip this version"
+            incoming.LastGame = _cfg.LastGame;             // only changed by the app (game detection)
+            incoming.AcEvo ??= new AcEvoKeys();
             bool updatesTurnedOn = incoming.CheckForUpdates && !_cfg.CheckForUpdates;
             if (incoming.StartWithWindows != AutoStart.IsEnabled()) AutoStart.Set(incoming.StartWithWindows);
             _cfg = incoming;
