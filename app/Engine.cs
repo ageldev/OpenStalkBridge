@@ -227,6 +227,8 @@ namespace OpenStalkBridge
             {
                 // the fog switch (strobe in ETS2) is the rear rain light in AC EVO
                 if (b.Function == Fn.HeadlightFlasher) return (Fn.RainLight, 0);
+                // the high beam comes from the light ring in AC EVO; the push toggle got out of step there
+                if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
                 // A car has no P / R / N / D stalk: in Assetto Corsa EVO the right stalk is the wiper stalk,
                 // like in a real car (rest = off, then up: interval, low, high; spring down = single wipe).
                 switch (fn)

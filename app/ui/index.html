@@ -351,7 +351,7 @@ body{animation:appIn .45s var(--ease) both}
             <div class="lamp blue" id="lmpHigh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 5c4 0 6 3 6 7s-2 7-6 7c-1 0-1.5-2-1.5-7S13 5 14 5z"/><path d="M9 7H3M9 10H3M9 14H3M9 17H3"/></svg></div>
             <div class="lamp red" id="lmpHaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 4 21 19H3z"/><path d="M12 9.5 16.3 17H7.7z"/></svg></div>
             <div class="lamp amber" id="lmpBc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17V12a5 5 0 0 1 10 0v5"/><path d="M5 17h14M12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/></svg></div>
-            <div class="lamp blue" id="lmpWip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17a12 12 0 0 1 18 0"/><path d="M12 19 7 8"/></svg></div>
+            <div class="lamp blue" id="lmpWip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5Q12 5 21.5 9.5L19 19.5H5Z"/><path d="M12 19.5 8.2 10.4"/><path d="M12 2.6v1.6M8.4 3.2l.6 1.5M15.6 3.2l-.6 1.5"/></svg></div>
             <div class="lamp red" id="lmpPb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M4.5 6.5a10 10 0 0 0 0 11M19.5 6.5a10 10 0 0 1 0 11"/><path d="M10.5 15V9h2a1.7 1.7 0 0 1 0 3.4h-2"/></svg></div>
             <div class="lamp red" id="lmpRain"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 5c-4 0-6 3-6 7s2 7 6 7c1 0 1.5-2 1.5-7S11 5 10 5z"/><path d="M15 8h6M15 12h6M15 16h6"/><path d="M19 3.5l-1 2"/></svg></div>
             <div class="lamp green" id="lmpR"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5l7 7-7 7v-4H3V9h11z"/></svg></div>
@@ -560,6 +560,7 @@ const I18N = {
 "sNames": "Game control names",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "Control Assetto Corsa EVO",
+"centrePos": "Turn signal: centre",
 "s_AcEvoComfortDurationMs": "Comfort signal duration in AC EVO",
 "s_AcEvoComfortDurationMs_d": "AC EVO blinks slower than ETS2: lengthen this if you see fewer than 3 blinks, shorten it if you see 4.",
 "teleOffCar": "Start AC EVO and drive to see live data.",
@@ -863,6 +864,7 @@ const I18N = {
 "sNames": "Oyun kontrol adları",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "Assetto Corsa EVO'yu kontrol et",
+"centrePos": "Sinyal: orta konum",
 "s_AcEvoComfortDurationMs": "AC EVO'da konfor sinyali süresi",
 "s_AcEvoComfortDurationMs_d": "AC EVO, ETS2'den daha yavaş yanıp söner: 3'ten az yanıyorsa artır, 4 kez yanıyorsa azalt.",
 "teleOffCar": "Canlı verileri görmek için AC EVO'yu başlat ve sürmeye başla.",
@@ -1166,6 +1168,7 @@ const I18N = {
 "sNames": "Steuerungsnamen im Spiel",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "Assetto Corsa EVO steuern",
+"centrePos": "Blinker: Mittelstellung",
 "s_AcEvoComfortDurationMs": "Komfortblinker-Dauer in AC EVO",
 "s_AcEvoComfortDurationMs_d": "AC EVO blinkt langsamer als ETS2: verlängern, wenn weniger als 3 Blinker kommen, verkürzen bei 4.",
 "teleOffCar": "Starte AC EVO und fahre los, um Live-Daten zu sehen.",
@@ -1469,6 +1472,7 @@ const I18N = {
 "sNames": "游戏控制名称",
 "sAcEvo": "Assetto Corsa EVO",
 "s_AcEvoEnabled": "控制 Assetto Corsa EVO",
+"centrePos": "转向灯：回中",
 "s_AcEvoComfortDurationMs": "AC EVO 中舒适转向灯时长",
 "s_AcEvoComfortDurationMs_d": "AC EVO 的闪烁比 ETS2 慢：少于 3 次时调长，出现 4 次时调短。",
 "teleOffCar": "启动 AC EVO 并开始驾驶以查看实时数据。",
@@ -1991,6 +1995,7 @@ function effective(b){
     else if (fn === "HeadlightFlash") { fn = "HighBeamToggle"; why = "s_EuLightLayout"; }
   }
   if (fn === "HeadlightFlash" && cfg.FlashStyle === "flasher") { fn = "HeadlightFlasher"; why = why || "s_FlashStyle"; }
+  if (carMode && fn === "HighBeamToggle") return {label: t("effNotUsed"), why: "acevoWhy"};
   if (cfg.RightStalkRetarder && !carMode) {
     const idx = {GearPark:0, GearReverse:1, GearNeutral:2, GearDrive:3}[fn];
     if (idx !== undefined) {
@@ -2170,8 +2175,9 @@ function onState(s){
     if (s.pressed.length) {
       $("#lastPress").animate([{opacity:.3, transform:"translateY(3px)"},{opacity:1, transform:"none"}], {duration:220, easing:"ease-out"});
       $("#lastPress").innerHTML = s.pressed.map(n => {
-        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None").map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
-        return `<b>#${n}</b> ${f.length ? esc(f.join(", ")) : esc(t("notMapped"))}`;
+        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None" && !(carMode && CAR_UNUSED.includes(b.Function))).map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
+        const centre = !f.length && n === (cfg.IndicatorCenterButton ?? 9);   // used by the turn signal logic itself
+        return `<b>#${n}</b> ${f.length ? esc(f.join(", ")) : esc(t(centre ? "centrePos" : "notMapped"))}`;
       }).join(" &nbsp;·&nbsp; ");
     }
     const unknown = s.pressed.filter(n => !cfg.Bindings.some(b => b.Button === n));
@@ -2212,7 +2218,7 @@ function onState(s){
     $("#carGear").textContent = !tl.valid ? "-" : g0(tl.gear);
     $("#carWip").textContent = !tl.valid ? "-" : (tl.wl | 0) === 0 ? t("off") : t("carStage", {n: tl.wl | 0});
   }
-  L("#lmpHaz", carMode ? tl.hz : tl.hz && (tl.llb || tl.lrb));   // hazard switch light blinks with the indicators, like in the cab
+  L("#lmpHaz", tl.hz && (tl.llb || tl.lrb));   // hazard switch light blinks with the indicators, like in the cab
   L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
   const g = tl.gear | 0, sel = !tl.valid ? "" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
   ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));

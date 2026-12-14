@@ -74,6 +74,17 @@ namespace OpenStalkBridge
         private int _lightBase = -1;   // 0 off, 1 parking, 2 low beam (from the stalk)
         private bool _highBeam;
 
+        // turn signal lamps: the game reports the signals as steady flags, so the dashboard blink is made here.
+        // The period is learned from the hazard flag, which the game does report as a blinking lamp.
+        private long _lOnAt = -1, _rOnAt = -1, _hzSeenAt = -1, _hzRiseAt = -1;
+        private bool _hzRaw;
+        private int _blinkMs = 1000;
+
+        // headlight flash watchdog: the game sometimes keeps it on after the stalk is released
+        private bool _flashWant;
+        private long _flashChangedAt, _flashNext;
+        private int _flashFix = 2;   // 2 = nothing to watch
+
         // rain light (closed loop on the shared memory flag)
         private bool? _rainTarget;
         private int _rainTries;
@@ -149,6 +160,7 @@ namespace OpenStalkBridge
                            : input == n.WipersBack ? k.WiperDown
                            : "";
                 if (key.Length == 0) { WarnOnce(input, $"AC EVO: '{input}' has no key in Assetto Corsa EVO - ignored"); return; }
+                if (input == n.Flash) { _flashWant = false; _flashChangedAt = Environment.TickCount64 + 400; _flashFix = 0; }
                 for (int i = 0; i < count; i++) Tap(key);
             }
         }
@@ -167,12 +179,17 @@ namespace OpenStalkBridge
                 if (on) Pulse(input);   // the rest are toggles / stages
                 return;
             }
+            if (input == n.Flash) { _flashWant = on; _flashChangedAt = Environment.TickCount64; _flashFix = 0; }
             if (on)
             {
                 if (!_connected || !_focused) return;
                 if (_held.Add(key)) KeySender.Send(key, true);
             }
-            else if (_held.Remove(key)) KeySender.Send(key, false);
+            else
+            {
+                _held.Remove(key);
+                KeySender.Send(key, false);   // always send the release, even if the press was not seen
+            }
         }
 
         public void ReleaseAll()
@@ -184,6 +201,24 @@ namespace OpenStalkBridge
             _lights.Stop();
             _wipers.Stop();
             _rainTarget = null;
+            _flashWant = false;
+            _flashFix = 2;
+        }
+
+        /// <summary>
+        /// The stalk is released but the game still shows the headlight flash: send the key release again, and if
+        /// that does not help, press the key once more (the game then treats it as a toggle).
+        /// </summary>
+        private void FlashWatch(long now)
+        {
+            if (_flashWant || _buf[OffFlash] == 0 || _flashFix >= 2 || now < _flashNext || now - _flashChangedAt < 350) return;
+            string key = _cfg().AcEvo.Flash;
+            if (string.IsNullOrWhiteSpace(key)) return;
+            if (_flashFix == 0) KeySender.Send(key, false);
+            else Tap(key);
+            Log.Write(_flashFix == 0 ? "AC EVO: headlight flash still on - releasing the key again" : "AC EVO: headlight flash still on - pressing it once to switch it off");
+            _flashFix++;
+            _flashNext = now + 450;
         }
 
         private void RainTick(long now)
@@ -239,16 +274,30 @@ namespace OpenStalkBridge
                 _focused = _live && GameInFront();
             }
 
+            bool left = _buf[OffLeft] != 0, right = _buf[OffRight] != 0, hzRaw = _buf[OffHazard] != 0;
+            if (hzRaw && !_hzRaw)
+            {
+                if (_hzRiseAt >= 0) { long p = now - _hzRiseAt; if (p >= 500 && p <= 1600) _blinkMs = (int)p; }
+                _hzRiseAt = now;
+            }
+            _hzRaw = hzRaw;
+            if (hzRaw) _hzSeenAt = now;
+            bool hazard = _hzSeenAt >= 0 && now - _hzSeenAt < _blinkMs;   // steady while the hazard lamp blinks
+            if (!hazard) _hzRiseAt = -1;
+            _lOnAt = left ? (_lOnAt < 0 ? now : _lOnAt) : -1;
+            _rOnAt = right ? (_rOnAt < 0 ? now : _rOnAt) : -1;
+            bool Phase(long since) => (now - since) % _blinkMs < _blinkMs / 2;
+
             _tele = !_live ? default : new TeleSnapshot
             {
                 Valid = true,
                 GameId = "acevo",
                 Speed = Math.Max(0, (int)BitConverter.ToInt16(_buf, OffSpeedKmh)) / 3.6,
-                LBlinker = _buf[OffLeft] != 0,
-                RBlinker = _buf[OffRight] != 0,
-                LBlinkerLight = _buf[OffLeft] != 0,
-                RBlinkerLight = _buf[OffRight] != 0,
-                Hazard = _buf[OffHazard] != 0,
+                LBlinker = left,
+                RBlinker = right,
+                LBlinkerLight = left ? Phase(_lOnAt) : hazard && hzRaw,
+                RBlinkerLight = right ? Phase(_rOnAt) : hazard && hzRaw,
+                Hazard = hazard,
                 LightParking = _buf[OffLight] >= 1,
                 LightLow = _buf[OffLight] >= 2,
                 LightHigh = _buf[OffLight] >= 3,
@@ -269,6 +318,7 @@ namespace OpenStalkBridge
             _lights.Tick(now);
             _wipers.Tick(now);
             RainTick(now);
+            FlashWatch(now);
             TapTick(now);
         }
 
