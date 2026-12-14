@@ -19,7 +19,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Price | Free | – | Free |
 | Source code | **Open (GPL-3.0)** | Closed | – |
 | Stalk and vehicle stay in sync (game state is checked) | ✅ | ✅ | ❌ |
-| **Assetto Corsa EVO** (signals, lights, wipers, rain light) | ✅ | – | ❌ out of sync |
+| **Assetto Corsa EVO** (signals, lights, wipers, rain light) | ✅ | ❌ | ⚠️ out of sync |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
 | **Change any position to any function** | ✅ | ❌ fixed layout | ⚠️ in-game only, no logic |
 | **Several functions per position** (tap, long press, double tap, release) | ✅ | ❌ | ❌ |
@@ -30,7 +30,6 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
-| Interface languages | **EN · TR · DE · 中文** | – | – |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the vehicle easily get out of step. ⚠️ = partly possible.
@@ -262,16 +261,16 @@ Hız limitine göre cruise'u Panel'den açıp kapatabilir ya da istediğin bir t
 
 ![OpenStalk Bridge in Assetto Corsa EVO: car layout with signals, lights, rain light and wipers](docs/media/acevo.gif)
 
-Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol ortaya dönse de sinyal açık kalıyor, farlar ve silecekler kafasına göre değişiyor. OpenStalk Bridge arabanın durumunu AC EVO'nun paylaşılan belleğinden okur ve ETS2/ATS'deki gibi kolla senkron tutar. AC EVO'yu sürdüğünde uygulama kendiliğinden araba görünümüne geçer.
+Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol ortaya dönse de sinyal açık kalıyor, farlar ve silecekler kafasına göre değişiyor. OpenStalk Bridge arabanın durumunu AC EVO'nun paylaşılan belleğinden okur ve ETS2/ATS'deki gibi kolla senkron tutar. AC EVO'yu çalıştırdığında uygulama kendiliğinden araba görünümüne geçer.
 
 * Kol ortaya dönünce sinyal söner, kısa dokunuşta 3 kez yanıp söner
 * Far ringi oyunun far kademelerini takip eder: park lambası, kısa far, uzun far. Selektör oyundaki gibi 3 kez yanıp söner
 * Sağ kol gerçek arabadaki gibi silecek kolu (dinlenme = kapalı, sonra 1. / 2. / 3. kademe; yıkama düğmesi = tek silme)
 * Sis düğmesini her ittiğinde arabanın sis / yağmur lambası açılır ya da kapanır. Panelde sadece arabada gerçekten olan lambalar görünür: arka sis (sarı), ön sis (yeşil, ör. Abarth 695) ya da yarış arabalarının kırmızı **RAIN** lambası
-* Sürdüğün arabanın adını gösterir (uzun adlar resmî kısa haliyle); dörtlüler
-* Tuşlar sadece AC EVO öndeki pencereyken gönderilir
+* Sürdüğün arabanın adını gösterir.
+* Tuşlar sadece AC EVO öndeki penceredeyken gönderilir
 
-**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat. **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden (bütün *Light Stage* ve *Wipers Stage* satırları dahil) kolu kaldır, OpenStalk'ın gösterdiği tuşları ata (Panel'deki kart ya da Ayarlar → Assetto Corsa EVO): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat. **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden (bütün *Light Stage* ve *Wipers Stage* satırları dahil) eğer koldan atama yaptıysan kaldır, OpenStalk'ın gösterdiği tuşları ata (Panel'deki kart ya da Ayarlar → Assetto Corsa EVO): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
 
 ### Sorun mu var?
 
