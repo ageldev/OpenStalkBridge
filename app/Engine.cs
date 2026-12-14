@@ -229,6 +229,21 @@ namespace OpenStalkBridge
                 if (b.Function == Fn.HeadlightFlasher) return (Fn.RainLight, 0);
                 // the high beam comes from the light ring in AC EVO; the push toggle got out of step there
                 if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
+                // Right stalk in AC EVO, by position: 19 = single wipe, 20 = not used, 21 (rest) = off,
+                // 22 / 23 / 24 = wiper stage 1 / 2 / 3. Only the press of a position counts (no release actions).
+                if (b.Button >= 19 && b.Button <= 24)
+                {
+                    if (b.Trigger != Trigger.Press) return (Fn.None, 0);
+                    switch (b.Button)
+                    {
+                        case 19: return (Fn.WiperMist, 0);
+                        case 21: return (Fn.WiperOff, 0);
+                        case 22: return (Fn.WiperInt, 0);
+                        case 23: return (Fn.WiperLow, 0);
+                        case 24: return (Fn.WiperHigh, 0);
+                        default: return (Fn.None, 0);
+                    }
+                }
                 // A car has no P / R / N / D stalk: in Assetto Corsa EVO the right stalk is the wiper stalk,
                 // like in a real car (rest = off, then up: interval, low, high; spring down = single wipe).
                 switch (fn)
@@ -803,6 +818,14 @@ namespace OpenStalkBridge
         private void WiperMist(long now)
         {
             int cur = _t.Valid && !_t.Wipers ? 0 : _wiperAssumed;
+            if (_t.GameId == "acevo")
+            {
+                // AC EVO: the washer button gives one wipe and does nothing while the wipers already run
+                if (cur != 0) return;
+                SetWiper(2);
+                _mistReturnAt = now + Math.Max(_cfg.MistDurationMs, 1800);   // stepping there takes ~0.5 s
+                return;
+            }
             if (cur != 0) { SetWiper(0); return; } // MIST from a running position = switch off
             SetWiper(2);
             _mistReturnAt = now + _cfg.MistDurationMs;
@@ -971,7 +994,8 @@ namespace OpenStalkBridge
             foreach (var b in _cfg.Bindings)
             {
                 if (b.Button == 0 || b.Trigger != Trigger.Press || !_confirmed.Contains(b.Button)) continue;
-                if (!latched.Contains(b.Function) && !(b.Function == Fn.HeadlightFlasher && _t.GameId == "acevo")) continue;
+                bool evoLatched = _t.GameId == "acevo" && (b.Function == Fn.HeadlightFlasher || (b.Button >= 21 && b.Button <= 24));
+                if (!latched.Contains(b.Function) && !evoLatched) continue;
                 if (b.Function == Fn.IndicatorLeft || b.Function == Fn.IndicatorRight)
                 {
                     // held long already -> plain latched indicator

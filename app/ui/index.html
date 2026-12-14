@@ -1996,9 +1996,13 @@ const CAR_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","CruiseToggle","CruiseRes
   "SpeedLimitCruiseToggle","AirHorn","GameInputPulse","GameInputHold"];
 // right stalk in a car = wiper stalk (mirrors Engine.Resolve)
 const CAR_MAP = {GearDrive:"WiperOff", GearNeutral:"WiperInt", GearReverse:"WiperLow", GearPark:"WiperHigh", ParkingBrakeToggle:"WiperMist", HeadlightFlasher:"RainLight"};
+// AC EVO right stalk by position (same as Engine.Resolve): 19 washer = single wipe, 20 unused, 21 rest = off, 22-24 = stage 1-3
+const CAR_BTN = {19:"WiperMist", 20:null, 21:"WiperOff", 22:"WiperInt", 23:"WiperLow", 24:"WiperHigh"};
+const carBtnUnused = b => carMode && b.Button in CAR_BTN && (b.Trigger !== "Press" || !CAR_BTN[b.Button]);
 function effective(b){
   let fn = b.Function, why = null;
   if (carMode) {
+    if (b.Button in CAR_BTN) return (b.Trigger === "Press" && CAR_BTN[b.Button]) ? {label: fnLabel(CAR_BTN[b.Button]), why: "acevoWhy"} : {label: t("effNotUsed"), why: "acevoWhy"};
     if (CAR_MAP[fn]) return {label: fnLabel(CAR_MAP[fn]), why: "acevoWhy"};
     // the light ring: AC EVO cars always have the parking light on, so the three positions are park / low / high
     if (fn === "LightsOff") return {label: fnLabel("LightsParking"), why: "acevoWhy"};
@@ -2192,7 +2196,7 @@ function onState(s){
     if (s.pressed.length) {
       $("#lastPress").animate([{opacity:.3, transform:"translateY(3px)"},{opacity:1, transform:"none"}], {duration:220, easing:"ease-out"});
       $("#lastPress").innerHTML = s.pressed.map(n => {
-        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None" && !(carMode && CAR_UNUSED.includes(b.Function))).map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
+        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None" && !(carMode && CAR_UNUSED.includes(b.Function)) && !carBtnUnused(b)).map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
         const centre = !f.length && n === (cfg.IndicatorCenterButton ?? 9);   // used by the turn signal logic itself
         return `<b>#${n}</b> ${f.length ? esc(f.join(", ")) : esc(t(centre ? "centrePos" : "notMapped"))}`;
       }).join(" &nbsp;·&nbsp; ");

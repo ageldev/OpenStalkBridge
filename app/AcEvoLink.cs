@@ -45,6 +45,9 @@ namespace OpenStalkBridge
         /// <summary>Pseudo control name for the rear rain light (only AC EVO has it).</summary>
         public const string RainLightInput = "acevo.rainlight";
 
+        /// <summary>The game's wiper value for "off" (the stages follow it: off + 1 = interval / first speed ...).</summary>
+        private int WiperOffset => Math.Max(0, Math.Min(3, _cfg().AcEvoWiperOffset));
+
         private readonly Func<AppConfig> _cfg;
         private MemoryMappedFile? _mmf;
         private MemoryMappedViewAccessor? _view;
@@ -86,10 +89,8 @@ namespace OpenStalkBridge
         private int _flashFix = 2;   // 2 = nothing to watch
 
         // rain light (closed loop on the shared memory flag)
-        private bool? _rainTarget;
+        private bool _rainOn;   // what the bridge switched the rain / fog light to
         private long _rainSeenAt = -1;   // the rain light blinks in the game: "on" = seen lit within the last 1.3 s
-        private int _rainTries;
-        private long _rainNext;
 
         /// <summary>Raised on the polling (UI) thread.</summary>
         public event Action<bool>? ConnectionChanged;
@@ -99,7 +100,7 @@ namespace OpenStalkBridge
             _cfg = cfg;
             _lights = new StepLoop("Lights", () => _tele.Valid ? _buf[OffLight] : -1,
                 () => _cfg().AcEvo.LightUp, () => _cfg().AcEvo.LightDown, Tap);
-            _wipers = new StepLoop("Wipers", () => _tele.Valid ? _buf[OffWiper] : -1,
+            _wipers = new StepLoop("Wipers", () => _tele.Valid ? _buf[OffWiper] : -1,   // raw game value (off = WiperOffset)
                 () => _cfg().AcEvo.WiperUp, () => _cfg().AcEvo.WiperDown, Tap);
         }
 
@@ -133,7 +134,7 @@ namespace OpenStalkBridge
             var k = _cfg().AcEvo;
             count = Math.Max(1, Math.Min(10, count));
 
-            if (input == RainLightInput) { _rainTarget = !RainOn(Environment.TickCount64); _rainTries = 0; }
+            if (input == RainLightInput) RainSet(!_rainOn);
             else if (input == n.LightOff) SetLightBase(0);
             else if (input == n.LightPark) SetLightBase(1);
             else if (input == n.LightOn) SetLightBase(2);
@@ -148,7 +149,7 @@ namespace OpenStalkBridge
             }
             else if (input.StartsWith(n.WipersLevelPrefix, StringComparison.Ordinal)
                      && int.TryParse(input.Substring(n.WipersLevelPrefix.Length), out int lvl))
-                _wipers.Start(Math.Max(0, Math.Min(5, lvl)), "stalk");
+                _wipers.Start(Math.Max(0, Math.Min(5, lvl)) + WiperOffset, "stalk");
             else
             {
                 string key = input == n.LeftBlinker ? k.LeftIndicator
@@ -171,7 +172,7 @@ namespace OpenStalkBridge
             if (string.IsNullOrWhiteSpace(input)) return;
             var n = _cfg().Names;
             var k = _cfg().AcEvo;
-            if (input == RainLightInput) { _rainTarget = on; _rainTries = 0; return; }
+            if (input == RainLightInput) { RainSet(on); return; }
             string key = input == n.Flash ? k.Flash
                        : input == n.Horn || input == n.AirHorn ? k.Horn
                        : "";
@@ -201,7 +202,7 @@ namespace OpenStalkBridge
             _taps.Clear();
             _lights.Stop();
             _wipers.Stop();
-            _rainTarget = null;
+            _rainOn = false;
             _flashWant = false;
             _flashFix = 2;
         }
@@ -222,20 +223,14 @@ namespace OpenStalkBridge
             _flashNext = now + 450;
         }
 
-        private void RainTick(long now)
+        // The rain / fog light is switched open loop: one key tap per switch movement. Its flag in the shared
+        // memory blinks or stays 0 on many cars, so reading it back switched the light off again (v1.4.0 test).
+        private void RainSet(bool on)
         {
-            if (!_rainTarget.HasValue || now < _rainNext) return;
-            bool cur = RainOn(now);
-            if (cur == _rainTarget.Value) { _rainTarget = null; return; }
-            if (_rainTries >= 3)
-            {
-                Log.Write("AC EVO rain light: the game did not switch it - is the Rain Lights key bound in the game?");
-                _rainTarget = null;
-                return;
-            }
+            if (on == _rainOn) return;
+            _rainOn = on;
             Tap(_cfg().AcEvo.RainLights);
-            _rainTries++;
-            _rainNext = now + 1600;   // longer than the blink, so an off-phase is not taken for "off"
+            Log.Write("AC EVO rain / fog light " + (on ? "on" : "off"));
         }
 
         private bool RainOn(long now) => _rainSeenAt >= 0 && now - _rainSeenAt < 1300;
@@ -305,9 +300,9 @@ namespace OpenStalkBridge
                 LightParking = _buf[OffLight] >= 1,
                 LightLow = _buf[OffLight] >= 2,
                 LightHigh = _buf[OffLight] >= 3,
-                Wipers = _buf[OffWiper] > 0,
-                WiperLevel = _buf[OffWiper],
-                RainLight = RainOn(now),
+                Wipers = _buf[OffWiper] > WiperOffset,
+                WiperLevel = Math.Max(0, _buf[OffWiper] - WiperOffset),
+                RainLight = _rainOn || RainOn(now),
                 LightStage = _buf[OffLight],
                 Flash = _buf[OffFlash] != 0,
                 Engine = _buf[OffEngineRunning] != 0,
@@ -322,7 +317,6 @@ namespace OpenStalkBridge
             LogStateChanges();
             _lights.Tick(now);
             _wipers.Tick(now);
-            RainTick(now);
             FlashWatch(now);
             TapTick(now);
         }
