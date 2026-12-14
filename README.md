@@ -127,7 +127,7 @@ Speed-limit cruise is switched on the Dashboard, or map it to any button you lik
 Bound directly in AC EVO, the stalk falls out of step with the car at once: a signal stays on after the stalk is back in the middle, the lights and wipers jump. OpenStalk Bridge reads the car's state from AC EVO's shared memory and keeps it in step with the stalk, just like in ETS2/ATS. The app switches to a car layout by itself when you drive AC EVO.
 
 * Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal
-* The light ring follows the game's light stages: parking light, low beam, high beam. The headlight flash flashes 3 times, like in the game
+* The light ring follows the game's light stages: low beam and high beam. The headlight flash flashes 3 times, like in the game
 * Right stalk = wiper stalk, like in a real car (rest = off, then stage 1 / 2 / 3; the washer button gives a single wipe)
 * The fog switch turns the car's fog / rain light on and off with each flick. The dashboard only shows the lamps the car really has: rear fog (amber), front fog (green, e.g. Abarth 695) or the red **RAIN** light of race cars
 * Shows the car you drive, long names in a short official form, plus hazard lights
