@@ -41,7 +41,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 * Download **OpenStalkBridge-Setup.exe** from the [Releases](../../releases) page.
 * Windows 10 or 11 (64-bit). The interface uses Microsoft Edge WebView2, which is built into Windows 11.
 * MOZA Multi-function Stalk, connected over USB.
-* Euro Truck Simulator 2 and/or American Truck Simulator (Steam or standalone).
+* Euro Truck Simulator 2 / American Truck Simulator / Assetto Corsa EVO (Steam or standalone).
 * Optional: [HidHide](https://github.com/nefarius/HidHide), see below.
 
 The installer is not code-signed. Windows SmartScreen may show "Windows protected your PC": click **More info → Run anyway**.
