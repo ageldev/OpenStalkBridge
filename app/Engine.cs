@@ -413,8 +413,8 @@ namespace OpenStalkBridge
                 case Fn.WiperMist: if (down) WiperMist(now); break;
                 case Fn.RainLight:
                     if (_t.GameId != "acevo") break;   // only Assetto Corsa EVO has a rain light
-                    if (momentary) { if (down) _game.Pulse(AcEvoLink.RainLightInput); }
-                    else _game.Set(AcEvoLink.RainLightInput, down);
+                    // the MOZA fog switch (button 7) springs back: every flick up switches the light on / off
+                    if (down) _game.Pulse(AcEvoLink.RainLightInput);
                     break;
                 case Fn.WiperOff: if (down) SetWiper(0); break;
                 case Fn.WiperInt: if (down) SetWiper(1); break;
@@ -994,8 +994,9 @@ namespace OpenStalkBridge
             foreach (var b in _cfg.Bindings)
             {
                 if (b.Button == 0 || b.Trigger != Trigger.Press || !_confirmed.Contains(b.Button)) continue;
-                bool evoLatched = _t.GameId == "acevo" && (b.Function == Fn.HeadlightFlasher || (b.Button >= 21 && b.Button <= 24));
+                bool evoLatched = _t.GameId == "acevo" && b.Button >= 21 && b.Button <= 24;
                 if (!latched.Contains(b.Function) && !evoLatched) continue;
+                if (_t.GameId == "acevo" && b.Function == Fn.HeadlightFlasher) continue;   // spring switch: nothing to sync
                 if (b.Function == Fn.IndicatorLeft || b.Function == Fn.IndicatorRight)
                 {
                     // held long already -> plain latched indicator
