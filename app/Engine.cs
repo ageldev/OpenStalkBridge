@@ -878,6 +878,9 @@ namespace OpenStalkBridge
         // Headlight flash helpers
         // =========================================================================================
 
+        /// <summary>The headlight flash is held / flashing right now (for the dashboard's high beam lamp).</summary>
+        public bool FlashActive => _flashSetByUs || (_holds.TryGetValue(_cfg.Names.Flash, out int c) && c > 0);
+
         private void SetFlash(bool on)
         {
             if (on == _flashSetByUs) return;

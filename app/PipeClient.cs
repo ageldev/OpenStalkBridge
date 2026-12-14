@@ -18,6 +18,7 @@ namespace OpenStalkBridge
         public int Gear, Retarder;
         public int WiperLevel;              // AC EVO: wiper stage (ETS2/ATS: 0)
         public bool RainLight, Flash;       // AC EVO only
+        public int LightStage;              // AC EVO: 0 = parking light (always on), 1 = low beam, 2 = high beam
 
         public bool IsAts => GameId == "ats";
         public double UnitFactor => IsAts ? 2.2369363 : 3.6; // m/s -> mph / km/h

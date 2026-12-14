@@ -408,7 +408,7 @@ namespace OpenStalkBridge
                     pb = t.ParkingBrake, lb = t.LBlinker, rb = t.RBlinker, llb = t.LBlinkerLight, lrb = t.RBlinkerLight,
                     hz = t.Hazard, lp = t.LightParking, lo = t.LightLow, hi = t.LightHigh, bc = t.Beacon, wp = t.Wipers, en = t.Engine,
                     gear = t.Gear, retarder = t.Retarder, paused = t.Paused,
-                    wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash,
+                    wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash || _engine.FlashActive, ls = t.LightStage,
                 },
                 sl = new { on = _engine.SpeedLimitMode, status = _engine.SpeedLimitStatus, code = _engine.SpeedLimitCode,
                            limit = _engine.SpeedLimitValue, cruise = _engine.SpeedLimitCruise, unit = t.Unit },

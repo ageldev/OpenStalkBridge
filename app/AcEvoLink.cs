@@ -87,6 +87,7 @@ namespace OpenStalkBridge
 
         // rain light (closed loop on the shared memory flag)
         private bool? _rainTarget;
+        private long _rainSeenAt = -1;   // the rain light blinks in the game: "on" = seen lit within the last 1.3 s
         private int _rainTries;
         private long _rainNext;
 
@@ -132,7 +133,7 @@ namespace OpenStalkBridge
             var k = _cfg().AcEvo;
             count = Math.Max(1, Math.Min(10, count));
 
-            if (input == RainLightInput) { _rainTarget = _buf[OffRain] == 0; _rainTries = 0; }
+            if (input == RainLightInput) { _rainTarget = !RainOn(Environment.TickCount64); _rainTries = 0; }
             else if (input == n.LightOff) SetLightBase(0);
             else if (input == n.LightPark) SetLightBase(1);
             else if (input == n.LightOn) SetLightBase(2);
@@ -224,7 +225,7 @@ namespace OpenStalkBridge
         private void RainTick(long now)
         {
             if (!_rainTarget.HasValue || now < _rainNext) return;
-            bool cur = _buf[OffRain] != 0;
+            bool cur = RainOn(now);
             if (cur == _rainTarget.Value) { _rainTarget = null; return; }
             if (_rainTries >= 3)
             {
@@ -234,8 +235,10 @@ namespace OpenStalkBridge
             }
             Tap(_cfg().AcEvo.RainLights);
             _rainTries++;
-            _rainNext = now + 400;
+            _rainNext = now + 1600;   // longer than the blink, so an off-phase is not taken for "off"
         }
+
+        private bool RainOn(long now) => _rainSeenAt >= 0 && now - _rainSeenAt < 1300;
 
         // =========================================================================================
         // Polling (UI thread, every ~10 ms)
@@ -287,6 +290,7 @@ namespace OpenStalkBridge
             _lOnAt = left ? (_lOnAt < 0 ? now : _lOnAt) : -1;
             _rOnAt = right ? (_rOnAt < 0 ? now : _rOnAt) : -1;
             bool Phase(long since) => (now - since) % _blinkMs < _blinkMs / 2;
+            if (_buf[OffRain] != 0) _rainSeenAt = now;
 
             _tele = !_live ? default : new TeleSnapshot
             {
@@ -303,7 +307,8 @@ namespace OpenStalkBridge
                 LightHigh = _buf[OffLight] >= 3,
                 Wipers = _buf[OffWiper] > 0,
                 WiperLevel = _buf[OffWiper],
-                RainLight = _buf[OffRain] != 0,
+                RainLight = RainOn(now),
+                LightStage = _buf[OffLight],
                 Flash = _buf[OffFlash] != 0,
                 Engine = _buf[OffEngineRunning] != 0,
                 Gear = BitConverter.ToInt16(_buf, OffGear) - 1,
