@@ -86,7 +86,7 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 .upd[hidden]{display:none}
 /* car layout (Assetto Corsa EVO): no gear selector / retarder / cruise / beacon / parking brake */
 .car .gearbar,.car .cc,.car #sign,.car #lmpBc,.car #lmpPb,.car #slCard{display:none!important}
-html:not(.car) #lmpFogF,html:not(.car) #lmpFogR,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
+.lamp[hidden],html:not(.car) #lmpFogF,html:not(.car) #lmpFogR,html:not(.car) #lmpRainLt,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
 .carbar{display:flex;gap:8px;margin-top:16px}
 .carbar .cpill{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--panel-2,rgba(127,127,127,.08));border:1px solid var(--line)}
 .carbar .cpill span{color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
@@ -145,6 +145,9 @@ html.theme-switch *, html.theme-switch *::before, html.theme-switch *::after{tra
 .lamp.blue.on{background:var(--blue);border-color:var(--blue);box-shadow:0 0 16px rgba(61,139,255,.55)}
 .lamp.amber.on{background:var(--warn);border-color:var(--warn);color:#201400;box-shadow:0 0 16px rgba(255,176,32,.5)}
 .lamp.red.on{background:var(--bad);border-color:var(--bad);box-shadow:0 0 16px rgba(255,77,94,.5)}
+/* race-car RAIN switch: red lettering on a black cap, like the real switch panel */
+#lmpRainLt.on{background:#0d0d0f;border-color:#ff3b4e;color:#ff3b4e;box-shadow:0 0 14px rgba(255,59,78,.55)}
+#lmpRainLt.on svg{filter:drop-shadow(0 0 3px rgba(255,59,78,.8))}
 .gearbar{display:flex;gap:6px;margin-top:16px}
 .gear{flex:1;height:44px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:17px;color:var(--faint);transition:all .25s var(--ease);position:relative}
 .gear.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
@@ -355,6 +358,7 @@ body{animation:appIn .45s var(--ease) both}
             <div class="lamp red" id="lmpPb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M4.5 6.5a10 10 0 0 0 0 11M19.5 6.5a10 10 0 0 1 0 11"/><path d="M10.5 15V9h2a1.7 1.7 0 0 1 0 3.4h-2"/></svg></div>
             <div class="lamp green" id="lmpFogF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5c4.4 0 7.5 3.3 7.5 7.5s-3.1 7.5-7.5 7.5z"/><path d="M8.6 4.2c-1.8 2.6 1.8 4.6 0 7.8s1.8 5.2 0 7.8"/><path d="M3 9.3 10 7.3M3 13.8 10 11.8M3 18.3 10 16.3"/></svg></div>
             <div class="lamp amber" id="lmpFogR"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4.5C6.1 4.5 3 7.8 3 12s3.1 7.5 7.5 7.5z"/><path d="M15.4 4.2c1.8 2.6-1.8 4.6 0 7.8s-1.8 5.2 0 7.8"/><path d="M14 7.5h7M14 12h7M14 16.5h7"/></svg></div>
+            <div class="lamp red" id="lmpRainLt"><svg width="26" height="22" viewBox="0 0 26 22"><text x="13" y="15" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing=".4" fill="currentColor" font-family="inherit">RAIN</text></svg></div>
             <div class="lamp green" id="lmpR"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5l7 7-7 7v-4H3V9h11z"/></svg></div>
           </div>
           <div class="gearbar"><div class="gear-ind" id="gearInd"></div>
@@ -563,6 +567,7 @@ const I18N = {
 "s_AcEvoEnabled": "Control Assetto Corsa EVO",
 "lampFogF": "Front fog light",
 "lampFogR": "Rear fog light",
+"lampRainLt": "Rain light",
 "carHigh": "High beam",
 "centrePos": "Turn signal: centre",
 "s_AcEvoComfortDurationMs": "Comfort signal duration in AC EVO",
@@ -870,6 +875,7 @@ const I18N = {
 "s_AcEvoEnabled": "Assetto Corsa EVO'yu kontrol et",
 "lampFogF": "Ön sis lambası",
 "lampFogR": "Arka sis lambası",
+"lampRainLt": "Yağmur lambası",
 "carHigh": "Uzun far",
 "centrePos": "Sinyal: orta konum",
 "s_AcEvoComfortDurationMs": "AC EVO'da konfor sinyali süresi",
@@ -1177,6 +1183,7 @@ const I18N = {
 "s_AcEvoEnabled": "Assetto Corsa EVO steuern",
 "lampFogF": "Nebelscheinwerfer",
 "lampFogR": "Nebelschlussleuchte",
+"lampRainLt": "Regenlicht",
 "carHigh": "Fernlicht",
 "centrePos": "Blinker: Mittelstellung",
 "s_AcEvoComfortDurationMs": "Komfortblinker-Dauer in AC EVO",
@@ -1484,6 +1491,7 @@ const I18N = {
 "s_AcEvoEnabled": "控制 Assetto Corsa EVO",
 "lampFogF": "前雾灯",
 "lampFogR": "后雾灯",
+"lampRainLt": "雨灯",
 "carHigh": "远光灯",
 "centrePos": "转向灯：回中",
 "s_AcEvoComfortDurationMs": "AC EVO 中舒适转向灯时长",
@@ -1670,7 +1678,7 @@ function detectLang(){
 function applyStaticText(){
   document.documentElement.lang = LANG;
   $$("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
-  const tips = {lmpBc:"lampBc", lmpL:"lampL", lmpR:"lampR", lmpPark:"lampPark", lmpLow:"lampLow", lmpHigh:"lampHigh", lmpHaz:"lampHaz", lmpWip:"lampWip", lmpPb:"lampPb", lmpFogF:"lampFogF", lmpFogR:"lampFogR"};
+  const tips = {lmpBc:"lampBc", lmpL:"lampL", lmpR:"lampR", lmpPark:"lampPark", lmpLow:"lampLow", lmpHigh:"lampHigh", lmpHaz:"lampHaz", lmpWip:"lampWip", lmpPb:"lampPb", lmpFogF:"lampFogF", lmpFogR:"lampFogR", lmpRainLt:"lampRainLt"};
   for (const id in tips) $("#" + id).title = t(tips[id]);
   $("#themeBtn").title = t("themeToggle");
   $("#langSel").value = LANG;
@@ -1752,7 +1760,15 @@ const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard",
   "CruiseDec","CruiseResume","ParkingBrake","GearUp","GearDown","Neutral","RetarderUp","RetarderDown"];
 
 let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0;
-let carMode = false, carPreview = false;   // carPreview: "show setup guide" asked for the AC EVO layout
+let carMode = false, carPreview = false;
+const carFlash = {start: -1e9, last: false, base: false, timer: 0};
+let FLASH_PER = 300, FLASH_ON = 160, FLASH_N = 3;   // let: the GIF recorder slows them down with its clock
+function carFlashOn(){ const d = performance.now() - carFlash.start; return d >= 0 && d < FLASH_PER * FLASH_N && d % FLASH_PER < FLASH_ON; }
+function carFlashPaint(){ $("#lmpHigh").classList.toggle("on", carMode && (carFlash.base || carFlashOn())); }
+function carFlashStart(){
+  carFlash.start = performance.now(); clearInterval(carFlash.timer);
+  carFlash.timer = setInterval(() => { carFlashPaint(); if (performance.now() - carFlash.start > FLASH_PER * FLASH_N) clearInterval(carFlash.timer); }, 30);
+}   // carPreview: "show setup guide" asked for the AC EVO layout
 
 // =====================================================================================
 // Theme & language
@@ -2235,12 +2251,22 @@ function onState(s){
   const L = (id, on) => $(id).classList.toggle("on", !!(tl.valid && on));
   if (carMode) {   // AC EVO: stage 0 = parking light (always on in the game), 1 = low beam, 2 = high beam
     const ls = tl.valid ? (tl.ls | 0) : -1;
-    L("#lmpPark", ls === 0); L("#lmpLow", ls >= 1); L("#lmpHigh", ls >= 2 || tl.fl);
+    L("#lmpPark", ls === 0); L("#lmpLow", ls >= 1);
+    // AC EVO's Flashing Lights flash the high beam 3 times per pull, so the lamp does the same
+    if (tl.valid && tl.fl && !carFlash.last) carFlashStart();
+    carFlash.last = !!(tl.valid && tl.fl);
+    carFlash.base = tl.valid && ls >= 2;
+    carFlashPaint();
     L("#lmpL", tl.llb); L("#lmpR", tl.lrb);
   } else {
     L("#lmpL", tl.llb); L("#lmpR", tl.lrb); L("#lmpPark", tl.lp && !tl.lo); L("#lmpLow", tl.lo); L("#lmpHigh", tl.hi || tl.fl);
   }
-  L("#lmpFogF", tl.rn); L("#lmpFogR", tl.rn);   // AC EVO's rain light = the fog light switch: front (green) + rear (amber)
+  // AC EVO's rain light = the fog switch: the front (green) lamp only on cars with front fog lights (Abarth 695),
+  // the rear (amber) lamp on cars with a rear fog or rain light
+  L("#lmpFogF", tl.rn && veh.fogF); L("#lmpFogR", tl.rn && veh.fogR !== false);
+  L("#lmpRainLt", tl.rn && veh.rain);   // race cars: the red RAIN light switch, like on their switch panel
+  // only the lamps the car has: front fog on Abarth 695, RAIN on race cars, rear fog on the rest
+  $("#lmpFogF").hidden = !veh.fogF; $("#lmpFogR").hidden = veh.fogR === false; $("#lmpRainLt").hidden = !veh.rain;
   if (carMode) {
     $("#carGear").textContent = !tl.valid ? "-" : g0(tl.gear);
     $("#carWip").textContent = !tl.valid ? "-" : (tl.wl | 0) === 0 ? t("off") : t("carStage", {n: tl.wl | 0});

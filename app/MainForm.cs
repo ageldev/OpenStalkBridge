@@ -397,8 +397,8 @@ namespace OpenStalkBridge
                 device = new { active = _hid.DeviceActive, vid = _hid.WantVid.ToString("X4"), pid = _hid.WantPid.ToString("X4") },
                 plugin = evo ? new { connected = true, game = "acevo", version = AppVersion }
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
-                vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar }
-                              : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName },
+                vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar, fogF = _router.AcEvoFrontFog, fogR = _router.AcEvoRearFog, rain = _router.AcEvoRainLight }
+                              : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName, fogF = false, fogR = false, rain = false },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
                 {
