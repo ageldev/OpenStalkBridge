@@ -274,7 +274,6 @@ namespace OpenStalkBridge
         /// <summary>AC EVO blinks slower than ETS2/ATS: comfort signal duration there (3 blinks).</summary>
         [Browsable(false)]
         public int AcEvoComfortDurationMs { get; set; } = 2700;
-        [Description("AC EVO: the game's wiper value for OFF (default 1; set 0 if the rest position starts the wipers)")] public int AcEvoWiperOffset { get; set; } = 1;
 
         /// <summary>Game seen last ("truck" = ETS2/ATS, "acevo"); the UI opens in that layout when no game runs.</summary>
         [Browsable(false)]

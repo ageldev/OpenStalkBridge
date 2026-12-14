@@ -45,9 +45,6 @@ namespace OpenStalkBridge
         /// <summary>Pseudo control name for the rear rain light (only AC EVO has it).</summary>
         public const string RainLightInput = "acevo.rainlight";
 
-        /// <summary>The game's wiper value for "off" (the stages follow it: off + 1 = interval / first speed ...).</summary>
-        private int WiperOffset => Math.Max(0, Math.Min(3, _cfg().AcEvoWiperOffset));
-
         private readonly Func<AppConfig> _cfg;
         private MemoryMappedFile? _mmf;
         private MemoryMappedViewAccessor? _view;
@@ -100,7 +97,7 @@ namespace OpenStalkBridge
             _cfg = cfg;
             _lights = new StepLoop("Lights", () => _tele.Valid ? _buf[OffLight] : -1,
                 () => _cfg().AcEvo.LightUp, () => _cfg().AcEvo.LightDown, Tap);
-            _wipers = new StepLoop("Wipers", () => _tele.Valid ? _buf[OffWiper] : -1,   // raw game value (off = WiperOffset)
+            _wipers = new StepLoop("Wipers", () => _tele.Valid ? _buf[OffWiper] : -1,   // game wiper stage, 0 = off
                 () => _cfg().AcEvo.WiperUp, () => _cfg().AcEvo.WiperDown, Tap);
         }
 
@@ -149,7 +146,7 @@ namespace OpenStalkBridge
             }
             else if (input.StartsWith(n.WipersLevelPrefix, StringComparison.Ordinal)
                      && int.TryParse(input.Substring(n.WipersLevelPrefix.Length), out int lvl))
-                _wipers.Start(Math.Max(0, Math.Min(5, lvl)) + WiperOffset, "stalk");
+                _wipers.Start(Math.Max(0, Math.Min(5, lvl)), "stalk");
             else
             {
                 string key = input == n.LeftBlinker ? k.LeftIndicator
@@ -300,8 +297,8 @@ namespace OpenStalkBridge
                 LightParking = _buf[OffLight] >= 1,
                 LightLow = _buf[OffLight] >= 2,
                 LightHigh = _buf[OffLight] >= 3,
-                Wipers = _buf[OffWiper] > WiperOffset,
-                WiperLevel = Math.Max(0, _buf[OffWiper] - WiperOffset),
+                Wipers = _buf[OffWiper] > 0,
+                WiperLevel = _buf[OffWiper],
                 RainLight = _rainOn || RainOn(now),
                 LightStage = _buf[OffLight],
                 Flash = _buf[OffFlash] != 0,
