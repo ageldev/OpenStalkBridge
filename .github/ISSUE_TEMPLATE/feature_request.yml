@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea or a new function for the stalk
+description: Suggest an idea or a new function for the stalk (ETS2, ATS or AC EVO)
 title: "[Idea] "
 labels: ["enhancement"]
 body:
@@ -21,7 +21,7 @@ body:
     id: why
     attributes:
       label: Why is it useful?
-      description: Which problem does it solve? How does a real truck or bus do it?
+      description: Which problem does it solve? How does a real truck, bus or car do it?
 
   - type: textarea
     id: extra

@@ -13,8 +13,8 @@ body:
     id: version
     attributes:
       label: OpenStalk Bridge version
-      description: Shown next to the logo in the app (top left), e.g. v1.2.9
-      placeholder: v1.2.9
+      description: Shown next to the logo in the app (top left), e.g. v1.4.0
+      placeholder: v1.4.0
     validations:
       required: true
 
@@ -25,7 +25,8 @@ body:
       options:
         - Euro Truck Simulator 2
         - American Truck Simulator
-        - Both
+        - Assetto Corsa EVO
+        - Several games
         - Not game related (app only)
     validations:
       required: true
@@ -54,6 +55,8 @@ body:
         - Retarder
         - Cruise control
         - Horn
+        - Fog / rain light (AC EVO)
+        - Car name / dashboard lamps (AC EVO)
         - Plugin installation
         - Stalk not detected
         - Settings / mapping page
@@ -84,12 +87,15 @@ body:
     id: extra
     attributes:
       label: Anything else?
-      description: Other controllers or shifters connected (e.g. H-shifter), other SDK plugins installed, screenshots…
+      description: |
+        Other controllers or shifters connected (e.g. H-shifter), other SDK plugins installed, screenshots…
+        **AC EVO:** which car were you driving?
 
   - type: checkboxes
     id: checks
     attributes:
       label: Quick checks
       options:
-        - label: The Dashboard shows the plugin as installed and the game as connected
-        - label: I clicked OK on the "Advanced SDK features" message when the game started
+        - label: "ETS2 / ATS: the Dashboard shows the plugin as installed and the game as connected"
+        - label: "ETS2 / ATS: I clicked OK on the \"Advanced SDK features\" message when the game started"
+        - label: "AC EVO: Automatic Headlights and Automatic Wipers are off, and the keys from the app are bound in Controls (no stalk left on Light Stage / Wipers Stage)"
