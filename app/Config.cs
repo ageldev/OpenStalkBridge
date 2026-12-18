@@ -52,6 +52,7 @@ namespace OpenStalkBridge
         HazardToggle,
         BeaconOn,
         BeaconOff,
+        SirenToggle,          // BeamNG: light bar siren on / off
         RainLight,        // on while the switch is on (AC EVO: rear rain light)
         // Retarder
         RetarderUp,
@@ -256,8 +257,43 @@ namespace OpenStalkBridge
          Description("Semantic input names sent to the plugin. Must exist in openstalk_inputs.txt.")]
         public GameInputNames Names { get; set; } = new GameInputNames();
 
+        /// <summary>Stalk layout for ETS2 / ATS (and the default when no game is connected).</summary>
         [Browsable(false)]
         public List<Binding> Bindings { get; set; } = new List<Binding>();
+
+        /// <summary>Own stalk layouts for the other games: "acevo", "beamng". Created from the defaults on first use.</summary>
+        [Browsable(false)]
+        public Dictionary<string, List<Binding>> GameBindings { get; set; } = new Dictionary<string, List<Binding>>();
+
+        /// <summary>BeamNG.drive first-time setup card dismissed.</summary>
+        [Browsable(false)]
+        public bool BeamNgSetupDone { get; set; }
+
+        /// <summary>Layout name for a telemetry game id: "truck", "acevo" or "beamng".</summary>
+        public static string ProfileOf(string? gameId) => gameId == "acevo" ? "acevo" : gameId == "beamng" ? "beamng" : "truck";
+
+        /// <summary>The bindings that are active for this game (creates the game's layout from the defaults when missing).</summary>
+        public List<Binding> BindingsFor(string? gameId)
+        {
+            string p = ProfileOf(gameId);
+            if (p == "truck") return Bindings;
+            GameBindings ??= new Dictionary<string, List<Binding>>();
+            if (!GameBindings.TryGetValue(p, out var list) || list == null || list.Count == 0)
+            {
+                // AC EVO used the truck layout before 1.5: start from a copy of it, so nothing changes for the user
+                list = p == "acevo" && Bindings.Count > 0
+                    ? JsonSerializer.Deserialize<List<Binding>>(JsonSerializer.Serialize(Bindings, JsonOptions()), JsonOptions()) ?? DefaultBindingsFor(p)
+                    : DefaultBindingsFor(p);
+                GameBindings[p] = list;
+            }
+            return list;
+        }
+
+        public void ResetBindings(string profile)
+        {
+            if (profile == "truck") Bindings = DefaultBindings();
+            else { GameBindings ??= new Dictionary<string, List<Binding>>(); GameBindings[profile] = DefaultBindingsFor(profile); }
+        }
 
         // ---- Assetto Corsa EVO ----
         /// <summary>Drive Assetto Corsa EVO through keyboard keys (bound in the game) and its shared memory.</summary>
@@ -274,6 +310,7 @@ namespace OpenStalkBridge
         /// <summary>AC EVO blinks slower than ETS2/ATS: comfort signal duration there (3 blinks).</summary>
         [Browsable(false)]
         public int AcEvoComfortDurationMs { get; set; } = 2700;
+        [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
 
         /// <summary>Game seen last ("truck" = ETS2/ATS, "acevo"); the UI opens in that layout when no game runs.</summary>
         [Browsable(false)]
@@ -345,6 +382,8 @@ namespace OpenStalkBridge
                         cfg.AcEvo ??= new AcEvoKeys();
                         cfg.Names.FixKnownWrongNames();
                         cfg.Bindings ??= new List<Binding>();
+                        cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
+                        cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng");   // create the game layouts, so the UI shows them
                         // configs from earlier versions: give every still-empty button its default function,
                         // keep everything the user has assigned
                         if (cfg.DefaultsVersion < CurrentDefaultsVersion)
@@ -362,7 +401,9 @@ namespace OpenStalkBridge
             {
                 Log.Write("Config could not be read, using defaults: " + ex.Message);
             }
-            return new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
+            var fresh = new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
+            fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng");
+            return fresh;
         }
 
         /// <summary>
@@ -437,6 +478,30 @@ namespace OpenStalkBridge
             }
             // leaving P releases the parking brake
             list.Add(new Binding { Button = 24, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
+            return list;
+        }
+
+        /// <summary>Default layout of one game: "truck", "acevo" (the truck layout; the engine turns it into the car layout) or "beamng".</summary>
+        public static List<Binding> DefaultBindingsFor(string profile)
+        {
+            var list = DefaultBindings();
+            if (profile != "beamng") return list;
+            void SetFn(int button, Fn f, string note)
+            {
+                foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; }
+            }
+            // high beam is on the light ring in BeamNG, so both push and pull flash the headlights
+            SetFn(4, Fn.HeadlightFlash, "Left stalk: headlight flash (high beam is on the light ring)");
+            SetFn(7, Fn.RainLight, "Fog switch: fog lights");
+            foreach (int n in new[] { 14, 15, 16, 17, 18 }) SetFn(n, Fn.None, "BeamNG cars have no wiper control");
+            SetFn(20, Fn.None, "");
+            SetFn(11, Fn.BeaconOff, "REAR ring OFF: light bar off");
+            SetFn(12, Fn.BeaconOn, "REAR ring ON: light bar on (police and service cars)");
+            foreach (int n in new[] { 25, 26, 27, 28 }) SetFn(n, Fn.None, "BeamNG cars have no cruise control binding");
+            SetFn(24, Fn.GearPark, "Right stalk: top - P");
+            list.RemoveAll(b => b.Button == 24 && b.Trigger == Trigger.Release);
+            // police cars: double tap the washer button for the siren (the horn stays on a single press)
+            list.Add(new Binding { Button = 19, Trigger = Trigger.DoubleTap, Function = Fn.SirenToggle, Note = "Police cars: siren on / off" });
             return list;
         }
     }

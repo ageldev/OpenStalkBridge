@@ -1,0 +1,192 @@
+-- OpenStalk Bridge for BeamNG.drive (GPL-3.0) - https://github.com/ageldev/OpenStalkBridge
+-- Runs in the car the player drives. Sends the car's state to the OpenStalk Bridge app (UDP 127.0.0.1:4445)
+-- and carries out the app's commands (UDP 4446): turn signals, hazard, lights, high beam flash, fog, horn, light bar and
+-- the P / R / N / D selector are set directly, so the car always matches the stalk.
+
+local M = {}
+
+local HOST, PORT_STATE, PORT_CMD = "127.0.0.1", 4445, 4446
+local sock = nil           -- UDP socket, only while this is the player's car
+local sendTimer, gearTimer = 0, 0
+local gearTarget, gearSteps, gearInv, gearLastPos = nil, 0, 1, nil
+local name = nil
+
+local function say(msg) log("I", "OPENSTALK", "OPENSTALK " .. msg) end
+
+local function getSocketLib()
+  local g = rawget(_G, "socket")
+  if type(g) == "table" and g.udp then return g end
+  for _, n in ipairs({ "socket", "socket.socket", "libs/luasocket/socket.socket" }) do
+    local ok, s = pcall(require, n)
+    if ok and type(s) == "table" and s.udp then return s end
+  end
+  return nil
+end
+
+local function isPlayer() return playerInfo and playerInfo.firstPlayerSeated end
+
+local function openSocket()
+  if sock then return end
+  local lib = getSocketLib()
+  if not lib then say("no UDP socket library - cannot talk to the app") return end
+  local u = lib.udp()
+  u:settimeout(0)
+  local ok, e = u:setsockname(HOST, PORT_CMD)
+  if not ok then say("cannot listen on port " .. PORT_CMD .. ": " .. tostring(e)) end
+  sock = u
+  say("connected for " .. tostring(name))
+end
+
+local function closeSocket()
+  if sock then pcall(function() sock:close() end) end
+  sock = nil
+end
+
+local function carName()
+  local ok, n = pcall(function()
+    local info = v and v.data and v.data.information
+    if info then
+      local b = type(info.brand) == "string" and info.brand or ""
+      local nm = type(info.name) == "string" and info.name or (type(info.Name) == "string" and info.Name or "")
+      if nm ~= "" then return (b ~= "" and (b .. " ") or "") .. nm end
+    end
+    local dir = v and v.vehicleDirectory or ""
+    return (string.match(dir, "/vehicles/([^/]+)/") or dir)
+  end)
+  return (ok and n) or ""
+end
+
+-- ---------------------------------------------------------------- gear selector (P R N D)
+local ORDER = { P = 1, R = 2, N = 3, D = 4 }
+
+local function gearLetter()
+  local ev = electrics.values
+  local g = ev.gear
+  if type(g) == "string" and g ~= "" then return string.upper(string.sub(g, 1, 1)) end
+  local gi = tonumber(ev.gearIndex) or 0
+  if gi < 0 then return "R" elseif gi == 0 then return "N" else return "D" end
+end
+
+local function gearPos(l) return ORDER[l] or 5 end   -- S, L, 1, 2, M ... sit after D
+
+local function shift(towardsD)
+  local mc = controller and controller.mainController
+  if not mc then return end
+  local up = (towardsD and gearInv == 1) or (not towardsD and gearInv == -1)
+  if up then pcall(mc.shiftUpOnDown); pcall(mc.shiftUpOnUp)
+  else pcall(mc.shiftDownOnDown); pcall(mc.shiftDownOnUp) end
+end
+
+local function gearTick(dt)
+  if not gearTarget then return end
+  gearTimer = gearTimer + dt
+  if gearTimer < 0.22 then return end
+  gearTimer = 0
+  local cur = gearPos(gearLetter())
+  local want = gearPos(gearTarget)
+  if cur == want then gearTarget = nil return end
+  -- learn which way "shift up" goes in this car: if the last step moved away from the target, flip
+  if gearLastPos and gearLastPos ~= cur and math.abs(want - cur) > math.abs(want - gearLastPos) then
+    gearInv = -gearInv
+  end
+  if gearSteps >= 10 then
+    say("gear: could not reach " .. gearTarget .. " (now " .. gearLetter() .. ")")
+    gearTarget = nil
+    return
+  end
+  gearLastPos = cur
+  gearSteps = gearSteps + 1
+  shift(want > cur)
+end
+
+-- ---------------------------------------------------------------- commands from the app
+local function call(fn, ...)
+  local f = electrics[fn]
+  if type(f) ~= "function" then return false end
+  local ok, e = pcall(f, ...)
+  if not ok then say(fn .. " failed: " .. tostring(e)) end
+  return ok
+end
+
+local function handle(cmd)
+  local key, val = string.match(cmd, "^(%a+)=?(.*)$")
+  if not key then return end
+  local on = (val == "1")
+  if key == "L" then
+    if on then call("set_left_signal", true)
+    elseif not call("set_left_signal", false) then call("stop_turn_signal") end
+  elseif key == "R" then
+    if on then call("set_right_signal", true)
+    elseif not call("set_right_signal", false) then call("stop_turn_signal") end
+  elseif key == "HZ" then call("set_warn_signal", on)
+  elseif key == "HZT" then call("toggle_warn_signal")
+  elseif key == "LS" then call("setLightsState", tonumber(val) or 0)
+  elseif key == "HBT" then call("toggle_highbeams")
+  elseif key == "FL" then call("light_flash_highbeams", on)
+  elseif key == "FOGT" then call("toggle_fog_lights")
+  elseif key == "HORN" then call("horn", on)
+  elseif key == "LB" then
+    -- light bar / beacon: 0 = off, 1 = lights, 2 = lights + siren
+    call("set_lightbar_signal", tonumber(val) or 0)
+  elseif key == "G" then
+    gearTarget, gearSteps, gearLastPos, gearTimer = string.upper(val), 0, nil, 1
+  end
+end
+
+local function receive()
+  if not sock then return end
+  for _ = 1, 20 do
+    local data = sock:receive()
+    if not data then break end
+    for cmd in string.gmatch(data, "[^;]+") do handle(cmd) end
+  end
+end
+
+-- ---------------------------------------------------------------- state to the app
+local function b(x) return (x and x ~= 0 and x ~= false) and "1" or "0" end
+
+local function sendState()
+  if not sock then return end
+  local ev = electrics.values
+  local msg = table.concat({
+    "OSB1",
+    "name=" .. string.gsub(name or "", "[;=]", " "),
+    "L=" .. b(ev.signal_left_input), "R=" .. b(ev.signal_right_input),
+    "Ll=" .. b(ev.signal_L), "Rl=" .. b(ev.signal_R),
+    "hz=" .. b(ev.hazard_enabled),
+    "ls=" .. tostring(math.floor((tonumber(ev.lights_state) or 0) + 0.5)),
+    "fog=" .. b(ev.fog),
+    "lb=" .. tostring(math.floor((tonumber(ev.lightbar) or 0) + 0.5)),
+    "pb=" .. b((tonumber(ev.parkingbrake) or 0) > 0.5),
+    "g=" .. gearLetter(),
+    "spd=" .. string.format("%.2f", tonumber(ev.wheelspeed) or tonumber(ev.airspeed) or 0),
+    "eng=" .. b(ev.engineRunning),
+  }, ";")
+  pcall(function() sock:sendto(msg, HOST, PORT_STATE) end)
+end
+
+local function updateGFX(dt)
+  if not isPlayer() then
+    if sock then closeSocket() end
+    return
+  end
+  if not sock then
+    name = name or carName()
+    openSocket()
+    if not sock then return end
+  end
+  receive()
+  gearTick(dt)
+  sendTimer = sendTimer + dt
+  if sendTimer >= 0.05 then
+    sendTimer = 0
+    sendState()
+  end
+end
+
+local function onExtensionUnloaded() closeSocket() end
+
+M.updateGFX = updateGFX
+M.onExtensionUnloaded = onExtensionUnloaded
+
+return M

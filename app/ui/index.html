@@ -43,6 +43,19 @@ button,input,select{font:inherit;color:inherit}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(255,77,94,.16);transition:all .3s var(--ease)}
 .pill.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(47,212,122,.18),0 0 10px rgba(47,212,122,.6)}
 .pill .sub{color:var(--muted);font-weight:500}
+/* speed-limit cruise status: a coloured badge plus the limit / cruise numbers when active */
+.slstate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 6px;min-height:30px}
+.slstate .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--line);color:var(--muted)}
+.slstate .badge i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.slstate .badge.ok{background:rgba(47,212,122,.14);color:var(--ok)}
+.slstate .badge.ok i{box-shadow:0 0 8px var(--ok)}
+.slstate .badge.wait{background:rgba(255,176,32,.14);color:var(--warn)}
+.slstate .badge.bad{background:rgba(255,77,94,.14);color:var(--bad)}
+.slstate .why{font-size:13px;color:var(--muted)}
+.slstate .num{display:flex;flex-direction:column;line-height:1.1}
+.slstate .num small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.slstate .num b{font-size:20px;color:var(--text)}
+.slstate .num b span{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px}
 .pill.on.warn .dot{background:var(--warn,#ffb020);box-shadow:0 0 0 3px rgba(255,176,32,.18),0 0 10px rgba(255,176,32,.6)}
 .pill.warn .sub b{color:var(--warn,#ffb020);font-weight:700}
 .wordmark .ver{font-size:8.5px;letter-spacing:.08em;color:var(--faint);margin-left:6px;font-weight:600}
@@ -86,7 +99,22 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 .upd[hidden]{display:none}
 /* car layout (Assetto Corsa EVO): no gear selector / retarder / cruise / beacon / parking brake */
 .car .gearbar,.car .cc,.car #sign,.car #lmpBc,.car #lmpPb,.car #slCard{display:none!important}
-.lamp[hidden],html:not(.car) #lmpFogF,html:not(.car) #lmpFogR,html:not(.car) #lmpRainLt,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
+/* BeamNG: classic layout plus the green fog lamp; no wipers there */
+html.bng #lmpWip,html.bng .cc,html.bng #sign,html.bng #gRet,html.bng #slCard{display:none!important}
+/* Beacon: a rotating lamp, the glow swells and fades. ETS2/ATS = amber; BeamNG light bar = red / blue, faster with the siren */
+#lmpBc.on{animation:beaconAmber 1s ease-in-out infinite}
+@keyframes beaconAmber{0%,100%{background:rgba(255,176,32,.28);border-color:rgba(255,176,32,.45);box-shadow:0 0 0 rgba(255,176,32,0)}
+  50%{background:#ffb020;border-color:#ffb020;box-shadow:0 0 22px rgba(255,176,32,.75)}}
+html.bng #lmpBc.on{animation:beaconPolice 1.2s ease-in-out infinite}
+html.bng #lmpBc.siren.on{animation-duration:.6s}
+html.bng #lmpBc.on{color:#fff}
+@keyframes beaconPolice{0%,100%{background:rgba(255,77,94,.3);border-color:rgba(255,77,94,.5);box-shadow:none}
+  20%{background:#ff4d5e;border-color:#ff4d5e;box-shadow:0 0 22px rgba(255,77,94,.8)}
+  45%{background:rgba(255,77,94,.3);border-color:rgba(255,77,94,.5);box-shadow:none}
+  55%{background:rgba(61,139,255,.3);border-color:rgba(61,139,255,.5);box-shadow:none}
+  75%{background:#3d8bff;border-color:#3d8bff;box-shadow:0 0 22px rgba(61,139,255,.8)}}
+@media (prefers-reduced-motion:reduce){#lmpBc.on{animation:none}}
+.lamp[hidden],html:not(.car):not(.bng) #lmpFogF,html:not(.car) #lmpFogR,html:not(.car) #lmpRainLt,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
 .carbar{display:flex;gap:8px;margin-top:16px}
 .carbar .cpill{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--panel-2,rgba(127,127,127,.08));border:1px solid var(--line)}
 .carbar .cpill span{color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
@@ -191,6 +219,9 @@ select.field option,select.field optgroup{background:var(--panel);color:var(--te
 
 .seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:3px;gap:2px;flex:none}
 .seg button{border:0;background:transparent;height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s var(--ease)}
+.profbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 4px 14px}
+.profbar .lbl{font-size:12.5px;font-weight:600;color:var(--muted)}
+.profbar .hint{font-size:12.5px;color:var(--faint)}
 .seg button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 
 /* ---------- mapping ---------- */
@@ -311,7 +342,7 @@ body{animation:appIn .45s var(--ease) both}
     </div>
     <span class="preview-badge" id="previewBadge" style="display:none">PREVIEW</span>
     <select class="field lang-sel" id="langSel" title="Language">
-      <option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="zh">中文</option>
+      <option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option><option value="zh">中文</option>
     </select>
     <button class="icon-btn" id="themeBtn"></button>
   </header>
@@ -380,7 +411,7 @@ body{animation:appIn .45s var(--ease) both}
         <div class="card" id="slCard">
           <div class="card-h"><h2 data-t="slTitle"></h2><div class="grow"></div>
             <label class="switch"><input type="checkbox" id="slToggle"><span></span></label></div>
-          <div style="font-size:15px;font-weight:600" id="slStatus"></div>
+          <div class="slstate" id="slStatus"></div>
           <div class="hint" data-t="slHint"></div>
         </div>
       </div>
@@ -397,6 +428,7 @@ body{animation:appIn .45s var(--ease) both}
           <button class="btn ghost danger" id="btnReset" data-t="clearAll"></button>
         </div>
       </div>
+      <div class="profbar"><span class="lbl" data-t="profFor"></span><div class="seg" id="profSeg"></div><span class="hint" id="profHint"></span></div>
       <div class="maphead"><span data-t="colButton"></span><span data-t="colFunction"></span><span data-t="colTrigger"></span><span data-t="colParam"></span><span data-t="colNote"></span><span></span></div>
       <div class="maplist" id="maplist"></div>
       <div class="hint" style="margin:14px 4px" data-t="triggerHelp"></div>
@@ -564,6 +596,9 @@ const I18N = {
 "updVerTip": "Update available: v{v}",
 "sNames": "Game control names",
 "sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "Control BeamNG.drive",
+"bngHint": "OpenStalk Bridge puts its small mod into BeamNG's mods folder by itself. No key bindings are needed in BeamNG.",
 "s_AcEvoEnabled": "Control Assetto Corsa EVO",
 "lampFogF": "Front fog light",
 "lampFogR": "Rear fog light",
@@ -577,8 +612,11 @@ const I18N = {
 "carWipers": "Wipers",
 "carStage": "Stage {n}",
 "lampRain": "Rain light",
-"fn_RainLight": "Rain light (rear, AC EVO)",
+"fn_RainLight": "Fog / rain light",
 "acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "Gear P",
+"fogLights": "Fog lights",
 "truckWhy": "ETS2 / ATS",
 "acSetupTitle": "Assetto Corsa EVO: one-time setup",
 "acSetupText": "OpenStalk drives the lights, signals and wipers of your car in AC EVO. Set up the game once:",
@@ -681,6 +719,15 @@ const I18N = {
 "remove": "Remove",
 "addNote": "Second function - type the button number",
 "sl_off": "off",
+"slb_off": "Off",
+"slb_on": "On",
+"slb_active": "Active",
+"slb_waitCruise": "Waiting",
+"slb_noLimit": "Waiting",
+"slb_paused": "Paused",
+"slb_stopped": "Stopped",
+"slLimit": "Limit",
+"slCruise": "Cruise",
 "sl_on": "on",
 "sl_waitCruise": "waiting for cruise control",
 "sl_noLimit": "no speed limit available",
@@ -725,7 +772,22 @@ const I18N = {
 "s_StartMinimized": "Start hidden in the tray",
 "s_StartMinimized_d": "When started with Windows, don't open the window",
 "s_CloseToTray": "Close button hides to tray",
-"s_CloseToTray_d": "The bridge keeps running; use Exit in the tray menu to quit"
+"s_CloseToTray_d": "The bridge keeps running; use Exit in the tray menu to quit",
+"fn_SirenToggle": "Siren on/off (BeamNG)",
+"bngSetupTitle": "BeamNG.drive: one-time setup",
+"bngSetupText": "OpenStalk drives the signals, lights, fog lights and gear lever of your car in BeamNG through a small mod.",
+"bngModOk": "Mod installed in BeamNG's mods folder",
+"bngModMissing": "Put the OpenStalk mod into BeamNG's mods folder:",
+"bngInstall": "Install BeamNG mod",
+"bngStep2": "If you bound the stalk in BeamNG <b>Controls</b> before, remove those bindings.",
+"bngStep3": "Get in a car. If BeamNG was already running when the mod was installed, restart it once.",
+"bngLive": "✓ BeamNG connected",
+"bngWaiting": "Waiting for BeamNG…",
+"bngSetupFoot": "BeamNG has its own stalk layout on the Mapping page.",
+"tBngNotFound": "BeamNG.drive was not found - start it once, then try again.",
+"tBngInstalled": "BeamNG mod installed. If BeamNG is running, restart it once.",
+"profFor": "Layout for",
+"profHint": "Each game has its own stalk layout. ● = the game connected now."
 },
 "tr": {
 "stalk": "Stalk",
@@ -872,6 +934,9 @@ const I18N = {
 "updVerTip": "Yeni sürüm var: v{v}",
 "sNames": "Oyun kontrol adları",
 "sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "BeamNG.drive'ı kontrol et",
+"bngHint": "OpenStalk Bridge küçük modunu BeamNG'nin mods klasörüne kendisi koyar. BeamNG'de tuş ataması gerekmez.",
 "s_AcEvoEnabled": "Assetto Corsa EVO'yu kontrol et",
 "lampFogF": "Ön sis lambası",
 "lampFogR": "Arka sis lambası",
@@ -885,8 +950,11 @@ const I18N = {
 "carWipers": "Silecek",
 "carStage": "Kademe {n}",
 "lampRain": "Yağmur lambası",
-"fn_RainLight": "Yağmur lambası (arka, AC EVO)",
+"fn_RainLight": "Sis / yağmur lambası",
 "acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "Vites P",
+"fogLights": "Sis farları",
 "truckWhy": "ETS2 / ATS",
 "acSetupTitle": "Assetto Corsa EVO: bir kerelik kurulum",
 "acSetupText": "OpenStalk, AC EVO'da arabanın farlarını, sinyallerini ve sileceklerini yönetir. Oyunu bir kez ayarla:",
@@ -989,6 +1057,15 @@ const I18N = {
 "remove": "Kaldır",
 "addNote": "İkinci fonksiyon - buton numarasını yaz",
 "sl_off": "kapalı",
+"slb_off": "Kapalı",
+"slb_on": "Açık",
+"slb_active": "Aktif",
+"slb_waitCruise": "Bekliyor",
+"slb_noLimit": "Bekliyor",
+"slb_paused": "Duraklatıldı",
+"slb_stopped": "Durdu",
+"slLimit": "Limit",
+"slCruise": "Cruise",
 "sl_on": "açık",
 "sl_waitCruise": "hız sabitleyici bekleniyor",
 "sl_noLimit": "hız limiti bilgisi yok",
@@ -1033,7 +1110,22 @@ const I18N = {
 "s_StartMinimized": "Tepside gizli başlat",
 "s_StartMinimized_d": "Windows ile başladığında pencereyi açma",
 "s_CloseToTray": "Kapat düğmesi tepsiye küçültür",
-"s_CloseToTray_d": "Köprü çalışmaya devam eder; tamamen kapatmak için tepsi menüsünde Çıkış'ı kullan"
+"s_CloseToTray_d": "Köprü çalışmaya devam eder; tamamen kapatmak için tepsi menüsünde Çıkış'ı kullan",
+"fn_SirenToggle": "Siren aç/kapat (BeamNG)",
+"bngSetupTitle": "BeamNG.drive: bir kerelik kurulum",
+"bngSetupText": "OpenStalk, küçük bir mod ile BeamNG'de arabanın sinyallerini, farlarını, sis farlarını ve vites kolunu yönetir.",
+"bngModOk": "Mod BeamNG'nin mods klasörüne kuruldu",
+"bngModMissing": "OpenStalk modunu BeamNG'nin mods klasörüne koy:",
+"bngInstall": "BeamNG modunu kur",
+"bngStep2": "Daha önce kolu BeamNG <b>Controls</b> bölümünde atadıysan o atamaları kaldır.",
+"bngStep3": "Bir arabaya bin. Mod kurulurken BeamNG açıksa oyunu bir kez yeniden başlat.",
+"bngLive": "✓ BeamNG bağlandı",
+"bngWaiting": "BeamNG bekleniyor…",
+"bngSetupFoot": "BeamNG'nin Atamalar sayfasında kendi kol düzeni var.",
+"tBngNotFound": "BeamNG.drive bulunamadı - oyunu bir kez başlatıp tekrar dene.",
+"tBngInstalled": "BeamNG modu kuruldu. BeamNG açıksa bir kez yeniden başlat.",
+"profFor": "Düzen:",
+"profHint": "Her oyunun kendi kol düzeni var. ● = şu an bağlı oyun."
 },
 "de": {
 "stalk": "Hebel",
@@ -1180,6 +1272,9 @@ const I18N = {
 "updVerTip": "Update verfügbar: v{v}",
 "sNames": "Steuerungsnamen im Spiel",
 "sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "BeamNG.drive steuern",
+"bngHint": "OpenStalk Bridge legt seinen kleinen Mod selbst in den Mods-Ordner von BeamNG. In BeamNG ist keine Tastenbelegung nötig.",
 "s_AcEvoEnabled": "Assetto Corsa EVO steuern",
 "lampFogF": "Nebelscheinwerfer",
 "lampFogR": "Nebelschlussleuchte",
@@ -1193,8 +1288,11 @@ const I18N = {
 "carWipers": "Wischer",
 "carStage": "Stufe {n}",
 "lampRain": "Regenlicht",
-"fn_RainLight": "Regenlicht (hinten, AC EVO)",
+"fn_RainLight": "Nebel- / Regenlicht",
 "acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "Gang P",
+"fogLights": "Nebelscheinwerfer",
 "truckWhy": "ETS2 / ATS",
 "acSetupTitle": "Assetto Corsa EVO: einmalige Einrichtung",
 "acSetupText": "OpenStalk steuert in AC EVO Licht, Blinker und Scheibenwischer deines Autos. Richte das Spiel einmal ein:",
@@ -1297,6 +1395,15 @@ const I18N = {
 "remove": "Entfernen",
 "addNote": "Zweite Funktion - Tastennummer eintragen",
 "sl_off": "aus",
+"slb_off": "Aus",
+"slb_on": "An",
+"slb_active": "Aktiv",
+"slb_waitCruise": "Wartet",
+"slb_noLimit": "Wartet",
+"slb_paused": "Pausiert",
+"slb_stopped": "Gestoppt",
+"slLimit": "Limit",
+"slCruise": "Tempomat",
 "sl_on": "an",
 "sl_waitCruise": "wartet auf Tempomat",
 "sl_noLimit": "kein Tempolimit verfügbar",
@@ -1341,7 +1448,22 @@ const I18N = {
 "s_StartMinimized": "Versteckt im Infobereich starten",
 "s_StartMinimized_d": "Beim Start mit Windows das Fenster nicht öffnen",
 "s_CloseToTray": "Schließen minimiert in den Infobereich",
-"s_CloseToTray_d": "Die Bridge läuft weiter; zum Beenden Beenden im Infobereich-Menü wählen"
+"s_CloseToTray_d": "Die Bridge läuft weiter; zum Beenden Beenden im Infobereich-Menü wählen",
+"fn_SirenToggle": "Sirene an/aus (BeamNG)",
+"bngSetupTitle": "BeamNG.drive: einmalige Einrichtung",
+"bngSetupText": "OpenStalk steuert in BeamNG über einen kleinen Mod Blinker, Licht, Nebelscheinwerfer und Wählhebel deines Autos.",
+"bngModOk": "Mod im Mods-Ordner von BeamNG installiert",
+"bngModMissing": "Den OpenStalk-Mod in den Mods-Ordner von BeamNG legen:",
+"bngInstall": "BeamNG-Mod installieren",
+"bngStep2": "Falls du den Hebel unter BeamNG <b>Controls</b> belegt hast, diese Belegungen entfernen.",
+"bngStep3": "In ein Auto steigen. Lief BeamNG bei der Installation schon, einmal neu starten.",
+"bngLive": "✓ BeamNG verbunden",
+"bngWaiting": "Warte auf BeamNG…",
+"bngSetupFoot": "BeamNG hat auf der Seite Belegung eine eigene Hebelbelegung.",
+"tBngNotFound": "BeamNG.drive nicht gefunden - einmal starten, dann erneut versuchen.",
+"tBngInstalled": "BeamNG-Mod installiert. Läuft BeamNG, einmal neu starten.",
+"profFor": "Belegung für",
+"profHint": "Jedes Spiel hat eine eigene Hebelbelegung. ● = gerade verbundenes Spiel."
 },
 "zh": {
 "stalk": "拨杆",
@@ -1488,6 +1610,9 @@ const I18N = {
 "updVerTip": "有可用更新：v{v}",
 "sNames": "游戏控制名称",
 "sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "控制 BeamNG.drive",
+"bngHint": "OpenStalk Bridge 会自动把小模组放入 BeamNG 的 mods 文件夹。无需在 BeamNG 中绑定按键。",
 "s_AcEvoEnabled": "控制 Assetto Corsa EVO",
 "lampFogF": "前雾灯",
 "lampFogR": "后雾灯",
@@ -1501,8 +1626,11 @@ const I18N = {
 "carWipers": "雨刷",
 "carStage": "{n} 档",
 "lampRain": "雨灯",
-"fn_RainLight": "雨灯（后，AC EVO）",
+"fn_RainLight": "雾灯 / 雨灯",
 "acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "P 挡",
+"fogLights": "雾灯",
 "truckWhy": "ETS2 / ATS",
 "acSetupTitle": "Assetto Corsa EVO：一次性设置",
 "acSetupText": "OpenStalk 在 AC EVO 中控制车辆的灯光、转向灯和雨刷。只需设置一次：",
@@ -1605,6 +1733,15 @@ const I18N = {
 "remove": "删除",
 "addNote": "第二功能 - 请输入按键编号",
 "sl_off": "关",
+"slb_off": "关",
+"slb_on": "开",
+"slb_active": "运行中",
+"slb_waitCruise": "等待",
+"slb_noLimit": "等待",
+"slb_paused": "已暂停",
+"slb_stopped": "已停止",
+"slLimit": "限速",
+"slCruise": "巡航",
 "sl_on": "开",
 "sl_waitCruise": "等待定速巡航",
 "sl_noLimit": "没有限速信息",
@@ -1649,7 +1786,698 @@ const I18N = {
 "s_StartMinimized": "启动时隐藏到托盘",
 "s_StartMinimized_d": "随 Windows 启动时不打开窗口",
 "s_CloseToTray": "关闭按钮最小化到托盘",
-"s_CloseToTray_d": "程序继续运行；要彻底退出，请使用托盘菜单中的“退出”"
+"s_CloseToTray_d": "程序继续运行；要彻底退出，请使用托盘菜单中的“退出”",
+"fn_SirenToggle": "警笛开/关（BeamNG）",
+"bngSetupTitle": "BeamNG.drive：一次性设置",
+"bngSetupText": "OpenStalk 通过一个小模组在 BeamNG 中控制车辆的转向灯、灯光、雾灯和挡杆。",
+"bngModOk": "模组已安装到 BeamNG 的 mods 文件夹",
+"bngModMissing": "将 OpenStalk 模组放入 BeamNG 的 mods 文件夹：",
+"bngInstall": "安装 BeamNG 模组",
+"bngStep2": "如果之前在 BeamNG 的 <b>Controls</b> 中绑定过拨杆，请删除这些绑定。",
+"bngStep3": "上车即可。如果安装模组时 BeamNG 已在运行，请重启一次。",
+"bngLive": "✓ BeamNG 已连接",
+"bngWaiting": "正在等待 BeamNG…",
+"bngSetupFoot": "BeamNG 在“按键映射”页面有独立的拨杆映射。",
+"tBngNotFound": "未找到 BeamNG.drive——请先启动一次再试。",
+"tBngInstalled": "BeamNG 模组已安装。如果 BeamNG 正在运行，请重启一次。",
+"profFor": "映射：",
+"profHint": "每个游戏都有独立的拨杆映射。● = 当前连接的游戏。"
+},
+"es": {
+"stalk": "Palanca",
+"game": "Juego",
+"connected": "conectado",
+"waiting": "esperando",
+"notConnected": "no conectado",
+"navDash": "Panel",
+"navMap": "Asignación",
+"navSet": "Ajustes",
+"navLog": "Registro",
+"releaseAllT": "Soltar todas las entradas",
+"releaseAllD": "Seguridad: suelta todas las entradas virtuales mantenidas",
+"release": "Soltar",
+"tReleased": "Todas las entradas virtuales soltadas",
+"dashTitle": "Panel",
+"setupTitle": "Instala el plugin del juego",
+"setupTitleDone": "Casi listo: inicia el juego",
+"setupText": "OpenStalk Bridge se comunica con ETS2 y ATS mediante un pequeño plugin. Cierra el juego y pulsa Instalar en cada juego que uses. Solo tarda un segundo.",
+"setupTextDone": "El plugin está instalado. Inicia el juego y esta tarjeta desaparecerá cuando se conecte.",
+"setupStep2": "<b>Después de instalar:</b> inicia el juego y pulsa <b>OK</b> en el mensaje “Advanced SDK features”.",
+"gNotFound": "No encontrado",
+"gNotInstalled": "Plugin no instalado",
+"gUpdate": "Actualización disponible",
+"gInstalled": "Instalado",
+"btnInstall": "Instalar",
+"btnUpdate": "Actualizar",
+"btnReinstall": "Reinstalar",
+"dashSub": "Entrada de la palanca y estado del vehículo en directo",
+"stalkButtons": "Botones de la palanca",
+"truck": "Camión",
+"cruise": "Crucero",
+"off": "APAGADO",
+"paused": "PAUSA",
+"teleOff": "Inicia ETS2 / ATS o AC EVO para ver los datos en directo.",
+"retShort": "RET",
+"quick": "Ajustes rápidos",
+"slTitle": "Crucero según el límite",
+"slHint": "Mantiene el control de crucero en el límite de velocidad de la navegación (más el ajuste de Ajustes). Necesita el paso de crucero 5 en las opciones del juego. Actívalo aquí o con un botón asignado de la palanca.",
+"mapTitle": "Asignación",
+"mapSub": "Mueve la palanca a cualquier posición: su fila se ilumina. Elige una función para ella.",
+"add": "Añadir",
+"clearAll": "Restablecer valores",
+"clearConfirm": "¿Sustituir todas las asignaciones por la configuración MOZA predeterminada?",
+"colButton": "Botón",
+"colFunction": "Función",
+"colTrigger": "Activación",
+"colParam": "Parámetro",
+"colNote": "Nota",
+"triggerHelp": "Pulsar = al instante · Toque = pulsación corta · Pulsación larga = más que el tiempo de pulsación larga · Doble toque = dos pulsaciones rápidas · Soltar = al dejar la posición. Da a un botón una segunda función con Añadir (p. ej. Pulsar = claxon, Pulsación larga = bocina de aire).",
+"setTitle": "Ajustes",
+"setSub": "Los cambios se guardan automáticamente",
+"logTitle": "Registro",
+"logSub": "Mensajes del puente y del plugin",
+"clear": "Borrar",
+"openFolder": "Abrir carpeta del registro",
+"lampL": "Intermitente izquierdo",
+"lampR": "Intermitente derecho",
+"lampPark": "Luces de posición",
+"lampLow": "Luz de cruce",
+"lampHigh": "Luz larga",
+"lampHaz": "Luces de emergencia",
+"lampWip": "Limpiaparabrisas",
+"lampPb": "Freno de mano",
+"themeToggle": "Oscuro / claro",
+"gLeft": "Palanca izquierda",
+"gLight": "Mando de luces",
+"gCruise": "Crucero",
+"gRight": "Palanca derecha",
+"gRetarder": "Retardador",
+"gWipers": "Limpias y emergencia",
+"gCustom": "Personalizado",
+"gGeneral": "General",
+"pluginOld": "actualiza el plugin",
+"pluginOldHint": "El plugin del juego es más antiguo que la app (v{v}). Cierra el juego y pulsa Actualizar en el Panel.",
+"effInUse": "En uso:",
+"effNotUsed": "sin uso",
+"fn_None": "- ninguna -",
+"fn_IndicatorLeft": "Intermitente izquierdo",
+"fn_IndicatorRight": "Intermitente derecho",
+"fn_IndicatorOff": "Intermitente apagado",
+"fn_HighBeamToggle": "Luz larga sí/no",
+"fn_HeadlightFlash": "Ráfaga de luces",
+"fn_SpeedLimitCruiseToggle": "Crucero según el límite sí/no",
+"fn_LightsOff": "Luces apagadas",
+"fn_LightsParking": "Luces de posición",
+"fn_LightsLow": "Luz de cruce",
+"fn_CruiseToggle": "Crucero sí/no",
+"fn_CruiseResume": "Reanudar crucero",
+"fn_CruiseUp": "Crucero + (repetir)",
+"fn_CruiseDown": "Crucero - (repetir)",
+"fn_GearDrive": "Marcha D",
+"fn_GearNeutral": "Marcha N",
+"fn_GearReverse": "Marcha R",
+"fn_GearPark": "Marcha P (N + freno de mano)",
+"fn_Horn": "Claxon (mantener)",
+"fn_AirHorn": "Bocina de aire (mantener)",
+"fn_ParkingBrakeToggle": "Freno de mano sí/no",
+"fn_RetarderUp": "Retardador +",
+"fn_RetarderDown": "Retardador -",
+"fn_RetarderOff": "Retardador apagado",
+"fn_RetarderLevel": "Nivel del retardador",
+"fn_WiperMist": "Limpias MIST (un barrido)",
+"fn_WiperOff": "Limpias APAGADO",
+"fn_WiperInt": "Limpias INT",
+"fn_WiperLow": "Limpias LENTO",
+"fn_WiperHigh": "Limpias RÁPIDO",
+"fn_HazardToggle": "Luces de emergencia sí/no",
+"fn_GameInputPulse": "Control del juego (toque)",
+"fn_GameInputHold": "Control del juego (mantener)",
+"fn_KeyboardKey": "Tecla",
+"pLevel": "nivel, p. ej. 2",
+"pControl": "nombre del control, p. ej. beacon",
+"pKey": "tecla, p. ej. F5",
+"leftStalk": "Palanca izquierda",
+"rightStalk": "Palanca derecha",
+"cruiseStalk": "Palanca de crucero",
+"otherButtons": "Otros botones",
+"notMapped": "sin asignar",
+"movePrompt": "Mueve la palanca: las posiciones pulsadas se iluminan aquí.",
+"sStalk": "Comportamiento de la palanca",
+"sGestures": "Pulsación larga y doble toque",
+"sRetarder": "Retardador",
+"sCruise": "Control de crucero",
+"sWipers": "Limpias y entrada",
+"sDevice": "Dispositivo",
+"sPlugin": "Plugin del juego",
+"sAppearance": "Apariencia",
+"sUpdates": "Actualizaciones",
+"s_CheckForUpdates": "Buscar actualizaciones automáticamente",
+"s_CheckForUpdates_d": "Busca una versión nueva en GitHub al iniciar y cada 6 horas. No se descarga ni instala nada sin ti.",
+"updCheckNow": "Buscar ahora",
+"updChecking": "Buscando…",
+"updLatest": "Tienes la última versión (v{v}).",
+"updError": "No se pudo conectar con GitHub. Revisa tu conexión a internet e inténtalo de nuevo.",
+"updAvail": "La versión {v} está disponible.",
+"updTitle": "Actualización disponible: v{v}",
+"updTextSetup": "Tienes la v{cur}. Descarga el instalador y ejecútalo: la app se actualiza en su sitio y se conservan tus ajustes.",
+"updTextZip": "Tienes la v{cur}. Descarga el nuevo zip y sustituye la carpeta antigua: tus ajustes se guardan aparte y se conservan.",
+"updDownload": "Descargar",
+"updNotes": "Novedades",
+"updSkip": "Omitir esta versión",
+"updLater": "Más tarde",
+"updVerTip": "Actualización disponible: v{v}",
+"sNames": "Nombres de controles del juego",
+"sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "Controlar BeamNG.drive",
+"bngHint": "OpenStalk Bridge coloca su pequeño mod en la carpeta de mods de BeamNG por sí solo. No hace falta asignar teclas en BeamNG.",
+"s_AcEvoEnabled": "Controlar Assetto Corsa EVO",
+"lampFogF": "Antiniebla delantero",
+"lampFogR": "Antiniebla trasero",
+"lampRainLt": "Luz de lluvia",
+"carHigh": "Luz larga",
+"centrePos": "Intermitente: centro",
+"s_AcEvoComfortDurationMs": "Duración del intermitente de confort en AC EVO",
+"s_AcEvoComfortDurationMs_d": "AC EVO parpadea más despacio que ETS2: alárgalo si ves menos de 3 destellos, acórtalo si ves 4.",
+"teleOffCar": "Inicia AC EVO y conduce para ver los datos en directo.",
+"carGear": "Marcha",
+"carWipers": "Limpias",
+"carStage": "Nivel {n}",
+"lampRain": "Luz de lluvia",
+"fn_RainLight": "Antiniebla / luz de lluvia",
+"acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "Marcha P",
+"fogLights": "Antiniebla",
+"truckWhy": "ETS2 / ATS",
+"acSetupTitle": "Assetto Corsa EVO: configuración única",
+"acSetupText": "OpenStalk maneja las luces, intermitentes y limpias de tu coche en AC EVO. Configura el juego una vez:",
+"acStep1": "En AC EVO <b>Assists</b>: desactiva <b>Automatic Headlights</b> y <b>Automatic Wipers</b>.",
+"acStep2": "En AC EVO <b>Controls</b>: quita la palanca de los controles de abajo y asigna estas teclas en su lugar (NumLock activado):",
+"acStep3": "Súbete a un coche y conduce. La palanca se encarga del resto.",
+"acLive": "✓ AC EVO conectado",
+"acWaiting": "Esperando a AC EVO…",
+"acSetupFoot": "Puedes cambiar las teclas en Ajustes → Assetto Corsa EVO.",
+"acDone": "Hecho",
+"acShowGuide": "Mostrar guía de configuración",
+"s_AcEvoEnabled_d": "Mientras conduces en AC EVO, OpenStalk lee las luces, intermitentes y limpias del coche y los mantiene acordes con la palanca.",
+"acevoHint": "Configuración única en AC EVO: en Controls, quita la palanca de los controles de abajo y asigna estas teclas en su lugar. En Assists, desactiva Automatic Headlights y Automatic Wipers.",
+"acevoKeysHint": "Nombres de teclas: NumPad0–9, F1–F12, A–Z … Deja Horn vacío para mantener el claxon en el volante. Las teclas solo se envían mientras AC EVO es la ventana activa.",
+"veh_car": "Coche",
+"s_EuLightLayout": "Disposición europea de la palanca de luces",
+"s_EuLightLayout_d": "Tirar = ráfaga, empujar = luz larga sí/no",
+"s_ComfortIndicator": "Intermitente de confort (3 destellos)",
+"s_ComfortIndicator_d": "Un toque corto mantiene el intermitente unos tres destellos",
+"s_ComfortTapMaxMs": "Umbral del toque",
+"s_ComfortTapMaxMs_d": "Las liberaciones más cortas cuentan como toque",
+"s_ComfortDurationMs": "Duración del confort",
+"s_ComfortDurationMs_d": "Cuánto sigue el intermitente encendido tras un toque",
+"s_SyncOnConnect": "Aplicar posiciones al conectar",
+"s_SyncOnConnect_d": "Luces, limpias, selector de marchas e intermitentes se aplican cuando el juego se conecta",
+"s_ReleaseParkingBrakeOnDrive": "Soltar freno de mano en D / R",
+"s_ReleaseParkingBrakeOnDrive_d": "Elegir D o R suelta el freno de mano",
+"s_LongPressMs": "Tiempo de pulsación larga",
+"s_LongPressMs_d": "Mantén al menos este tiempo para una pulsación larga",
+"s_DoubleTapMs": "Ventana de doble toque",
+"s_DoubleTapMs_d": "Separación máxima entre las dos pulsaciones",
+"gestureHint": "Elige Toque, Pulsación larga o Doble toque en la columna Activación de una fila. Un botón con una fila de doble toque espera este tiempo antes de ejecutar su función de toque.",
+"s_RightStalkRetarder": "Palanca derecha como mando del retardador",
+"s_RightStalkRetarder_d": "Las cuatro posiciones fijas de la palanca derecha eligen niveles del retardador en vez de D / N / R / P",
+"s_RetarderTopIsOff": "Posición superior = retardador apagado",
+"s_RetarderTopIsOff_d": "Sí: arriba (P) = apagado, luego R, N, D = niveles 1, 2, 3. No: abajo (D) = apagado, niveles hacia arriba.",
+"retarderHint": "Las funciones sueltas del retardador (+ / - / apagado / nivel) también están en la lista de asignación. El plugin informa del nivel actual; el puente avanza hasta que coincide.",
+"s_CruiseStep": "Paso del crucero",
+"s_CruiseStep_d": "Debe coincidir con el ajuste del juego (km/h en ETS2, mph en ATS)",
+"s_SpeedLimitOffsetSteps": "Ajuste sobre el límite",
+"s_SpeedLimitOffsetSteps_d": "Objetivo = límite + ajuste × paso",
+"s_SpeedLimitIntervalMs": "Intervalo de ajuste",
+"s_SpeedLimitIntervalMs_d": "Tiempo entre pasos del crucero",
+"s_ManualCruisePausesAuto": "+/- manual pausa el modo límite",
+"s_ManualCruisePausesAuto_d": "Se reanuda cuando cambia el límite de velocidad",
+"s_CruiseRepeatDelayMs": "Retardo de repetición",
+"s_CruiseRepeatMs": "Ritmo de repetición",
+"s_MistDurationMs": "Tiempo del barrido MIST",
+"s_MistDurationMs_d": "MIST funciona en LENTO este tiempo y luego se apaga",
+"s_DebounceMs": "Antirrebote",
+"s_DebounceMs_d": "Un interruptor debe estar estable este tiempo",
+"u_ms": "ms",
+"u_steps": "pasos",
+"controller": "Mando",
+"controllerD": "La palanca MOZA es VID 346E / PID 0024",
+"selected": "seleccionado",
+"noDevices": "No se encontraron mandos de juego",
+"refresh": "Actualizar",
+"use": "Usar",
+"hidHide": "¿Usas HidHide? Añade OpenStalkBridge.exe a su lista de aplicaciones.",
+"tUsing": "Usando VID {vid} / PID {pid}",
+"installEts2": "Instalar para ETS2",
+"installAts": "Instalar para ATS",
+"chooseFolder": "Elegir carpeta del juego...",
+"pluginHint": "Copia el plugin a bin\\win_x64\\plugins. Después reinicia el juego y confirma el aviso del SDK. Desactiva “Adaptive to ETS2/ATS” en Pit House para evitar pulsaciones dobles.",
+"theme": "Tema",
+"themeD": "Oscuro, claro o como Windows",
+"th_dark": "Oscuro",
+"th_light": "Claro",
+"th_system": "Sistema",
+"language": "Idioma",
+"languageD": "Idioma de la interfaz",
+"n_LeftBlinker": "Intermitente izquierdo",
+"n_RightBlinker": "Intermitente derecho",
+"n_Light": "Modos de luz",
+"n_HighBeam": "Luz larga",
+"n_Flash": "Ráfaga de luces",
+"n_Hazard": "Emergencia",
+"n_Horn": "Claxon",
+"n_AirHorn": "Bocina de aire",
+"n_Wipers": "Limpias",
+"n_WipersBack": "Limpias atrás",
+"n_Cruise": "Crucero sí/no",
+"n_CruiseInc": "Crucero +",
+"n_CruiseDec": "Crucero -",
+"n_CruiseResume": "Reanudar crucero",
+"n_ParkingBrake": "Freno de mano",
+"n_GearUp": "Subir marcha",
+"n_GearDown": "Bajar marcha",
+"n_Neutral": "Punto muerto (opcional)",
+"n_RetarderUp": "Retardador +",
+"n_RetarderDown": "Retardador -",
+"namesHint": "Nombres de controles del juego enviados al plugin. Cada uno debe figurar también en openstalk_inputs.txt junto a la DLL del plugin. Deja “Punto muerto” vacío para cambiar con subir/bajar.",
+"tr_Press": "Pulsar",
+"tr_Tap": "Toque",
+"tr_LongPress": "Pulsación larga",
+"tr_DoubleTap": "Doble toque",
+"tr_Release": "Soltar",
+"notePh": "Nota",
+"remove": "Quitar",
+"addNote": "Segunda función: escribe el número del botón",
+"sl_off": "apagado",
+"slb_off": "Apagado",
+"slb_on": "Encendido",
+"slb_active": "Activo",
+"slb_waitCruise": "Esperando",
+"slb_noLimit": "Esperando",
+"slb_paused": "En pausa",
+"slb_stopped": "Detenido",
+"slLimit": "Límite",
+"slCruise": "Crucero",
+"sl_on": "encendido",
+"sl_waitCruise": "esperando al control de crucero",
+"sl_noLimit": "no hay límite de velocidad disponible",
+"sl_paused": "en pausa (cambio manual) hasta que cambie el límite",
+"sl_stopped": "detenido: el juego rechazó más pasos (¿limitador de velocidad?)",
+"sl_active": "activo: límite {limit} {unit}, crucero {cruise} {unit}",
+"tNotFound": "No se encontró {game} en tus bibliotecas de Steam: usa “Elegir carpeta del juego...”",
+"tInstalled": "Plugin instalado para {game}. Reinicia el juego y confirma el aviso del SDK.",
+"tDenied": "Acceso denegado: cierra el juego o ejecuta OpenStalk Bridge una vez como administrador.",
+"tCopyFail": "No se pudo copiar el plugin (¿está el juego abierto?) {msg}",
+"fn_HeadlightFlashOnce": "Ráfaga de luces (una)",
+"fn_HeadlightFlasher": "Estroboscopio (mientras se mantiene / interruptor activo)",
+"s_FlashStyle": "Comportamiento de la ráfaga",
+"s_FlashStyle_d": "Mientras se mantiene: la luz larga sigue encendida hasta soltar · Estroboscopio: parpadea mientras se mantiene",
+"fs_hold": "Mientras se mantiene",
+"fs_once": "Una ráfaga",
+"fs_flasher": "Estroboscopio",
+"s_FlashOnceMs": "Duración de una ráfaga",
+"s_FlashOnceMs_d": "Cuánto dura una ráfaga tradicional",
+"s_FlasherMs": "Ritmo del estroboscopio",
+"s_FlasherMs_d": "Tiempo encendido / apagado de cada destello",
+"fn_CruiseOn": "Crucero SÍ",
+"fn_CruiseOff": "Crucero NO",
+"fn_CruiseSetMinus": "Crucero SET / - (apagado: fijar velocidad, encendido: más lento)",
+"fn_CruiseResPlus": "Crucero RES / + (apagado: reanudar, encendido: más rápido)",
+"fn_ParkingBrakeOn": "Freno de mano puesto (si está suelto)",
+"fn_ParkingBrakeOff": "Freno de mano quitado (si está puesto)",
+"fn_BeaconOn": "Rotativo sí",
+"fn_BeaconOff": "Rotativo no",
+"lampBc": "Rotativo",
+"n_Beacon": "Rotativo",
+"saved": "Guardado",
+"tShifter": "La transmisión del juego está en palanca en H. Cámbiala a Automática en Opciones → Controles, si no el selector (P / R / N / D) no puede funcionar.",
+"tRejected": "El juego no conoce estos controles y no funcionarán: {list}. Actualiza el juego o corrige los nombres en Ajustes → Nombres de controles del juego.",
+"tMissing": "No están en openstalk_inputs.txt y no funcionarán: {list}",
+"veh_truck": "Camión",
+"veh_bus": "Autobús",
+"veh_coach": "Autocar",
+"sWindows": "Windows",
+"s_StartWithWindows": "Iniciar con Windows",
+"s_StartWithWindows_d": "Se ejecuta en la bandeja al iniciar sesión, listo antes de abrir el juego",
+"s_StartMinimized": "Iniciar oculto en la bandeja",
+"s_StartMinimized_d": "Al iniciar con Windows, no abrir la ventana",
+"s_CloseToTray": "El botón cerrar oculta en la bandeja",
+"s_CloseToTray_d": "El puente sigue funcionando; usa Salir en el menú de la bandeja para cerrarlo",
+"fn_SirenToggle": "Sirena sí/no (BeamNG)",
+"bngSetupTitle": "BeamNG.drive: configuración única",
+"bngSetupText": "OpenStalk maneja con un pequeño mod los intermitentes, luces, antiniebla y la palanca de cambios de tu coche en BeamNG.",
+"bngModOk": "Mod instalado en la carpeta de mods de BeamNG",
+"bngModMissing": "Pon el mod de OpenStalk en la carpeta de mods de BeamNG:",
+"bngInstall": "Instalar mod de BeamNG",
+"bngStep2": "Si asignaste la palanca en <b>Controls</b> de BeamNG, quita esas asignaciones.",
+"bngStep3": "Súbete a un coche. Si BeamNG ya estaba abierto al instalar el mod, reinícialo una vez.",
+"bngLive": "✓ BeamNG conectado",
+"bngWaiting": "Esperando a BeamNG…",
+"bngSetupFoot": "BeamNG tiene su propio esquema de palanca en la página Asignación.",
+"tBngNotFound": "No se encontró BeamNG.drive: ábrelo una vez y vuelve a intentarlo.",
+"tBngInstalled": "Mod de BeamNG instalado. Si BeamNG está abierto, reinícialo una vez.",
+"profFor": "Esquema para",
+"profHint": "Cada juego tiene su propio esquema de palanca. ● = el juego conectado ahora."
+},
+"ru": {
+"stalk": "Подрулевой переключатель",
+"game": "Игра",
+"connected": "подключено",
+"waiting": "ожидание",
+"notConnected": "не подключено",
+"navDash": "Панель",
+"navMap": "Назначение",
+"navSet": "Настройки",
+"navLog": "Журнал",
+"releaseAllT": "Отпустить все входы",
+"releaseAllD": "Безопасность: отпускает все удерживаемые виртуальные входы",
+"release": "Отпустить",
+"tReleased": "Все виртуальные входы отпущены",
+"dashTitle": "Панель",
+"setupTitle": "Установите плагин для игры",
+"setupTitleDone": "Почти готово: запустите игру",
+"setupText": "OpenStalk Bridge связывается с ETS2 и ATS через небольшой плагин. Закройте игру и нажмите «Установить» для каждой игры, в которую вы играете. Это займёт секунду.",
+"setupTextDone": "Плагин установлен. Запустите игру — эта карточка исчезнет после подключения.",
+"setupStep2": "<b>После установки:</b> запустите игру и нажмите <b>OK</b> в сообщении «Advanced SDK features».",
+"gNotFound": "Не найдено",
+"gNotInstalled": "Плагин не установлен",
+"gUpdate": "Доступно обновление",
+"gInstalled": "Установлен",
+"btnInstall": "Установить",
+"btnUpdate": "Обновить",
+"btnReinstall": "Переустановить",
+"dashSub": "Сигналы переключателя и состояние машины в реальном времени",
+"stalkButtons": "Кнопки переключателя",
+"truck": "Грузовик",
+"cruise": "Круиз",
+"off": "ВЫКЛ",
+"paused": "ПАУЗА",
+"teleOff": "Запустите ETS2 / ATS или AC EVO, чтобы увидеть данные.",
+"retShort": "РЕТ",
+"quick": "Быстрые настройки",
+"slTitle": "Круиз по ограничению скорости",
+"slHint": "Держит круиз-контроль на ограничении скорости из навигации (плюс смещение из настроек). Нужен шаг круиза 5 в настройках игры. Включается здесь или назначенной кнопкой переключателя.",
+"mapTitle": "Назначение",
+"mapSub": "Переведите переключатель в любое положение — его строка подсветится. Выберите для неё функцию.",
+"add": "Добавить",
+"clearAll": "Сбросить по умолчанию",
+"clearConfirm": "Заменить все назначения раскладкой MOZA по умолчанию?",
+"colButton": "Кнопка",
+"colFunction": "Функция",
+"colTrigger": "Срабатывание",
+"colParam": "Параметр",
+"colNote": "Заметка",
+"triggerHelp": "Нажатие = сразу · Касание = короткое нажатие · Долгое нажатие = дольше времени долгого нажатия · Двойное касание = два быстрых нажатия · Отпускание = при выходе из положения. Вторая функция для кнопки — через «Добавить» (например, Нажатие = гудок, Долгое нажатие = пневмогудок).",
+"setTitle": "Настройки",
+"setSub": "Изменения сохраняются автоматически",
+"logTitle": "Журнал",
+"logSub": "Сообщения моста и плагина",
+"clear": "Очистить",
+"openFolder": "Открыть папку журнала",
+"lampL": "Левый поворотник",
+"lampR": "Правый поворотник",
+"lampPark": "Габариты",
+"lampLow": "Ближний свет",
+"lampHigh": "Дальний свет",
+"lampHaz": "Аварийка",
+"lampWip": "Дворники",
+"lampPb": "Стояночный тормоз",
+"themeToggle": "Тёмная / светлая",
+"gLeft": "Левый переключатель",
+"gLight": "Переключатель света",
+"gCruise": "Круиз",
+"gRight": "Правый переключатель",
+"gRetarder": "Ретардер",
+"gWipers": "Дворники и аварийка",
+"gCustom": "Свои",
+"gGeneral": "Общие",
+"pluginOld": "обновите плагин",
+"pluginOldHint": "Плагин в игре старше приложения (v{v}). Закройте игру и нажмите «Обновить» на панели.",
+"effInUse": "Используется:",
+"effNotUsed": "не используется",
+"fn_None": "- нет -",
+"fn_IndicatorLeft": "Левый поворотник",
+"fn_IndicatorRight": "Правый поворотник",
+"fn_IndicatorOff": "Поворотник выкл.",
+"fn_HighBeamToggle": "Дальний свет вкл./выкл.",
+"fn_HeadlightFlash": "Мигание фарами",
+"fn_SpeedLimitCruiseToggle": "Круиз по ограничению вкл./выкл.",
+"fn_LightsOff": "Свет выкл.",
+"fn_LightsParking": "Габариты",
+"fn_LightsLow": "Ближний свет",
+"fn_CruiseToggle": "Круиз вкл./выкл.",
+"fn_CruiseResume": "Круиз — возобновить",
+"fn_CruiseUp": "Круиз + (повтор)",
+"fn_CruiseDown": "Круиз - (повтор)",
+"fn_GearDrive": "Передача D",
+"fn_GearNeutral": "Передача N",
+"fn_GearReverse": "Передача R",
+"fn_GearPark": "Передача P (N + стояночный тормоз)",
+"fn_Horn": "Гудок (удерживать)",
+"fn_AirHorn": "Пневмогудок (удерживать)",
+"fn_ParkingBrakeToggle": "Стояночный тормоз вкл./выкл.",
+"fn_RetarderUp": "Ретардер +",
+"fn_RetarderDown": "Ретардер -",
+"fn_RetarderOff": "Ретардер выкл.",
+"fn_RetarderLevel": "Ступень ретардера",
+"fn_WiperMist": "Дворники MIST (один взмах)",
+"fn_WiperOff": "Дворники ВЫКЛ",
+"fn_WiperInt": "Дворники ИНТ",
+"fn_WiperLow": "Дворники МЕДЛ",
+"fn_WiperHigh": "Дворники БЫСТР",
+"fn_HazardToggle": "Аварийка вкл./выкл.",
+"fn_GameInputPulse": "Команда игры (касание)",
+"fn_GameInputHold": "Команда игры (удержание)",
+"fn_KeyboardKey": "Клавиша",
+"pLevel": "ступень, напр. 2",
+"pControl": "имя команды, напр. beacon",
+"pKey": "клавиша, напр. F5",
+"leftStalk": "Левый переключатель",
+"rightStalk": "Правый переключатель",
+"cruiseStalk": "Переключатель круиза",
+"otherButtons": "Другие кнопки",
+"notMapped": "не назначено",
+"movePrompt": "Двигайте переключатель — нажатые положения подсветятся здесь.",
+"sStalk": "Поведение переключателя",
+"sGestures": "Долгое нажатие и двойное касание",
+"sRetarder": "Ретардер",
+"sCruise": "Круиз-контроль",
+"sWipers": "Дворники и ввод",
+"sDevice": "Устройство",
+"sPlugin": "Плагин игры",
+"sAppearance": "Внешний вид",
+"sUpdates": "Обновления",
+"s_CheckForUpdates": "Проверять обновления автоматически",
+"s_CheckForUpdates_d": "Ищет новую версию на GitHub при запуске и каждые 6 часов. Ничего не скачивается и не устанавливается без вас.",
+"updCheckNow": "Проверить сейчас",
+"updChecking": "Проверка…",
+"updLatest": "У вас последняя версия (v{v}).",
+"updError": "Не удалось связаться с GitHub. Проверьте подключение к интернету и попробуйте снова.",
+"updAvail": "Доступна версия {v}.",
+"updTitle": "Доступно обновление: v{v}",
+"updTextSetup": "У вас v{cur}. Скачайте установщик и запустите его: приложение обновится на месте, настройки сохранятся.",
+"updTextZip": "У вас v{cur}. Скачайте новый zip и замените старую папку: настройки хранятся отдельно и сохранятся.",
+"updDownload": "Скачать",
+"updNotes": "Что нового",
+"updSkip": "Пропустить эту версию",
+"updLater": "Позже",
+"updVerTip": "Доступно обновление: v{v}",
+"sNames": "Имена команд игры",
+"sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "Управлять BeamNG.drive",
+"bngHint": "OpenStalk Bridge сам кладёт свой небольшой мод в папку модов BeamNG. Назначать клавиши в BeamNG не нужно.",
+"s_AcEvoEnabled": "Управлять Assetto Corsa EVO",
+"lampFogF": "Передние противотуманные фары",
+"lampFogR": "Задний противотуманный фонарь",
+"lampRainLt": "Дождевой фонарь",
+"carHigh": "Дальний свет",
+"centrePos": "Поворотник: центр",
+"s_AcEvoComfortDurationMs": "Длительность комфортного поворотника в AC EVO",
+"s_AcEvoComfortDurationMs_d": "AC EVO мигает медленнее, чем ETS2: увеличьте, если видите меньше 3 миганий, уменьшите, если видите 4.",
+"teleOffCar": "Запустите AC EVO и поезжайте, чтобы увидеть данные.",
+"carGear": "Передача",
+"carWipers": "Дворники",
+"carStage": "Режим {n}",
+"lampRain": "Дождевой фонарь",
+"fn_RainLight": "Противотуманные / дождевой фонарь",
+"acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "Передача P",
+"fogLights": "Противотуманные фары",
+"truckWhy": "ETS2 / ATS",
+"acSetupTitle": "Assetto Corsa EVO: разовая настройка",
+"acSetupText": "OpenStalk управляет светом, поворотниками и дворниками вашей машины в AC EVO. Настройте игру один раз:",
+"acStep1": "В AC EVO <b>Assists</b>: выключите <b>Automatic Headlights</b> и <b>Automatic Wipers</b>.",
+"acStep2": "В AC EVO <b>Controls</b>: уберите переключатель с перечисленных ниже команд и назначьте вместо него эти клавиши (NumLock включён):",
+"acStep3": "Садитесь в машину и поезжайте. Дальше работает переключатель.",
+"acLive": "✓ AC EVO подключена",
+"acWaiting": "Ожидание AC EVO…",
+"acSetupFoot": "Клавиши можно изменить в Настройки → Assetto Corsa EVO.",
+"acDone": "Готово",
+"acShowGuide": "Показать инструкцию",
+"s_AcEvoEnabled_d": "Пока вы едете в AC EVO, OpenStalk считывает свет, поворотники и дворники машины и держит их в соответствии с переключателем.",
+"acevoHint": "Разовая настройка в AC EVO: в Controls уберите переключатель с перечисленных ниже команд и назначьте вместо него эти клавиши. В Assists выключите Automatic Headlights и Automatic Wipers.",
+"acevoKeysHint": "Имена клавиш: NumPad0–9, F1–F12, A–Z … Оставьте Horn пустым, чтобы гудок остался на руле. Клавиши отправляются, только пока окно AC EVO на переднем плане.",
+"veh_car": "Автомобиль",
+"s_EuLightLayout": "Европейская схема переключателя света",
+"s_EuLightLayout_d": "На себя = мигание фарами, от себя = дальний свет",
+"s_ComfortIndicator": "Комфортный поворотник (3 мигания)",
+"s_ComfortIndicator_d": "Короткое касание включает поворотник примерно на три мигания",
+"s_ComfortTapMaxMs": "Порог касания",
+"s_ComfortTapMaxMs_d": "Более короткие отпускания считаются касанием",
+"s_ComfortDurationMs": "Длительность комфортного поворотника",
+"s_ComfortDurationMs_d": "Сколько поворотник горит после касания",
+"s_SyncOnConnect": "Применять положения при подключении",
+"s_SyncOnConnect_d": "Свет, дворники, селектор передач и поворотники применяются при подключении игры",
+"s_ReleaseParkingBrakeOnDrive": "Отпускать стояночный тормоз на D / R",
+"s_ReleaseParkingBrakeOnDrive_d": "Выбор D или R отпускает стояночный тормоз",
+"s_LongPressMs": "Время долгого нажатия",
+"s_LongPressMs_d": "Удерживайте не меньше этого для долгого нажатия",
+"s_DoubleTapMs": "Окно двойного касания",
+"s_DoubleTapMs_d": "Наибольшая пауза между двумя нажатиями",
+"gestureHint": "Выберите «Касание», «Долгое нажатие» или «Двойное касание» в столбце «Срабатывание» строки назначения. Кнопка со строкой двойного касания ждёт столько перед функцией касания.",
+"s_RightStalkRetarder": "Правый переключатель как рычаг ретардера",
+"s_RightStalkRetarder_d": "Четыре фиксированных положения правого переключателя выбирают ступени ретардера вместо D / N / R / P",
+"s_RetarderTopIsOff": "Верхнее положение = ретардер выкл.",
+"s_RetarderTopIsOff_d": "Вкл.: верх (P) = выкл., затем R, N, D = ступени 1, 2, 3. Выкл.: низ (D) = выкл., ступени вверх.",
+"retarderHint": "Отдельные функции ретардера (+ / - / выкл. / ступень) также есть в списке назначений. Плагин сообщает текущую ступень; мост переключает, пока она не совпадёт.",
+"s_CruiseStep": "Шаг круиза",
+"s_CruiseStep_d": "Должен совпадать с настройкой в игре (км/ч в ETS2, миль/ч в ATS)",
+"s_SpeedLimitOffsetSteps": "Смещение от ограничения",
+"s_SpeedLimitOffsetSteps_d": "Цель = ограничение + смещение × шаг",
+"s_SpeedLimitIntervalMs": "Интервал подстройки",
+"s_SpeedLimitIntervalMs_d": "Время между шагами круиза",
+"s_ManualCruisePausesAuto": "Ручные +/- ставят режим на паузу",
+"s_ManualCruisePausesAuto_d": "Возобновляется при смене ограничения скорости",
+"s_CruiseRepeatDelayMs": "Задержка повтора при удержании",
+"s_CruiseRepeatMs": "Частота повтора при удержании",
+"s_MistDurationMs": "Время взмаха MIST",
+"s_MistDurationMs_d": "MIST работает в режиме МЕДЛ это время, затем выкл.",
+"s_DebounceMs": "Подавление дребезга",
+"s_DebounceMs_d": "Переключатель должен быть стабильным это время",
+"u_ms": "мс",
+"u_steps": "шаги",
+"controller": "Контроллер",
+"controllerD": "Переключатель MOZA — VID 346E / PID 0024",
+"selected": "выбран",
+"noDevices": "Игровые контроллеры не найдены",
+"refresh": "Обновить",
+"use": "Выбрать",
+"hidHide": "Используете HidHide? Добавьте OpenStalkBridge.exe в его список приложений.",
+"tUsing": "Используется VID {vid} / PID {pid}",
+"installEts2": "Установить для ETS2",
+"installAts": "Установить для ATS",
+"chooseFolder": "Выбрать папку игры...",
+"pluginHint": "Копирует плагин в bin\\win_x64\\plugins. Затем перезапустите игру и подтвердите окно SDK. Выключите «Adaptive to ETS2/ATS» в Pit House, чтобы избежать двойных нажатий.",
+"theme": "Тема",
+"themeD": "Тёмная, светлая или как в Windows",
+"th_dark": "Тёмная",
+"th_light": "Светлая",
+"th_system": "Системная",
+"language": "Язык",
+"languageD": "Язык интерфейса",
+"n_LeftBlinker": "Левый поворотник",
+"n_RightBlinker": "Правый поворотник",
+"n_Light": "Режимы света",
+"n_HighBeam": "Дальний свет",
+"n_Flash": "Мигание фарами",
+"n_Hazard": "Аварийка",
+"n_Horn": "Гудок",
+"n_AirHorn": "Пневмогудок",
+"n_Wipers": "Дворники",
+"n_WipersBack": "Дворники назад",
+"n_Cruise": "Круиз вкл./выкл.",
+"n_CruiseInc": "Круиз +",
+"n_CruiseDec": "Круиз -",
+"n_CruiseResume": "Круиз — возобновить",
+"n_ParkingBrake": "Стояночный тормоз",
+"n_GearUp": "Передача вверх",
+"n_GearDown": "Передача вниз",
+"n_Neutral": "Нейтраль (необязательно)",
+"n_RetarderUp": "Ретардер +",
+"n_RetarderDown": "Ретардер -",
+"namesHint": "Имена команд игры, которые отправляются плагину. Каждое также должно быть в openstalk_inputs.txt рядом с DLL плагина. Оставьте «Нейтраль» пустой, чтобы переключать вверх/вниз.",
+"tr_Press": "Нажатие",
+"tr_Tap": "Касание",
+"tr_LongPress": "Долгое нажатие",
+"tr_DoubleTap": "Двойное касание",
+"tr_Release": "Отпускание",
+"notePh": "Заметка",
+"remove": "Удалить",
+"addNote": "Вторая функция — введите номер кнопки",
+"sl_off": "выкл.",
+"slb_off": "Выкл.",
+"slb_on": "Вкл.",
+"slb_active": "Активен",
+"slb_waitCruise": "Ожидание",
+"slb_noLimit": "Ожидание",
+"slb_paused": "Пауза",
+"slb_stopped": "Остановлен",
+"slLimit": "Ограничение",
+"slCruise": "Круиз",
+"sl_on": "вкл.",
+"sl_waitCruise": "ожидание круиз-контроля",
+"sl_noLimit": "нет данных об ограничении скорости",
+"sl_paused": "пауза (ручное изменение) до смены ограничения",
+"sl_stopped": "остановлен — игра не приняла новые шаги (ограничитель скорости?)",
+"sl_active": "активен: ограничение {limit} {unit}, круиз {cruise} {unit}",
+"tNotFound": "{game} не найдена в библиотеках Steam — используйте «Выбрать папку игры...»",
+"tInstalled": "Плагин установлен для {game}. Перезапустите игру и подтвердите окно SDK.",
+"tDenied": "Доступ запрещён — закройте игру или один раз запустите OpenStalk Bridge от имени администратора.",
+"tCopyFail": "Не удалось скопировать плагин (игра запущена?) {msg}",
+"fn_HeadlightFlashOnce": "Мигание фарами (одно)",
+"fn_HeadlightFlasher": "Стробоскоп (пока удерживается / включён)",
+"s_FlashStyle": "Поведение мигания фарами",
+"s_FlashStyle_d": "Пока удерживается: дальний горит, пока не отпустите · Стробоскоп: мигает, пока удерживается",
+"fs_hold": "Пока удерживается",
+"fs_once": "Одно мигание",
+"fs_flasher": "Стробоскоп",
+"s_FlashOnceMs": "Длительность одного мигания",
+"s_FlashOnceMs_d": "Сколько длится одно обычное мигание",
+"s_FlasherMs": "Ритм стробоскопа",
+"s_FlasherMs_d": "Время вкл. / выкл. каждой вспышки",
+"fn_CruiseOn": "Круиз ВКЛ",
+"fn_CruiseOff": "Круиз ВЫКЛ",
+"fn_CruiseSetMinus": "Круиз SET / - (выкл.: задать скорость, вкл.: медленнее)",
+"fn_CruiseResPlus": "Круиз RES / + (выкл.: возобновить, вкл.: быстрее)",
+"fn_ParkingBrakeOn": "Стояночный тормоз вкл. (если отпущен)",
+"fn_ParkingBrakeOff": "Стояночный тормоз выкл. (если затянут)",
+"fn_BeaconOn": "Маячок вкл.",
+"fn_BeaconOff": "Маячок выкл.",
+"lampBc": "Маячок",
+"n_Beacon": "Маячок",
+"saved": "Сохранено",
+"tShifter": "Коробка передач в игре настроена на H-шифтер. Переключите её на «Автомат» в Настройки → Управление, иначе селектор (P / R / N / D) не сможет работать.",
+"tRejected": "Игра не знает эти команды, они не будут работать: {list}. Обновите игру или исправьте имена в Настройки → Имена команд игры.",
+"tMissing": "Нет в openstalk_inputs.txt, это не будет работать: {list}",
+"veh_truck": "Грузовик",
+"veh_bus": "Автобус",
+"veh_coach": "Междугородний автобус",
+"sWindows": "Windows",
+"s_StartWithWindows": "Запускать вместе с Windows",
+"s_StartWithWindows_d": "Работает в трее после входа в систему, готов до запуска игры",
+"s_StartMinimized": "Запускать скрытым в трее",
+"s_StartMinimized_d": "При запуске с Windows не открывать окно",
+"s_CloseToTray": "Кнопка закрытия сворачивает в трей",
+"s_CloseToTray_d": "Мост продолжает работать; для выхода используйте «Выход» в меню трея",
+"fn_SirenToggle": "Сирена вкл./выкл. (BeamNG)",
+"bngSetupTitle": "BeamNG.drive: разовая настройка",
+"bngSetupText": "С помощью небольшого мода OpenStalk управляет в BeamNG поворотниками, светом, противотуманными фарами и селектором вашей машины.",
+"bngModOk": "Мод установлен в папку модов BeamNG",
+"bngModMissing": "Положите мод OpenStalk в папку модов BeamNG:",
+"bngInstall": "Установить мод BeamNG",
+"bngStep2": "Если вы назначали переключатель в <b>Controls</b> BeamNG, удалите эти назначения.",
+"bngStep3": "Садитесь в машину. Если BeamNG был запущен во время установки мода, перезапустите его один раз.",
+"bngLive": "✓ BeamNG подключён",
+"bngWaiting": "Ожидание BeamNG…",
+"bngSetupFoot": "У BeamNG своя раскладка переключателя на странице «Назначения».",
+"tBngNotFound": "BeamNG.drive не найден — запустите его один раз и попробуйте снова.",
+"tBngInstalled": "Мод BeamNG установлен. Если BeamNG запущен, перезапустите его один раз.",
+"profFor": "Раскладка для",
+"profHint": "У каждой игры своя раскладка переключателя. ● = игра, подключённая сейчас."
 }
 };
 </script>
@@ -1691,7 +2519,7 @@ const FN_GROUP = {
   CruiseOn:"gCruise", CruiseOff:"gCruise", CruiseSetMinus:"gCruise", CruiseResPlus:"gCruise", CruiseToggle:"gCruise", CruiseResume:"gCruise", CruiseUp:"gCruise", CruiseDown:"gCruise",
   GearDrive:"gRight", GearNeutral:"gRight", GearReverse:"gRight", GearPark:"gRight", Horn:"gRight", AirHorn:"gRight", ParkingBrakeToggle:"gRight", ParkingBrakeOn:"gRight", ParkingBrakeOff:"gRight",
   RetarderUp:"gRetarder", RetarderDown:"gRetarder", RetarderOff:"gRetarder", RetarderLevel:"gRetarder",
-  WiperMist:"gWipers", WiperOff:"gWipers", WiperInt:"gWipers", WiperLow:"gWipers", WiperHigh:"gWipers", HazardToggle:"gWipers", BeaconOn:"gWipers", BeaconOff:"gWipers", RainLight:"gWipers",
+  WiperMist:"gWipers", WiperOff:"gWipers", WiperInt:"gWipers", WiperLow:"gWipers", WiperHigh:"gWipers", HazardToggle:"gWipers", BeaconOn:"gWipers", BeaconOff:"gWipers", SirenToggle:"gWipers", RainLight:"gWipers",
   GameInputPulse:"gCustom", GameInputHold:"gCustom", KeyboardKey:"gCustom",
 };
 const FN_PARAM = {RetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHold:"pControl", KeyboardKey:"pKey"};
@@ -1754,13 +2582,14 @@ const SETTINGS = [
   {title:"sAppearance", custom:"theme"},
   {title:"sUpdates", custom:"updates"},
   {title:"sAcEvo", custom:"acevo", span:true},
+  {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"}], hint:"bngHint"},
   {title:"sNames", custom:"names", span:true},
 ];
 const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard","Beacon","Horn","AirHorn","Wipers","WipersBack","Cruise","CruiseInc",
   "CruiseDec","CruiseResume","ParkingBrake","GearUp","GearDown","Neutral","RetarderUp","RetarderDown"];
 
 let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0;
-let carMode = false, carPreview = false;
+let carMode = false, carPreview = false, bngMode = false;
 const carFlash = {start: -1e9, last: false, base: false, timer: 0};
 let FLASH_PER = 300, FLASH_ON = 160, FLASH_N = 3;   // let: the GIF recorder slows them down with its clock
 function carFlashOn(){ const d = performance.now() - carFlash.start; return d >= 0 && d < FLASH_PER * FLASH_N && d % FLASH_PER < FLASH_ON; }
@@ -1896,7 +2725,8 @@ function renderSettings(){
   const root = $("#settings");
   const cards = SETTINGS.map(sec => {
     let body = "";
-    if (sec.items) body = sec.items.map(settingHtml).join("") + (sec.hint ? `<div class="hint">${esc(t(sec.hint))}</div>` : "");
+    if (sec.items) body = sec.items.map(settingHtml).join("") + (sec.hint ? `<div class="hint">${esc(t(sec.hint))}</div>` : "")
+      + (sec.title === "sBeamNg" ? `<div class="row-inline" style="margin-top:10px"><button class="btn primary sm" data-inst="beamng">${esc(t("bngInstall"))}</button><button class="btn sm" id="bngGuide">${esc(t("acShowGuide"))}</button></div>` : "");
     else if (sec.custom === "device") body = `
       <div class="setting"><div class="txt"><div class="t">${esc(t("controller"))}</div><div class="d">${esc(t("controllerD"))}</div></div></div>
       <div class="row-inline"><select class="field" id="devSel" style="flex:1">${devices.map((d, j) => `<option value="${j}">VID ${d.vid} · PID ${d.pid}${d.vid === cfg.DeviceVid && d.pid === cfg.DevicePid ? "  (" + esc(t("selected")) + ")" : ""}</option>`).join("") || `<option>${esc(t("noDevices"))}</option>`}</select>
@@ -1910,7 +2740,7 @@ function renderSettings(){
       <div class="setting"><div class="txt"><div class="t">${esc(t("theme"))}</div><div class="d">${esc(t("themeD"))}</div></div>
         <div class="seg" id="themeSeg">${["dark","light","system"].map(th => `<button data-th="${th}" class="${(cfg.Theme || "dark") === th ? "on" : ""}">${esc(t("th_" + th))}</button>`).join("")}</div></div>
       <div class="setting"><div class="txt"><div class="t">${esc(t("language"))}</div><div class="d">${esc(t("languageD"))}</div></div>
-        <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+        <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
     else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
       <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
     else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"}) + settingHtml({k:"AcEvoComfortDurationMs",t:"range",u:"ms",min:1500,max:4500,step:50}) + `
@@ -1942,6 +2772,8 @@ function renderSettings(){
   $$("#langSeg button").forEach(b => b.onclick = () => setLanguage(b.dataset.lang));
   $$("[data-name]").forEach(inp => inp.oninput = () => { cfg.Names[inp.dataset.name] = inp.value.trim(); save(); });
   $$("[data-acevo]").forEach(inp => inp.oninput = () => { cfg.AcEvo = cfg.AcEvo || {}; cfg.AcEvo[inp.dataset.acevo] = inp.value.trim(); save(); });
+  const bg = $("#bngGuide");
+  if (bg) bg.onclick = () => { cfg.BeamNgSetupDone = false; bngPreview = true; save(); setupKey = ""; $('.nav[data-page="dash"]').click(); if (st) renderSetup(st); };
   const acg = $("#acGuide");
   if (acg) acg.onclick = () => { cfg.AcEvoSetupDone = false; save(); setupKey = ""; carPreview = true; setCarMode(true, true); $('.nav[data-page="dash"]').click(); if (st) renderSetup(st); };
   $("#updCheck").onclick = () => { updManual = true; updDismissed = false; send({cmd:"checkUpdates"}); };
@@ -1998,18 +2830,48 @@ function renderUpdate(){
 // Mapping
 // =====================================================================================
 const STALK_BUTTONS = 28;
+// every game has its own stalk layout: "truck" (ETS2 / ATS) = cfg.Bindings, the others in cfg.GameBindings (mirrors AppConfig.BindingsFor)
+const PROFILES = [["truck","ETS2 / ATS"],["acevo","AC EVO"],["beamng","BeamNG"]];
+let mapProfile = "";   // "" = follow the game that is connected
+function activeProfile(){ return bngMode ? "beamng" : carMode ? "acevo" : "truck"; }
+function viewProfile(){ return mapProfile || activeProfile(); }
+function profBinds(p){
+  p = p || activeProfile();
+  if (p === "truck") return cfg.Bindings || (cfg.Bindings = []);
+  cfg.GameBindings = cfg.GameBindings || {};
+  if (!cfg.GameBindings[p] || !cfg.GameBindings[p].length) cfg.GameBindings[p] = JSON.parse(JSON.stringify(cfg.Bindings || []));
+  return cfg.GameBindings[p];
+}
+const MB = () => profBinds(viewProfile());
+// draw the mapping page as the viewed game sees it (effective() reads carMode / bngMode)
+function asProfile(fn){
+  const c = carMode, g = bngMode, p = viewProfile();
+  carMode = p === "acevo"; bngMode = p === "beamng";
+  try { return fn(); } finally { carMode = c; bngMode = g; }
+}
+function renderProfiles(){
+  const p = viewProfile(), act = activeProfile();
+  $("#profSeg").innerHTML = PROFILES.map(([id, name]) => `<button data-prof="${id}" class="${id === p ? "on" : ""}">${esc(name)}${id === act ? " ●" : ""}</button>`).join("");
+  $("#profHint").textContent = t("profHint");
+  $$("#profSeg button").forEach(b => b.onclick = () => { mapProfile = b.dataset.prof === activeProfile() ? "" : b.dataset.prof; if (ensureRows()) save(); renderMapping(); });
+}
 function ensureRows(extra){
   let changed = false;
+  const list = MB();
   const need = new Set(); for (let n = 1; n <= STALK_BUTTONS; n++) need.add(n); (extra || []).forEach(n => need.add(n));
-  for (const n of need) if (!cfg.Bindings.some(b => b.Button === n)) { cfg.Bindings.push({Button:n,Trigger:"Press",Function:"None",Param:"",Note:""}); changed = true; }
-  cfg.Bindings.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
+  for (const n of need) if (!list.some(b => b.Button === n)) { list.push({Button:n,Trigger:"Press",Function:"None",Param:"",Note:""}); changed = true; }
+  list.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
   return changed;
 }
 // What a binding really does right now, after the layout settings (mirrors Engine.Resolve)
 // functions that do nothing in Assetto Corsa EVO (cars: no cruise control, beacon, retarder, parking brake ...)
 const CAR_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff",
-  "CruiseSetMinus","CruiseResPlus","BeaconOn","BeaconOff","RetarderUp","RetarderDown","RetarderOff","RetarderLevel",
+  "CruiseSetMinus","CruiseResPlus","BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel",
   "SpeedLimitCruiseToggle","AirHorn","GameInputPulse","GameInputHold"];
+// functions BeamNG cars do not have (no cruise control, retarder, wipers; P holds the car instead of the parking brake)
+const BNG_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","ParkingBrakeToggle","CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff",
+  "CruiseSetMinus","CruiseResPlus","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","AirHorn",
+  "WiperMist","WiperOff","WiperInt","WiperLow","WiperHigh"];
 // right stalk in a car = wiper stalk (mirrors Engine.Resolve)
 const CAR_MAP = {GearDrive:"WiperOff", GearNeutral:"WiperInt", GearReverse:"WiperLow", GearPark:"WiperHigh", ParkingBrakeToggle:"WiperMist", HeadlightFlasher:"RainLight"};
 // AC EVO right stalk by position (same as Engine.Resolve): 19 washer = single wipe, 20 unused, 21 rest = off, 22-24 = stage 1-3
@@ -2017,6 +2879,17 @@ const CAR_BTN = {19:"WiperMist", 20:null, 21:"WiperOff", 22:"WiperInt", 23:"Wipe
 const carBtnUnused = b => carMode && b.Button in CAR_BTN && (b.Trigger !== "Press" || !CAR_BTN[b.Button]);
 function effective(b){
   let fn = b.Function, why = null;
+  if (bngMode) {
+    // BeamNG has its own layout: the truck layout options do not apply (mirrors Engine.Resolve)
+    if (fn === "LightsParking") return {label: fnLabel("LightsLow"), why: "bngWhy"};
+    if (fn === "LightsLow") return {label: t("carHigh"), why: "bngWhy"};
+    if (fn === "HighBeamToggle") return {label: t("effNotUsed"), why: "bngWhy"};
+    if (fn === "RainLight" || (fn === "HeadlightFlasher" && b.Button === 7)) return {label: t("fogLights"), why: "bngWhy"};
+    if (fn === "GearPark") return {label: t("bngPark"), why: "bngWhy"};
+    if (BNG_UNUSED.includes(fn)) return {label: t("effNotUsed"), why: "bngWhy"};
+    if (fn === "HeadlightFlash" && cfg.FlashStyle === "flasher") return {label: fnLabel("HeadlightFlasher"), why: "s_FlashStyle"};
+    return null;
+  }
   if (carMode) {
     if (b.Button in CAR_BTN) return (b.Trigger === "Press" && CAR_BTN[b.Button]) ? {label: fnLabel(CAR_BTN[b.Button]), why: "acevoWhy"} : {label: t("effNotUsed"), why: "acevoWhy"};
     if (CAR_MAP[fn]) return {label: fnLabel(CAR_MAP[fn]), why: "acevoWhy"};
@@ -2045,11 +2918,12 @@ function effective(b){
 }
 function effLabel(b){ const e = effective(b); return e ? e.label : fnLabel(b.Function); }
 
-function renderMapping(){
+function renderMapping(){ renderProfiles(); asProfile(renderMappingRows); }
+function renderMappingRows(){
   const list = $("#maplist");
   const opts = fnOptions();
   const trig = TRIGGERS.map(x => `<option value="${x}">${esc(t("tr_" + x))}</option>`).join("");
-  list.innerHTML = cfg.Bindings.map((b, i) => {
+  list.innerHTML = MB().map((b, i) => {
     const pk = FN_PARAM[b.Function];
     const ef = b.Function === "None" ? null : effective(b);
     return `<div class="mrow ${b.Function === "None" ? "none" : ""} ${ef ? "over" : ""}" data-i="${i}" data-b="${b.Button}">
@@ -2061,7 +2935,7 @@ function renderMapping(){
       <div class="acts"><button class="mini del" title="${esc(t("remove"))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div>${ef ? `<div class="eff">${esc(t("effInUse"))} <b>${esc(ef.label)}</b> <span class="why">${esc(t(ef.why))}</span></div>` : ""}</div>`;
   }).join("");
   $$(".mrow", list).forEach(row => {
-    const b = cfg.Bindings[+row.dataset.i];
+    const b = MB()[+row.dataset.i];
     $(".fn", row).value = b.Function;
     $(".trig", row).value = TRIGGERS.includes(b.Trigger) ? b.Trigger : "Press";
   });
@@ -2069,7 +2943,7 @@ function renderMapping(){
 }
 $("#maplist").addEventListener("input", e => {
   const row = e.target.closest(".mrow"); if (!row) return;
-  const b = cfg.Bindings[+row.dataset.i];
+  const b = MB()[+row.dataset.i];
   if (e.target.classList.contains("btnno")) { b.Button = Math.max(0, Math.min(255, parseInt(e.target.value || "0", 10) || 0)); e.target.classList.toggle("unset", !b.Button); row.dataset.b = b.Button; renderMatrix(); }
   else if (e.target.classList.contains("param")) b.Param = e.target.value;
   else if (e.target.classList.contains("note")) b.Note = e.target.value;
@@ -2077,7 +2951,7 @@ $("#maplist").addEventListener("input", e => {
 });
 $("#maplist").addEventListener("change", e => {
   const row = e.target.closest(".mrow"); if (!row) return;
-  const b = cfg.Bindings[+row.dataset.i];
+  const b = MB()[+row.dataset.i];
   if (e.target.classList.contains("fn")) {
     b.Function = e.target.value;
     const pk = FN_PARAM[b.Function], p = $(".param", row);
@@ -2085,19 +2959,19 @@ $("#maplist").addEventListener("change", e => {
     if (b.Function === "RetarderLevel" && !b.Param) { b.Param = "1"; p.value = "1"; }
     row.classList.toggle("none", b.Function === "None");
     renderMatrix(); save();
-    if (row.classList.contains("over") || (b.Function !== "None" && effective(b))) renderMapping();
+    if (row.classList.contains("over") || (b.Function !== "None" && asProfile(() => effective(b)))) renderMapping();
   } else if (e.target.classList.contains("trig")) { b.Trigger = e.target.value; save(); }
 });
 $("#maplist").addEventListener("click", e => {
   const row = e.target.closest(".mrow"); if (!row) return;
-  if (e.target.closest(".del")) { cfg.Bindings.splice(+row.dataset.i, 1); renderMapping(); renderMatrix(); save(); }
+  if (e.target.closest(".del")) { MB().splice(+row.dataset.i, 1); renderMapping(); renderMatrix(); save(); }
 });
 $("#btnAdd").onclick = () => {
-  cfg.Bindings.push({Button:0,Trigger:"LongPress",Function:"GameInputPulse",Param:"",Note:t("addNote")});
+  MB().push({Button:0,Trigger:"LongPress",Function:"GameInputPulse",Param:"",Note:t("addNote")});
   renderMapping(); save();
   const m = $("main"); m.scrollTo({top:m.scrollHeight, behavior:"smooth"});
 };
-$("#btnReset").onclick = () => { if (confirm(t("clearConfirm"))) send({cmd:"resetMapping"}); };
+$("#btnReset").onclick = () => { if (confirm(t("clearConfirm"))) send({cmd:"resetMapping", profile:viewProfile()}); };
 $("#btnClearLog").onclick = () => { $("#console").innerHTML = ""; logCount = 0; };
 $("#btnLogFolder").onclick = () => send({cmd:"openLogFolder"});
 $("#slToggle").onchange = () => send({cmd:"toggleSpeedLimit"});
@@ -2107,7 +2981,7 @@ $("#slToggle").onchange = () => send({cmd:"toggleSpeedLimit"});
 // =====================================================================================
 function renderMatrix(){
   const mapped = new Map();
-  for (const b of cfg.Bindings) if (b.Button && b.Function !== "None") { const a = mapped.get(b.Button) || []; a.push(fnLabel(b.Function)); mapped.set(b.Button, a); }
+  for (const b of profBinds()) if (b.Button && b.Function !== "None") { const a = mapped.get(b.Button) || []; a.push(fnLabel(b.Function)); mapped.set(b.Button, a); }
   $("#matrix").innerHTML = MATRIX.map(g => {
     let cells = "";
     for (let n = g.from; n <= g.to; n++) {
@@ -2133,6 +3007,21 @@ function slText(sl){
   if (sl.code === "active") return t("sl_active", {limit:sl.limit, cruise:sl.cruise, unit:sl.unit || ""});
   return t("sl_" + (sl.code || "off"));
 }
+// badge colour and label per state; "on" / "off" need no extra line, the others explain themselves
+const SL_KIND = {active:"ok", on:"wait", waitCruise:"wait", noLimit:"wait", paused:"wait", stopped:"bad", off:""};
+function slRender(sl){
+  const code = (sl && sl.code) || "off", kind = SL_KIND[code] ?? "";
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let h = `<span class="badge ${kind}"><i></i>${esc(t("slb_" + code))}</span>`;
+  if (code === "active") {
+    const u = esc(sl.unit || "");
+    h += `<span class="num"><small>${esc(t("slLimit"))}</small><b>${esc(sl.limit)}<span>${u}</span></b></span>`
+       + `<span class="num"><small>${esc(t("slCruise"))}</small><b>${esc(sl.cruise)}<span>${u}</span></b></span>`;
+  } else if (code !== "on" && code !== "off") {
+    h += `<span class="why">${esc(t("sl_" + code))}</span>`;
+  }
+  return h;
+}
 
 // ---- big "install the game plugin" card on the dashboard (hidden once the game is connected) ----
 let setupKey = "";
@@ -2157,7 +3046,31 @@ function renderAcSetup(s){
   card.hidden = false;
   $("#acDone").onclick = () => { cfg.AcEvoSetupDone = true; save(); setupKey = ""; renderAcSetup(s); renderSettings(); };
 }
+// ---- BeamNG.drive: first-time setup, shown when BeamNG is started (the app puts the mod in place by itself) ----
+let bngPreview = false;
+function renderBngSetup(s){
+  const card = $("#setupCard"), g = s.games || {}, m = g.beamng || {};
+  const live = bngMode, ok = !!(m.Installed && m.Current);
+  const key = "bng" + LANG + JSON.stringify(m) + live + (g.beamngMods || "");
+  if (key === setupKey && !card.hidden) return;
+  setupKey = key;
+  const modLine = ok ? `<span class="acstatus ok">✓ ${esc(t("bngModOk"))}</span>`
+    : `${esc(t("bngModMissing"))} <button class="btn primary sm" data-sinst="beamng">${esc(t("bngInstall"))}</button>`;
+  card.innerHTML = `<h2>${esc(t("bngSetupTitle"))}</h2>
+    <p class="lead">${esc(t("bngSetupText"))}</p>
+    <ol class="acsteps">
+      <li>${modLine}${g.beamngMods ? `<div class="hint" style="margin-top:4px;word-break:break-all">${esc(g.beamngMods)}</div>` : ""}</li>
+      <li>${t("bngStep2")}</li>
+      <li>${t("bngStep3")} <span class="acstatus ${live ? "ok" : ""}">${esc(t(live ? "bngLive" : "bngWaiting"))}</span></li>
+    </ol>
+    <div class="foot"><span>${esc(t("bngSetupFoot"))}</span><div class="grow" style="flex:1"></div>
+      <button class="btn primary sm" id="bngDone">${esc(t("acDone"))}</button></div>`;
+  card.hidden = false;
+  $$("[data-sinst]", card).forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.sinst}));
+  $("#bngDone").onclick = () => { cfg.BeamNgSetupDone = true; bngPreview = false; save(); setupKey = ""; renderSetup(s); };
+}
 function renderSetup(s){
+  if (!cfg.BeamNgSetupDone && cfg.BeamNgEnabled !== false && (bngMode || bngPreview || (s.games && s.games.beamngRunning))) { renderBngSetup(s); return; }
   if (carMode) { renderAcSetup(s); return; }
   const card = $("#setupCard");
   const g = s.games;
@@ -2184,13 +3097,18 @@ function renderSetup(s){
   card.hidden = false;
   $$("[data-sinst]", card).forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.sinst}));
 }
+let lastProfile = "";
 function onState(s){
+  // BeamNG first: the labels and the pressed caption below depend on it
+  bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
+  document.documentElement.classList.toggle("bng", bngMode);
+  if (cfg && activeProfile() !== lastProfile) { lastProfile = activeProfile(); if (ensureRows()) save(); renderMapping(); renderMatrix(); }
   st = s;
   if (!cfg) return;  // config always arrives first; this only guards against a reordered message
   $("#pillStalk").classList.toggle("on", s.device.active);
   $("#pillStalkSub").textContent = s.device.active ? t("connected") : t("waiting");
   $("#devInfo").textContent = `VID ${s.device.vid} · PID ${s.device.pid}`;
-  const gname = s.plugin.game === "eut2" ? "ETS2" : s.plugin.game === "ats" ? "ATS" : s.plugin.game === "acevo" ? "AC EVO" : (s.plugin.game || "");
+  const gname = s.plugin.game === "eut2" ? "ETS2" : s.plugin.game === "ats" ? "ATS" : s.plugin.game === "acevo" ? "AC EVO" : s.plugin.game === "beamng" ? "BeamNG" : (s.plugin.game || "");
   $("#pillGame").classList.toggle("on", s.plugin.connected);
   // the plugin in the game should be the same version as the app; otherwise ask to update it
   const pluginOld = s.plugin.connected && appVersion && s.plugin.version && s.plugin.version !== appVersion;
@@ -2212,20 +3130,22 @@ function onState(s){
     if (s.pressed.length) {
       $("#lastPress").animate([{opacity:.3, transform:"translateY(3px)"},{opacity:1, transform:"none"}], {duration:220, easing:"ease-out"});
       $("#lastPress").innerHTML = s.pressed.map(n => {
-        const f = cfg.Bindings.filter(b => b.Button === n && b.Function !== "None" && !(carMode && CAR_UNUSED.includes(b.Function)) && !carBtnUnused(b)).map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
+        const f = profBinds().filter(b => b.Button === n && b.Function !== "None" && !(carMode && CAR_UNUSED.includes(b.Function)) && !(bngMode && BNG_UNUSED.includes(b.Function)) && !carBtnUnused(b)).map(b => effLabel(b) + (b.Trigger !== "Press" ? " (" + t("tr_" + b.Trigger) + ")" : ""));
         const centre = !f.length && n === (cfg.IndicatorCenterButton ?? 9);   // used by the turn signal logic itself
         return `<b>#${n}</b> ${f.length ? esc(f.join(", ")) : esc(t(centre ? "centrePos" : "notMapped"))}`;
       }).join(" &nbsp;·&nbsp; ");
     }
-    const unknown = s.pressed.filter(n => !cfg.Bindings.some(b => b.Button === n));
+    const unknown = s.pressed.filter(n => !MB().some(b => b.Button === n));
     if (unknown.length) { ensureRows(unknown); renderMapping(); renderMatrix(); save(); }
-    $$("#maplist .mrow").forEach(r => { const b = cfg.Bindings[+r.dataset.i]; r.classList.toggle("down", !!b && b.Button > 0 && pressed.has(b.Button)); });
+    $$("#maplist .mrow").forEach(r => { const b = MB()[+r.dataset.i]; r.classList.toggle("down", !!b && b.Button > 0 && pressed.has(b.Button)); });
     const fresh = s.pressed.filter(n => !prevPressed.has(n));
     if (fresh.length && page === "map") revealRow(fresh[fresh.length - 1]);
     prevPressed = pressed;
   }
 
   if (s.plugin.connected && s.plugin.game !== "acevo") carPreview = false;
+  bngMode = !!(s.plugin.connected && s.plugin.game === "beamng");
+  document.documentElement.classList.toggle("bng", bngMode);
   setCarMode(s.plugin.connected ? s.plugin.game === "acevo" : (carPreview || s.lastGame === "acevo"));
   const veh = s.vehicle || {kind:"truck"};
   const vk = "veh_" + (carMode ? "car" : (veh.kind || "truck"));
@@ -2273,15 +3193,19 @@ function onState(s){
   }
   L("#lmpHaz", tl.hz && (tl.llb || tl.lrb));   // hazard switch light blinks with the indicators, like in the cab
   L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
-  const g = tl.gear | 0, sel = !tl.valid ? "" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
+  $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
+  const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
+  // BeamNG reports the selector letter itself (real P); other games: gear number, P = N + parking brake
+  const sel = !tl.valid ? "" : "PRND".includes(gl) && gl ? gl : gl ? "D" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
   ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));
   if (sel !== gearSel) { gearSel = sel; placeGearInd(); }
-  $("#gD sub").textContent = g > 0 ? g : ""; $("#gR sub").textContent = g < 0 ? -g : "";
+  // BeamNG sends the lever position only (P R N D), no gear number
+  $("#gD sub").textContent = g > 0 && !bngMode ? g : ""; $("#gR sub").textContent = g < 0 && !bngMode ? -g : "";
   const rt = tl.valid ? (tl.retarder | 0) : 0;
   $("#retVal").textContent = rt; $("#gRet").classList.toggle("on", rt > 0);
 
   $("#slToggle").checked = s.sl.on;
-  $("#slStatus").textContent = slText(s.sl);
+  { const h = slRender(s.sl); const el = $("#slStatus"); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } }
 
   if (s.log && s.log.length) {
     const c = $("#console"), stick = c.scrollTop + c.clientHeight >= c.scrollHeight - 30;
@@ -2354,6 +3278,9 @@ function startPreview(){
     21:"GearDrive",22:"GearNeutral",23:"GearReverse",24:"GearPark",25:"CruiseOn",26:"CruiseSetMinus",27:"CruiseResPlus",28:"CruiseOff"};
   const bindings = Object.entries(assign).map(([n, f]) => ({Button:+n,Trigger:"Press",Function:f,Param:"",Note:""}));
   bindings.push({Button:24,Trigger:"Release",Function:"ParkingBrakeOff",Param:"",Note:""});
+  const bng = bindings.map(b => Object.assign({}, b, {Function: ({4:"HeadlightFlash",7:"RainLight",14:"None",15:"None",16:"None",17:"None",18:"None",20:"None",25:"None",26:"None",27:"None",28:"None"})[b.Button] ?? b.Function}))
+    .filter(b => !(b.Button === 24 && b.Trigger === "Release"));
+  bng.push({Button:19,Trigger:"DoubleTap",Function:"SirenToggle",Param:"",Note:""});
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
     LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
@@ -2361,7 +3288,7 @@ function startPreview(){
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},
-    Bindings:bindings}, devices:[{vid:"346E",pid:"0024"},{vid:"346E",pid:"0002"}]});
+    Bindings:bindings, GameBindings:{beamng:bng}}, devices:[{vid:"346E",pid:"0024"},{vid:"346E",pid:"0002"}]});
   let tick = 0, pressed = [1], blink = false, sl = true;
   $("#slToggle").onchange = () => { sl = !sl; };
   setInterval(() => {

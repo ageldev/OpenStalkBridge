@@ -53,14 +53,21 @@ namespace OpenStalkBridge
         public string VehicleBrand { get; private set; } = "";
         public string VehicleName { get; private set; } = "";
 
-        /// <summary>truck, bus or coach - guessed from the vehicle id / brand / model the game reports.</summary>
+        /// <summary>truck, bus, coach or car - guessed from the vehicle id / brand / model the game reports.</summary>
         public string VehicleKind
         {
             get
             {
                 string s = (VehicleId + " " + VehicleBrand + " " + VehicleName).ToLowerInvariant();
-                string[] coach = { "coach", "tourismo", "travego", "setra", "irizar", "neoplan", "van hool", "vanhool", "temsa", "tourliner", "intouro", "skyliner" };
+                string[] coach = { "coach", "tourismo", "travego", "setra", "irizar", "neoplan", "van hool", "vanhool", "temsa", "tourliner", "intouro", "skyliner",
+                                   "touring", "interlink", "9700", "9800", "9900", "higer", "marcopolo", "paradiso", "jonckheere", "plaxton", "beulas", "sunsundegui", "b11r", "b13r" };
                 string[] bus = { "bus", "citaro", "urbino", "solaris", "lion's city", "lions city", "citea", "crealis", "ebusco", "intercity", "capacity" };
+                // ATS cars / pickups (Ford, Dodge / Ram DLCs). The Ford F-MAX in ETS2 is a truck.
+                string brand = (VehicleBrand + " " + VehicleId).ToLowerInvariant();
+                string[] carBrands = { "ford", "dodge", "ram", "chevrolet", "chevy", "gmc", "jeep" };
+                if (!s.Contains("max"))
+                    foreach (var k in carBrands)
+                        if (System.Text.RegularExpressions.Regex.IsMatch(brand, @"\b" + k + @"\b")) return "car";
                 foreach (var k in coach) if (s.Contains(k)) return "coach";
                 foreach (var k in bus) if (s.Contains(k)) return "bus";
                 return "truck";

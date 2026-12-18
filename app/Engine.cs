@@ -132,16 +132,19 @@ namespace OpenStalkBridge
 
         private readonly Dictionary<int, Gesture> _gest = new Dictionary<int, Gesture>();
 
+        /// <summary>The stalk layout of the game that is connected now (each game has its own).</summary>
+        private List<Binding> Binds => _cfg.BindingsFor(_t.GameId);
+
         private bool Has(int button, Trigger t)
         {
-            foreach (var b in _cfg.Bindings)
+            foreach (var b in Binds)
                 if (b.Button == button && b.Trigger == t && b.Function != Fn.None) return true;
             return false;
         }
 
         private void RunTrigger(int button, Trigger t, bool down, long now, bool momentary)
         {
-            foreach (var b in _cfg.Bindings.ToList())
+            foreach (var b in Binds.ToList())
                 if (b.Button == button && b.Trigger == t) Run(b, down, now, button, momentary);
         }
 
@@ -151,7 +154,7 @@ namespace OpenStalkBridge
             ConfirmedButton?.Invoke(button, down);
             if (button == 0) return;
             if (button == _cfg.IndicatorCenterButton
-                || _cfg.Bindings.Any(x => x.Button == button && (x.Function == Fn.IndicatorLeft || x.Function == Fn.IndicatorRight)))
+                || Binds.Any(x => x.Button == button && (x.Function == Fn.IndicatorLeft || x.Function == Fn.IndicatorRight)))
                 Log.Write($"Signal stalk: button {button} {(down ? "on" : "off")}");   // helps tuning the latch detection
             if (button == _cfg.IndicatorCenterButton && down) OnIndicatorCenter(now);
             if (!_gest.TryGetValue(button, out var g)) _gest[button] = g = new Gesture();
@@ -215,6 +218,15 @@ namespace OpenStalkBridge
         private (Fn Func, int Level) Resolve(Binding b)
         {
             Fn fn = b.Function;
+            if (_t.GameId == "beamng")
+            {
+                // BeamNG has its own stalk layout, so the truck layout options (EU light stalk, retarder lever) do not apply.
+                // The fog switch works the fog lights; high beam comes from the light ring (off / low / high).
+                if (fn == Fn.HeadlightFlasher && b.Button == 7) return (Fn.RainLight, 0);   // 1.5.0 configs that copied the truck layout
+                if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
+                if (fn == Fn.HeadlightFlash && _cfg.FlashStyle == "flasher") return (Fn.HeadlightFlasher, 0);
+                return (fn, 0);
+            }
             if (_cfg.EuLightLayout)
             {
                 if (fn == Fn.HighBeamToggle) fn = Fn.HeadlightFlash;
@@ -406,14 +418,16 @@ namespace OpenStalkBridge
                     break;
                 case Fn.BeaconOn: if (down) SetBeacon(true); break;
                 case Fn.BeaconOff: if (down) SetBeacon(false); break;
+                case Fn.SirenToggle: if (down && _t.GameId == "beamng") _game.Pulse(BeamNgLink.SirenInput); break;
                 case Fn.HazardToggle:
                     if (down) _game.Pulse(n.Hazard);
                     break;
 
                 case Fn.WiperMist: if (down) WiperMist(now); break;
                 case Fn.RainLight:
-                    if (_t.GameId != "acevo") break;   // only Assetto Corsa EVO has a rain light
                     // the MOZA fog switch (button 7) springs back: every flick up switches the light on / off
+                    if (_t.GameId == "beamng") { if (down) _game.Pulse(BeamNgLink.FogInput); break; }
+                    if (_t.GameId != "acevo") break;   // AC EVO rain light / BeamNG fog lights only
                     if (down) _game.Pulse(AcEvoLink.RainLightInput);
                     break;
                 case Fn.WiperOff: if (down) SetWiper(0); break;
@@ -687,6 +701,12 @@ namespace OpenStalkBridge
             // Direct selector controls (drive / reverse / gear0): held while the stalk is in that position.
             // Retrying on telemetry made the gearbox hop between gears (displayed gear is not reliable at standstill).
             string direct = _gearTarget > 0 ? n.Drive : _gearTarget < 0 ? n.Reverse : n.Neutral;
+            if (_t.GameId == "beamng" && _gearTarget == 0 && _parkPending)
+            {
+                // BeamNG cars have a real P: select it instead of N + parking brake
+                direct = BeamNgLink.ParkInput;
+                _parkPending = false;
+            }
             string shifter = _game.ShifterType;
             if (shifter == "hshifter")
             {
@@ -991,7 +1011,7 @@ namespace OpenStalkBridge
                 Fn.GearDrive, Fn.GearNeutral, Fn.GearReverse, Fn.GearPark,
                 Fn.WiperOff, Fn.WiperInt, Fn.WiperLow, Fn.WiperHigh, Fn.BeaconOn, Fn.BeaconOff,
             };
-            foreach (var b in _cfg.Bindings)
+            foreach (var b in Binds)
             {
                 if (b.Button == 0 || b.Trigger != Trigger.Press || !_confirmed.Contains(b.Button)) continue;
                 bool evoLatched = _t.GameId == "acevo" && b.Button >= 21 && b.Button <= 24;

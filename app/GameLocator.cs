@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -104,6 +106,85 @@ namespace OpenStalkBridge
             }
             catch { /* locked or no access: treat as unknown = not current */ }
             return st;
+        }
+
+        // ---------------------------------------------------------------- BeamNG.drive
+        public const string BeamNgModZip = "OpenStalkBridge_BeamNG.zip";
+
+        /// <summary>BeamNG's user folder (the one with "mods" in it), or null when BeamNG was never started.</summary>
+        public static string? BeamNgUserFolder()
+        {
+            try
+            {
+                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                // 0.38 and newer: %LOCALAPPDATA%\BeamNG\BeamNG.drive\current
+                string cur = Path.Combine(local, "BeamNG", "BeamNG.drive", "current");
+                if (Directory.Exists(cur)) return cur;
+                // older: %LOCALAPPDATA%\BeamNG.drive\<version>
+                string old = Path.Combine(local, "BeamNG.drive");
+                if (Directory.Exists(old))
+                {
+                    var newest = Directory.GetDirectories(old)
+                        .Select(d => (Dir: d, Ok: Version.TryParse(Path.GetFileName(d), out var v), V: v))
+                        .Where(x => x.Ok && x.V != null).OrderByDescending(x => x.V).Select(x => x.Dir).FirstOrDefault();
+                    if (newest != null) return newest;
+                    if (Directory.Exists(Path.Combine(old, "mods"))) return old;
+                }
+                string docs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BeamNG.drive");
+                if (Directory.Exists(Path.Combine(docs, "mods"))) return docs;
+            }
+            catch (Exception ex) { Log.Write("BeamNG user folder: " + ex.Message); }
+            return null;
+        }
+
+        public static string? BeamNgModsFolder() { var u = BeamNgUserFolder(); return u == null ? null : Path.Combine(u, "mods"); }
+
+        /// <summary>BeamNG.drive is running (process name BeamNG.drive.x64 and similar).</summary>
+        public static bool BeamNgRunning()
+        {
+            try
+            {
+                bool found = false;
+                foreach (var p in Process.GetProcesses())
+                {
+                    try { if (p.ProcessName.StartsWith("BeamNG.drive", StringComparison.OrdinalIgnoreCase)) found = true; }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+                return found;
+            }
+            catch { return false; }
+        }
+
+        public static GameStatus CheckBeamNg()
+        {
+            var st = new GameStatus();
+            string? mods = BeamNgModsFolder();
+            if (mods == null) return st;
+            st.Found = true;
+            try
+            {
+                string dest = Path.Combine(mods, BeamNgModZip);
+                string src = Path.Combine(PluginSourceDir, BeamNgModZip);
+                st.Installed = File.Exists(dest);
+                st.Current = st.Installed && (!File.Exists(src)
+                    || (new FileInfo(dest).Length == new FileInfo(src).Length && File.ReadAllBytes(dest).AsSpan().SequenceEqual(File.ReadAllBytes(src))));
+            }
+            catch { }
+            return st;
+        }
+
+        /// <summary>Copies the BeamNG mod zip into BeamNG's mods folder. Returns the path, or null when BeamNG was not found.</summary>
+        public static string? InstallBeamNg()
+        {
+            string src = Path.Combine(PluginSourceDir, BeamNgModZip);
+            if (!File.Exists(src)) throw new FileNotFoundException("BeamNG mod not found next to the app: " + src);
+            string? mods = BeamNgModsFolder();
+            if (mods == null) return null;
+            Directory.CreateDirectory(mods);
+            string dest = Path.Combine(mods, BeamNgModZip);
+            File.Copy(src, dest, true);
+            return dest;
         }
 
         public static string Install(string gameRoot)

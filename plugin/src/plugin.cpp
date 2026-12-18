@@ -49,7 +49,7 @@ namespace {
 #ifdef OSB_VERSION
 constexpr const char* PLUGIN_VERSION = OSB_VERSION;   // set by build.ps1 from the app version
 #else
-constexpr const char* PLUGIN_VERSION = "1.4.0";
+constexpr const char* PLUGIN_VERSION = "1.5.0";
 #endif
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;

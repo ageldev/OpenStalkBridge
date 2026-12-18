@@ -20,21 +20,27 @@ namespace OpenStalkBridge
         void ReleaseAll();
     }
 
-    /// <summary>Sends to Assetto Corsa EVO while it is being driven, otherwise to the ETS2/ATS plugin.</summary>
+    /// <summary>Sends to Assetto Corsa EVO or BeamNG.drive while one is being driven, otherwise to the ETS2/ATS plugin.</summary>
     public sealed class GameRouter : IGameLink
     {
         private readonly PipeClient _pipe;
         private readonly AcEvoLink _evo;
+        private readonly BeamNgLink _bng;
 
-        public GameRouter(PipeClient pipe, AcEvoLink evo)
+        public GameRouter(PipeClient pipe, AcEvoLink evo, BeamNgLink bng)
         {
             _pipe = pipe;
             _evo = evo;
+            _bng = bng;
         }
 
-        private IGameLink Active => _evo.Connected ? _evo : _pipe;
+        private IGameLink Active => _evo.Connected ? _evo : _bng.Connected ? _bng : _pipe;
 
         public bool IsAcEvo => _evo.Connected;
+        public bool IsBeamNg => !_evo.Connected && _bng.Connected;
+        public string BeamNgCar => _bng.CarName;
+        public string BeamNgGear => _bng.GearLetter;
+        public bool BeamNgSiren => _bng.Siren;
         public string AcEvoCar => AcEvoCars.Name(_evo.CarModel);
         public bool AcEvoFrontFog => AcEvoCars.FrontFog(_evo.CarModel);
         public bool AcEvoRearFog => AcEvoCars.RearFog(_evo.CarModel);
@@ -49,6 +55,7 @@ namespace OpenStalkBridge
         public void ReleaseAll()
         {
             _evo.ReleaseAll();
+            _bng.ReleaseAll();
             _pipe.ReleaseAll();
         }
     }

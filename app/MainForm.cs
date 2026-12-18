@@ -44,6 +44,7 @@ namespace OpenStalkBridge
         private bool _updBalloonShown;
         private readonly Timer _updTimer = new Timer { Interval = 6 * 60 * 60 * 1000 }; // re-check every 6 h
         private readonly AcEvoLink _evo;       // Assetto Corsa EVO (shared memory + keyboard)
+        private readonly BeamNgLink _bng;      // BeamNG.drive (Lua mod + UDP)
         private readonly GameRouter _router;   // AC EVO while it is driven, otherwise the ETS2/ATS plugin
         private System.Threading.EventWaitHandle? _showEvent;
 
@@ -62,7 +63,8 @@ namespace OpenStalkBridge
             _cfg.StartWithWindows = AutoStart.IsEnabled();
             _startHidden = startMinimized && _cfg.StartMinimized;
             _evo = new AcEvoLink(() => _cfg);
-            _router = new GameRouter(_pipe, _evo);
+            _bng = new BeamNgLink(() => _cfg);
+            _router = new GameRouter(_pipe, _evo, _bng);
             _engine = new Engine(_router, _cfg);
 
             Text = "OpenStalk Bridge";
@@ -100,7 +102,12 @@ namespace OpenStalkBridge
                 else _engine.OnGameDisconnected();
             });
 
-            _tick.Tick += (s, e) => { _evo.Poll(); _engine.Tick(); };
+            _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _engine.Tick(); };
+            _bng.ConnectionChanged += connected =>
+            {
+                if (connected) _engine.OnGameConnected();
+                else _engine.OnGameDisconnected();
+            };
             _evo.ConnectionChanged += connected =>
             {
                 if (connected) _engine.OnGameConnected();
@@ -294,6 +301,7 @@ namespace OpenStalkBridge
             _ui.Stop();
             _updTimer.Stop();
             _evo.Dispose();
+            _bng.Dispose();
             _pipe.Dispose();
             _hid.Dispose();
             _tray.Visible = false;
@@ -388,7 +396,8 @@ namespace OpenStalkBridge
             if (!_pipe.Connected && (_gamesStatus == null || _uiCount % 60 == 0)) RefreshGameStatus();
             var t = _router.Telemetry;
             bool evo = _router.IsAcEvo;
-            string? playing = evo ? "acevo" : _pipe.Connected ? "truck" : null;
+            bool bng = _router.IsBeamNg;
+            string? playing = evo ? "acevo" : bng ? "beamng" : _pipe.Connected ? "truck" : null;
             if (playing != null && playing != _cfg.LastGame) { _cfg.LastGame = playing; SaveQuiet(); }
             Post(new
             {
@@ -396,8 +405,10 @@ namespace OpenStalkBridge
                 type = "state",
                 device = new { active = _hid.DeviceActive, vid = _hid.WantVid.ToString("X4"), pid = _hid.WantPid.ToString("X4") },
                 plugin = evo ? new { connected = true, game = "acevo", version = AppVersion }
+                       : bng ? new { connected = true, game = "beamng", version = AppVersion }
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
                 vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar, fogF = _router.AcEvoFrontFog, fogR = _router.AcEvoRearFog, rain = _router.AcEvoRainLight }
+                        : bng ? new { kind = "car", brand = "", name = _router.BeamNgCar, fogF = true, fogR = false, rain = false }
                               : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName, fogF = false, fogR = false, rain = false },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
@@ -406,8 +417,10 @@ namespace OpenStalkBridge
                     speed = t.Speed, cruise = t.Cruise, limit = t.NavLimit,
                     factor = t.UnitFactor, unit = t.Unit,
                     pb = t.ParkingBrake, lb = t.LBlinker, rb = t.RBlinker, llb = t.LBlinkerLight, lrb = t.RBlinkerLight,
-                    hz = t.Hazard, lp = t.LightParking, lo = t.LightLow, hi = t.LightHigh, bc = t.Beacon, wp = t.Wipers, en = t.Engine,
-                    gear = t.Gear, retarder = t.Retarder, paused = t.Paused,
+                    hz = t.Hazard,
+                    // BeamNG: no parking light stage; 1 = low beam, 2 = high beam
+                    lp = bng ? false : t.LightParking, lo = bng ? t.LightStage >= 1 : t.LightLow, hi = bng ? t.LightStage >= 2 : t.LightHigh, bc = t.Beacon, wp = t.Wipers, en = t.Engine,
+                    gear = t.Gear, gl = bng ? _router.BeamNgGear : "", siren = bng && _router.BeamNgSiren, retarder = t.Retarder, paused = t.Paused,
                     wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash || _engine.FlashActive, ls = t.LightStage,
                 },
                 sl = new { on = _engine.SpeedLimitMode, status = _engine.SpeedLimitStatus, code = _engine.SpeedLimitCode,
@@ -486,7 +499,7 @@ namespace OpenStalkBridge
                         _engine.ToggleSpeedLimitMode();
                         break;
                     case "resetMapping":
-                        _cfg.Bindings = AppConfig.DefaultBindings();
+                        _cfg.ResetBindings(root.TryGetProperty("profile", out var rp) ? rp.GetString() ?? "truck" : "truck");
                         _cfg.DefaultsVersion = AppConfig.CurrentDefaultsVersion;
                         SaveQuiet();
                         PushConfig();
@@ -515,6 +528,7 @@ namespace OpenStalkBridge
             if (incoming == null) return;
             incoming.Names ??= new GameInputNames();
             incoming.Bindings ??= new List<Binding>();
+            incoming.GameBindings ??= new Dictionary<string, List<Binding>>();
             if (string.IsNullOrEmpty(incoming.LastGamePath)) incoming.LastGamePath = _cfg.LastGamePath;
             incoming.DefaultsVersion = Math.Max(incoming.DefaultsVersion, _cfg.DefaultsVersion);
             incoming.SkippedVersion = _cfg.SkippedVersion; // only changed by "Skip this version"
@@ -630,17 +644,48 @@ namespace OpenStalkBridge
 
         private object? _gamesStatus;
 
+        private bool _bngAutoTried;
+
         private void RefreshGameStatus()
         {
+            var bng = GameLocator.CheckBeamNg();
+            // like the ETS2 / ATS plugin: put the BeamNG mod in place by itself (and update it after an app update)
+            if (bng.Found && !bng.Current && _cfg.BeamNgEnabled && !_bngAutoTried)
+            {
+                _bngAutoTried = true;   // once per start; the setup card has a button for another try
+                try
+                {
+                    string? dest = GameLocator.InstallBeamNg();
+                    if (dest != null) { Log.Write("BeamNG mod installed to " + dest); bng = GameLocator.CheckBeamNg(); }
+                }
+                catch (Exception ex) { Log.Write("BeamNG mod could not be installed: " + ex.Message); }
+            }
             _gamesStatus = new
             {
                 ets2 = GameLocator.Check(GameLocator.Ets2Folder, "eurotrucks2.exe", _cfg.LastGamePath),
                 ats = GameLocator.Check(GameLocator.AtsFolder, "amtrucks.exe", _cfg.LastGamePath),
+                beamng = bng,
+                beamngRunning = _cfg.BeamNgEnabled && GameLocator.BeamNgRunning(),
+                beamngMods = GameLocator.BeamNgModsFolder() ?? "",
             };
         }
 
         private void Install(string game)
         {
+            if (game == "beamng")
+            {
+                try
+                {
+                    string? dest = GameLocator.InstallBeamNg();
+                    if (dest == null) { ToastKey("tBngNotFound", "err", "BeamNG.drive was not found - start it once, then try again."); return; }
+                    Log.Write("BeamNG mod installed to " + dest);
+                    RefreshGameStatus();
+                    ToastKey("tBngInstalled", "ok", "BeamNG mod installed. If BeamNG is running, restart it once.");
+                }
+                catch (IOException ex) { ToastKey("tCopyFail", "err", "Could not copy the mod (is BeamNG running?) " + ex.Message, new { msg = ex.Message }); }
+                catch (Exception ex) { Toast(ex.Message, "err"); }
+                return;
+            }
             string? root;
             string label;
             if (game == "ets2") { root = GameLocator.FindGame(GameLocator.Ets2Folder); label = "ETS2"; }

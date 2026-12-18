@@ -32,6 +32,10 @@ Run dotnet @("publish", "$PSScriptRoot\app\OpenStalkBridge.csproj", "-c", "Relea
 New-Item -ItemType Directory -Force (Join-Path $dist "plugin") | Out-Null
 Copy-Item (Join-Path $build "Release\openstalk_plugin.dll") (Join-Path $dist "plugin\")
 Copy-Item "$PSScriptRoot\plugin\openstalk_inputs.txt" (Join-Path $dist "plugin\")
+# BeamNG.drive mod: the app copies this zip into BeamNG's mods folder (lua\ at the top of the zip)
+# .NET ZipFile writes "/" in the paths (Compress-Archive in Windows PowerShell writes "\", which BeamNG cannot read)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory("$PSScriptRoot\beamng", (Join-Path $dist "plugin\OpenStalkBridge_BeamNG.zip"))
 Copy-Item "$PSScriptRoot\README.md" $dist
 
 # ---- installer (Inno Setup 6) ----
