@@ -23,7 +23,7 @@ namespace OpenStalkBridge
         /// <summary>Light bar siren on / off (light bar 1 &lt;-&gt; 2).</summary>
         public const string SirenInput = "beamng.siren";
 
-        private readonly Func<Config> _cfg;
+        private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
         private UdpClient? _tx;
         private readonly IPEndPoint _cmdEp = new IPEndPoint(IPAddress.Loopback, CommandPort);
@@ -37,7 +37,7 @@ namespace OpenStalkBridge
 
         public event Action<bool>? ConnectionChanged;
 
-        public BeamNgLink(Func<Config> cfg) { _cfg = cfg; }
+        public BeamNgLink(Func<AppConfig> cfg) { _cfg = cfg; }
 
         public bool Connected => _connected;
         public TeleSnapshot Telemetry => _tele;
