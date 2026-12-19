@@ -135,7 +135,8 @@ namespace OpenStalkBridge
                 }
                 catch (Exception ex) { Log.Write("BeamNG: receive failed: " + ex.Message); Close(); }
             }
-            bool c = now - _lastRx < 1500;
+            // generous: BeamNG stops the car's Lua while loading, resetting or paused for a moment
+            bool c = now - _lastRx < 4000;
             if (!c && _connected) _tele = default;
             SetConnected(c);
         }

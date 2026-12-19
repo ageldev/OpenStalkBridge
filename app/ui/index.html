@@ -236,6 +236,12 @@ select.field option,select.field optgroup{background:var(--panel);color:var(--te
 .mrow.over .fn{opacity:.55;text-decoration:line-through;text-decoration-color:var(--faint)}
 .mrow.down{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-soft),var(--panel) 75%);box-shadow:0 0 0 3px var(--accent-soft),0 8px 24px var(--accent-glow)}
 .mrow.none .fn{color:var(--faint)}
+/* positions this game does not use: free for the game's own controls */
+.mrow.free{border-style:dashed;border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:linear-gradient(90deg,var(--accent-soft),var(--panel) 60%)}
+.mrow .freeline{color:var(--muted)}
+.freebadge,.freebanner b{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.freebanner{margin:0 4px 14px;padding:11px 14px;border-radius:12px;border:1px dashed var(--accent);background:var(--accent-soft);font-size:13px;color:var(--text);line-height:1.5}
+.freebanner b{margin-right:6px}
 .chip{position:relative}
 .chip input{width:100%;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);text-align:center;font-weight:800;font-size:14px;outline:none;transition:all .15s var(--ease);-moz-appearance:textfield}
 .chip input::-webkit-inner-spin-button{-webkit-appearance:none}
@@ -429,6 +435,7 @@ body{animation:appIn .45s var(--ease) both}
         </div>
       </div>
       <div class="profbar"><span class="lbl" data-t="profFor"></span><div class="seg" id="profSeg"></div><span class="hint" id="profHint"></span></div>
+      <div class="freebanner" id="freeBanner" hidden></div>
       <div class="maphead"><span data-t="colButton"></span><span data-t="colFunction"></span><span data-t="colTrigger"></span><span data-t="colParam"></span><span data-t="colNote"></span><span></span></div>
       <div class="maplist" id="maplist"></div>
       <div class="hint" style="margin:14px 4px" data-t="triggerHelp"></div>
@@ -787,7 +794,14 @@ const I18N = {
 "tBngNotFound": "BeamNG.drive was not found - start it once, then try again.",
 "tBngInstalled": "BeamNG mod installed. If BeamNG is running, restart it once.",
 "profFor": "Layout for",
-"profHint": "Each game has its own stalk layout. ● = the game connected now."
+"profHint": "Each game has its own stalk layout. ● = the game connected now.",
+"freeBadge": "Free",
+"freeBannerBng": "Positions marked free are not used by OpenStalk in BeamNG. Bind them in BeamNG's Controls (the stalk is listed as “MOZA Multi-function Stalk”), or choose “Keyboard key” in the list to send a key.",
+"freeBannerEvo": "Positions marked free are not used by OpenStalk in AC EVO. Bind them in AC EVO's controls, or choose “Keyboard key” in the list to send a key.",
+"freeRowBng": "Bind it in BeamNG's Controls as “button{n}”, or choose a keyboard key.",
+"freeRowEvo": "Bind it in AC EVO's controls, or choose a keyboard key.",
+"freeBannerEts": "Positions marked free are not used by OpenStalk. Bind them in the game's controls, or choose a function or “Keyboard key” in the list.",
+"freeRowEts": "Bind it in the game's controls, or choose a function or a keyboard key."
 },
 "tr": {
 "stalk": "Stalk",
@@ -1125,7 +1139,14 @@ const I18N = {
 "tBngNotFound": "BeamNG.drive bulunamadı - oyunu bir kez başlatıp tekrar dene.",
 "tBngInstalled": "BeamNG modu kuruldu. BeamNG açıksa bir kez yeniden başlat.",
 "profFor": "Düzen:",
-"profHint": "Her oyunun kendi kol düzeni var. ● = şu an bağlı oyun."
+"profHint": "Her oyunun kendi kol düzeni var. ● = şu an bağlı oyun.",
+"freeBadge": "Boş",
+"freeBannerBng": "Boş olarak işaretli konumları OpenStalk BeamNG'de kullanmıyor. Bunları BeamNG'nin Controls bölümünde atayabilirsin (kol orada “MOZA Multi-function Stalk” olarak görünür) ya da listeden “Klavye tuşu” seçip bir tuş gönderebilirsin.",
+"freeBannerEvo": "Boş olarak işaretli konumları OpenStalk AC EVO'da kullanmıyor. Bunları AC EVO'nun kontrollerinde atayabilir ya da listeden “Klavye tuşu” seçebilirsin.",
+"freeRowBng": "BeamNG Controls'ta “button{n}” olarak ata ya da bir klavye tuşu seç.",
+"freeRowEvo": "AC EVO kontrollerinde ata ya da bir klavye tuşu seç.",
+"freeBannerEts": "Boş olarak işaretli konumları OpenStalk kullanmıyor. Bunları oyunun kontrollerinde atayabilir ya da listeden bir işlev veya “Klavye tuşu” seçebilirsin.",
+"freeRowEts": "Oyunun kontrollerinde ata ya da bir işlev veya klavye tuşu seç."
 },
 "de": {
 "stalk": "Hebel",
@@ -1463,7 +1484,14 @@ const I18N = {
 "tBngNotFound": "BeamNG.drive nicht gefunden - einmal starten, dann erneut versuchen.",
 "tBngInstalled": "BeamNG-Mod installiert. Läuft BeamNG, einmal neu starten.",
 "profFor": "Belegung für",
-"profHint": "Jedes Spiel hat eine eigene Hebelbelegung. ● = gerade verbundenes Spiel."
+"profHint": "Jedes Spiel hat eine eigene Hebelbelegung. ● = gerade verbundenes Spiel.",
+"freeBadge": "Frei",
+"freeBannerBng": "Als frei markierte Stellungen nutzt OpenStalk in BeamNG nicht. Belege sie in BeamNG unter Controls (der Hebel heißt dort „MOZA Multi-function Stalk“) oder wähle in der Liste „Tastaturtaste“.",
+"freeBannerEvo": "Als frei markierte Stellungen nutzt OpenStalk in AC EVO nicht. Belege sie in den Steuerungen von AC EVO oder wähle in der Liste „Tastaturtaste“.",
+"freeRowBng": "In BeamNG unter Controls als „button{n}“ belegen oder eine Taste wählen.",
+"freeRowEvo": "In den Steuerungen von AC EVO belegen oder eine Taste wählen.",
+"freeBannerEts": "Als frei markierte Stellungen nutzt OpenStalk nicht. Belege sie in den Steuerungen des Spiels oder wähle in der Liste eine Funktion oder „Tastaturtaste“.",
+"freeRowEts": "In den Steuerungen des Spiels belegen oder eine Funktion bzw. Taste wählen."
 },
 "zh": {
 "stalk": "拨杆",
@@ -1801,7 +1829,14 @@ const I18N = {
 "tBngNotFound": "未找到 BeamNG.drive——请先启动一次再试。",
 "tBngInstalled": "BeamNG 模组已安装。如果 BeamNG 正在运行，请重启一次。",
 "profFor": "映射：",
-"profHint": "每个游戏都有独立的拨杆映射。● = 当前连接的游戏。"
+"profHint": "每个游戏都有独立的拨杆映射。● = 当前连接的游戏。",
+"freeBadge": "空闲",
+"freeBannerBng": "标为空闲的位置 OpenStalk 在 BeamNG 中不使用。可在 BeamNG 的 Controls 中绑定（拨杆显示为“MOZA Multi-function Stalk”），或在列表中选择“键盘按键”。",
+"freeBannerEvo": "标为空闲的位置 OpenStalk 在 AC EVO 中不使用。可在 AC EVO 的控制设置中绑定，或在列表中选择“键盘按键”。",
+"freeRowBng": "在 BeamNG 的 Controls 中绑定为“button{n}”，或选择一个键盘按键。",
+"freeRowEvo": "在 AC EVO 的控制设置中绑定，或选择一个键盘按键。",
+"freeBannerEts": "标为空闲的位置 OpenStalk 不使用。可在游戏的控制设置中绑定，或在列表中选择功能或“键盘按键”。",
+"freeRowEts": "在游戏的控制设置中绑定，或选择功能或键盘按键。"
 },
 "es": {
 "stalk": "Palanca",
@@ -2139,7 +2174,14 @@ const I18N = {
 "tBngNotFound": "No se encontró BeamNG.drive: ábrelo una vez y vuelve a intentarlo.",
 "tBngInstalled": "Mod de BeamNG instalado. Si BeamNG está abierto, reinícialo una vez.",
 "profFor": "Esquema para",
-"profHint": "Cada juego tiene su propio esquema de palanca. ● = el juego conectado ahora."
+"profHint": "Cada juego tiene su propio esquema de palanca. ● = el juego conectado ahora.",
+"freeBadge": "Libre",
+"freeBannerBng": "OpenStalk no usa en BeamNG las posiciones marcadas como libres. Asígnalas en Controls de BeamNG (la palanca aparece como “MOZA Multi-function Stalk”) o elige “Tecla” en la lista.",
+"freeBannerEvo": "OpenStalk no usa en AC EVO las posiciones marcadas como libres. Asígnalas en los controles de AC EVO o elige “Tecla” en la lista.",
+"freeRowBng": "Asígnala en Controls de BeamNG como “button{n}” o elige una tecla.",
+"freeRowEvo": "Asígnala en los controles de AC EVO o elige una tecla.",
+"freeBannerEts": "OpenStalk no usa las posiciones marcadas como libres. Asígnalas en los controles del juego o elige una función o “Tecla” en la lista.",
+"freeRowEts": "Asígnala en los controles del juego o elige una función o una tecla."
 },
 "ru": {
 "stalk": "Подрулевой переключатель",
@@ -2477,7 +2519,14 @@ const I18N = {
 "tBngNotFound": "BeamNG.drive не найден — запустите его один раз и попробуйте снова.",
 "tBngInstalled": "Мод BeamNG установлен. Если BeamNG запущен, перезапустите его один раз.",
 "profFor": "Раскладка для",
-"profHint": "У каждой игры своя раскладка переключателя. ● = игра, подключённая сейчас."
+"profHint": "У каждой игры своя раскладка переключателя. ● = игра, подключённая сейчас.",
+"freeBadge": "Свободно",
+"freeBannerBng": "Положения, отмеченные как свободные, OpenStalk в BeamNG не использует. Назначьте их в Controls BeamNG (переключатель там называется «MOZA Multi-function Stalk») или выберите в списке «Клавиша».",
+"freeBannerEvo": "Положения, отмеченные как свободные, OpenStalk в AC EVO не использует. Назначьте их в настройках управления AC EVO или выберите в списке «Клавиша».",
+"freeRowBng": "Назначьте в Controls BeamNG как «button{n}» или выберите клавишу.",
+"freeRowEvo": "Назначьте в управлении AC EVO или выберите клавишу.",
+"freeBannerEts": "Положения, отмеченные как свободные, OpenStalk не использует. Назначьте их в управлении игры или выберите в списке функцию или «Клавиша».",
+"freeRowEts": "Назначьте в управлении игры или выберите функцию или клавишу."
 }
 };
 </script>
@@ -2526,9 +2575,30 @@ const FN_PARAM = {RetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHo
 const GROUPS = ["gLeft","gLight","gCruise","gRight","gRetarder","gWipers","gCustom","gGeneral"];
 const TRIGGERS = ["Press","Tap","LongPress","DoubleTap","Release"];
 const fnLabel = (f) => t("fn_" + f);
-function fnOptions(){
-  return GROUPS.map(g => `<optgroup label="${esc(t(g))}">` +
-    Object.keys(FN_GROUP).filter(k => FN_GROUP[k] === g).map(k => `<option value="${k}">${esc(fnLabel(k))}</option>`).join("") + `</optgroup>`).join("");
+// what each game can do: the function list on the Mapping page only offers these (mirrors Engine.Resolve)
+function fnHidden(p){
+  if (p === "beamng") return BNG_UNUSED.concat(["HighBeamToggle","GameInputPulse","GameInputHold"]);
+  if (p === "acevo") return CAR_UNUSED;
+  return ["SirenToggle"];
+}
+// the names a function has in a game (BeamNG: the ring is off / low / high, the fog switch works the fog lights)
+function fnLabelIn(f, p){
+  if (p === "beamng") {
+    if (f === "LightsParking") return fnLabel("LightsLow");
+    if (f === "LightsLow") return t("carHigh");
+    if (f === "RainLight") return t("fogLights");
+    if (f === "GearPark") return t("bngPark");
+  }
+  return fnLabel(f);
+}
+function fnOptions(p, current){
+  p = p || "truck";
+  const hide = fnHidden(p);
+  const extra = current && hide.includes(current) ? `<option value="${current}">${esc(fnLabel(current))} (${esc(t("effNotUsed"))})</option>` : "";
+  return extra + GROUPS.map(g => {
+    const items = Object.keys(FN_GROUP).filter(k => FN_GROUP[k] === g && !hide.includes(k));
+    return items.length ? `<optgroup label="${esc(t(g))}">` + items.map(k => `<option value="${k}">${esc(fnLabelIn(k, p))}</option>`).join("") + `</optgroup>` : "";
+  }).join("");
 }
 
 const MATRIX = [{name:"leftStalk", from:1, to:10}, {name:"rightStalk", from:11, to:24}, {name:"cruiseStalk", from:25, to:28}];
@@ -2839,10 +2909,21 @@ function profBinds(p){
   p = p || activeProfile();
   if (p === "truck") return cfg.Bindings || (cfg.Bindings = []);
   cfg.GameBindings = cfg.GameBindings || {};
-  if (!cfg.GameBindings[p] || !cfg.GameBindings[p].length) cfg.GameBindings[p] = JSON.parse(JSON.stringify(cfg.Bindings || []));
+  if (!cfg.GameBindings[p] || !cfg.GameBindings[p].length) {
+    const copy = JSON.parse(JSON.stringify(cfg.Bindings || []));
+    cfg.GameBindings[p] = p === "beamng" ? bngLayoutFrom(copy) : copy;
+  }
   return cfg.GameBindings[p];
 }
 const MB = () => profBinds(viewProfile());
+// BeamNG layout from a truck layout (mirrors AppConfig.DefaultBindingsFor("beamng"))
+function bngLayoutFrom(list){
+  const set = {4:"HeadlightFlash",7:"RainLight",14:"None",15:"None",16:"None",17:"None",18:"None",20:"None",25:"None",26:"None",27:"None",28:"None",24:"GearPark",11:"BeaconOff",12:"BeaconOn"};
+  const out = list.filter(b => !(b.Button === 24 && b.Trigger === "Release"))
+    .map(b => b.Trigger === "Press" && b.Button in set ? Object.assign({}, b, {Function: set[b.Button], Note: ""}) : b);
+  if (!out.some(b => b.Button === 19 && b.Trigger === "DoubleTap")) out.push({Button:19,Trigger:"DoubleTap",Function:"SirenToggle",Param:"",Note:""});
+  return out;
+}
 // draw the mapping page as the viewed game sees it (effective() reads carMode / bngMode)
 function asProfile(fn){
   const c = carMode, g = bngMode, p = viewProfile();
@@ -2921,18 +3002,29 @@ function effLabel(b){ const e = effective(b); return e ? e.label : fnLabel(b.Fun
 function renderMapping(){ renderProfiles(); asProfile(renderMappingRows); }
 function renderMappingRows(){
   const list = $("#maplist");
-  const opts = fnOptions();
+  const prof = viewProfile(), hide = fnHidden(prof);
   const trig = TRIGGERS.map(x => `<option value="${x}">${esc(t("tr_" + x))}</option>`).join("");
-  list.innerHTML = MB().map((b, i) => {
+  const binds = MB();
+  // a position this game does not use: free for the game's own controls or a keyboard key
+  const isFree = (b) => b.Function === "None" || hide.includes(b.Function);
+  const centre = cfg.IndicatorCenterButton || 9;   // the signal stalk's centre: OpenStalk uses it to cancel signals
+  const freeBtn = (n) => n > 0 && n !== centre && binds.filter(x => x.Button === n).every(isFree);
+  const fk = prof === "beamng" ? "Bng" : prof === "acevo" ? "Evo" : "Ets";
+  $("#freeBanner").hidden = false;
+  $("#freeBanner").innerHTML = `<b>${esc(t("freeBadge"))}</b> ${esc(t("freeBanner" + fk))}`;
+  list.innerHTML = binds.map((b, i) => {
     const pk = FN_PARAM[b.Function];
-    const ef = b.Function === "None" ? null : effective(b);
-    return `<div class="mrow ${b.Function === "None" ? "none" : ""} ${ef ? "over" : ""}" data-i="${i}" data-b="${b.Button}">
+    const free = b.Trigger === "Press" && freeBtn(b.Button);
+    let ef = b.Function === "None" || free ? null : effective(b);
+    if (ef && ef.label === fnLabelIn(b.Function, prof)) ef = null;   // the list already shows this game's name for it
+    const freeLine = free ? `<div class="eff freeline"><span class="freebadge">${esc(t("freeBadge"))}</span> ${esc(t("freeRow" + fk, {n: b.Button - 1}))}</div>` : "";
+    return `<div class="mrow ${b.Function === "None" ? "none" : ""} ${ef ? "over" : ""} ${free ? "free" : ""}" data-i="${i}" data-b="${b.Button}">
       <div class="chip"><input type="number" min="0" max="255" class="btnno ${b.Button ? "" : "unset"}" value="${b.Button || ""}" placeholder="-"></div>
-      <select class="field fn">${opts}</select>
+      <select class="field fn">${fnOptions(prof, b.Function)}</select>
       <select class="field trig">${trig}</select>
       <input class="field param" placeholder="${pk ? esc(t(pk)) : ""}" value="${esc(b.Param)}" ${pk ? "" : "disabled"}>
       <input class="field note" placeholder="${esc(t("notePh"))}" value="${esc(b.Note)}">
-      <div class="acts"><button class="mini del" title="${esc(t("remove"))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div>${ef ? `<div class="eff">${esc(t("effInUse"))} <b>${esc(ef.label)}</b> <span class="why">${esc(t(ef.why))}</span></div>` : ""}</div>`;
+      <div class="acts"><button class="mini del" title="${esc(t("remove"))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div>${ef ? `<div class="eff">${esc(t("effInUse"))} <b>${esc(ef.label)}</b> <span class="why">${esc(t(ef.why))}</span></div>` : ""}${freeLine}</div>`;
   }).join("");
   $$(".mrow", list).forEach(row => {
     const b = MB()[+row.dataset.i];
@@ -2959,7 +3051,7 @@ $("#maplist").addEventListener("change", e => {
     if (b.Function === "RetarderLevel" && !b.Param) { b.Param = "1"; p.value = "1"; }
     row.classList.toggle("none", b.Function === "None");
     renderMatrix(); save();
-    if (row.classList.contains("over") || (b.Function !== "None" && asProfile(() => effective(b)))) renderMapping();
+    if (viewProfile() !== "truck" || row.classList.contains("over") || (b.Function !== "None" && asProfile(() => effective(b)))) renderMapping();
   } else if (e.target.classList.contains("trig")) { b.Trigger = e.target.value; save(); }
 });
 $("#maplist").addEventListener("click", e => {

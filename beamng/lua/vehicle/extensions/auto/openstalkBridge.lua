@@ -7,9 +7,12 @@ local M = {}
 
 local HOST, PORT_STATE, PORT_CMD = "127.0.0.1", 4445, 4446
 local sock = nil           -- UDP socket, only while this is the player's car
-local sendTimer, gearTimer = 0, 0
+local gearTimer = 0
 local gearTarget, gearSteps, gearInv, gearLastPos = nil, 0, 1, nil
 local name = nil
+local openRetry = 0        -- real time of the next socket try after a failure
+local lastSend = 0
+local errLogged = {}
 
 local function say(msg) log("I", "OPENSTALK", "OPENSTALK " .. msg) end
 
@@ -23,18 +26,55 @@ local function getSocketLib()
   return nil
 end
 
-local function isPlayer() return playerInfo and playerInfo.firstPlayerSeated end
+-- Is this the player's car? The game side helper (lua/ge/extensions/openstalkBridgeGE.lua) says so once a second.
+-- Without it, fall back to the car's own seat flag, but keep the car once it was the player's: that flag can
+-- drop while the player is still driving (BeamNG 0.41), which used to cut the connection.
+local playerFlag = nil      -- true / false from the game side helper, nil = not heard yet
+local wasSeated = false
+local function isPlayer()
+  if playerFlag ~= nil then return playerFlag end
+  if playerInfo and playerInfo.firstPlayerSeated then wasSeated = true end
+  return wasSeated
+end
+local function setPlayer(v)
+  if playerFlag ~= v then say("player car: " .. tostring(v)) end
+  playerFlag = v and true or false
+end
+
+-- real time in seconds: keeps running while the game is paused or in slow motion (dt does not)
+local hp = nil
+pcall(function() hp = HighPerfTimer() end)   -- BeamNG's wall clock timer (ms)
+local function now()
+  if hp then
+    local ok, ms = pcall(function() return hp:stop() end)
+    if ok and type(ms) == "number" then return ms / 1000 end
+  end
+  return (os and os.clock) and os.clock() or 0
+end
 
 local function openSocket()
-  if sock then return end
+  if sock or now() < openRetry then return end
   local lib = getSocketLib()
-  if not lib then say("no UDP socket library - cannot talk to the app") return end
+  if not lib then say("no UDP socket library - cannot talk to the app"); openRetry = now() + 30 return end
   local u = lib.udp()
   u:settimeout(0)
+  -- the previous car (after a reset or a car change) may still hold the port for a moment
+  pcall(function() u:setoption("reuseaddr", true) end)
   local ok, e = u:setsockname(HOST, PORT_CMD)
-  if not ok then say("cannot listen on port " .. PORT_CMD .. ": " .. tostring(e)) end
+  if not ok then
+    say("cannot listen on port " .. PORT_CMD .. " (" .. tostring(e) .. "), trying again")
+    pcall(function() u:close() end)
+    openRetry = now() + 2
+    return
+  end
   sock = u
   say("connected for " .. tostring(name))
+end
+
+-- an error in one part must never stop the state messages (the app would see BeamNG as disconnected)
+local function safe(tag, f, ...)
+  local ok, e = pcall(f, ...)
+  if not ok and not errLogged[tag] then errLogged[tag] = true; say(tag .. " error: " .. tostring(e)) end
 end
 
 local function closeSocket()
@@ -175,18 +215,23 @@ local function updateGFX(dt)
     openSocket()
     if not sock then return end
   end
-  receive()
-  gearTick(dt)
-  sendTimer = sendTimer + dt
-  if sendTimer >= 0.05 then
-    sendTimer = 0
-    sendState()
+  -- state first, on real time, so pauses and errors elsewhere do not cut the connection
+  local t = now()
+  if t - lastSend >= 0.05 or t < lastSend then
+    lastSend = t
+    safe("state", sendState)
   end
+  safe("command", receive)
+  safe("gear", gearTick, dt)
 end
 
 local function onExtensionUnloaded() closeSocket() end
+-- car reset (R) or reload: start clean, the selector move in progress is dropped
+local function onReset() gearTarget = nil end
 
 M.updateGFX = updateGFX
 M.onExtensionUnloaded = onExtensionUnloaded
+M.onReset = onReset
+M.setPlayer = setPlayer
 
 return M
