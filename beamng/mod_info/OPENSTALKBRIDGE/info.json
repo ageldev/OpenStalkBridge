@@ -1,0 +1,8 @@
+{
+  "title": "OpenStalk Bridge",
+  "tag_line": "MOZA Multi-function Stalk support: signals, lights, P R N D and cruise control in sync with your car",
+  "message": "[B]OpenStalk Bridge[/B] makes the MOZA Multi-function Stalk work like a real stalk in BeamNG.drive.\n\nThis mod works together with the free OpenStalk Bridge app for Windows. Without the app it does nothing.\n\n[LIST]\n[*]Turn signals cancel in the middle, a short tap gives 3 blinks\n[*]Light ring off / low / high, headlight flash, fog lights\n[*]Right stalk: P · R · N · D (a new or reset car goes into the stalk's gear)\n[*]Cruise stalk: BeamNG's cruise control in 5 km/h steps\n[*]Manual cars: the app shows the gear and leaves your gears alone\n[/LIST]\n\nFree and open source (GPL-3.0): https://github.com/ageldev/OpenStalkBridge\nNot affiliated with MOZA Racing.",
+  "username": "ageldev",
+  "version_string": "1.5.0",
+  "filename": "OpenStalkBridge_BeamNG.zip"
+}
