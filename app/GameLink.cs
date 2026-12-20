@@ -40,6 +40,8 @@ namespace OpenStalkBridge
         public bool IsBeamNg => !_evo.Connected && _bng.Connected;
         public string BeamNgCar => _bng.CarName;
         public string BeamNgGear => _bng.GearLetter;
+        public bool BeamNgManual => _bng.Manual;
+        public string BeamNgGearText => _bng.GearText;
         public bool BeamNgSiren => _bng.Siren;
         public string AcEvoCar => AcEvoCars.Name(_evo.CarModel);
         public bool AcEvoFrontFog => AcEvoCars.FrontFog(_evo.CarModel);

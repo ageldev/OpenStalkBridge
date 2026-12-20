@@ -36,6 +36,8 @@ namespace OpenStalkBridge
         private TeleSnapshot _tele;
         private string _car = "";
         private string _gearLetter = "N";
+        private bool _manual;
+        private string _gearText = "N";
         private int _lightbar;   // 0 off, 1 lights, 2 lights + siren
         private long _lastCcStep;
         private long _openRetry;
@@ -52,6 +54,10 @@ namespace OpenStalkBridge
         public string CarName => _connected ? _car : "";
         /// <summary>Gear as the car shows it: P, R, N, D (or S, 1, 2 ...).</summary>
         public string GearLetter => _gearLetter;
+        /// <summary>Manual or sequential gearbox: no P / R / N / D selector.</summary>
+        public bool Manual => _connected && _manual;
+        /// <summary>Gear the car shows (1, 2 ... N, R) for manual cars.</summary>
+        public string GearText => _gearText;
         public bool Siren => _connected && _lightbar >= 2;
 
         public string[] PluginInputs
@@ -179,6 +185,8 @@ namespace OpenStalkBridge
 
             int ls = Math.Max(0, Math.Min(2, I("ls")));
             _gearLetter = d.TryGetValue("g", out var g) && g.Length > 0 ? g : "N";
+            _manual = B("man");
+            _gearText = d.TryGetValue("gx", out var gx) && gx.Length > 0 ? gx : _gearLetter;
             if (d.TryGetValue("name", out var nm)) _car = Pretty(nm);
             bool hz = B("hz");
             _lightbar = Math.Max(0, Math.Min(2, I("lb")));

@@ -113,6 +113,35 @@ local function gearLetter()
   if gi < 0 then return "R" elseif gi == 0 then return "N" else return "D" end
 end
 
+-- Manual (and sequential) gearboxes have no P / R / N / D selector: the stalk leaves their gears alone and the
+-- app shows the gear number instead of the selector.
+local manualBox = nil
+local function isManual()
+  if manualBox ~= nil then return manualBox end
+  local man, kind = false, "?"
+  pcall(function()
+    local gbs = powertrain and powertrain.getDevicesByCategory and powertrain.getDevicesByCategory("gearbox")
+    local gb = gbs and gbs[1]
+    if gb and type(gb.type) == "string" then
+      kind = gb.type
+      local t = string.lower(gb.type)
+      man = string.find(t, "manual", 1, true) ~= nil or string.find(t, "sequential", 1, true) ~= nil
+    end
+  end)
+  manualBox = man
+  say("gearbox: " .. tostring(kind) .. (man and " (manual: no P R N D)" or ""))
+  return man
+end
+
+-- the gear the car shows, for manual cars (1, 2, ... N, R)
+local function gearText()
+  local ev = electrics.values
+  local g = ev.gear
+  if type(g) == "string" and g ~= "" then return string.upper(g) end
+  local gi = tonumber(ev.gearIndex) or 0
+  if gi < 0 then return "R" elseif gi == 0 then return "N" else return tostring(math.floor(gi)) end
+end
+
 local function gearPos(l) return ORDER[l] or 5 end   -- S, L, 1, 2, M ... sit after D
 
 local function shift(towardsD)
@@ -272,6 +301,7 @@ local function handle(cmd)
     -- light bar / beacon: 0 = off, 1 = lights, 2 = lights + siren
     call("set_lightbar_signal", tonumber(val) or 0)
   elseif key == "G" then
+    if isManual() then return end   -- no selector to move: the driver shifts himself
     gearTarget, gearSteps, gearLastPos, gearTimer = string.upper(val), 0, nil, 1
   end
 end
@@ -305,6 +335,8 @@ local function sendState()
     "lb=" .. tostring(math.floor((tonumber(ev.lightbar) or 0) + 0.5)),
     "pb=" .. b((tonumber(ev.parkingbrake) or 0) > 0.5),
     "g=" .. gearLetter(),
+    "man=" .. (isManual() and "1" or "0"),
+    "gx=" .. string.gsub(gearText(), "[;=]", ""),
     "spd=" .. string.format("%.2f", tonumber(ev.wheelspeed) or tonumber(ev.airspeed) or 0),
     "eng=" .. b(ev.engineRunning),
   }, ";")

@@ -100,6 +100,10 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 /* car layout (Assetto Corsa EVO): no gear selector / retarder / cruise / beacon / parking brake */
 .car .gearbar,.car .cc,.car #sign,.car #lmpBc,.car #lmpPb,.car #slCard{display:none!important}
 /* BeamNG: classic layout plus the green fog lamp; no wipers there */
+/* BeamNG manual car: no P R N D selector, the gear number instead */
+html.bng.man .gearbar{display:none!important}
+html.bng.man .carbar{display:flex!important}
+html.bng .carbar .cpill:nth-child(2){display:none}
 html.bng #lmpWip,html.bng #sign,html.bng #gRet,html.bng #slCard{display:none!important}
 /* Beacon: a rotating lamp, the glow swells and fades. ETS2/ATS = amber; BeamNG light bar = red / blue, faster with the siren */
 #lmpBc.on{animation:beaconAmber 1s ease-in-out infinite}
@@ -3344,6 +3348,9 @@ function onState(s){
   L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
   $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
   const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
+  const man = bngMode && !!tl.man;
+  document.documentElement.classList.toggle("man", man);
+  if (man) $("#carGear").textContent = !tl.valid ? "-" : (tl.gx || "N");
   // BeamNG reports the selector letter itself (real P); other games: gear number, P = N + parking brake
   const sel = !tl.valid ? "" : "PRND".includes(gl) && gl ? gl : gl ? "D" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
   ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));
