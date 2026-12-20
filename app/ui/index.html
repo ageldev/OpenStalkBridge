@@ -3327,7 +3327,8 @@ function onState(s){
     carFlashPaint();
     L("#lmpL", tl.llb); L("#lmpR", tl.lrb);
   } else {
-    L("#lmpL", tl.llb); L("#lmpR", tl.lrb); L("#lmpPark", tl.lp && !tl.lo); L("#lmpLow", tl.lo); L("#lmpHigh", tl.hi || tl.fl);
+    // BeamNG: while the headlight flash is pulled only the blue high beam lamp shows, like a real dashboard
+    L("#lmpL", tl.llb); L("#lmpR", tl.lrb); L("#lmpPark", tl.lp && !tl.lo); L("#lmpLow", tl.lo && !(bngMode && tl.fl)); L("#lmpHigh", tl.hi || tl.fl);
   }
   // AC EVO's rain light = the fog switch: the front (green) lamp only on cars with front fog lights (Abarth 695),
   // the rear (amber) lamp on cars with a rear fog or rain light
