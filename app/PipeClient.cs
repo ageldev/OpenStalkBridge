@@ -12,13 +12,14 @@ namespace OpenStalkBridge
     {
         public bool Valid;
         public string GameId;
+        /// <summary>Model year of the car (BeamNG only, 0 = unknown).</summary>
+        public int CarYear;
         public double Speed, Cruise, NavLimit;   // m/s
         public bool ParkingBrake, LBlinker, RBlinker, LBlinkerLight, RBlinkerLight, Hazard;
         public bool LightParking, LightLow, LightHigh, Beacon, Wipers, Engine, Paused;
         public int Gear, Retarder;
         public int WiperLevel;              // AC EVO: wiper stage (ETS2/ATS: 0)
         public bool RainLight, Flash;       // AC EVO only
-        public bool HasRetarder;            // BeamNG: this vehicle has a retarder or engine brake
         public int LightStage;              // AC EVO: 0 = parking light (always on), 1 = low beam, 2 = high beam
 
         public bool IsAts => GameId == "ats";

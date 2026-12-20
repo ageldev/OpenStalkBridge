@@ -174,6 +174,14 @@ namespace OpenStalkBridge
          Description("How long the indicator stays on after a tap (about 3 flashes = 1900).")]
         public int ComfortDurationMs { get; set; } = 1900;
 
+        [Category("1. Stalk behavior"), DisplayName("BeamNG: 3-blink signal only on newer cars"),
+         Description("Realistic: cars older than the year below have no 3-blink lane change signal; a short tap just turns the signal on and the stalk turns it off.")]
+        public bool BeamNgComfortByYear { get; set; } = true;
+
+        [Category("1. Stalk behavior"), DisplayName("BeamNG: first model year with the 3-blink signal"),
+         Description("The 3-blink lane change signal came in the late 1990s (Mercedes, BMW, VW) and was common by about 2005-2010.")]
+        public int BeamNgComfortFromYear { get; set; } = 2005;
+
         [Category("1. Stalk behavior"), DisplayName("Signal stalk centre button"),
          Description("Button the left stalk reports in its centre position (9 on the MOZA stalk). The stalk only pulses the signal button when it latches; returning to the centre tells a tap from a latch. 0 = off.")]
         public int IndicatorCenterButton { get; set; } = 9;
@@ -265,6 +273,14 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public Dictionary<string, List<Binding>> GameBindings { get; set; } = new Dictionary<string, List<Binding>>();
 
+        /// <summary>1 = the AC EVO layout holds AC EVO functions (wipers, rain light) instead of a copy of the truck layout.</summary>
+        [Browsable(false)]
+        public int AcEvoLayoutVersion { get; set; }
+
+        /// <summary>1 = the BeamNG layout has the cruise control stalk (1.5 pre-releases left it empty).</summary>
+        [Browsable(false)]
+        public int BeamNgLayoutVersion { get; set; }
+
         /// <summary>BeamNG.drive first-time setup card dismissed.</summary>
         [Browsable(false)]
         public bool BeamNgSetupDone { get; set; }
@@ -281,9 +297,13 @@ namespace OpenStalkBridge
             if (!GameBindings.TryGetValue(p, out var list) || list == null || list.Count == 0)
             {
                 // AC EVO used the truck layout before 1.5: start from a copy of it, so nothing changes for the user
-                list = p == "acevo" && Bindings.Count > 0
-                    ? JsonSerializer.Deserialize<List<Binding>>(JsonSerializer.Serialize(Bindings, JsonOptions()), JsonOptions()) ?? DefaultBindingsFor(p)
-                    : DefaultBindingsFor(p);
+                if (p == "acevo" && Bindings.Count > 0)
+                {
+                    list = JsonSerializer.Deserialize<List<Binding>>(JsonSerializer.Serialize(Bindings, JsonOptions()), JsonOptions()) ?? DefaultBindings();
+                    ToAcEvoLayout(list);
+                }
+                else list = DefaultBindingsFor(p);
+                if (p == "acevo") AcEvoLayoutVersion = 1;
                 GameBindings[p] = list;
             }
             return list;
@@ -383,7 +403,22 @@ namespace OpenStalkBridge
                         cfg.Names.FixKnownWrongNames();
                         cfg.Bindings ??= new List<Binding>();
                         cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
+                        // AC EVO layouts made by 1.5 pre-releases still hold truck functions
+                        if (cfg.AcEvoLayoutVersion < 1 && cfg.GameBindings.TryGetValue("acevo", out var evoList) && evoList != null)
+                            ToAcEvoLayout(evoList);
                         cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng");   // create the game layouts, so the UI shows them
+                        cfg.AcEvoLayoutVersion = 1;
+                        // BeamNG layouts of 1.5 pre-releases: the cruise stalk was left empty, give it the cruise functions
+                        if (cfg.BeamNgLayoutVersion < 1 && cfg.GameBindings.TryGetValue("beamng", out var bngList) && bngList != null)
+                        {
+                            foreach (var bb in bngList)
+                                if (bb.Button >= 25 && bb.Button <= 28 && bb.Trigger == Trigger.Press && bb.Function == Fn.None)
+                                {
+                                    var d = DefaultBindingsFor("beamng").FirstOrDefault(x => x.Button == bb.Button && x.Trigger == Trigger.Press);
+                                    if (d != null) { bb.Function = d.Function; bb.Note = d.Note; }
+                                }
+                        }
+                        cfg.BeamNgLayoutVersion = 1;
                         // configs from earlier versions: give every still-empty button its default function,
                         // keep everything the user has assigned
                         if (cfg.DefaultsVersion < CurrentDefaultsVersion)
@@ -403,6 +438,7 @@ namespace OpenStalkBridge
             }
             var fresh = new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
             fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng");
+            fresh.BeamNgLayoutVersion = 1;
             return fresh;
         }
 
@@ -482,9 +518,45 @@ namespace OpenStalkBridge
         }
 
         /// <summary>Default layout of one game: "truck", "acevo" (the truck layout; the engine turns it into the car layout) or "beamng".</summary>
+        /// <summary>
+        /// Turns a truck layout into the AC EVO one. Until 1.5 the engine did this while driving (by button number);
+        /// now the AC EVO layout holds the real functions, so the Mapping page shows what each position does.
+        /// Right stalk: 19 = single wipe, 20 = not used, 21 (rest) = off, 22 / 23 / 24 = wiper stage 1 / 2 / 3.
+        /// </summary>
+        public static void ToAcEvoLayout(List<Binding> list)
+        {
+            list.RemoveAll(b => b.Button >= 19 && b.Button <= 24 && b.Trigger != Trigger.Press);
+            foreach (var b in list)
+            {
+                if (b.Trigger != Trigger.Press) continue;
+                Fn f = b.Function;
+                switch (b.Button)
+                {
+                    case 19: f = Fn.WiperMist; break;
+                    case 20: f = Fn.None; break;
+                    case 21: f = Fn.WiperOff; break;
+                    case 22: f = Fn.WiperInt; break;
+                    case 23: f = Fn.WiperLow; break;
+                    case 24: f = Fn.WiperHigh; break;
+                    default:
+                        if (b.Button == 7 && f == Fn.HeadlightFlasher) f = Fn.RainLight;   // the fog switch: rear rain light
+                        else if (f == Fn.HighBeamToggle) f = Fn.HeadlightFlash;              // high beam is on the light ring
+                        else if (f == Fn.GearDrive) f = Fn.WiperOff;
+                        else if (f == Fn.GearNeutral) f = Fn.WiperInt;
+                        else if (f == Fn.GearReverse) f = Fn.WiperLow;
+                        else if (f == Fn.GearPark) f = Fn.WiperHigh;
+                        else if (f == Fn.ParkingBrakeToggle) f = Fn.WiperMist;
+                        else if (f == Fn.ParkingBrakeOn || f == Fn.ParkingBrakeOff) f = Fn.None;
+                        break;
+                }
+                if (f != b.Function) { b.Function = f; b.Note = ""; }
+            }
+        }
+
         public static List<Binding> DefaultBindingsFor(string profile)
         {
             var list = DefaultBindings();
+            if (profile == "acevo") { ToAcEvoLayout(list); return list; }
             if (profile != "beamng") return list;
             void SetFn(int button, Fn f, string note)
             {
@@ -497,8 +569,9 @@ namespace OpenStalkBridge
             SetFn(20, Fn.None, "");
             SetFn(11, Fn.BeaconOff, "REAR ring OFF: light bar off");
             SetFn(12, Fn.BeaconOn, "REAR ring ON: light bar on (police and service cars)");
-            foreach (int n in new[] { 25, 26, 27, 28 }) SetFn(n, Fn.None, "BeamNG cars have no cruise control binding");
             SetFn(24, Fn.GearPark, "Right stalk: top - P");
+            SetFn(25, Fn.CruiseToggle, "Cruise stalk: ON / OFF (on = hold the current speed)");
+            SetFn(28, Fn.CruiseOff, "Cruise stalk: cancel (RES brings the speed back)");
             list.RemoveAll(b => b.Button == 24 && b.Trigger == Trigger.Release);
             // police cars: double tap the washer button for the siren (the horn stays on a single press)
             list.Add(new Binding { Button = 19, Trigger = Trigger.DoubleTap, Function = Fn.SirenToggle, Note = "Police cars: siren on / off" });

@@ -225,15 +225,16 @@ namespace OpenStalkBridge
                 if (fn == Fn.HeadlightFlasher && b.Button == 7) return (Fn.RainLight, 0);   // 1.5.0 configs that copied the truck layout
                 if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
                 if (fn == Fn.HeadlightFlash && _cfg.FlashStyle == "flasher") return (Fn.HeadlightFlasher, 0);
-                // trucks with a retarder / engine brake: "right stalk as retarder lever" works like in ETS2; cars keep P R N D
-                if (_cfg.RightStalkRetarder && _t.HasRetarder)
-                {
-                    int ri = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
-                    if (ri >= 0) return (Fn.RetarderLevel, _cfg.RetarderTopIsOff ? ri : 3 - ri);
-                }
-                int bl = 0;
-                if (fn == Fn.RetarderLevel) int.TryParse((b.Param ?? "").Trim(), out bl);
-                return (fn, bl);
+                return (fn, 0);
+            }
+            if (_t.GameId == "acevo")
+            {
+                // AC EVO has its own layout (wipers on the right stalk, rain light on the fog switch, flash on both
+                // push and pull: see AppConfig.ToAcEvoLayout), so the truck layout options do not apply. The high beam
+                // comes from the light ring there; a push toggle got out of step.
+                if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
+                if (fn == Fn.HeadlightFlash && _cfg.FlashStyle == "flasher") return (Fn.HeadlightFlasher, 0);
+                return (fn, 0);
             }
             if (_cfg.EuLightLayout)
             {
@@ -243,40 +244,6 @@ namespace OpenStalkBridge
             // "Headlight flash" follows the flash behavior setting
             if (fn == Fn.HeadlightFlash)
                 fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
-            if (_t.GameId == "acevo")
-            {
-                // the fog switch (strobe in ETS2) is the rear rain light in AC EVO
-                if (b.Function == Fn.HeadlightFlasher) return (Fn.RainLight, 0);
-                // the high beam comes from the light ring in AC EVO; the push toggle got out of step there
-                if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
-                // Right stalk in AC EVO, by position: 19 = single wipe, 20 = not used, 21 (rest) = off,
-                // 22 / 23 / 24 = wiper stage 1 / 2 / 3. Only the press of a position counts (no release actions).
-                if (b.Button >= 19 && b.Button <= 24)
-                {
-                    if (b.Trigger != Trigger.Press) return (Fn.None, 0);
-                    switch (b.Button)
-                    {
-                        case 19: return (Fn.WiperMist, 0);
-                        case 21: return (Fn.WiperOff, 0);
-                        case 22: return (Fn.WiperInt, 0);
-                        case 23: return (Fn.WiperLow, 0);
-                        case 24: return (Fn.WiperHigh, 0);
-                        default: return (Fn.None, 0);
-                    }
-                }
-                // A car has no P / R / N / D stalk: in Assetto Corsa EVO the right stalk is the wiper stalk,
-                // like in a real car (rest = off, then up: interval, low, high; spring down = single wipe).
-                switch (fn)
-                {
-                    case Fn.GearDrive: return (Fn.WiperOff, 0);
-                    case Fn.GearNeutral: return (Fn.WiperInt, 0);
-                    case Fn.GearReverse: return (Fn.WiperLow, 0);
-                    case Fn.GearPark: return (Fn.WiperHigh, 0);
-                    case Fn.ParkingBrakeToggle: return (Fn.WiperMist, 0);
-                    case Fn.ParkingBrakeOn:
-                    case Fn.ParkingBrakeOff: return (Fn.None, 0);
-                }
-            }
             if (_cfg.RightStalkRetarder)
             {
                 int idx = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
@@ -321,7 +288,7 @@ namespace OpenStalkBridge
                             if (_confirmed.Contains(c) || _centerDownAt >= _indPressAt[(int)side]) OnIndicatorCenter(now, fromRelease: true);
                             break;
                         }
-                        if (_cfg.ComfortIndicator && held < _cfg.ComfortTapMaxMs)
+                        if (ComfortOn && held < _cfg.ComfortTapMaxMs)
                             _comfortOffAt = Math.Max(now, _indPressAt[(int)side] + ComfortMs);
                         else
                             SetIndicator(Side.Off);
@@ -580,7 +547,7 @@ namespace OpenStalkBridge
             {
                 var r = _indRelease.Value;
                 _indRelease = null;
-                if (r.Short && _cfg.ComfortIndicator && _indTarget == r.Side)
+                if (r.Short && ComfortOn && _indTarget == r.Side)
                     _comfortOffAt = Math.Max(now, _indPressAt[(int)r.Side] + ComfortMs);
                 else SetIndicator(Side.Off);
                 return;
@@ -688,6 +655,10 @@ namespace OpenStalkBridge
         private string? _gearHold;   // selector control currently held (drive / reverse / gear0)
 
         /// <summary>Comfort signal length: AC EVO blinks slower than ETS2/ATS.</summary>
+        /// <summary>3-blink comfort signal: off in BeamNG on cars older than the feature (if the realistic option is on).</summary>
+        private bool ComfortOn => _cfg.ComfortIndicator
+            && !(_t.GameId == "beamng" && _cfg.BeamNgComfortByYear && _t.CarYear > 0 && _t.CarYear < _cfg.BeamNgComfortFromYear);
+
         private int ComfortMs => _t.GameId == "acevo" ? _cfg.AcEvoComfortDurationMs : _cfg.ComfortDurationMs;
 
         private void SetGear(int target, bool park)

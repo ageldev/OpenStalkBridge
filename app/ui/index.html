@@ -100,7 +100,7 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 /* car layout (Assetto Corsa EVO): no gear selector / retarder / cruise / beacon / parking brake */
 .car .gearbar,.car .cc,.car #sign,.car #lmpBc,.car #lmpPb,.car #slCard{display:none!important}
 /* BeamNG: classic layout plus the green fog lamp; no wipers there */
-html.bng #lmpWip,html.bng .cc,html.bng #sign,html.bng:not(.bngret) #gRet,html.bng #slCard{display:none!important}
+html.bng #lmpWip,html.bng #sign,html.bng #gRet,html.bng #slCard{display:none!important}
 /* Beacon: a rotating lamp, the glow swells and fades. ETS2/ATS = amber; BeamNG light bar = red / blue, faster with the siren */
 #lmpBc.on{animation:beaconAmber 1s ease-in-out infinite}
 @keyframes beaconAmber{0%,100%{background:rgba(255,176,32,.28);border-color:rgba(255,176,32,.45);box-shadow:0 0 0 rgba(255,176,32,0)}
@@ -605,6 +605,10 @@ const I18N = {
 "sAcEvo": "Assetto Corsa EVO",
 "sBeamNg": "BeamNG.drive",
 "s_BeamNgEnabled": "Control BeamNG.drive",
+"s_BeamNgComfortByYear": "3-blink signal only on newer cars",
+"s_BeamNgComfortByYear_d": "Realistic: cars older than the year below have no 3-blink lane change signal; a tap just turns the signal on",
+"s_BeamNgComfortFromYear": "First model year with the 3-blink signal",
+"s_BeamNgComfortFromYear_d": "The feature came in the late 1990s and was common by about 2005–2010",
 "bngHint": "OpenStalk Bridge puts its small mod into BeamNG's mods folder by itself. No key bindings are needed in BeamNG.",
 "s_AcEvoEnabled": "Control Assetto Corsa EVO",
 "lampFogF": "Front fog light",
@@ -950,6 +954,10 @@ const I18N = {
 "sAcEvo": "Assetto Corsa EVO",
 "sBeamNg": "BeamNG.drive",
 "s_BeamNgEnabled": "BeamNG.drive'ı kontrol et",
+"s_BeamNgComfortByYear": "3 yanıp sönme sadece yeni araçlarda",
+"s_BeamNgComfortByYear_d": "Gerçekçi: aşağıdaki yıldan eski araçlarda şerit değiştirme sinyali yok, kısa dokunuş sinyali sadece açar",
+"s_BeamNgComfortFromYear": "3 yanıp sönmenin geldiği ilk model yılı",
+"s_BeamNgComfortFromYear_d": "Özellik 90'ların sonunda geldi, 2005–2010 arasında yaygınlaştı",
 "bngHint": "OpenStalk Bridge küçük modunu BeamNG'nin mods klasörüne kendisi koyar. BeamNG'de tuş ataması gerekmez.",
 "s_AcEvoEnabled": "Assetto Corsa EVO'yu kontrol et",
 "lampFogF": "Ön sis lambası",
@@ -1295,6 +1303,10 @@ const I18N = {
 "sAcEvo": "Assetto Corsa EVO",
 "sBeamNg": "BeamNG.drive",
 "s_BeamNgEnabled": "BeamNG.drive steuern",
+"s_BeamNgComfortByYear": "Komfortblinker nur bei neueren Autos",
+"s_BeamNgComfortByYear_d": "Realistisch: Autos älter als das Jahr unten haben keinen Komfortblinker; Antippen schaltet den Blinker nur ein",
+"s_BeamNgComfortFromYear": "Erstes Modelljahr mit Komfortblinker",
+"s_BeamNgComfortFromYear_d": "Kam Ende der 1990er und war ab etwa 2005–2010 verbreitet",
 "bngHint": "OpenStalk Bridge legt seinen kleinen Mod selbst in den Mods-Ordner von BeamNG. In BeamNG ist keine Tastenbelegung nötig.",
 "s_AcEvoEnabled": "Assetto Corsa EVO steuern",
 "lampFogF": "Nebelscheinwerfer",
@@ -1640,6 +1652,10 @@ const I18N = {
 "sAcEvo": "Assetto Corsa EVO",
 "sBeamNg": "BeamNG.drive",
 "s_BeamNgEnabled": "控制 BeamNG.drive",
+"s_BeamNgComfortByYear": "仅新车有三闪变道灯",
+"s_BeamNgComfortByYear_d": "更真实：早于下方年份的车没有三闪变道功能，轻拨只会打开转向灯",
+"s_BeamNgComfortFromYear": "具备三闪功能的最早车型年份",
+"s_BeamNgComfortFromYear_d": "该功能于 1990 年代末出现，约 2005–2010 年普及",
 "bngHint": "OpenStalk Bridge 会自动把小模组放入 BeamNG 的 mods 文件夹。无需在 BeamNG 中绑定按键。",
 "s_AcEvoEnabled": "控制 Assetto Corsa EVO",
 "lampFogF": "前雾灯",
@@ -1985,6 +2001,10 @@ const I18N = {
 "sAcEvo": "Assetto Corsa EVO",
 "sBeamNg": "BeamNG.drive",
 "s_BeamNgEnabled": "Controlar BeamNG.drive",
+"s_BeamNgComfortByYear": "3 parpadeos solo en coches nuevos",
+"s_BeamNgComfortByYear_d": "Realista: los coches anteriores al año indicado no tienen intermitente de cambio de carril; un toque solo enciende el intermitente",
+"s_BeamNgComfortFromYear": "Primer año con 3 parpadeos",
+"s_BeamNgComfortFromYear_d": "Llegó a finales de los 90 y era habitual hacia 2005–2010",
 "bngHint": "OpenStalk Bridge coloca su pequeño mod en la carpeta de mods de BeamNG por sí solo. No hace falta asignar teclas en BeamNG.",
 "s_AcEvoEnabled": "Controlar Assetto Corsa EVO",
 "lampFogF": "Antiniebla delantero",
@@ -2330,6 +2350,10 @@ const I18N = {
 "sAcEvo": "Assetto Corsa EVO",
 "sBeamNg": "BeamNG.drive",
 "s_BeamNgEnabled": "Управлять BeamNG.drive",
+"s_BeamNgComfortByYear": "3 мигания только на новых машинах",
+"s_BeamNgComfortByYear_d": "Реалистично: у машин старше указанного года нет функции смены полосы; короткое нажатие просто включает поворотник",
+"s_BeamNgComfortFromYear": "Первый модельный год с 3 миганиями",
+"s_BeamNgComfortFromYear_d": "Функция появилась в конце 1990-х и стала обычной к 2005–2010",
 "bngHint": "OpenStalk Bridge сам кладёт свой небольшой мод в папку модов BeamNG. Назначать клавиши в BeamNG не нужно.",
 "s_AcEvoEnabled": "Управлять Assetto Corsa EVO",
 "lampFogF": "Передние противотуманные фары",
@@ -2578,11 +2602,19 @@ const fnLabel = (f) => t("fn_" + f);
 // what each game can do: the function list on the Mapping page only offers these (mirrors Engine.Resolve)
 function fnHidden(p){
   if (p === "beamng") return BNG_UNUSED.concat(["HighBeamToggle","GameInputPulse","GameInputHold"]);
-  if (p === "acevo") return CAR_UNUSED;
+  if (p === "acevo") return CAR_UNUSED.concat(EVO_HIDDEN);
   return ["SirenToggle"];
 }
+// AC EVO cars have no P R N D lever or parking brake on the stalk; the high beam comes from the light ring
+const EVO_HIDDEN = ["GearDrive","GearNeutral","GearReverse","GearPark","ParkingBrakeToggle","ParkingBrakeOn","ParkingBrakeOff","HighBeamToggle","GameInputPulse","GameInputHold"];
 // the names a function has in a game (BeamNG: the ring is off / low / high, the fog switch works the fog lights)
 function fnLabelIn(f, p){
+  if (p === "acevo") {
+    // AC EVO cars always have the parking light on: the ring is park / low / high
+    if (f === "LightsOff") return fnLabel("LightsParking");
+    if (f === "LightsParking") return fnLabel("LightsLow");
+    if (f === "LightsLow") return t("carHigh");
+  }
   if (p === "beamng") {
     if (f === "LightsParking") return fnLabel("LightsLow");
     if (f === "LightsLow") return t("carHigh");
@@ -2652,7 +2684,7 @@ const SETTINGS = [
   {title:"sAppearance", custom:"theme"},
   {title:"sUpdates", custom:"updates"},
   {title:"sAcEvo", custom:"acevo", span:true},
-  {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"}], hint:"bngHint"},
+  {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1}], hint:"bngHint"},
   {title:"sNames", custom:"names", span:true},
 ];
 const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard","Beacon","Horn","AirHorn","Wipers","WipersBack","Cruise","CruiseInc",
@@ -2911,14 +2943,25 @@ function profBinds(p){
   cfg.GameBindings = cfg.GameBindings || {};
   if (!cfg.GameBindings[p] || !cfg.GameBindings[p].length) {
     const copy = JSON.parse(JSON.stringify(cfg.Bindings || []));
-    cfg.GameBindings[p] = p === "beamng" ? bngLayoutFrom(copy) : copy;
+    cfg.GameBindings[p] = p === "beamng" ? bngLayoutFrom(copy) : p === "acevo" ? evoLayoutFrom(copy) : copy;
   }
   return cfg.GameBindings[p];
 }
 const MB = () => profBinds(viewProfile());
+// AC EVO layout from a truck layout (mirrors AppConfig.ToAcEvoLayout)
+function evoLayoutFrom(list){
+  const pos = {19:"WiperMist",20:"None",21:"WiperOff",22:"WiperInt",23:"WiperLow",24:"WiperHigh"};
+  const map = {GearDrive:"WiperOff",GearNeutral:"WiperInt",GearReverse:"WiperLow",GearPark:"WiperHigh",ParkingBrakeToggle:"WiperMist",ParkingBrakeOn:"None",ParkingBrakeOff:"None"};
+  return list.filter(b => !(b.Button >= 19 && b.Button <= 24 && b.Trigger !== "Press")).map(b => {
+    if (b.Trigger !== "Press") return b;
+    let f = b.Button in pos ? pos[b.Button] : (b.Button === 7 && b.Function === "HeadlightFlasher") ? "RainLight"
+      : b.Function === "HighBeamToggle" ? "HeadlightFlash" : (map[b.Function] || b.Function);
+    return f === b.Function ? b : Object.assign({}, b, {Function: f, Note: ""});
+  });
+}
 // BeamNG layout from a truck layout (mirrors AppConfig.DefaultBindingsFor("beamng"))
 function bngLayoutFrom(list){
-  const set = {4:"HeadlightFlash",7:"RainLight",14:"None",15:"None",16:"None",17:"None",18:"None",20:"None",25:"None",26:"None",27:"None",28:"None",24:"GearPark",11:"BeaconOff",12:"BeaconOn"};
+  const set = {4:"HeadlightFlash",7:"RainLight",14:"None",15:"None",16:"None",17:"None",18:"None",20:"None",24:"GearPark",11:"BeaconOff",12:"BeaconOn",25:"CruiseToggle"};
   const out = list.filter(b => !(b.Button === 24 && b.Trigger === "Release"))
     .map(b => b.Trigger === "Press" && b.Button in set ? Object.assign({}, b, {Function: set[b.Button], Note: ""}) : b);
   if (!out.some(b => b.Button === 19 && b.Trigger === "DoubleTap")) out.push({Button:19,Trigger:"DoubleTap",Function:"SirenToggle",Param:"",Note:""});
@@ -2950,8 +2993,7 @@ const CAR_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","CruiseToggle","CruiseRes
   "CruiseSetMinus","CruiseResPlus","BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel",
   "SpeedLimitCruiseToggle","AirHorn","GameInputPulse","GameInputHold"];
 // functions BeamNG cars do not have (no cruise control, retarder, wipers; P holds the car instead of the parking brake)
-const BNG_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","ParkingBrakeToggle","CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff",
-  "CruiseSetMinus","CruiseResPlus","SpeedLimitCruiseToggle","AirHorn",
+const BNG_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","ParkingBrakeToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","AirHorn",
   "WiperMist","WiperOff","WiperInt","WiperLow","WiperHigh"];
 // right stalk in a car = wiper stalk (mirrors Engine.Resolve)
 const CAR_MAP = {GearDrive:"WiperOff", GearNeutral:"WiperInt", GearReverse:"WiperLow", GearPark:"WiperHigh", ParkingBrakeToggle:"WiperMist", HeadlightFlasher:"RainLight"};
@@ -2972,14 +3014,10 @@ function effective(b){
     return null;
   }
   if (carMode) {
-    if (b.Button in CAR_BTN) return (b.Trigger === "Press" && CAR_BTN[b.Button]) ? {label: fnLabel(CAR_BTN[b.Button]), why: "acevoWhy"} : {label: t("effNotUsed"), why: "acevoWhy"};
-    if (CAR_MAP[fn]) return {label: fnLabel(CAR_MAP[fn]), why: "acevoWhy"};
-    // the light ring: AC EVO cars always have the parking light on, so the three positions are park / low / high
-    if (fn === "LightsOff") return {label: fnLabel("LightsParking"), why: "acevoWhy"};
-    if (fn === "LightsParking") return {label: fnLabel("LightsLow"), why: "acevoWhy"};
-    if (fn === "LightsLow") return {label: t("carHigh"), why: "acevoWhy"};
-    if (CAR_UNUSED.includes(fn)) return {label: t("effNotUsed"), why: "acevoWhy"};
-    if (fn === "RainLight") return null;
+    // AC EVO has its own layout (wipers, rain light, flash both ways) since 1.5: the truck options do not apply
+    if (CAR_UNUSED.includes(fn) || EVO_HIDDEN.includes(fn)) return {label: t("effNotUsed"), why: "acevoWhy"};
+    if (fn === "HeadlightFlash" && cfg.FlashStyle === "flasher") return {label: fnLabel("HeadlightFlasher"), why: "s_FlashStyle"};
+    return null;
   } else if (fn === "RainLight") return {label: t("effNotUsed"), why: "truckWhy"};
   if (cfg.EuLightLayout) {
     if (fn === "HighBeamToggle") { fn = "HeadlightFlash"; why = "s_EuLightLayout"; }
@@ -2997,7 +3035,7 @@ function effective(b){
   }
   return fn === b.Function ? null : {label: fnLabel(fn), why};
 }
-function effLabel(b){ const e = effective(b); return e ? e.label : fnLabel(b.Function); }
+function effLabel(b){ const e = effective(b); return e ? e.label : fnLabelIn(b.Function, activeProfile()); }
 
 function renderMapping(){ renderProfiles(); asProfile(renderMappingRows); }
 function renderMappingRows(){
@@ -3194,8 +3232,6 @@ function onState(s){
   // BeamNG first: the labels and the pressed caption below depend on it
   bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
   document.documentElement.classList.toggle("bng", bngMode);
-  // BeamNG trucks with a retarder / engine brake show the retarder gauge
-  document.documentElement.classList.toggle("bngret", bngMode && !!(s.vehicle && s.vehicle.kind === "truck"));
   if (cfg && activeProfile() !== lastProfile) { lastProfile = activeProfile(); if (ensureRows()) save(); renderMapping(); renderMatrix(); }
   st = s;
   if (!cfg) return;  // config always arrives first; this only guards against a reordered message
@@ -3372,13 +3408,13 @@ function startPreview(){
     21:"GearDrive",22:"GearNeutral",23:"GearReverse",24:"GearPark",25:"CruiseOn",26:"CruiseSetMinus",27:"CruiseResPlus",28:"CruiseOff"};
   const bindings = Object.entries(assign).map(([n, f]) => ({Button:+n,Trigger:"Press",Function:f,Param:"",Note:""}));
   bindings.push({Button:24,Trigger:"Release",Function:"ParkingBrakeOff",Param:"",Note:""});
-  const bng = bindings.map(b => Object.assign({}, b, {Function: ({4:"HeadlightFlash",7:"RainLight",14:"None",15:"None",16:"None",17:"None",18:"None",20:"None",25:"None",26:"None",27:"None",28:"None"})[b.Button] ?? b.Function}))
+  const bng = bindings.map(b => Object.assign({}, b, {Function: ({4:"HeadlightFlash",7:"RainLight",14:"None",15:"None",16:"None",17:"None",18:"None",20:"None"})[b.Button] ?? b.Function}))
     .filter(b => !(b.Button === 24 && b.Trigger === "Release"));
   bng.push({Button:19,Trigger:"DoubleTap",Function:"SirenToggle",Param:"",Note:""});
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
     LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
-    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"NumPad6",LightDown:"NumPad4",WiperUp:"NumPad3",WiperDown:"NumPad1",Horn:""},
+    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"NumPad6",LightDown:"NumPad4",WiperUp:"NumPad3",WiperDown:"NumPad1",Horn:""},
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},
