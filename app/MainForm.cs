@@ -408,7 +408,7 @@ namespace OpenStalkBridge
                        : bng ? new { connected = true, game = "beamng", version = AppVersion }
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
                 vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar, fogF = _router.AcEvoFrontFog, fogR = _router.AcEvoRearFog, rain = _router.AcEvoRainLight }
-                        : bng ? new { kind = "car", brand = "", name = _router.BeamNgCar, fogF = true, fogR = false, rain = false }
+                        : bng ? new { kind = _router.BeamNgRetarder ? "truck" : "car", brand = "", name = _router.BeamNgCar, fogF = true, fogR = false, rain = false }
                               : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName, fogF = false, fogR = false, rain = false },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new

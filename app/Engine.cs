@@ -225,7 +225,15 @@ namespace OpenStalkBridge
                 if (fn == Fn.HeadlightFlasher && b.Button == 7) return (Fn.RainLight, 0);   // 1.5.0 configs that copied the truck layout
                 if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
                 if (fn == Fn.HeadlightFlash && _cfg.FlashStyle == "flasher") return (Fn.HeadlightFlasher, 0);
-                return (fn, 0);
+                // trucks with a retarder / engine brake: "right stalk as retarder lever" works like in ETS2; cars keep P R N D
+                if (_cfg.RightStalkRetarder && _t.HasRetarder)
+                {
+                    int ri = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
+                    if (ri >= 0) return (Fn.RetarderLevel, _cfg.RetarderTopIsOff ? ri : 3 - ri);
+                }
+                int bl = 0;
+                if (fn == Fn.RetarderLevel) int.TryParse((b.Param ?? "").Trim(), out bl);
+                return (fn, bl);
             }
             if (_cfg.EuLightLayout)
             {

@@ -41,6 +41,7 @@ namespace OpenStalkBridge
         public string BeamNgCar => _bng.CarName;
         public string BeamNgGear => _bng.GearLetter;
         public bool BeamNgSiren => _bng.Siren;
+        public bool BeamNgRetarder => _bng.HasRetarder;
         public string AcEvoCar => AcEvoCars.Name(_evo.CarModel);
         public bool AcEvoFrontFog => AcEvoCars.FrontFog(_evo.CarModel);
         public bool AcEvoRearFog => AcEvoCars.RearFog(_evo.CarModel);

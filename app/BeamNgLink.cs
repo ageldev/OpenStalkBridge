@@ -33,6 +33,7 @@ namespace OpenStalkBridge
         private string _car = "";
         private string _gearLetter = "N";
         private int _lightbar;   // 0 off, 1 lights, 2 lights + siren
+        private bool _hasRetarder;   // retarder or engine (compression) brake in this vehicle
         private long _openRetry;
 
         public event Action<bool>? ConnectionChanged;
@@ -48,6 +49,7 @@ namespace OpenStalkBridge
         /// <summary>Gear as the car shows it: P, R, N, D (or S, 1, 2 ...).</summary>
         public string GearLetter => _gearLetter;
         public bool Siren => _connected && _lightbar >= 2;
+        public bool HasRetarder => _connected && _hasRetarder;
 
         public string[] PluginInputs
         {
@@ -55,7 +57,10 @@ namespace OpenStalkBridge
             {
                 var n = _cfg().Names;
                 return new[] { n.LeftBlinkerHold, n.RightBlinkerHold, n.LightOff, n.LightPark, n.LightOn, n.HighBeam, n.Flash,
-                               n.Hazard, n.Horn, n.Drive, n.Reverse, n.Neutral, n.Beacon, ParkInput, FogInput, SirenInput };
+                               n.Hazard, n.Horn, n.Drive, n.Reverse, n.Neutral, n.Beacon, ParkInput, FogInput, SirenInput,
+                               n.RetarderUp, n.RetarderDown,
+                               n.RetarderStagePrefix + "0", n.RetarderStagePrefix + "1", n.RetarderStagePrefix + "2",
+                               n.RetarderStagePrefix + "3", n.RetarderStagePrefix + "4", n.RetarderStagePrefix + "5" };
             }
         }
 
@@ -84,6 +89,11 @@ namespace OpenStalkBridge
             else if (input == n.Beacon) Send(_lightbar > 0 ? "LB=0" : "LB=1");     // beacon = light bar
             else if (input == SirenInput) Send(_lightbar >= 2 ? "LB=1" : "LB=2");  // siren on top of the lights
             else if (input == n.Horn) { Send("HORN=1"); Send("HORN=0"); }
+            // trucks: retarder or engine (compression) brake
+            else if (input == n.RetarderUp) Send("RTU");
+            else if (input == n.RetarderDown) Send("RTD");
+            else if (input.StartsWith(n.RetarderStagePrefix, StringComparison.Ordinal)
+                     && int.TryParse(input.Substring(n.RetarderStagePrefix.Length), out int stage)) Send("RT=" + stage);
         }
 
         public void Set(string input, bool on)
@@ -159,6 +169,7 @@ namespace OpenStalkBridge
             if (d.TryGetValue("name", out var nm)) _car = Pretty(nm);
             bool hz = B("hz");
             _lightbar = Math.Max(0, Math.Min(2, I("lb")));
+            _hasRetarder = B("rth");
             _tele = new TeleSnapshot
             {
                 Valid = true,
@@ -179,6 +190,8 @@ namespace OpenStalkBridge
                 RainLight = B("fog"),
                 Beacon = _lightbar > 0,
                 Engine = B("eng"),
+                Retarder = I("rt"),
+                HasRetarder = _hasRetarder,
                 Gear = _gearLetter == "R" ? -1 : (_gearLetter == "N" || _gearLetter == "P") ? 0 : 1,
             };
             _lastRx = now;

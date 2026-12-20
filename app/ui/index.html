@@ -100,7 +100,7 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 /* car layout (Assetto Corsa EVO): no gear selector / retarder / cruise / beacon / parking brake */
 .car .gearbar,.car .cc,.car #sign,.car #lmpBc,.car #lmpPb,.car #slCard{display:none!important}
 /* BeamNG: classic layout plus the green fog lamp; no wipers there */
-html.bng #lmpWip,html.bng .cc,html.bng #sign,html.bng #gRet,html.bng #slCard{display:none!important}
+html.bng #lmpWip,html.bng .cc,html.bng #sign,html.bng:not(.bngret) #gRet,html.bng #slCard{display:none!important}
 /* Beacon: a rotating lamp, the glow swells and fades. ETS2/ATS = amber; BeamNG light bar = red / blue, faster with the siren */
 #lmpBc.on{animation:beaconAmber 1s ease-in-out infinite}
 @keyframes beaconAmber{0%,100%{background:rgba(255,176,32,.28);border-color:rgba(255,176,32,.45);box-shadow:0 0 0 rgba(255,176,32,0)}
@@ -2951,7 +2951,7 @@ const CAR_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","CruiseToggle","CruiseRes
   "SpeedLimitCruiseToggle","AirHorn","GameInputPulse","GameInputHold"];
 // functions BeamNG cars do not have (no cruise control, retarder, wipers; P holds the car instead of the parking brake)
 const BNG_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","ParkingBrakeToggle","CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff",
-  "CruiseSetMinus","CruiseResPlus","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","AirHorn",
+  "CruiseSetMinus","CruiseResPlus","SpeedLimitCruiseToggle","AirHorn",
   "WiperMist","WiperOff","WiperInt","WiperLow","WiperHigh"];
 // right stalk in a car = wiper stalk (mirrors Engine.Resolve)
 const CAR_MAP = {GearDrive:"WiperOff", GearNeutral:"WiperInt", GearReverse:"WiperLow", GearPark:"WiperHigh", ParkingBrakeToggle:"WiperMist", HeadlightFlasher:"RainLight"};
@@ -3194,6 +3194,8 @@ function onState(s){
   // BeamNG first: the labels and the pressed caption below depend on it
   bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
   document.documentElement.classList.toggle("bng", bngMode);
+  // BeamNG trucks with a retarder / engine brake show the retarder gauge
+  document.documentElement.classList.toggle("bngret", bngMode && !!(s.vehicle && s.vehicle.kind === "truck"));
   if (cfg && activeProfile() !== lastProfile) { lastProfile = activeProfile(); if (ensureRows()) save(); renderMapping(); renderMatrix(); }
   st = s;
   if (!cfg) return;  // config always arrives first; this only guards against a reordered message

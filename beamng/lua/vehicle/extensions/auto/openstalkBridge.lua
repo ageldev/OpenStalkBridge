@@ -69,6 +69,33 @@ local function openSocket()
   end
   sock = u
   say("connected for " .. tostring(name))
+  -- one-time report for the retarder support (trucks). BeamNG trucks call it a compression (engine) brake.
+  local ok, err = pcall(function()
+    local found = {}
+    for k, v in pairs(electrics.values or {}) do
+      if type(k) == "string" then
+        local lk = string.lower(k)
+        if string.find(lk, "retard") or string.find(lk, "compression") or string.find(lk, "enginebrake") or string.find(lk, "exhaustbrake") then
+          found[#found + 1] = "electrics." .. k .. "=" .. tostring(v)
+        end
+      end
+    end
+    for _, cname in ipairs({ "compressionBrake", "retarder", "exhaustBrake", "engineBrake" }) do
+      local c = nil
+      pcall(function() c = controller.getController(cname) end)
+      if type(c) == "table" then
+        local fns = {}
+        for fk, fv in pairs(c) do fns[#fns + 1] = tostring(fk) .. (type(fv) == "function" and "()" or "=" .. tostring(fv)) end
+        table.sort(fns)
+        found[#found + 1] = "controller " .. cname .. ": " .. table.concat(fns, ", ")
+      end
+    end
+    say("retarder: " .. (#found > 0 and table.concat(found, " | ") or "none"))
+  end)
+  if not ok then say("retarder report failed: " .. tostring(err)) end
+  local okf, found = pcall(findBrakeCtl)
+  rt = okf and found or nil
+  say("retarder control: " .. (rt and (rt.kind .. " " .. rt.setLevel .. "/" .. rt.toggle .. " via " .. tostring(rt.prefix)) or "none"))
 end
 
 -- an error in one part must never stop the state messages (the app would see BeamNG as disconnected)
@@ -94,6 +121,71 @@ local function carName()
     return (string.match(dir, "/vehicles/([^/]+)/") or dir)
   end)
   return (ok and n) or ""
+end
+
+-- ---------------------------------------------------------------- retarder / engine brake (trucks)
+-- BeamNG trucks have a retarder and / or a compression (engine) brake: a controller with a "set...Level" and a
+-- "toggle...State" function, and electrics "<prefix>_isEnabled" / "<prefix>_levelIndex". Found once per car.
+local rt = nil   -- { ctl, setLevel, toggle, prefix, kind }
+
+local function findBrakeCtl()
+  local cands = {}
+  pcall(function()
+    for _, c in pairs(controller.getAllControllers and controller.getAllControllers() or {}) do cands[#cands + 1] = c end
+  end)
+  pcall(function() local c = controller.getController("compressionBrake"); if c then cands[#cands + 1] = c end end)
+  local best = nil
+  for _, c in ipairs(cands) do
+    if type(c) == "table" then
+      local setL, tog, kind = nil, nil, nil
+      for k, f in pairs(c) do
+        if type(f) == "function" and type(k) == "string" then
+          if string.find(k, "^set%a*Level$") and (string.find(k, "etarder") or string.find(k, "ompressionBrake")) then setL = k end
+          if string.find(k, "^toggle%a*State$") and (string.find(k, "etarder") or string.find(k, "ompressionBrake")) then tog = k end
+          if string.find(k, "etarder") then kind = "retarder" elseif string.find(k, "ompressionBrake") and not kind then kind = "compressionBrake" end
+        end
+      end
+      if setL and tog then
+        local cand = { ctl = c, setLevel = setL, toggle = tog, kind = kind }
+        if kind == "retarder" or not best then best = cand end   -- a real retarder wins over the engine brake
+      end
+    end
+  end
+  if not best then return nil end
+  -- matching electrics prefix: "retarder" or "<engine>_compressionBrake"
+  for k, _ in pairs(electrics.values or {}) do
+    if type(k) == "string" then
+      local p = string.match(k, "^(.-)_isEnabled$")
+      if p and ((best.kind == "retarder" and string.find(p, "retarder")) or (best.kind ~= "retarder" and string.find(p, "ompressionBrake"))) then best.prefix = p end
+    end
+  end
+  return best
+end
+
+local function rtState()
+  if not rt or not rt.prefix then return 0 end
+  local ev = electrics.values
+  local on = ev[rt.prefix .. "_isEnabled"]
+  if not (on == true or (tonumber(on) or 0) > 0) then return 0 end
+  return math.floor((tonumber(ev[rt.prefix .. "_levelIndex"]) or 1) + 0.5)
+end
+
+local function rtCall(fn, ...)
+  local f = rt and rt.ctl[fn]
+  if type(f) ~= "function" then return end
+  local ok, e = pcall(f, ...)
+  if not ok then say("retarder " .. fn .. " failed: " .. tostring(e)) end
+end
+
+local function rtSet(level)
+  if not rt then return end
+  local cur = rtState()
+  if level <= 0 then
+    if cur > 0 then rtCall(rt.toggle) end
+    return
+  end
+  rtCall(rt.setLevel, level)
+  if cur == 0 then rtCall(rt.toggle) end
 end
 
 -- ---------------------------------------------------------------- gear selector (P R N D)
@@ -168,6 +260,9 @@ local function handle(cmd)
   elseif key == "LB" then
     -- light bar / beacon: 0 = off, 1 = lights, 2 = lights + siren
     call("set_lightbar_signal", tonumber(val) or 0)
+  elseif key == "RT" then rtSet(tonumber(val) or 0)          -- retarder / engine brake stage, 0 = off
+  elseif key == "RTU" then rtSet(rtState() + 1)
+  elseif key == "RTD" then rtSet(math.max(0, rtState() - 1))
   elseif key == "G" then
     gearTarget, gearSteps, gearLastPos, gearTimer = string.upper(val), 0, nil, 1
   end
@@ -201,6 +296,8 @@ local function sendState()
     "g=" .. gearLetter(),
     "spd=" .. string.format("%.2f", tonumber(ev.wheelspeed) or tonumber(ev.airspeed) or 0),
     "eng=" .. b(ev.engineRunning),
+    "rt=" .. tostring(rtState()),
+    "rth=" .. (rt and "1" or "0"),
   }, ";")
   pcall(function() sock:sendto(msg, HOST, PORT_STATE) end)
 end
