@@ -246,7 +246,16 @@ namespace OpenStalkBridge
             try
             {
                 string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenStalkBridge", "WebView2");
-                var env = await CoreWebView2Environment.CreateAsync(null, dataDir);
+                // A game in front (seen with BeamNG) made Chromium treat this window as covered even on another
+                // monitor, so the panel froze at the last state or went blank until the window was clicked.
+                // Keep painting and timers running while the window is open.
+                var opts = new CoreWebView2EnvironmentOptions
+                {
+                    AdditionalBrowserArguments = "--disable-features=CalculateNativeWinOcclusion " +
+                                                 "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding " +
+                                                 "--disable-background-timer-throttling"
+                };
+                var env = await CoreWebView2Environment.CreateAsync(null, dataDir, opts);
                 await _web.EnsureCoreWebView2Async(env);
                 var s = _web.CoreWebView2.Settings;
                 s.AreDefaultContextMenusEnabled = false;

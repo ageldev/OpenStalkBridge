@@ -390,7 +390,8 @@ namespace OpenStalkBridge
                     if (down) SetParkingBrake(true, now);
                     break;
                 case Fn.ParkingBrakeOff:
-                    if (down && !_cfg.RightStalkRetarder) SetParkingBrake(false, now);
+                    // the retarder lever option is for ETS2 / ATS only: in AC EVO and BeamNG it must not block this
+                    if (down && !(_cfg.RightStalkRetarder && _t.GameId != "beamng" && _t.GameId != "acevo")) SetParkingBrake(false, now);
                     break;
                 case Fn.BeaconOn: if (down) SetBeacon(true); break;
                 case Fn.BeaconOff: if (down) SetBeacon(false); break;
