@@ -177,6 +177,7 @@ namespace OpenStalkBridge
                 Valid = true,
                 GameId = "beamng",
                 CarYear = I("yr"),
+                CarSession = I("vs"),
                 Speed = F("spd"),
                 Cruise = F("cc"),
                 ParkingBrake = B("pb"),

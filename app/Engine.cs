@@ -92,6 +92,7 @@ namespace OpenStalkBridge
 
         // sync-on-connect
         private long? _syncAt;
+        private int _carSession;   // BeamNG: last car spawn / reset seen
 
         /// <summary>Raised for every confirmed (debounced) button change.</summary>
         public event Action<int, bool>? ConfirmedButton;
@@ -512,6 +513,20 @@ namespace OpenStalkBridge
             }
 
             if (!_t.Valid || !_game.Connected) return;
+
+            // BeamNG: a new car (or a reset) starts in N - put it back where the stalk is (D, lights, signals ...)
+            if (_t.GameId == "beamng" && _t.CarSession != 0 && _t.CarSession != _carSession)
+            {
+                bool first = _carSession == 0;
+                _carSession = _t.CarSession;
+                // first packet: the connect sync may come while the car is still loading, so apply once more a bit later
+                if (_cfg.SyncOnConnect)
+                {
+                    _gearEnforce = _lightEnforce = false;
+                    _syncAt = now + (first ? 2500 : 1200);
+                    if (!first) Log.Write("BeamNG: new car / reset - applying stalk positions");
+                }
+            }
 
             if (_syncAt.HasValue && now >= _syncAt.Value)
             {
@@ -941,6 +956,7 @@ namespace OpenStalkBridge
         public void OnGameConnected()
         {
             ResetLocal();
+            _carSession = 0;
             if (_cfg.SyncOnConnect) _syncAt = Environment.TickCount64 + 1500;
         }
 

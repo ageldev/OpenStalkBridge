@@ -14,6 +14,8 @@ namespace OpenStalkBridge
         public string GameId;
         /// <summary>Model year of the car (BeamNG only, 0 = unknown).</summary>
         public int CarYear;
+        /// <summary>BeamNG: changes when a car is spawned or reset (the car then starts in N again).</summary>
+        public int CarSession;
         public double Speed, Cruise, NavLimit;   // m/s
         public bool ParkingBrake, LBlinker, RBlinker, LBlinkerLight, RBlinkerLight, Hazard;
         public bool LightParking, LightLow, LightHigh, Beacon, Wipers, Engine, Paused;

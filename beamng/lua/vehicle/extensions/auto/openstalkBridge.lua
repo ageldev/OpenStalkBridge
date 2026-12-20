@@ -37,6 +37,8 @@ local function isPlayer()
   return wasSeated
 end
 local carYear = 0             -- model year from the game side helper (0 = unknown)
+-- changes on every spawn / reset, so the app puts the car back into the stalk's gear (a new car starts in N)
+local carSession = math.floor((os.clock() * 1000) % 100000) + 1
 local function setYear(y) carYear = tonumber(y) or 0 end
 
 local function setPlayer(v)
@@ -292,6 +294,7 @@ local function sendState()
     "OSB1",
     "name=" .. string.gsub(name or "", "[;=]", " "),
     "yr=" .. tostring(carYear),
+    "vs=" .. tostring(carSession),
     "L=" .. b(ev.signal_left_input), "R=" .. b(ev.signal_right_input),
     "Ll=" .. b(ev.signal_L), "Rl=" .. b(ev.signal_R),
     "hz=" .. b(ev.hazard_enabled),
@@ -329,7 +332,7 @@ end
 
 local function onExtensionUnloaded() closeSocket() end
 -- car reset (R) or reload: start clean, the selector move in progress is dropped
-local function onReset() gearTarget = nil end
+local function onReset() gearTarget = nil; carSession = carSession % 1000000 + 1 end
 
 M.updateGFX = updateGFX
 M.onExtensionUnloaded = onExtensionUnloaded
