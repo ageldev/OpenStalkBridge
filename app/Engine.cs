@@ -93,6 +93,10 @@ namespace OpenStalkBridge
         // sync-on-connect
         private long? _syncAt;
         private int _carSession;   // BeamNG: last car spawn / reset seen
+        // The MOZA stalk only pulses a gear position when the lever arrives there, so "where is the lever now"
+        // is the last gear pulse seen. Before the first one the lever is taken to be in its rest position, D.
+        private int _stalkGear = 1;
+        private bool _stalkPark;
         private long _carSessionLogAt;
 
         /// <summary>Raised for every confirmed (debounced) button change.</summary>
@@ -373,10 +377,10 @@ namespace OpenStalkBridge
                     break;
                 }
 
-                case Fn.GearDrive: if (down) SetGear(1, false); break;
-                case Fn.GearNeutral: if (down) SetGear(0, false); break;
-                case Fn.GearReverse: if (down) SetGear(-1, false); break;
-                case Fn.GearPark: if (down) SetGear(0, true); break;
+                case Fn.GearDrive: if (down) { _stalkGear = 1; _stalkPark = false; SetGear(1, false); } break;
+                case Fn.GearNeutral: if (down) { _stalkGear = 0; _stalkPark = false; SetGear(0, false); } break;
+                case Fn.GearReverse: if (down) { _stalkGear = -1; _stalkPark = false; SetGear(-1, false); } break;
+                case Fn.GearPark: if (down) { _stalkGear = 0; _stalkPark = true; SetGear(0, true); } break;
 
                 case Fn.Horn:
                     if (momentary) { if (down) _game.Pulse(n.Horn); } else Hold(n.Horn, down);
@@ -1023,6 +1027,13 @@ namespace OpenStalkBridge
                     continue;
                 }
                 Run(b, true, now, b.Button, momentary: false);
+            }
+            if (_t.GameId == "beamng")
+            {
+                // A BeamNG car starts in N. The stalk reports no button while it rests, so put the car in the gear
+                // of the last lever move (D before any), and send it again even if it was sent to the previous car.
+                if (_gearHold != null) { _game.Set(_gearHold, false); _gearHold = null; }
+                SetGear(_stalkGear, _stalkPark);
             }
             Log.Write("Applied current stalk positions to the game");
         }
