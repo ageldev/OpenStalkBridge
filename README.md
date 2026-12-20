@@ -1,10 +1,10 @@
 # OpenStalk Bridge
 
-Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2**, **American Truck Simulator** and **Assetto Corsa EVO** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
+Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** and **BeamNG.drive** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
 
 OpenStalk Bridge is free, open source and unofficial. It runs quietly in the system tray and is ready before you start the game.
 
-**English** · [Türkçe](#türkçe) · [Deutsch](#deutsch) · [中文](#中文)
+**English** · [Türkçe](#türkçe) · [Deutsch](#deutsch) · [Español](#español) · [Русский](#русский) · [中文](#中文)
 
 ![OpenStalk Bridge dashboard: turn signals, lights, gear and speed-limit cruise live](docs/media/dashboard.gif)
 
@@ -19,7 +19,8 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Price | Free | – | Free |
 | Source code | **Open (GPL-3.0)** | Closed | – |
 | Stalk and vehicle stay in sync (game state is checked) | ✅ | ✅ | ❌ |
-| **Assetto Corsa EVO** (signals, lights, wipers, rain light) | ✅ | ❌ | ⚠️ out of sync |
+| **Assetto Corsa EVO** (signals, lights, wipers, rain light) | ✅ | – | ❌ out of sync |
+| **BeamNG.drive** (signals, lights, fog lights, P / R / N / D, cruise) | ✅ | – | ❌ out of sync |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
 | **Change any position to any function** | ✅ | ❌ fixed layout | ⚠️ in-game only, no logic |
 | **Several functions per position** (tap, long press, double tap, release) | ✅ | ❌ | ❌ |
@@ -30,6 +31,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
+| Interface languages | **EN · TR · DE · ES · RU · 中文** | – | – |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the vehicle easily get out of step. ⚠️ = partly possible.
@@ -41,7 +43,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 * Download **OpenStalkBridge-Setup.exe** from the [Releases](../../releases) page.
 * Windows 10 or 11 (64-bit). The interface uses Microsoft Edge WebView2, which is built into Windows 11.
 * MOZA Multi-function Stalk, connected over USB.
-* Euro Truck Simulator 2 / American Truck Simulator / Assetto Corsa EVO (Steam or standalone).
+* Euro Truck Simulator 2 and/or American Truck Simulator (Steam or standalone).
 * Optional: [HidHide](https://github.com/nefarius/HidHide), see below.
 
 The installer is not code-signed. Windows SmartScreen may show "Windows protected your PC": click **More info → Run anyway**.
@@ -58,13 +60,13 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 * **Cruise control** – ON, OFF, SET/– and RES/+ work like on a real truck. **Speed-limit cruise** follows the navigation speed limit, with an optional offset.
 * **Retarder** – single functions, or turn the right stalk into a retarder lever with one switch.
 * **Wipers** MIST / OFF / INT / LO / HI, **hazard lights** and **beacon** on the rear ring.
-* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance; detects truck, bus or coach.
+* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance. Shows the vehicle's name and whether it is a truck, a city bus, a coach (e.g. Scania Touring, Volvo 9700) or a car (the Ford and Dodge cars in ATS).
 * **Safety first** – every held input is released if the stalk is unplugged, the game closes or the app stops.
 * **Guided setup** – a large card on the Dashboard installs the game plugin in one click and tells you when the plugin in the game is outdated.
 * **Checks your game settings** – warns in red if the game does not know a control name, or if the transmission is set to H-shifter (P / R / N / D needs *Automatic*).
 * **Tray app** – starts with Windows if you want, close button hides to the tray.
 * **Update notifications** – tells you when a new version is out, with a direct download link. Nothing is installed without your click, and you can turn it off.
-* **Languages** – English, Türkçe, Deutsch, 中文. Dark and light theme.
+* **Languages** – English, Türkçe, Deutsch, Español, Русский, 中文. Dark and light theme.
 
 ## What it does – and what it doesn't
 
@@ -126,8 +128,8 @@ Speed-limit cruise is switched on the Dashboard, or map it to any button you lik
 
 Bound directly in AC EVO, the stalk falls out of step with the car at once: a signal stays on after the stalk is back in the middle, the lights and wipers jump. OpenStalk Bridge reads the car's state from AC EVO's shared memory and keeps it in step with the stalk, just like in ETS2/ATS. The app switches to a car layout by itself when you drive AC EVO.
 
-* Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal
-* The light ring follows the game's light stages: low beam and high beam. The headlight flash flashes 3 times, like in the game
+* Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal – by default only on cars from 2005 on, like in real life (Settings → BeamNG.drive)
+* The light ring switches low beam and high beam and stays in sync with the game (the parking light is always on in AC EVO). The headlight flash flashes 3 times, like in the game
 * Right stalk = wiper stalk, like in a real car (rest = off, then stage 1 / 2 / 3; the washer button gives a single wipe)
 * The fog switch turns the car's fog / rain light on and off with each flick. The dashboard only shows the lamps the car really has: rear fog (amber), front fog (green, e.g. Abarth 695) or the red **RAIN** light of race cars
 * Shows the car you drive, long names in a short official form, plus hazard lights
@@ -143,6 +145,24 @@ Bound directly in AC EVO, the stalk falls out of step with the car at once: a si
 | Rain Lights | Num 2 |
 | Light Cycle + / − | Num 6 / Num 4 |
 | Wiper Cycle + / − | Num 3 / Num 1 |
+
+## BeamNG.drive
+
+![OpenStalk Bridge in BeamNG.drive: gear lever, lights, cruise control and a manual car](docs/media/beamng.gif)
+
+BeamNG.drive gets its own small mod, so OpenStalk Bridge does not press any keys there: the mod sets the car's turn signals, hazard lights, lights, fog lights, horn and gear directly and reports the car's state back to the app.
+
+* Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal – by default only on cars from 2005 on, like in real life (Settings → BeamNG.drive)
+* The light ring switches **off / low beam / high beam** (BeamNG cars have no separate parking light stage); the headlight flash works while pulled, also with the high beam on (it dips to low beam while pulled, like many real cars)
+* The cruise stalk drives BeamNG's own **cruise control**: ON / OFF holds the current speed, SET/– and RES/+ change it in **5 km/h** steps (hold for more), OFF cancels and RES brings the last speed back
+* The right stalk is the **P / R / N / D** gear selector – BeamNG cars have a real **P**. A new or reset car is put into the gear the stalk is in
+* **Manual cars:** the dashboard shows the gear number instead of P / R / N / D, and the stalk leaves the gears alone
+* The fog switch turns the fog lights on and off with each flick
+* Shows the car you drive
+
+**Setup:** nothing to copy. OpenStalk Bridge puts its mod into BeamNG's `mods` folder by itself and shows a short setup on the dashboard the first time BeamNG runs (if BeamNG was already running, restart it once). No key bindings are needed in BeamNG; if you bound the stalk there before, remove those bindings. BeamNG has **its own stalk layout** on the Mapping page, so any position can be given any function you like. You can turn BeamNG support off in Settings → BeamNG.drive.
+
+![BeamNG.drive setup: the app installs its mod by itself](docs/media/setup_bng.gif)
 
 ## Troubleshooting
 
@@ -167,7 +187,7 @@ OpenStalk Bridge is an independent community project. It is not made, endorsed o
 
 ## Türkçe
 
-**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2**, **American Truck Simulator** ve **Assetto Corsa EVO**'da gerçek bir araçtaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder ve daha fazlası hazır gelir.
+**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** ve **BeamNG.drive**'da gerçek bir araçtaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder ve daha fazlası hazır gelir.
 
 OpenStalk Bridge ücretsiz ve açık kaynaklıdır, resmi bir MOZA uygulaması değildir. Arka planda, saatin yanındaki simgede sessizce çalışır. Oyunu açtığında zaten hazır olur.
 
@@ -195,13 +215,13 @@ Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı
 * **Hız sabitleyici.** ON, OFF, SET/– ve RES/+ gerçek tırdaki gibi çalışır. **Hız limitine göre cruise** açıksa hız sabitleyici navigasyondaki hız sınırını takip eder. İstersen sınırın biraz üstünde ya da altında gidecek şekilde ayarlayabilirsin.
 * **Retarder.** Tek tek tuşlara atayabilir ya da tek bir ayarla sağ kolu komple retarder koluna çevirebilirsin.
 * **Silecekler** (MIST / OFF / INT / LO / HI), **dörtlüler** ve arka halkada **tepe lambası**.
-* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Tır mı, otobüs mü, şehirlerarası otobüs mü kullandığını da kendisi anlar.
+* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Aracın adını gösterir; tır mı, şehir otobüsü mü, şehirlerarası otobüs mü (ör. Scania Touring, Volvo 9700) yoksa araba mı (ATS'deki Ford ve Dodge'lar) kullandığını da kendisi anlar.
 * **Güvenli.** Kol çıkarılırsa, oyun kapanırsa ya da uygulama durursa basılı kalan her şeyi bırakır. Korna çalar halde kalmaz, selektör yanık kalmaz.
 * **Kolay kurulum.** Panel'deki büyük kart oyun eklentisini tek tıkla kurar, oyundaki eklenti eskiyse de haber verir.
 * **Oyun ayarlarını kontrol eder.** Oyun bir kontrol adını tanımazsa ya da şanzıman H-shifter'da kalmışsa (P / R / N / D için *Otomatik* gerekir) kırmızı uyarı verir.
 * **Arka planda çalışır.** İstersen Windows'la birlikte açılır. Pencereyi kapatınca uygulama kapanmaz, saatin yanına küçülür.
 * **Güncelleme bildirimi.** Yeni sürüm çıkınca haber verir, tek tıkla indirirsin. Sen tıklamadan hiçbir şey kurulmaz, istersen kapatabilirsin.
-* **Dil ve tema.** Türkçe, English, Deutsch, 中文. Koyu ve açık tema.
+* **Dil ve tema.** Türkçe, English, Deutsch, Español, Русский, 中文. Koyu ve açık tema.
 
 ### Ne yapar, ne yapmaz?
 
@@ -261,16 +281,24 @@ Hız limitine göre cruise'u Panel'den açıp kapatabilir ya da istediğin bir t
 
 ![OpenStalk Bridge in Assetto Corsa EVO: car layout with signals, lights, rain light and wipers](docs/media/acevo.gif)
 
-Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol ortaya dönse de sinyal açık kalıyor, farlar ve silecekler kafasına göre değişiyor. OpenStalk Bridge arabanın durumunu AC EVO'nun paylaşılan belleğinden okur ve ETS2/ATS'deki gibi kolla senkron tutar. AC EVO'yu çalıştırdığında uygulama kendiliğinden araba görünümüne geçer.
+Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol ortaya dönse de sinyal açık kalıyor, farlar ve silecekler kafasına göre değişiyor. OpenStalk Bridge arabanın durumunu AC EVO'nun paylaşılan belleğinden okur ve ETS2/ATS'deki gibi kolla senkron tutar. AC EVO'yu sürdüğünde uygulama kendiliğinden araba görünümüne geçer.
 
 * Kol ortaya dönünce sinyal söner, kısa dokunuşta 3 kez yanıp söner
-* Far ringi oyunun far kademelerini takip eder: park lambası, kısa far, uzun far. Selektör oyundaki gibi 3 kez yanıp söner
+* Far ringi kısa ve uzun farı açar, oyunla senkron kalır (AC EVO'da park lambası hep yanıktır). Selektör oyundaki gibi 3 kez yanıp söner
 * Sağ kol gerçek arabadaki gibi silecek kolu (dinlenme = kapalı, sonra 1. / 2. / 3. kademe; yıkama düğmesi = tek silme)
 * Sis düğmesini her ittiğinde arabanın sis / yağmur lambası açılır ya da kapanır. Panelde sadece arabada gerçekten olan lambalar görünür: arka sis (sarı), ön sis (yeşil, ör. Abarth 695) ya da yarış arabalarının kırmızı **RAIN** lambası
-* Sürdüğün arabanın adını gösterir.
-* Tuşlar sadece AC EVO öndeki penceredeyken gönderilir
+* Sürdüğün arabanın adını gösterir (uzun adlar resmî kısa haliyle); dörtlüler
+* Tuşlar sadece AC EVO öndeki pencereyken gönderilir
 
-**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat. **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden (bütün *Light Stage* ve *Wipers Stage* satırları dahil) eğer koldan atama yaptıysan kaldır, OpenStalk'ın gösterdiği tuşları ata (Panel'deki kart ya da Ayarlar → Assetto Corsa EVO): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat. **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden (bütün *Light Stage* ve *Wipers Stage* satırları dahil) kolu kaldır, OpenStalk'ın gösterdiği tuşları ata (Panel'deki kart ya da Ayarlar → Assetto Corsa EVO): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+
+### BeamNG.drive
+
+![OpenStalk Bridge in BeamNG.drive: gear lever, lights, cruise control and a manual car](docs/media/beamng.gif)
+
+BeamNG.drive için küçük bir mod var; uygulama orada tuşa basmaz, mod sinyalleri, dörtlüleri, farları, sis farlarını, kornayı ve vitesi doğrudan ayarlar. Sinyaller kol ortaya gelince söner (kısa dokunuşta 3 yanıp sönme varsayılan olarak 2005 ve sonrası araçlarda, gerçekteki gibi), far ringi **kapalı / kısa / uzun** far, sağ kol **P / R / N / D** (BeamNG'de gerçek bir **P** var), sis düğmesi sis farlarını açıp kapatır. Hız sabitleyici kolu BeamNG'nin kendi **hız sabitleyicisini** kullanır: ON / OFF o anki hızı tutar, SET/– ve RES/+ **5 km/s** adımlarla değiştirir (basılı tutunca devam eder), OFF iptal eder, RES son hızı geri getirir. Yeni ya da resetlenen araba kolun bulunduğu vitese geçer; manuel arabalarda panelde vites numarası görünür ve kol vitese dokunmaz. Uzunlar açıkken selektör, çekili tuttuğun sürece kısaya düşer (birçok gerçek araçtaki gibi).
+
+**Kurulum:** bir şey kopyalaman gerekmez. OpenStalk Bridge modunu BeamNG'nin `mods` klasörüne kendisi koyar, BeamNG ilk açıldığında panelde kısa bir kurulum gösterir (BeamNG zaten açıksa bir kez yeniden başlat). BeamNG'de tuş ataması gerekmez; daha önce kolu orada atadıysan o atamaları kaldır. BeamNG'nin Atamalar sayfasında **kendi kol düzeni** var, her konuma istediğin işlevi atayabilirsin.
 
 ### Sorun mu var?
 
@@ -295,7 +323,7 @@ OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Soft
 
 ## Deutsch
 
-Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2**, **American Truck Simulator** und **Assetto Corsa EVO** wie im echten Fahrzeug: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
+Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** und **BeamNG.drive** wie im echten Fahrzeug: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
 
 OpenStalk Bridge ist kostenlos, quelloffen und inoffiziell. Es läuft unauffällig im Infobereich und ist bereit, bevor du das Spiel startest.
 
@@ -323,13 +351,13 @@ Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt 
 * **Tempomat** – ON, OFF, SET/– und RES/+ funktionieren wie im echten Lkw. Der **Tempolimit-Tempomat** folgt dem Tempolimit der Navigation, optional mit Versatz.
 * **Retarder** – einzelne Funktionen, oder mit einem Schalter den ganzen rechten Hebel zum Retarderhebel machen.
 * **Scheibenwischer** MIST / OFF / INT / LO / HI, **Warnblinker** und **Rundumleuchte** am hinteren Ring.
-* **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick; erkennt Lkw, Bus oder Reisebus.
+* **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick. Zeigt den Namen des Fahrzeugs und erkennt Lkw, Stadtbus, Reisebus (z. B. Scania Touring, Volvo 9700) oder Auto (die Ford- und Dodge-Autos in ATS).
 * **Sicherheit zuerst** – alle gehaltenen Eingaben werden gelöst, wenn der Hebel abgesteckt wird, das Spiel schließt oder die App stoppt.
 * **Geführte Einrichtung** – eine große Karte in der Übersicht installiert das Spiel-Plugin mit einem Klick und meldet, wenn das Plugin im Spiel veraltet ist.
 * **Prüft Ihre Spieleinstellungen** – warnt rot, wenn das Spiel einen Steuerungsnamen nicht kennt oder das Getriebe auf H-Schaltung steht (P / R / N / D braucht *Automatik*).
 * **Infobereich-App** – startet auf Wunsch mit Windows, die Schließen-Taste minimiert in den Infobereich.
 * **Update-Hinweis** – meldet neue Versionen mit direktem Download-Link. Ohne Ihren Klick wird nichts installiert, und der Hinweis lässt sich abschalten.
-* **Sprachen** – English, Türkçe, Deutsch, 中文. Dunkles und helles Design.
+* **Sprachen** – English, Türkçe, Deutsch, Español, Русский, 中文. Dunkles und helles Design.
 
 ### Was es macht – und was nicht
 
@@ -392,13 +420,21 @@ Der Tempolimit-Tempomat wird in der Übersicht geschaltet oder auf eine beliebig
 Direkt in AC EVO belegt, verliert der Hebel sofort den Gleichlauf mit dem Auto: Der Blinker bleibt an, obwohl der Hebel in der Mitte ist, Licht und Wischer springen. OpenStalk Bridge liest den Zustand des Autos aus dem Shared Memory von AC EVO und hält ihn wie in ETS2/ATS im Einklang mit dem Hebel. Beim Fahren in AC EVO wechselt die App von selbst auf eine Auto-Ansicht.
 
 * Blinker stellen sich zurück, sobald der Hebel in die Mitte kommt; kurzes Antippen = 3× Komfortblinker
-* Der Lichtring folgt den Lichtstufen des Spiels: Standlicht, Abblendlicht, Fernlicht. Die Lichthupe blinkt wie im Spiel 3×
+* Der Lichtring schaltet Abblend- und Fernlicht und bleibt mit dem Spiel synchron (das Standlicht ist in AC EVO immer an). Die Lichthupe blinkt wie im Spiel 3×
 * Rechter Hebel = Wischerhebel wie im echten Auto (Ruhe = aus, dann Stufe 1 / 2 / 3; Waschknopf = einmal wischen)
 * Jedes Antippen des Nebelschalters schaltet Nebel- / Regenlicht des Autos ein oder aus. Die Übersicht zeigt nur die Leuchten, die das Auto wirklich hat: Nebelschlussleuchte (gelb), Nebelscheinwerfer (grün, z. B. Abarth 695) oder das rote **RAIN**-Licht der Rennwagen
 * Zeigt das gefahrene Auto (lange Namen in kurzer offizieller Form); Warnblinker
 * Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist
 
 **Einmalige Einrichtung:** In AC EVO unter **Assists** *Automatic Headlights* und *Automatic Wipers* ausschalten. Unter **Controls** den Hebel bei Licht, Blinkern, Wischern, Warnblinker und Regenlicht entfernen (auch bei allen *Light Stage*- und *Wipers Stage*-Zeilen) und die in OpenStalk angezeigten Tasten belegen (Karte auf der Übersicht oder Einstellungen → Assetto Corsa EVO): Num 7 / Num 9 Blinker, Num 8 Warnblinker, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+
+### BeamNG.drive
+
+![OpenStalk Bridge in BeamNG.drive: gear lever, lights, cruise control and a manual car](docs/media/beamng.gif)
+
+Für BeamNG.drive gibt es einen kleinen Mod; die App drückt dort keine Tasten, der Mod setzt Blinker, Warnblinker, Licht, Nebelscheinwerfer, Hupe und Gang direkt. Blinker stellen sich in der Mitte zurück, der Lichtring schaltet **aus / Abblendlicht / Fernlicht**, der rechte Hebel ist der Wählhebel **P / R / N / D** (BeamNG hat ein echtes **P**), der Nebelschalter schaltet die Nebelscheinwerfer. Der Tempomathebel steuert den **Tempomat** von BeamNG: ON / OFF hält die aktuelle Geschwindigkeit, SET/– und RES/+ ändern sie in **5-km/h**-Schritten (halten für mehr), OFF bricht ab und RES holt die letzte Geschwindigkeit zurück. Ein neues oder zurückgesetztes Auto kommt in die Stufe des Hebels; bei Schaltwagen zeigt die Übersicht den Gang, und der Hebel lässt die Gänge in Ruhe. Lichthupe geht auch bei Fernlicht (es wird kurz abgeblendet).
+
+**Einrichtung:** nichts zu kopieren. OpenStalk Bridge legt seinen Mod selbst in den `mods`-Ordner von BeamNG und zeigt beim ersten Start von BeamNG eine kurze Einrichtung auf der Übersicht (lief BeamNG schon, einmal neu starten). Keine Tastenbelegung in BeamNG nötig; falls du den Hebel dort belegt hast, diese Belegungen entfernen. BeamNG hat auf der Seite Belegung **eine eigene Hebelbelegung**, jede Stellung lässt sich frei belegen.
 
 ### Fehlerbehebung
 
@@ -421,9 +457,67 @@ OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA
 
 ---
 
+## Español
+
+Usa la **MOZA Multi-function Stalk** en **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** y **BeamNG.drive** como una palanca de verdad: intermitentes que se apagan solos, un mando de luces que siempre coincide con el juego, limpiaparabrisas, selector de marchas, control de crucero, retardador y más.
+
+OpenStalk Bridge es gratis, de código abierto y no oficial. Funciona en segundo plano desde la bandeja del sistema. Toda la app está en español. 🌐 **[Página web en español](https://ageldev.github.io/OpenStalkBridge/es/)**
+
+### Descarga e instalación
+
+* Windows 10 / 11 (64 bits). Descarga **OpenStalkBridge-Setup** desde la [página de la versión](https://github.com/ageldev/OpenStalkBridge/releases/latest).
+* **ETS2 / ATS:** cierra el juego, abre la app y pulsa **Instalar** en el Panel. Inicia el juego y pulsa **OK** en el mensaje “Advanced SDK features”.
+* **MOZA Pit House:** desactiva “Adaptive to ETS2/ATS” para la palanca y quita las asignaciones de la palanca en los controles del juego.
+* **P / R / N / D:** pon la transmisión del juego en **Automática**.
+
+### Funciones
+
+* **Intermitentes como una palanca real** – fijada, sigue encendido hasta volver al centro; un toque corto da el intermitente de confort de 3 destellos.
+* **Las luces siempre coinciden** – mando de luces, luz larga y ráfaga con los controles directos del juego.
+* **Selector P / R / N / D**, **control de crucero** (también según el límite de velocidad), **limpias**, **retardador**, **emergencia** y **rotativo**.
+* **Cada posición se puede reasignar** – pulsar, toque, pulsación larga, doble toque y soltar.
+* **Panel en directo** – muestra el nombre del vehículo y si es un camión, un autobús, un autocar o un coche.
+
+### Assetto Corsa EVO y BeamNG.drive
+
+* **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*. En **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia, y asigna las teclas que muestra la app (Panel o Ajustes → Assetto Corsa EVO).
+* **BeamNG.drive:** la app coloca su mod en la carpeta `mods` de BeamNG por sí sola (si BeamNG ya estaba abierto, reinícialo una vez). No hace falta asignar teclas. Derecha = **P / R / N / D**. La palanca de crucero maneja el **control de crucero** de BeamNG en pasos de **5 km/h**. En coches manuales el panel muestra la marcha. BeamNG tiene su propio esquema de palanca en la página Asignación.
+
+¿Problemas o ideas? Abre un [issue](https://github.com/ageldev/OpenStalkBridge/issues) o escribe en [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
+
+---
+## Русский
+
+Используйте **MOZA Multi-function Stalk** в **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** и **BeamNG.drive** как настоящий подрулевой переключатель: поворотники выключаются сами, переключатель света всегда совпадает с игрой, есть дворники, селектор передач, круиз-контроль, ретардер и многое другое.
+
+OpenStalk Bridge бесплатен, с открытым кодом и неофициальный. Работает в фоне из системного трея. Всё приложение переведено на русский. 🌐 **[Сайт на русском](https://ageldev.github.io/OpenStalkBridge/ru/)**
+
+### Загрузка и установка
+
+* Windows 10 / 11 (64-бит). Скачайте **OpenStalkBridge-Setup** на [странице релиза](https://github.com/ageldev/OpenStalkBridge/releases/latest).
+* **ETS2 / ATS:** закройте игру, откройте приложение и нажмите **Установить** на панели. Запустите игру и нажмите **OK** в сообщении «Advanced SDK features».
+* **MOZA Pit House:** выключите «Adaptive to ETS2/ATS» для переключателя и уберите его привязки в управлении игры.
+* **P / R / N / D:** установите коробку передач в игре на **Автомат**.
+
+### Возможности
+
+* **Поворотники как у настоящего переключателя** – зафиксирован = горит до возврата в центр; короткое касание даёт комфортный сигнал на 3 мигания.
+* **Свет всегда совпадает** – переключатель света, дальний свет и мигание фарами через прямые команды игры.
+* **Селектор P / R / N / D**, **круиз-контроль** (в том числе по ограничению скорости), **дворники**, **ретардер**, **аварийка** и **маячок**.
+* **Любое положение настраивается** – нажатие, касание, долгое нажатие, двойное касание и отпускание.
+* **Живая панель** – показывает название машины и тип: грузовик, автобус, междугородний автобус или легковой автомобиль.
+
+### Assetto Corsa EVO и BeamNG.drive
+
+* **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*. В **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря и назначьте клавиши, которые показывает приложение (панель или Настройки → Assetto Corsa EVO).
+* **BeamNG.drive:** приложение само кладёт мод в папку `mods` BeamNG (если BeamNG уже запущен, перезапустите его один раз). Назначать клавиши не нужно. Правый переключатель = **P / R / N / D**. Подрулевой переключатель круиза управляет **круиз-контролем** BeamNG с шагом **5 км/ч**. У машин с механикой на панели номер передачи. У BeamNG своя раскладка на странице «Назначения».
+
+Проблемы или идеи? Откройте [issue](https://github.com/ageldev/OpenStalkBridge/issues) или напишите в [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
+
+---
 ## 中文
 
-让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2**、**美国卡车模拟** 和 **Assetto Corsa EVO** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
+让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2**、**美国卡车模拟**、**Assetto Corsa EVO** 和 **BeamNG.drive** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
 
 OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行，在你启动游戏之前就已准备就绪。
 
@@ -451,13 +545,13 @@ OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行
 * **定速巡航** – ON、OFF、SET/– 和 RES/+ 与真车一样工作。**按限速巡航** 跟随导航限速，可设偏移。
 * **缓速器** – 单独功能，或一键把整个右拨杆变成缓速器手柄。
 * **雨刮** MIST / OFF / INT / LO / HI、**危险警示灯**，以及后环上的 **警示灯（爆闪灯）**。
-* **实时仪表板** – 速度、巡航、限速、灯光、挡位和缓速器一目了然；可识别卡车、公交车或大巴。
+* **实时仪表板** – 速度、巡航、限速、灯光、挡位和缓速器一目了然；显示车辆名称，并识别卡车、公交车、大巴（如 Scania Touring、Volvo 9700）或轿车（ATS 中的 Ford 和 Dodge 车型）。
 * **安全第一** – 拔下拨杆、关闭游戏或程序停止时，所有按住的输入都会被释放。
 * **引导式安装** – 仪表板上的大卡片一键安装游戏插件，并在游戏中的插件过旧时提醒你。
 * **检查游戏设置** – 游戏不认识某个控制名称，或变速箱设为 H 档时（P / R / N / D 需要 *自动*），会以红色提示。
 * **托盘程序** – 可随 Windows 启动，关闭按钮会最小化到托盘。
 * **更新提醒** – 有新版本时提示并提供下载链接。未经你点击不会安装任何内容，也可以关闭此功能。
-* **语言** – English、Türkçe、Deutsch、中文。深色与浅色主题。
+* **语言** – English、Türkçe、Deutsch、Español、Русский、中文。深色与浅色主题。
 
 ### 它做什么，不做什么
 
@@ -520,13 +614,21 @@ OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方
 直接在 AC EVO 中绑定时，拨杆很快就会与车辆状态脱节：拨杆回中后转向灯仍亮，灯光和雨刷随意跳变。OpenStalk Bridge 从 AC EVO 的共享内存读取车辆状态，并像在 ETS2/ATS 中一样让它与拨杆保持一致。驾驶 AC EVO 时，应用会自动切换为轿车界面。
 
 * 拨杆回中时转向灯自动熄灭；轻拨一下 = 闪三次的舒适转向灯
-* 灯光旋钮对应游戏的灯光档位：示宽灯、近光、远光。超车灯与游戏一致闪三次
+* 灯光旋钮切换近光和远光，并与游戏保持同步（AC EVO 中示宽灯始终点亮）。超车灯与游戏一致闪三次
 * 右拨杆即雨刷拨杆，与真车一致（静止 = 关，向上依次为 1 / 2 / 3 档；喷水按钮 = 单次刮刷）
 * 每拨一下雾灯开关即开 / 关车辆的雾灯或雨灯。主页只显示车辆真正具备的灯：后雾灯（黄色）、前雾灯（绿色，如 Abarth 695）或赛车的红色 **RAIN** 雨灯
 * 显示当前车辆名称（过长的名称使用官方简称）；双闪
 * 仅当 AC EVO 为前台窗口时才发送按键
 
 **一次性设置：** 在 AC EVO 的 **Assists** 中关闭 *Automatic Headlights* 和 *Automatic Wipers*。在 **Controls** 中移除灯光、转向灯、雨刷、双闪和雨灯上的拨杆绑定（包括所有 *Light Stage* 和 *Wipers Stage* 行），改为绑定 OpenStalk 显示的按键（主页卡片或 设置 → Assetto Corsa EVO）：Num 7 / Num 9 转向灯，Num 8 双闪，Num 5 Flashing Lights，Num 2 Rain Lights，Num 6 / Num 4 Light Cycle + / −，Num 3 / Num 1 Wiper Cycle + / −。
+
+### BeamNG.drive
+
+![OpenStalk Bridge in BeamNG.drive: gear lever, lights, cruise control and a manual car](docs/media/beamng.gif)
+
+BeamNG.drive 使用一个小模组；应用在其中不模拟按键，而是由模组直接设置转向灯、双闪、灯光、雾灯、喇叭和挡位。拨杆回中时转向灯熄灭，灯光旋钮切换 **关 / 近光 / 远光**，右拨杆是 **P / R / N / D** 挡杆（BeamNG 有真正的 **P** 挡），雾灯开关可开关雾灯。定速巡航拨杆控制 BeamNG 自带的**定速巡航**：ON / OFF 保持当前车速，SET/– 和 RES/+ 每次 **5 km/h**，OFF 取消，RES 恢复上次车速。新生成或重置的车辆会挂入拨杆所在挡位；手动挡车辆在面板上显示挡位数字，拨杆不改动挡位。远光开着时拨杆闪光会短暂切到近光。
+
+**设置：** 无需复制任何文件。OpenStalk Bridge 会自动把模组放入 BeamNG 的 `mods` 文件夹，并在 BeamNG 首次运行时在主页显示简短设置（如果 BeamNG 已在运行，请重启一次）。无需在 BeamNG 中绑定按键；如果之前在其中绑定过拨杆，请删除这些绑定。BeamNG 在“按键映射”页面有**独立的拨杆映射**，每个位置都可分配任意功能。
 
 ### 故障排除
 

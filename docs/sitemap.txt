@@ -1,4 +1,6 @@
 https://ageldev.github.io/OpenStalkBridge/
 https://ageldev.github.io/OpenStalkBridge/tr/
 https://ageldev.github.io/OpenStalkBridge/de/
+https://ageldev.github.io/OpenStalkBridge/es/
+https://ageldev.github.io/OpenStalkBridge/ru/
 https://ageldev.github.io/OpenStalkBridge/zh/
