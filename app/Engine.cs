@@ -311,6 +311,7 @@ namespace OpenStalkBridge
                 case Fn.HeadlightFlash:
                     if (momentary) { if (down) _game.Pulse(n.Flash); }
                     else Hold(n.Flash, down);
+                    if (down) _flashButtons.Add(button); else _flashButtons.Remove(button);
                     break;
 
                 case Fn.HeadlightFlashOnce:
@@ -922,6 +923,13 @@ namespace OpenStalkBridge
         // =========================================================================================
 
         /// <summary>The headlight flash is held / flashing right now (for the dashboard's high beam lamp).</summary>
+        /// <summary>
+        /// The flash is held by the pull (selector), not by the pushed stalk. On the MOZA stalk position 4 is the
+        /// latched push = high beam; there the low beam lamp stays on, on a pull only the blue lamp shows.
+        /// </summary>
+        public bool FlashPulled => FlashActive && _flashButtons.Any(b => b != 4);
+        private readonly HashSet<int> _flashButtons = new HashSet<int>();
+
         public bool FlashActive => _flashSetByUs || (_holds.TryGetValue(_cfg.Names.Flash, out int c) && c > 0);
 
         private void SetFlash(bool on)
@@ -993,6 +1001,7 @@ namespace OpenStalkBridge
             _flashOnceOffAt = null;
             _flasherActive = _flasherOn = false;
             _flashSetByUs = false;
+            _flashButtons.Clear();
         }
 
         /// <summary>Device lost: forget switch states so nothing stays "pressed".</summary>

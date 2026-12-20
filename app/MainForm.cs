@@ -430,7 +430,7 @@ namespace OpenStalkBridge
                     // BeamNG: no parking light stage; 1 = low beam, 2 = high beam
                     lp = bng ? false : t.LightParking, lo = bng ? t.LightStage >= 1 : t.LightLow, hi = bng ? t.LightStage >= 2 : t.LightHigh, bc = t.Beacon, wp = t.Wipers, en = t.Engine,
                     gear = t.Gear, gl = bng ? _router.BeamNgGear : "", man = bng && _router.BeamNgManual, gx = bng ? _router.BeamNgGearText : "", siren = bng && _router.BeamNgSiren, retarder = t.Retarder, paused = t.Paused,
-                    wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash || _engine.FlashActive, ls = t.LightStage,
+                    wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash || _engine.FlashActive, fp = _engine.FlashPulled, ls = t.LightStage,
                 },
                 sl = new { on = _engine.SpeedLimitMode, status = _engine.SpeedLimitStatus, code = _engine.SpeedLimitCode,
                            limit = _engine.SpeedLimitValue, cruise = _engine.SpeedLimitCruise, unit = t.Unit },
