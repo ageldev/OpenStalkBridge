@@ -1,6 +1,6 @@
 -- OpenStalk Bridge for BeamNG.drive (GPL-3.0) - https://github.com/ageldev/OpenStalkBridge
 -- Runs in the car the player drives. Sends the car's state to the OpenStalk Bridge app (UDP 127.0.0.1:4445)
--- and carries out the app's commands (UDP 4446): turn signals, hazard, lights, high beam flash, fog, horn, light bar and
+-- and carries out the app's commands, which come back to the same socket: turn signals, hazard, lights, high beam flash, fog, horn, light bar and
 -- the P / R / N / D selector are set directly, so the car always matches the stalk.
 
 local M = {}
@@ -63,17 +63,18 @@ local function openSocket()
   if not lib then say("no UDP socket library - cannot talk to the app"); openRetry = now() + 30 return end
   local u = lib.udp()
   u:settimeout(0)
-  -- the previous car (after a reset or a car change) may still hold the port for a moment
-  pcall(function() u:setoption("reuseaddr", true) end)
-  local ok, e = u:setsockname(HOST, PORT_CMD)
+  -- a free port of its own: the app answers to the port the state comes from, so a hidden car
+  -- (the walking-mode unicycle, a car left behind) can never catch the commands meant for this one
+  local ok, e = u:setsockname(HOST, 0)
   if not ok then
-    say("cannot listen on port " .. PORT_CMD .. " (" .. tostring(e) .. "), trying again")
+    say("cannot open a UDP socket (" .. tostring(e) .. "), trying again")
     pcall(function() u:close() end)
     openRetry = now() + 2
     return
   end
   sock = u
-  say("connected for " .. tostring(name))
+  local _, port = pcall(function() local _, p = u:getsockname(); return p end)
+  say("connected for " .. tostring(name) .. " (UDP " .. tostring(port) .. ")")
 end
 
 -- an error in one part must never stop the state messages (the app would see BeamNG as disconnected)

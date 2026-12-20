@@ -9,7 +9,7 @@ namespace OpenStalkBridge
 {
     /// <summary>
     /// BeamNG.drive through the OpenStalk Bridge mod (lua/vehicle/extensions/auto/openstalkBridge.lua).
-    /// The mod sends the car's state to UDP 127.0.0.1:4445 and carries out commands on UDP 4446. Turn signals,
+    /// The mod sends the car's state to UDP 127.0.0.1:4445; commands go back to the port the state came from. Turn signals,
     /// hazard, lights, high beam flash, fog, horn and the P/R/N/D selector are set directly by the mod, so no
     /// keys are pressed and the car cannot drift out of step with the stalk.
     /// The engine sees ETS2-style control names: hold-type blinkers (lblinkerh / rblinkerh), direct lights
@@ -26,7 +26,11 @@ namespace OpenStalkBridge
         private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
         private UdpClient? _tx;
-        private readonly IPEndPoint _cmdEp = new IPEndPoint(IPAddress.Loopback, CommandPort);
+        // Commands go back to the socket the player's car sends its state from. A fixed command port broke when a
+        // second car (e.g. the walking-mode unicycle, which BeamNG keeps hidden) still held that port: the commands
+        // went to the hidden car and the stalk seemed dead while the state still came in.
+        private IPEndPoint _cmdEp = new IPEndPoint(IPAddress.Loopback, CommandPort);
+        private long _cmdEpLogAt;
         private long _lastRx = -100000;
         private bool _connected;
         private TeleSnapshot _tele;
@@ -143,7 +147,13 @@ namespace OpenStalkBridge
                     {
                         var ep = new IPEndPoint(IPAddress.Any, 0);
                         byte[] data = _rx.Receive(ref ep);
-                        Parse(Encoding.UTF8.GetString(data), now);
+                        string msg = Encoding.UTF8.GetString(data);
+                        if (msg.StartsWith("OSB1", StringComparison.Ordinal) && !ep.Equals(_cmdEp))
+                        {
+                            _cmdEp = new IPEndPoint(IPAddress.Loopback, ep.Port);
+                            if (now - _cmdEpLogAt > 3000) { _cmdEpLogAt = now; Log.Write($"BeamNG: commands go to the car on UDP {ep.Port}"); }
+                        }
+                        Parse(msg, now);
                     }
                 }
                 catch (Exception ex) { Log.Write("BeamNG: receive failed: " + ex.Message); Close(); }

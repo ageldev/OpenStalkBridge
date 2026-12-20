@@ -93,6 +93,7 @@ namespace OpenStalkBridge
         // sync-on-connect
         private long? _syncAt;
         private int _carSession;   // BeamNG: last car spawn / reset seen
+        private long _carSessionLogAt;
 
         /// <summary>Raised for every confirmed (debounced) button change.</summary>
         public event Action<int, bool>? ConfirmedButton;
@@ -525,7 +526,7 @@ namespace OpenStalkBridge
                 {
                     _gearEnforce = _lightEnforce = false;
                     _syncAt = now + (first ? 2500 : 1200);
-                    if (!first) Log.Write("BeamNG: new car / reset - applying stalk positions");
+                    if (!first && now - _carSessionLogAt > 3000) { _carSessionLogAt = now; Log.Write("BeamNG: new car / reset - applying stalk positions"); }
                 }
             }
 
