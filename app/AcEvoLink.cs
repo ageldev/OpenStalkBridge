@@ -79,6 +79,7 @@ namespace OpenStalkBridge
         private bool _flashHeld;            // flash with stage keys: high beam while held (low beam if it is on high)
         private long _flashOffAt = -1;      // momentary flash
         private int _flashRestore = 1;      // light stage to go back to when the flash is let go
+        private long _stageTapAt = -10_000; // when the last light stage key was sent
 
         // turn signal lamps: the game reports the signals as steady flags, so the dashboard blink is made here.
         // The period is learned from the hazard flag, which the game does report as a blinking lamp.
@@ -445,6 +446,7 @@ namespace OpenStalkBridge
 
         private void TapStage(int stage)
         {
+            _stageTapAt = Environment.TickCount64;
             var k = _cfg().AcEvo;
             Tap(stage == 1 ? k.LightStage1 : stage == 2 ? k.LightStage2 : k.LightStage3);
         }
@@ -463,7 +465,10 @@ namespace OpenStalkBridge
             _flashHeld = on;
             if (on)
             {
-                _flashRestore = Math.Max(_lightBase < 0 ? 1 : RingStage, GameStage());
+                // the game's stage only counts when no stage key went out just before: right after a flash it still
+                // shows the flash stage, and quick flashes in a row would then go back to the wrong one
+                int game = Environment.TickCount64 - _stageTapAt > 800 ? GameStage() : 0;
+                _flashRestore = Math.Max(_lightBase < 0 ? 1 : RingStage, game);
                 TapStage(_flashRestore == 3 ? 2 : 3);
             }
             else TapStage(_flashRestore);
