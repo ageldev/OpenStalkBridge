@@ -373,6 +373,7 @@ body{animation:appIn .45s var(--ease) both}
       <div class="page-head"><div><h1 data-t="dashTitle"></h1><p data-t="dashSub"></p></div></div>
       <div class="upd" id="updCard" hidden></div>
       <div class="setup" id="adminCard" hidden></div>
+      <div class="setup" id="acKeysCard" hidden></div>
       <div class="setup" id="setupCard" hidden></div>
       <div class="grid g-dash">
         <div class="card">
@@ -640,6 +641,8 @@ const I18N = {
 "acStep1": "In AC EVO <b>Assists</b>: turn off <b>Automatic Headlights</b> and <b>Automatic Wipers</b>.",
 "acStep2": "In AC EVO <b>Controls</b>: remove the stalk from the controls below. Then close the game and let OpenStalk set the keys:",
 "acKeysApply": "Set up the keys in AC EVO",
+"acKeysCardTitle": "Assetto Corsa EVO: set up the keys",
+"acKeysCardText": "The stalk needs a few keys in AC EVO's controls. OpenStalk sets them for you, no need to open the game.",
 "acKeysPending": "AC EVO is running. The keys will be set as soon as you close the game.",
 "acKeysPendingSt": "Will be set when you close AC EVO",
 "adminTitle": "AC EVO runs as administrator",
@@ -1007,6 +1010,8 @@ const I18N = {
 "acStep1": "AC EVO'da <b>Assists</b>: <b>Automatic Headlights</b> ve <b>Automatic Wipers</b>'ı kapat.",
 "acStep2": "AC EVO'da <b>Controls</b>: aşağıdaki kontrollerden kolu kaldır. Sonra oyunu kapat ve tuşları OpenStalk atasın:",
 "acKeysApply": "Tuşları AC EVO'ya ata",
+"acKeysCardTitle": "Assetto Corsa EVO: tuşları ata",
+"acKeysCardText": "Kolun çalışması için AC EVO'nun kontrol ayarlarında birkaç tuş gerekiyor. OpenStalk bunları senin yerine atar, oyunu açmana gerek yok.",
 "acKeysPending": "AC EVO açık. Oyunu kapattığın anda tuşlar atanacak.",
 "acKeysPendingSt": "AC EVO'yu kapatınca atanacak",
 "adminTitle": "AC EVO yönetici olarak çalışıyor",
@@ -1374,6 +1379,8 @@ const I18N = {
 "acStep1": "In AC EVO unter <b>Assists</b>: <b>Automatic Headlights</b> und <b>Automatic Wipers</b> ausschalten.",
 "acStep2": "In AC EVO unter <b>Controls</b>: den Hebel bei den Steuerungen unten entfernen. Dann das Spiel schließen und OpenStalk die Tasten belegen lassen:",
 "acKeysApply": "Tasten in AC EVO belegen",
+"acKeysCardTitle": "Assetto Corsa EVO: Tasten belegen",
+"acKeysCardText": "Der Hebel braucht ein paar Tasten in der Steuerung von AC EVO. OpenStalk belegt sie für dich, das Spiel muss dafür nicht laufen.",
 "acKeysPending": "AC EVO läuft. Die Tasten werden belegt, sobald du das Spiel schließt.",
 "acKeysPendingSt": "Wird belegt, wenn du AC EVO schließt",
 "adminTitle": "AC EVO läuft als Administrator",
@@ -1741,6 +1748,8 @@ const I18N = {
 "acStep1": "在 AC EVO 的 <b>Assists</b> 中关闭 <b>Automatic Headlights</b> 和 <b>Automatic Wipers</b>。",
 "acStep2": "在 AC EVO 的 <b>Controls</b> 中移除下列控制上的拨杆绑定。然后关闭游戏，让 OpenStalk 设置按键：",
 "acKeysApply": "在 AC EVO 中设置按键",
+"acKeysCardTitle": "Assetto Corsa EVO：设置按键",
+"acKeysCardText": "拨杆需要在 AC EVO 的控制设置中绑定几个按键。OpenStalk 会替你设置，无需打开游戏。",
 "acKeysPending": "AC EVO 正在运行。关闭游戏后将立即设置按键。",
 "acKeysPendingSt": "关闭 AC EVO 后设置",
 "adminTitle": "AC EVO 以管理员身份运行",
@@ -2108,6 +2117,8 @@ const I18N = {
 "acStep1": "En AC EVO <b>Assists</b>: desactiva <b>Automatic Headlights</b> y <b>Automatic Wipers</b>.",
 "acStep2": "En AC EVO <b>Controls</b>: quita la palanca de los controles de abajo. Después cierra el juego y deja que OpenStalk asigne las teclas:",
 "acKeysApply": "Asignar las teclas en AC EVO",
+"acKeysCardTitle": "Assetto Corsa EVO: asignar las teclas",
+"acKeysCardText": "La palanca necesita algunas teclas en los controles de AC EVO. OpenStalk las asigna por ti, no hace falta abrir el juego.",
 "acKeysPending": "AC EVO está abierto. Las teclas se asignarán en cuanto cierres el juego.",
 "acKeysPendingSt": "Se asignarán al cerrar AC EVO",
 "adminTitle": "AC EVO se ejecuta como administrador",
@@ -2475,6 +2486,8 @@ const I18N = {
 "acStep1": "В AC EVO <b>Assists</b>: выключите <b>Automatic Headlights</b> и <b>Automatic Wipers</b>.",
 "acStep2": "В AC EVO <b>Controls</b>: уберите переключатель с перечисленных ниже команд. Затем закройте игру, и OpenStalk назначит клавиши:",
 "acKeysApply": "Назначить клавиши в AC EVO",
+"acKeysCardTitle": "Assetto Corsa EVO: назначить клавиши",
+"acKeysCardText": "Переключателю нужны несколько клавиш в настройках управления AC EVO. OpenStalk назначит их сам, игру открывать не нужно.",
 "acKeysPending": "AC EVO запущена. Клавиши будут назначены, как только вы закроете игру.",
 "acKeysPendingSt": "Будут назначены после закрытия AC EVO",
 "adminTitle": "AC EVO запущена от имени администратора",
@@ -2781,6 +2794,21 @@ function renderAdmin(s){
     <div class="foot"><button class="btn primary sm" id="adminGo">${esc(t("adminBtn"))}</button></div>`;
   $("#adminGo").onclick = () => send({cmd:"restartAdmin"});
 }
+// AC EVO keys missing: own card on the dashboard, whatever game the dashboard shows (the game does not have to run)
+let acCardKey = "";
+function renderAcKeysCard(s){
+  const card = $("#acKeysCard");
+  const evoLive = s && s.plugin && s.plugin.connected && s.plugin.game === "acevo";
+  const acCardShown = carMode && !cfg.AcEvoSetupDone;   // the AC EVO setup card has the same button
+  const on = !!(acKeys && acKeys.found && acKeys.missing.length && !evoLive && !acCardShown && cfg.AcEvoEnabled !== false);
+  const key = on + LANG + JSON.stringify(acKeys);
+  if (key === acCardKey) return;
+  acCardKey = key;
+  card.hidden = !on;
+  if (!on) return;
+  card.innerHTML = `<h2>${esc(t("acKeysCardTitle"))}</h2><p class="lead">${esc(t("acKeysCardText"))}</p>${acKeysHtml()}`;
+  bindAcKeys(card);
+}
 function bindAcKeys(root){ $$("[data-acapply]", root).forEach(b => b.onclick = () => { b.disabled = true; send({cmd:"acevoKeysApply"}); }); }
 function onAcKeys(m){
   acKeys = {found: !!m.found, missing: m.missing || [], pending: !!m.pending || m.code === "pending"};
@@ -2792,7 +2820,8 @@ function onAcKeys(m){
   }
   if (cfg) renderSettings();
   setupKey = "";
-  if (st) renderSetup(st);
+  acCardKey = "";
+  if (st) { renderSetup(st); renderAcKeysCard(st); }
 }
 const SETTINGS = [
   {title:"sStalk", items:[
@@ -3396,6 +3425,7 @@ function renderSetup(s){
 let lastProfile = "", shownGameMode = "";
 function onState(s){
   renderAdmin(s);
+  if (cfg) { if (!acKeys) askAcKeys(); renderAcKeysCard(s); }
   // BeamNG first: the labels and the pressed caption below depend on it
   bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
   document.documentElement.classList.toggle("bng", bngMode);
