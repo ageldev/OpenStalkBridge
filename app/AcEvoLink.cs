@@ -573,7 +573,7 @@ namespace OpenStalkBridge
                 if (!_found)
                 {
                     Log.Write("AC EVO: game found");
-                    var miss = AcEvoBindings.Missing();
+                    var miss = AcEvoBindings.Missing(_cfg().AcEvo);
                     if (miss == null) Log.Write("AC EVO: keyboard bindings file not found");
                     else if (miss.Count > 0) Log.Write("AC EVO: no key in the game for: " + string.Join(", ", miss));
                 }

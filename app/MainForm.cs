@@ -228,7 +228,7 @@ namespace OpenStalkBridge
             if (running && !_acRunning)
             {
                 // the game was started: keys missing in its controls? They can only be written while it is closed.
-                var miss = AcEvoBindings.Missing();
+                var miss = AcEvoBindings.Missing(_cfg.AcEvo);
                 if (miss != null && miss.Count > 0)
                 {
                     _acKeysPending = true;
@@ -258,7 +258,7 @@ namespace OpenStalkBridge
                 _acKeysPending = true;
                 _acKeysPendingAt = 0;
                 _acRunning = true;
-                var m0 = AcEvoBindings.Missing();
+                var m0 = AcEvoBindings.Missing(_cfg.AcEvo);
                 Post(new { type = "acevoKeys", check = false, ok = false, code = "pending", added = 0, found = m0 != null, missing = m0 ?? new List<string>() });
                 return;
             }
@@ -267,7 +267,7 @@ namespace OpenStalkBridge
             var r = AcEvoBindings.Apply(_cfg.AcEvo);
             SaveQuiet();
             PushConfig();
-            var miss = AcEvoBindings.Missing();
+            var miss = AcEvoBindings.Missing(_cfg.AcEvo);
             Post(new { type = "acevoKeys", check = false, ok = r.Ok, code = r.Code, added = r.Added, found = miss != null, missing = miss ?? new List<string>() });
             if (auto && r.Ok && r.Added > 0) Balloon(string.Format(AcEvoStrings()[1], r.Added));
         }
@@ -624,7 +624,7 @@ namespace OpenStalkBridge
                         break;
                     case "acevoKeysCheck":
                     {
-                        var miss = AcEvoBindings.Missing();
+                        var miss = AcEvoBindings.Missing(_cfg.AcEvo);
                         Post(new { type = "acevoKeys", check = true, pending = _acKeysPending, found = miss != null, missing = miss ?? new List<string>() });
                         break;
                     }

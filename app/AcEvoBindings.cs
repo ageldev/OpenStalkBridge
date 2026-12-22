@@ -91,17 +91,34 @@ namespace OpenStalkBridge
         // Check / apply
         // =========================================================================================
 
-        /// <summary>Labels of the controls that have no key in the game (null = file not found or unreadable).</summary>
-        public static List<string>? Missing()
+        /// <summary>
+        /// The light / wiper stage keys of OpenStalk are bound in the game to the same keys. Until this is known, those
+        /// keys are not sent: with an old setup (cycle keys on the number pad) they would work other controls.
+        /// </summary>
+        public static bool LightsReady { get; private set; }
+        public static bool WipersReady { get; private set; }
+
+        /// <summary>
+        /// Labels of the controls that have no key in the game, or another key than OpenStalk sends
+        /// (null = file not found or unreadable). Also updates LightsReady / WipersReady.
+        /// </summary>
+        public static List<string>? Missing(AcEvoKeys keys)
         {
             string? file = FindFile();
-            if (file == null) return null;
+            if (file == null) { LightsReady = WipersReady = false; return null; }
             try
             {
-                var entries = Parse(File.ReadAllBytes(file), out _);
-                return Controls.Where(c => !entries.Any(e => e.Action == c.Action && e.Stage == c.Stage)).Select(c => c.Label).ToList();
+                var entries = Parse(File.ReadAllBytes(file), out _).Where(e => !Stale(e)).ToList();
+                var bad = Controls.Where(c =>
+                {
+                    int vk = VkOf(Get(keys, c.Key));
+                    return !entries.Any(e => e.Action == c.Action && e.Stage == c.Stage && !e.Modifier && e.Vk == vk);
+                }).ToList();
+                LightsReady = !bad.Any(c => c.Action == 122);
+                WipersReady = !bad.Any(c => c.Action == 156);
+                return bad.Select(c => c.Label).ToList();
             }
-            catch { return null; }
+            catch { LightsReady = WipersReady = false; return null; }
         }
 
         /// <summary>
@@ -119,8 +136,7 @@ namespace OpenStalkBridge
             catch (Exception ex) { Log.Write("AC EVO keys: cannot read " + file + ": " + ex.Message); return (false, "read", 0); }
 
             // drop the old cycle controls, and the F13-F24 keys of the 1.5.1 test build (not on normal keyboards)
-            var drop = entries.Where(e => Obsolete.Contains(e.Action)
-                                       || (e.Action == 122 || e.Action == 156) && e.Vk >= (int)Keys.F13 && e.Vk <= (int)Keys.F24).ToList();
+            var drop = entries.Where(Stale).ToList();
             entries = entries.Except(drop).ToList();
             foreach (var e in drop) Log.Write($"AC EVO keys: removed old binding (control {e.Action}/{e.Stage}, key {KeyName(e.Vk) ?? e.Vk.ToString()})");
 
@@ -178,6 +194,10 @@ namespace OpenStalkBridge
                 return (false, "write", 0);
             }
         }
+
+        /// <summary>A binding Apply removes: an old cycle control, or an F13-F24 stage key of the 1.5.1 test build.</summary>
+        private static bool Stale(Entry e) =>
+            Obsolete.Contains(e.Action) || (e.Action == 122 || e.Action == 156) && e.Vk >= (int)Keys.F13 && e.Vk <= (int)Keys.F24;
 
         // =========================================================================================
         // Keys

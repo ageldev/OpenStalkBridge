@@ -113,8 +113,9 @@ namespace OpenStalkBridge
         public string WiperStage4 { get; set; } = "Decimal";   // stalk LO
         public string WiperStage5 { get; set; } = "Divide";    // stalk HI, fastest
 
-        [JsonIgnore] public bool HasLightStages => !string.IsNullOrWhiteSpace(LightStage1) && !string.IsNullOrWhiteSpace(LightStage2) && !string.IsNullOrWhiteSpace(LightStage3);
-        [JsonIgnore] public bool HasWiperStages => !string.IsNullOrWhiteSpace(WiperStage1) && !string.IsNullOrWhiteSpace(WiperStage2);
+        // stage keys set here AND bound to the same keys in the game (checked when the game starts / keys are written)
+        [JsonIgnore] public bool HasLightStages => AcEvoBindings.LightsReady && !string.IsNullOrWhiteSpace(LightStage1) && !string.IsNullOrWhiteSpace(LightStage2) && !string.IsNullOrWhiteSpace(LightStage3);
+        [JsonIgnore] public bool HasWiperStages => AcEvoBindings.WipersReady && !string.IsNullOrWhiteSpace(WiperStage1) && !string.IsNullOrWhiteSpace(WiperStage2);
     }
 
     [TypeConverter(typeof(ExpandableObjectConverter))]
