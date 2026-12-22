@@ -640,6 +640,7 @@ const I18N = {
 "acStep1": "In AC EVO <b>Assists</b>: turn off <b>Automatic Headlights</b> and <b>Automatic Wipers</b>.",
 "acStep2": "In AC EVO <b>Controls</b>: remove the stalk from the controls below. Then close the game and let OpenStalk set the keys:",
 "acKeysApply": "Set up the keys in AC EVO",
+"gModNotInstalled": "Mod not installed",
 "gamesTitle": "Set up your games",
 "gamesTitleOk": "Your games",
 "gamesText": "OpenStalk Bridge works with these games. Do the step on every game you play; games you don't have can be ignored.",
@@ -1015,6 +1016,7 @@ const I18N = {
 "acStep1": "AC EVO'da <b>Assists</b>: <b>Automatic Headlights</b> ve <b>Automatic Wipers</b>'ı kapat.",
 "acStep2": "AC EVO'da <b>Controls</b>: aşağıdaki kontrollerden kolu kaldır. Sonra oyunu kapat ve tuşları OpenStalk atasın:",
 "acKeysApply": "Tuşları AC EVO'ya ata",
+"gModNotInstalled": "Mod kurulu değil",
 "gamesTitle": "Oyunlarını kur",
 "gamesTitleOk": "Oyunların",
 "gamesText": "OpenStalk Bridge bu oyunlarla çalışır. Oynadığın her oyunda adımı tamamla; sende olmayan oyunları boş ver.",
@@ -1390,6 +1392,7 @@ const I18N = {
 "acStep1": "In AC EVO unter <b>Assists</b>: <b>Automatic Headlights</b> und <b>Automatic Wipers</b> ausschalten.",
 "acStep2": "In AC EVO unter <b>Controls</b>: den Hebel bei den Steuerungen unten entfernen. Dann das Spiel schließen und OpenStalk die Tasten belegen lassen:",
 "acKeysApply": "Tasten in AC EVO belegen",
+"gModNotInstalled": "Mod nicht installiert",
 "gamesTitle": "Spiele einrichten",
 "gamesTitleOk": "Deine Spiele",
 "gamesText": "OpenStalk Bridge funktioniert mit diesen Spielen. Erledige den Schritt für jedes Spiel, das du spielst; Spiele, die du nicht hast, kannst du ignorieren.",
@@ -1765,6 +1768,7 @@ const I18N = {
 "acStep1": "在 AC EVO 的 <b>Assists</b> 中关闭 <b>Automatic Headlights</b> 和 <b>Automatic Wipers</b>。",
 "acStep2": "在 AC EVO 的 <b>Controls</b> 中移除下列控制上的拨杆绑定。然后关闭游戏，让 OpenStalk 设置按键：",
 "acKeysApply": "在 AC EVO 中设置按键",
+"gModNotInstalled": "未安装模组",
 "gamesTitle": "设置你的游戏",
 "gamesTitleOk": "你的游戏",
 "gamesText": "OpenStalk Bridge 支持以下游戏。为你玩的每个游戏完成对应步骤；没有的游戏可以忽略。",
@@ -2140,6 +2144,7 @@ const I18N = {
 "acStep1": "En AC EVO <b>Assists</b>: desactiva <b>Automatic Headlights</b> y <b>Automatic Wipers</b>.",
 "acStep2": "En AC EVO <b>Controls</b>: quita la palanca de los controles de abajo. Después cierra el juego y deja que OpenStalk asigne las teclas:",
 "acKeysApply": "Asignar las teclas en AC EVO",
+"gModNotInstalled": "Mod no instalado",
 "gamesTitle": "Configura tus juegos",
 "gamesTitleOk": "Tus juegos",
 "gamesText": "OpenStalk Bridge funciona con estos juegos. Completa el paso en cada juego que uses; ignora los que no tengas.",
@@ -2515,6 +2520,7 @@ const I18N = {
 "acStep1": "В AC EVO <b>Assists</b>: выключите <b>Automatic Headlights</b> и <b>Automatic Wipers</b>.",
 "acStep2": "В AC EVO <b>Controls</b>: уберите переключатель с перечисленных ниже команд. Затем закройте игру, и OpenStalk назначит клавиши:",
 "acKeysApply": "Назначить клавиши в AC EVO",
+"gModNotInstalled": "Мод не установлен",
 "gamesTitle": "Настройте свои игры",
 "gamesTitleOk": "Ваши игры",
 "gamesText": "OpenStalk Bridge работает с этими играми. Выполните шаг для каждой игры, в которую играете; игры, которых у вас нет, можно пропустить.",
@@ -3447,7 +3453,7 @@ function renderGames(s){
   if (cfg.BeamNgEnabled !== false) {
     const m = g.beamng || {}, n = "BeamNG.drive";
     if (!m.Found) tiles.push([n, t("gNotFound"), "", "", false, false]);
-    else if (!m.Installed || !m.Current) tiles.push([n, t(m.Installed ? "gUpdate" : "gNotInstalled"), "warn", `<button class="btn primary" data-sinst="beamng">${esc(t(m.Installed ? "btnUpdate" : "btnInstall"))}</button>`, true, true]);
+    else if (!m.Installed || !m.Current) tiles.push([n, t(m.Installed ? "gUpdate" : "gModNotInstalled"), "warn", `<button class="btn primary" data-sinst="beamng">${esc(t(m.Installed ? "btnUpdate" : "btnInstall"))}</button>`, true, true]);
     else tiles.push([n, "✓ " + t("gInstalled"), "ok", `<button class="btn" data-bngguide>${esc(t("gGuide"))}</button>`, false, true]);
   }
   const todo = tiles.some(x => x[4]), any = tiles.some(x => x[5]);
