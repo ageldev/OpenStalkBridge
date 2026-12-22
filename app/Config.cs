@@ -95,23 +95,23 @@ namespace OpenStalkBridge
         public string RightIndicator { get; set; } = "NumPad9";
         public string Hazard { get; set; } = "NumPad8";
         public string Flash { get; set; } = "NumPad5";
-        public string LightUp { get; set; } = "NumPad6";      // Light Cycle +
-        public string LightDown { get; set; } = "NumPad4";    // Light Cycle -
-        public string WiperUp { get; set; } = "NumPad3";      // Wiper Cycle +
-        public string WiperDown { get; set; } = "NumPad1";    // Wiper Cycle -
+        public string LightUp { get; set; } = "";             // Light Cycle + (only used without stage keys)
+        public string LightDown { get; set; } = "";           // Light Cycle - (only used without stage keys)
+        public string WiperUp { get; set; } = "";             // Wiper Cycle + (only used without stage keys)
+        public string WiperDown { get; set; } = "";           // Wiper Cycle -
         public string Horn { get; set; } = "";               // empty = the horn stays on the wheel
         public string RainLights { get; set; } = "NumPad2";
 
-        // Direct stages (1.6): one key per stage, so no stepping and no reading the stage back from the game.
-        // F13-F20 are not on normal keyboards, so they never clash with the user's own keys.
-        public string LightStage1 { get; set; } = "F13";   // headlights off (position lights stay on)
-        public string LightStage2 { get; set; } = "F14";   // low beam
-        public string LightStage3 { get; set; } = "F15";   // high beam
-        public string WiperStage1 { get; set; } = "F16";   // wipers off
-        public string WiperStage2 { get; set; } = "F17";   // slowest
-        public string WiperStage3 { get; set; } = "F18";
-        public string WiperStage4 { get; set; } = "F19";
-        public string WiperStage5 { get; set; } = "F20";   // fastest
+        // Direct stages (1.5.1): one key per stage, so no stepping and no reading the stage back from the game.
+        // All on the number pad (NumLock on), where the old cycle keys were (Num 1 / 3 / 4 / 6).
+        public string LightStage1 { get; set; } = "NumPad1";   // headlights off (position lights stay on)
+        public string LightStage2 { get; set; } = "NumPad3";   // low beam
+        public string LightStage3 { get; set; } = "NumPad6";   // high beam
+        public string WiperStage1 { get; set; } = "NumPad0";   // wipers off
+        public string WiperStage2 { get; set; } = "NumPad4";   // slowest (stalk INT, single wipe)
+        public string WiperStage3 { get; set; } = "";          // not used by the stalk
+        public string WiperStage4 { get; set; } = "Decimal";   // stalk LO
+        public string WiperStage5 { get; set; } = "Divide";    // stalk HI, fastest
 
         [JsonIgnore] public bool HasLightStages => !string.IsNullOrWhiteSpace(LightStage1) && !string.IsNullOrWhiteSpace(LightStage2) && !string.IsNullOrWhiteSpace(LightStage3);
         [JsonIgnore] public bool HasWiperStages => !string.IsNullOrWhiteSpace(WiperStage1) && !string.IsNullOrWhiteSpace(WiperStage2);
@@ -291,6 +291,10 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public int AcEvoLayoutVersion { get; set; }
 
+        /// <summary>1 = AC EVO keys moved to the direct stage keys on the number pad (1.5.1).</summary>
+        [Browsable(false)]
+        public int AcEvoKeysVersion { get; set; }
+
         /// <summary>1 = the BeamNG layout has the cruise control stalk (1.5 pre-releases left it empty).</summary>
         [Browsable(false)]
         public int BeamNgLayoutVersion { get; set; }
@@ -418,6 +422,25 @@ namespace OpenStalkBridge
                         if (string.IsNullOrEmpty(cfg.Language)) cfg.Language = AutoStart.InstallerLanguage();
                         cfg.Names ??= new GameInputNames();
                         cfg.AcEvo ??= new AcEvoKeys();
+                        if (cfg.AcEvoKeysVersion < 1)
+                        {
+                            // 1.5.1: stage keys on the number pad; the cycle keys there are not needed any more
+                            var k = cfg.AcEvo; var d = new AcEvoKeys();
+                            bool F(string v) => v.Length >= 3 && v[0] == 'F' && int.TryParse(v.Substring(1), out int n) && n >= 13;
+                            if (k.LightUp == "NumPad6") k.LightUp = "";
+                            if (k.LightDown == "NumPad4") k.LightDown = "";
+                            if (k.WiperUp == "NumPad3") k.WiperUp = "";
+                            if (k.WiperDown == "NumPad1") k.WiperDown = "";
+                            if (F(k.LightStage1)) k.LightStage1 = d.LightStage1;
+                            if (F(k.LightStage2)) k.LightStage2 = d.LightStage2;
+                            if (F(k.LightStage3)) k.LightStage3 = d.LightStage3;
+                            if (F(k.WiperStage1)) k.WiperStage1 = d.WiperStage1;
+                            if (F(k.WiperStage2)) k.WiperStage2 = d.WiperStage2;
+                            if (F(k.WiperStage3)) k.WiperStage3 = d.WiperStage3;
+                            if (F(k.WiperStage4)) k.WiperStage4 = d.WiperStage4;
+                            if (F(k.WiperStage5)) k.WiperStage5 = d.WiperStage5;
+                            cfg.AcEvoKeysVersion = 1;
+                        }
                         cfg.Names.FixKnownWrongNames();
                         cfg.Bindings ??= new List<Binding>();
                         cfg.GameBindings ??= new Dictionary<string, List<Binding>>();

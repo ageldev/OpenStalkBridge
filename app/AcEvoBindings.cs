@@ -28,27 +28,30 @@ namespace OpenStalkBridge
             new("Hazard", 134, 0, "Hazard Lights"),
             new("Flash", 121, 0, "Flashing Lights"),
             new("RainLights", 131, 0, "Rain Lights"),
-            new("LightDown", 120, 1, "Light Cycle -"),
             new("LightStage1", 122, 1, "Light Stage 1"),
             new("LightStage2", 122, 2, "Light Stage 2"),
             new("LightStage3", 122, 3, "Light Stage 3"),
             new("WiperStage1", 156, 1, "Wipers Stage 1"),
             new("WiperStage2", 156, 2, "Wipers Stage 2"),
-            new("WiperStage3", 156, 3, "Wipers Stage 3"),
             new("WiperStage4", 156, 4, "Wipers Stage 4"),
             new("WiperStage5", 156, 5, "Wipers Stage 5"),
         };
 
-        /// <summary>Free keys for controls that have no key yet: not on normal keyboards, so they clash with nothing.</summary>
+        /// <summary>Old "cycle +/-" controls (Light Cycle 120, Wiper Cycle 155): replaced by the stage keys, removed from the game.</summary>
+        private static readonly int[] Obsolete = { 120, 155 };
+
+        /// <summary>Keys for a control whose own key is taken: the rest of the number pad.</summary>
         private static readonly Keys[] Spare =
         {
-            Keys.F13, Keys.F14, Keys.F15, Keys.F16, Keys.F17, Keys.F18, Keys.F19, Keys.F20, Keys.F21, Keys.F22, Keys.F23, Keys.F24,
+            Keys.NumPad0, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad4, Keys.NumPad5, Keys.NumPad6, Keys.NumPad7,
+            Keys.NumPad8, Keys.NumPad9, Keys.Decimal, Keys.Divide, Keys.Multiply,
         };
 
         private sealed class Entry
         {
             public int Action, Stage, Vk;
             public bool Modifier;
+            public int Start, End;   // the whole binding in the file (tag .. end)
         }
 
         // =========================================================================================
@@ -115,6 +118,12 @@ namespace OpenStalkBridge
             try { data = File.ReadAllBytes(file); entries = Parse(data, out _); }
             catch (Exception ex) { Log.Write("AC EVO keys: cannot read " + file + ": " + ex.Message); return (false, "read", 0); }
 
+            // drop the old cycle controls, and the F13-F24 keys of the 1.5.1 test build (not on normal keyboards)
+            var drop = entries.Where(e => Obsolete.Contains(e.Action)
+                                       || (e.Action == 122 || e.Action == 156) && e.Vk >= (int)Keys.F13 && e.Vk <= (int)Keys.F24).ToList();
+            entries = entries.Except(drop).ToList();
+            foreach (var e in drop) Log.Write($"AC EVO keys: removed old binding (control {e.Action}/{e.Stage}, key {KeyName(e.Vk) ?? e.Vk.ToString()})");
+
             var used = new HashSet<int>(entries.Where(e => !e.Modifier).Select(e => e.Vk));
             var add = new List<byte>();
             int added = 0;
@@ -145,15 +154,21 @@ namespace OpenStalkBridge
                 added++;
                 Log.Write($"AC EVO keys: '{c.Label}' -> {KeyName(vk)}");
             }
-            if (added == 0) return (true, "ok", 0);
+            if (added == 0 && drop.Count == 0) return (true, "ok", 0);
             try
             {
                 string backup = file + ".openstalk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".bak";
                 File.Copy(file, backup, false);
-                var outBytes = new byte[data.Length + add.Count];
-                Buffer.BlockCopy(data, 0, outBytes, 0, data.Length);
-                add.CopyTo(outBytes, data.Length);
-                File.WriteAllBytes(file, outBytes);
+                var outBytes = new List<byte>(data.Length + add.Count);
+                int pos = 0;
+                foreach (var e in drop.OrderBy(x => x.Start))
+                {
+                    for (int i = pos; i < e.Start; i++) outBytes.Add(data[i]);
+                    pos = e.End;
+                }
+                for (int i = pos; i < data.Length; i++) outBytes.Add(data[i]);
+                outBytes.AddRange(add);
+                File.WriteAllBytes(file, outBytes.ToArray());
                 Log.Write($"AC EVO keys: {added} bindings written to {file} (backup: {Path.GetFileName(backup)})");
                 return (true, "ok", added);
             }
@@ -196,13 +211,18 @@ namespace OpenStalkBridge
             int i = 0;
             while (i < b.Length)
             {
+                int start = i;
                 ulong tag = Varint(b, ref i);
                 int field = (int)(tag >> 3), type = (int)(tag & 7);
                 if (type == 2)
                 {
                     int len = (int)Varint(b, ref i);
                     if (len < 0 || i + len > b.Length) throw new InvalidDataException("bad length");
-                    if (field == 2) { var e = ParseEntry(b, i, i + len); if (e != null) list.Add(e); }
+                    if (field == 2)
+                    {
+                        var e = ParseEntry(b, i, i + len);
+                        if (e != null) { e.Start = start; e.End = i + len; list.Add(e); }
+                    }
                     i += len;
                 }
                 else if (type == 0) Varint(b, ref i);
@@ -243,19 +263,7 @@ namespace OpenStalkBridge
                             else if (f2 == 3) e.Stage = (int)v;
                         }
                     }
-                    else if (field == 3)
-                    {
-                        // { 2: modifier virtual key } = with Ctrl / Shift / Alt; an empty { 2: "" } means no modifier
-                        int j = i, j2 = i + len;
-                        while (j < j2)
-                        {
-                            ulong t2 = Varint(b, ref j);
-                            int ty2 = (int)(t2 & 7);
-                            if (ty2 == 0) { if (Varint(b, ref j) != 0) e.Modifier = true; }
-                            else if (ty2 == 2) { int l2 = (int)Varint(b, ref j); j += l2; }
-                            else { e.Modifier = true; break; }
-                        }
-                    }
+                    else if (field == 3) e.Modifier = len > 0;   // modifier keys held with it (Ctrl = 0x11, Shift = 0x10), as raw bytes
                     i += len;
                 }
                 else return null;

@@ -79,7 +79,6 @@ namespace OpenStalkBridge
         private bool _flashHeld;            // flash with stage keys: high beam while held (low beam if it is on high)
         private long _flashOffAt = -1;      // momentary flash
         private int _lightSent = -1;        // last light stage key sent (1..3)
-        private long _offCheckAt = -1;      // "off": stage 1 may leave the position lights on -> one "cycle -" more
 
         // turn signal lamps: the game reports the signals as steady flags, so the dashboard blink is made here.
         // The period is learned from the hazard flag, which the game does report as a blinking lamp.
@@ -233,7 +232,6 @@ namespace OpenStalkBridge
             _flashFix = 2;
             _flashHeld = false;
             _flashOffAt = -1;
-            _offCheckAt = -1;
             _lightSent = -1;
         }
 
@@ -444,9 +442,6 @@ namespace OpenStalkBridge
             if (stage == _lightSent) return;
             _lightSent = stage;
             Tap(stage == 1 ? k.LightStage1 : stage == 2 ? k.LightStage2 : k.LightStage3);
-            // ring at OFF: stage 1 keeps the position lights on in some cars; one "cycle -" switches them off too
-            _offCheckAt = stage == 1 && _lightBase == 0 && !string.IsNullOrWhiteSpace(k.LightDown)
-                ? Environment.TickCount64 + 450 : -1;
         }
 
         /// <summary>Stalk wiper position 0 off / 1 INT / 2 LO / 3 HI -> game stage 1 / 2 / 4 / 5 (1 = off, 2 = slowest).</summary>
@@ -462,13 +457,6 @@ namespace OpenStalkBridge
         private void StageTick(long now)
         {
             if (_flashOffAt >= 0 && now >= _flashOffAt) { _flashOffAt = -1; _flashHeld = false; ApplyLightStage(); }
-            if (_offCheckAt >= 0 && now >= _offCheckAt)
-            {
-                _offCheckAt = -1;
-                // only when the game reports the position lights (1): on cars where stage 1 is already all off,
-                // "cycle -" would wrap around to the high beam
-                if (_lightBase == 0 && !_flashHeld && _buf[OffLight] == 1) Tap(_cfg().AcEvo.LightDown);
-            }
         }
 
         /// <summary>
