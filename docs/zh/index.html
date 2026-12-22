@@ -166,8 +166,8 @@ html:not([data-theme="light"]) .only-light{display:none!important}
       <div>
         <h2>现已支持 <span style="color:var(--accent)">Assetto Corsa EVO</span></h2>
         <p class="sub" style="margin-bottom:18px">在 AC EVO 中直接绑定时，拨杆会与车辆状态脱节：拨杆回中后转向灯仍亮，灯光和雨刷随意跳变。OpenStalk Bridge 从 AC EVO 的共享内存读取车辆状态，并让它与拨杆保持一致。驾驶 AC EVO 时，应用会自动切换为轿车界面。</p>
-        <ol class="steps"><li>拨杆回中时转向灯熄灭，轻拨一下 = 闪三次。灯光旋钮切换近光和远光（AC EVO 中示宽灯始终点亮）。<b>右拨杆即雨刷拨杆</b>，与真车一致；雾灯开关可开关雾灯或雨灯，应用只显示车辆真正具备的灯。</li><li>在 AC EVO 中设置一次：在 <b>Assists</b> 中关闭 <b>Automatic Headlights</b> 和 <b>Automatic Wipers</b>。</li><li>在 <b>Controls</b> 中移除这些控制上的拨杆绑定，改为绑定应用显示的按键。</li></ol>
-        <div class="note"><b>Num 7 / Num 9</b> Left / Right Direction Indicator · <b>Num 8</b> Hazard Lights · <b>Num 5</b> Flashing Lights · <b>Num 2</b> Rain Lights · <b>Num 6 / Num 4</b> Light Cycle + / − · <b>Num 3 / Num 1</b> Wiper Cycle + / −</div>
+        <ol class="steps"><li>拨杆回中时转向灯熄灭，轻拨一下 = 闪三次。灯光旋钮的三个位置对应游戏的灯光档位：关 / 近光 / 远光，每档一个按键，因此不会脱节。<b>右拨杆即雨刷拨杆</b>，与真车一致；雾灯开关可开关雾灯或雨灯，应用只显示车辆真正具备的灯。</li><li>在 AC EVO 中设置一次：在 <b>Assists</b> 中关闭 <b>Automatic Headlights</b> 和 <b>Automatic Wipers</b>。</li><li>在 <b>Controls</b> 中移除灯光、转向灯、雨刷、双闪和雨灯上的拨杆绑定。<b>应用会自动在 AC EVO 中绑定按键</b>：在游戏关闭时点击主页上的 <b>设置按键</b>。所有按键都在数字小键盘上（打开 NumLock）。</li></ol>
+        <div class="note"><b>Num 7 / Num 9</b> Left / Right Direction Indicator · <b>Num 8</b> Hazard Lights · <b>Num 5</b> Flashing Lights · <b>Num 2</b> Rain Lights · <b>Num 1 / Num 3 / Num 6</b> Light Stage 1 / 2 / 3 · <b>Num 0 / Num 4 / Num . / Num /</b> Wipers Stage 1 / 2 / 4 / 5</div>
       </div>
       <div><img class="only-dark" src="../media/acevo.gif" width="1280" height="476" alt="Assetto Corsa EVO 中的 OpenStalk Bridge：显示转向灯、远光、雨灯和雨刷档位的轿车界面" loading="lazy"><img class="only-light" src="../media/acevo_light.gif" width="1280" height="476" alt="Assetto Corsa EVO 中的 OpenStalk Bridge：显示转向灯、远光、雨灯和雨刷档位的轿车界面" loading="lazy"></div>
     </div>
@@ -191,7 +191,7 @@ html:not([data-theme="light"]) .only-light{display:none!important}
     <div class="wrap split">
       <div>
         <h2>一分钟完成安装</h2>
-        <ol class="steps"><li><b>关闭游戏</b>，运行 <b>OpenStalkBridge-Setup.exe</b>。</li><li>在仪表板中为 ETS2 和/或 ATS 点击<b>安装</b>——程序会自动找到你的 Steam 库。</li><li><b>启动游戏</b>，在 “Advanced SDK features” 提示中点击 <b>OK</b>。</li></ol>
+        <ol class="steps"><li><b>关闭游戏</b>，运行 <b>OpenStalkBridge-Setup.exe</b>。</li><li>仪表板上的卡片会列出你的游戏：为 ETS2、ATS 或 BeamNG 点击<b>安装</b>，为 AC EVO 点击<b>设置按键</b>——程序会自动找到你的 Steam 库。</li><li><b>启动游戏</b>，在 “Advanced SDK features” 提示中点击 <b>OK</b>。</li></ol>
         <div class="note"><b>Pit House：</b>为拨杆关闭 “Adaptive to ETS2/ATS”。<br><b>P&nbsp;/&nbsp;R&nbsp;/&nbsp;N&nbsp;/&nbsp;D：</b>将游戏的变速箱设为<b>自动</b>。</div>
       </div>
       <div><img class="only-dark" src="../media/setup.gif" width="1280" height="760" alt="OpenStalk Bridge 安装卡片：一键安装游戏插件" loading="lazy"><img class="only-light" src="../media/setup_light.gif" width="1280" height="760" alt="OpenStalk Bridge 安装卡片：一键安装游戏插件" loading="lazy"></div>

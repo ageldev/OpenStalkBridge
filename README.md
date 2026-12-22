@@ -128,14 +128,14 @@ Speed-limit cruise is switched on the Dashboard, or map it to any button you lik
 
 Bound directly in AC EVO, the stalk falls out of step with the car at once: a signal stays on after the stalk is back in the middle, the lights and wipers jump. OpenStalk Bridge reads the car's state from AC EVO's shared memory and keeps it in step with the stalk, just like in ETS2/ATS. The app switches to a car layout by itself when you drive AC EVO.
 
-* Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal – by default only on cars from 2005 on, like in real life (Settings → BeamNG.drive)
-* The light ring switches low beam and high beam and stays in sync with the game (the parking light is always on in AC EVO). The headlight flash flashes 3 times, like in the game
-* Right stalk = wiper stalk, like in a real car (rest = off, then stage 1 / 2 / 3; the washer button gives a single wipe)
+* Turn signals cancel when the stalk returns to the middle; a short tap gives the 3-blink comfort signal
+* The light ring's three positions are the game's three light stages: **off / low beam / high beam**. One key per position, so the lights cannot get out of step. The headlight flash goes to high beam while pulled (to low beam if the high beam is on) and back to where it was
+* Right stalk = wiper stalk, like in a real car (rest = off, then slow / medium / fast; pulling it wipes while held). Prefer the wiper slide switch, as in ETS2/ATS? Settings → Assetto Corsa EVO → Wipers
 * The fog switch turns the car's fog / rain light on and off with each flick. The dashboard only shows the lamps the car really has: rear fog (amber), front fog (green, e.g. Abarth 695) or the red **RAIN** light of race cars
 * Shows the car you drive, long names in a short official form, plus hazard lights
-* Keys are only sent while AC EVO is the window in front
+* Keys are only sent while AC EVO is the window in front. If AC EVO runs as administrator, Windows blocks them: the app tells you and restarts itself as administrator with one click
 
-**One-time setup:** in AC EVO **Assists** turn off *Automatic Headlights* and *Automatic Wipers*. In **Controls**, remove the stalk from the light, signal, wiper, hazard and rain light controls (also every *Light Stage* and *Wipers Stage* line) and bind the keys shown in OpenStalk (Dashboard card, or Settings → Assetto Corsa EVO):
+**One-time setup:** in AC EVO **Assists** turn off *Automatic Headlights* and *Automatic Wipers*, and in **Controls** remove the stalk from the light, signal, wiper, hazard and rain light controls. **OpenStalk binds its keys in AC EVO by itself:** click **Set up keys** on the Dashboard while the game is closed (if it is open, the keys are set as soon as you close it). A backup of the game's file is kept. The keys, all on the number pad (NumLock on):
 
 | AC EVO control | Key |
 |---|---|
@@ -143,8 +143,8 @@ Bound directly in AC EVO, the stalk falls out of step with the car at once: a si
 | Hazard Lights | Num 8 |
 | Flashing Lights | Num 5 |
 | Rain Lights | Num 2 |
-| Light Cycle + / − | Num 6 / Num 4 |
-| Wiper Cycle + / − | Num 3 / Num 1 |
+| Light Stage 1 / 2 / 3 | Num 1 / Num 3 / Num 6 |
+| Wipers Stage 1 / 2 / 4 / 5 | Num 0 / Num 4 / Num . / Num / |
 
 ## BeamNG.drive
 
@@ -284,13 +284,13 @@ Hız limitine göre cruise'u Panel'den açıp kapatabilir ya da istediğin bir t
 Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol ortaya dönse de sinyal açık kalıyor, farlar ve silecekler kafasına göre değişiyor. OpenStalk Bridge arabanın durumunu AC EVO'nun paylaşılan belleğinden okur ve ETS2/ATS'deki gibi kolla senkron tutar. AC EVO'yu sürdüğünde uygulama kendiliğinden araba görünümüne geçer.
 
 * Kol ortaya dönünce sinyal söner, kısa dokunuşta 3 kez yanıp söner
-* Far ringi kısa ve uzun farı açar, oyunla senkron kalır (AC EVO'da park lambası hep yanıktır). Selektör oyundaki gibi 3 kez yanıp söner
-* Sağ kol gerçek arabadaki gibi silecek kolu (dinlenme = kapalı, sonra 1. / 2. / 3. kademe; yıkama düğmesi = tek silme)
+* Far ringinin üç konumu oyunun üç far kademesi: **kapalı / kısa / uzun**. Her konum tek bir tuş, bu yüzden farlar kolla ayrışamaz. Selektör, tuttuğun sürece uzuna çıkar (uzunlar açıksa kısaya iner) ve bırakınca eski kademeye döner
+* Sağ kol gerçek arabadaki gibi silecek kolu (dinlenme = kapalı, sonra yavaş / orta / hızlı; çektiğin sürece siler). ETS2/ATS'deki gibi kaydırmalı silecek düğmesini mi tercih edersin? Ayarlar → Assetto Corsa EVO → Silecekler
 * Sis düğmesini her ittiğinde arabanın sis / yağmur lambası açılır ya da kapanır. Panelde sadece arabada gerçekten olan lambalar görünür: arka sis (sarı), ön sis (yeşil, ör. Abarth 695) ya da yarış arabalarının kırmızı **RAIN** lambası
 * Sürdüğün arabanın adını gösterir (uzun adlar resmî kısa haliyle); dörtlüler
-* Tuşlar sadece AC EVO öndeki pencereyken gönderilir
+* Tuşlar sadece AC EVO öndeki pencereyken gönderilir. AC EVO yönetici olarak çalışıyorsa Windows tuşları engeller: uygulama bunu söyler ve tek tıkla kendini yönetici olarak yeniden başlatır
 
-**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat. **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden (bütün *Light Stage* ve *Wipers Stage* satırları dahil) kolu kaldır, OpenStalk'ın gösterdiği tuşları ata (Panel'deki kart ya da Ayarlar → Assetto Corsa EVO): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat, **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden kolu kaldır. **Tuşları OpenStalk kendisi atar:** oyun kapalıyken Panel'deki **Tuşları ata**'ya tıkla (oyun açıksa kapattığın anda atanır). Oyunun dosyasının yedeği alınır. Tuşların hepsi Numpad'de (NumLock açık): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3, Num 0 / Num 4 / Num . / Num / Wipers Stage 1 / 2 / 4 / 5.
 
 ### BeamNG.drive
 
@@ -420,13 +420,13 @@ Der Tempolimit-Tempomat wird in der Übersicht geschaltet oder auf eine beliebig
 Direkt in AC EVO belegt, verliert der Hebel sofort den Gleichlauf mit dem Auto: Der Blinker bleibt an, obwohl der Hebel in der Mitte ist, Licht und Wischer springen. OpenStalk Bridge liest den Zustand des Autos aus dem Shared Memory von AC EVO und hält ihn wie in ETS2/ATS im Einklang mit dem Hebel. Beim Fahren in AC EVO wechselt die App von selbst auf eine Auto-Ansicht.
 
 * Blinker stellen sich zurück, sobald der Hebel in die Mitte kommt; kurzes Antippen = 3× Komfortblinker
-* Der Lichtring schaltet Abblend- und Fernlicht und bleibt mit dem Spiel synchron (das Standlicht ist in AC EVO immer an). Die Lichthupe blinkt wie im Spiel 3×
-* Rechter Hebel = Wischerhebel wie im echten Auto (Ruhe = aus, dann Stufe 1 / 2 / 3; Waschknopf = einmal wischen)
+* Die drei Stellungen des Lichtrings sind die drei Lichtstufen des Spiels: **aus / Abblendlicht / Fernlicht**. Eine Taste pro Stellung, daher kann das Licht nicht aus dem Takt geraten. Die Lichthupe schaltet beim Ziehen auf Fernlicht (bei Fernlicht auf Abblendlicht) und danach zurück
+* Rechter Hebel = Wischerhebel wie im echten Auto (Ruhe = aus, dann langsam / mittel / schnell; Ziehen wischt, solange gehalten). Lieber der Wischer-Schiebeschalter wie in ETS2/ATS? Einstellungen → Assetto Corsa EVO → Scheibenwischer
 * Jedes Antippen des Nebelschalters schaltet Nebel- / Regenlicht des Autos ein oder aus. Die Übersicht zeigt nur die Leuchten, die das Auto wirklich hat: Nebelschlussleuchte (gelb), Nebelscheinwerfer (grün, z. B. Abarth 695) oder das rote **RAIN**-Licht der Rennwagen
 * Zeigt das gefahrene Auto (lange Namen in kurzer offizieller Form); Warnblinker
-* Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist
+* Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist. Läuft AC EVO als Administrator, blockiert Windows sie: Die App meldet das und startet sich mit einem Klick als Administrator neu
 
-**Einmalige Einrichtung:** In AC EVO unter **Assists** *Automatic Headlights* und *Automatic Wipers* ausschalten. Unter **Controls** den Hebel bei Licht, Blinkern, Wischern, Warnblinker und Regenlicht entfernen (auch bei allen *Light Stage*- und *Wipers Stage*-Zeilen) und die in OpenStalk angezeigten Tasten belegen (Karte auf der Übersicht oder Einstellungen → Assetto Corsa EVO): Num 7 / Num 9 Blinker, Num 8 Warnblinker, Num 5 Flashing Lights, Num 2 Rain Lights, Num 6 / Num 4 Light Cycle + / −, Num 3 / Num 1 Wiper Cycle + / −.
+**Einmalige Einrichtung:** In AC EVO unter **Assists** *Automatic Headlights* und *Automatic Wipers* ausschalten und unter **Controls** den Hebel bei Licht, Blinkern, Wischern, Warnblinker und Regenlicht entfernen. **Die Tasten belegt OpenStalk selbst:** bei geschlossenem Spiel auf der Übersicht **Tasten belegen** klicken (läuft das Spiel, passiert es, sobald du es schließt). Eine Sicherung der Spieldatei wird angelegt. Alle Tasten liegen auf dem Ziffernblock (NumLock an): Num 7 / Num 9 Blinker, Num 8 Warnblinker, Num 5 Flashing Lights, Num 2 Rain Lights, Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3, Num 0 / Num 4 / Num , / Num / Wipers Stage 1 / 2 / 4 / 5.
 
 ### BeamNG.drive
 
@@ -480,7 +480,7 @@ OpenStalk Bridge es gratis, de código abierto y no oficial. Funciona en segundo
 
 ### Assetto Corsa EVO y BeamNG.drive
 
-* **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*. En **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia, y asigna las teclas que muestra la app (Panel o Ajustes → Assetto Corsa EVO).
+* **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*, y en **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia. **OpenStalk asigna sus teclas en AC EVO por sí solo:** pulsa **Asignar teclas** en el Panel con el juego cerrado (si está abierto, se hace al cerrarlo). Todas en el teclado numérico (NumLock activado). El anillo de luces = apagadas / cortas / largas.
 * **BeamNG.drive:** la app coloca su mod en la carpeta `mods` de BeamNG por sí sola (si BeamNG ya estaba abierto, reinícialo una vez). No hace falta asignar teclas. Derecha = **P / R / N / D**. La palanca de crucero maneja el **control de crucero** de BeamNG en pasos de **5 km/h**. En coches manuales el panel muestra la marcha. BeamNG tiene su propio esquema de palanca en la página Asignación.
 
 ¿Problemas o ideas? Abre un [issue](https://github.com/ageldev/OpenStalkBridge/issues) o escribe en [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
@@ -509,7 +509,7 @@ OpenStalk Bridge бесплатен, с открытым кодом и неоф�
 
 ### Assetto Corsa EVO и BeamNG.drive
 
-* **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*. В **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря и назначьте клавиши, которые показывает приложение (панель или Настройки → Assetto Corsa EVO).
+* **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*, а в **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря. **Клавиши OpenStalk назначает в AC EVO сам:** нажмите **Назначить клавиши** на панели, когда игра закрыта (если игра открыта, это произойдёт при её закрытии). Все клавиши на цифровом блоке (NumLock включён). Кольцо света = выкл. / ближний / дальний.
 * **BeamNG.drive:** приложение само кладёт мод в папку `mods` BeamNG (если BeamNG уже запущен, перезапустите его один раз). Назначать клавиши не нужно. Правый переключатель = **P / R / N / D**. Подрулевой переключатель круиза управляет **круиз-контролем** BeamNG с шагом **5 км/ч**. У машин с механикой на панели номер передачи. У BeamNG своя раскладка на странице «Назначения».
 
 Проблемы или идеи? Откройте [issue](https://github.com/ageldev/OpenStalkBridge/issues) или напишите в [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
@@ -614,13 +614,13 @@ OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方
 直接在 AC EVO 中绑定时，拨杆很快就会与车辆状态脱节：拨杆回中后转向灯仍亮，灯光和雨刷随意跳变。OpenStalk Bridge 从 AC EVO 的共享内存读取车辆状态，并像在 ETS2/ATS 中一样让它与拨杆保持一致。驾驶 AC EVO 时，应用会自动切换为轿车界面。
 
 * 拨杆回中时转向灯自动熄灭；轻拨一下 = 闪三次的舒适转向灯
-* 灯光旋钮切换近光和远光，并与游戏保持同步（AC EVO 中示宽灯始终点亮）。超车灯与游戏一致闪三次
-* 右拨杆即雨刷拨杆，与真车一致（静止 = 关，向上依次为 1 / 2 / 3 档；喷水按钮 = 单次刮刷）
+* 灯光旋钮的三个位置对应游戏的三个灯光档位：**关 / 近光 / 远光**。每个位置一个按键，因此灯光不会与拨杆脱节。超车灯在拉住时切换到远光（远光开启时切换到近光），松开后恢复原档位
+* 右拨杆即雨刷拨杆，与真车一致（静止 = 关，向上依次为慢 / 中 / 快；向后拉住时持续刮刷）。想用 ETS2/ATS 那样的雨刷滑动开关？设置 → Assetto Corsa EVO → 雨刷
 * 每拨一下雾灯开关即开 / 关车辆的雾灯或雨灯。主页只显示车辆真正具备的灯：后雾灯（黄色）、前雾灯（绿色，如 Abarth 695）或赛车的红色 **RAIN** 雨灯
 * 显示当前车辆名称（过长的名称使用官方简称）；双闪
-* 仅当 AC EVO 为前台窗口时才发送按键
+* 仅当 AC EVO 为前台窗口时才发送按键。若 AC EVO 以管理员身份运行，Windows 会阻止按键：应用会提示你，并可一键以管理员身份重新启动
 
-**一次性设置：** 在 AC EVO 的 **Assists** 中关闭 *Automatic Headlights* 和 *Automatic Wipers*。在 **Controls** 中移除灯光、转向灯、雨刷、双闪和雨灯上的拨杆绑定（包括所有 *Light Stage* 和 *Wipers Stage* 行），改为绑定 OpenStalk 显示的按键（主页卡片或 设置 → Assetto Corsa EVO）：Num 7 / Num 9 转向灯，Num 8 双闪，Num 5 Flashing Lights，Num 2 Rain Lights，Num 6 / Num 4 Light Cycle + / −，Num 3 / Num 1 Wiper Cycle + / −。
+**一次性设置：** 在 AC EVO 的 **Assists** 中关闭 *Automatic Headlights* 和 *Automatic Wipers*，并在 **Controls** 中移除灯光、转向灯、雨刷、双闪和雨灯上的拨杆绑定。**OpenStalk 会自动在 AC EVO 中绑定按键：** 在游戏关闭时点击主页上的 **设置按键**（若游戏正在运行，关闭游戏后会立即完成），并会保留游戏文件的备份。所有按键都在数字小键盘上（打开 NumLock）：Num 7 / Num 9 转向灯，Num 8 双闪，Num 5 Flashing Lights，Num 2 Rain Lights，Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3，Num 0 / Num 4 / Num . / Num / Wipers Stage 1 / 2 / 4 / 5。
 
 ### BeamNG.drive
 
