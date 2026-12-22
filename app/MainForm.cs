@@ -120,10 +120,7 @@ namespace OpenStalkBridge
             _updTimer.Tick += (s, e) => _ = CheckUpdatesAsync(false);
             _tray.ContextMenuStrip = BuildTrayMenu();
             _tray.Visible = true;
-            Resize += (s, e) =>
-            {
-                if (WindowState == FormWindowState.Minimized && _cfg.CloseToTray) HideToTray(false);
-            };
+            // minimize stays on the taskbar like any other window; only the X button hides to the tray
 
             // a second launch signals this event -> bring the window back
             try
@@ -171,6 +168,109 @@ namespace OpenStalkBridge
                              "界面需要 Microsoft Edge WebView2 Runtime。Windows 11 已自带；其他系统请从以下地址安装：",
                              "新版本 {0} 已发布。点击此处查看更新内容。" },
         };
+
+        // AC EVO notices: keys missing (close the game), keys set, game runs as administrator
+        private static readonly Dictionary<string, string[]> AcEvoText = new Dictionary<string, string[]>
+        {
+            ["en"] = new[] { "AC EVO: {0} controls have no key yet. Close the game and OpenStalk Bridge sets them by itself.",
+                             "AC EVO: {0} keys set. Start the game and drive.",
+                             "AC EVO runs as administrator, so Windows blocks the keys of OpenStalk Bridge. Open OpenStalk Bridge and click \"Restart as administrator\"." },
+            ["tr"] = new[] { "AC EVO: {0} kontrolün henüz tuşu yok. Oyunu kapat, OpenStalk Bridge kendisi atasın.",
+                             "AC EVO: {0} tuş atandı. Oyunu açıp sürebilirsin.",
+                             "AC EVO yönetici olarak çalışıyor, Windows OpenStalk Bridge'in tuşlarını engelliyor. OpenStalk Bridge'i açıp \"Yönetici olarak yeniden başlat\"a tıkla." },
+            ["de"] = new[] { "AC EVO: {0} Steuerungen haben noch keine Taste. Schließe das Spiel, OpenStalk Bridge belegt sie selbst.",
+                             "AC EVO: {0} Tasten belegt. Starte das Spiel und fahr los.",
+                             "AC EVO läuft als Administrator, Windows blockiert daher die Tasten von OpenStalk Bridge. Öffne OpenStalk Bridge und klicke auf \"Als Administrator neu starten\"." },
+            ["zh"] = new[] { "AC EVO：有 {0} 个控制尚未设置按键。关闭游戏后，OpenStalk Bridge 会自动设置。",
+                             "AC EVO：已设置 {0} 个按键。启动游戏即可驾驶。",
+                             "AC EVO 以管理员身份运行，Windows 会阻止 OpenStalk Bridge 的按键。请打开 OpenStalk Bridge 并点击“以管理员身份重新启动”。" },
+            ["es"] = new[] { "AC EVO: {0} controles aún no tienen tecla. Cierra el juego y OpenStalk Bridge los asignará solo.",
+                             "AC EVO: {0} teclas asignadas. Abre el juego y conduce.",
+                             "AC EVO se ejecuta como administrador, así que Windows bloquea las teclas de OpenStalk Bridge. Abre OpenStalk Bridge y pulsa \"Reiniciar como administrador\"." },
+            ["ru"] = new[] { "AC EVO: у {0} команд ещё нет клавиши. Закройте игру, и OpenStalk Bridge назначит их сам.",
+                             "AC EVO: назначено клавиш: {0}. Запускайте игру.",
+                             "AC EVO запущена от имени администратора, поэтому Windows блокирует клавиши OpenStalk Bridge. Откройте OpenStalk Bridge и нажмите «Перезапустить от имени администратора»." },
+        };
+
+        private string[] AcEvoStrings()
+        {
+            string lang = string.IsNullOrEmpty(_cfg.Language) ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : _cfg.Language;
+            return AcEvoText.TryGetValue(lang, out var t) ? t : AcEvoText["en"];
+        }
+
+        private void Balloon(string text)
+        {
+            try { _tray.ShowBalloonTip(6000, "OpenStalk Bridge", text, ToolTipIcon.Info); } catch { }
+        }
+
+        // ---- AC EVO: key bindings in the game file, administrator check (every ~2 s) ----
+        private bool _acRunning, _acKeysPending, _acElevated, _acAdminWarned;
+
+        private void AcEvoWatch()
+        {
+            if (!_cfg.AcEvoEnabled) { _acRunning = _acElevated = false; return; }
+            System.Diagnostics.Process[] procs;
+            try { procs = System.Diagnostics.Process.GetProcessesByName("AssettoCorsaEVO"); } catch { return; }
+            bool running = procs.Length > 0;
+            bool elevated = running && !Elevation.Self && Elevation.IsElevated(procs[0]) == true;
+            foreach (var p in procs) p.Dispose();
+
+            if (elevated != _acElevated)
+            {
+                _acElevated = elevated;
+                if (elevated)
+                {
+                    Log.Write("AC EVO runs as administrator: Windows blocks keys from OpenStalk Bridge - restart it as administrator");
+                    if (!_acAdminWarned) { _acAdminWarned = true; Balloon(AcEvoStrings()[2]); }
+                }
+            }
+
+            if (running && !_acRunning)
+            {
+                // the game was started: keys missing in its controls? They can only be written while it is closed.
+                var miss = AcEvoBindings.Missing();
+                if (miss != null && miss.Count > 0)
+                {
+                    _acKeysPending = true;
+                    _cfg.AcEvoSetupDone = false;   // show the setup card
+                    SaveQuiet();
+                    PushConfig();
+                    Balloon(string.Format(AcEvoStrings()[0], miss.Count));
+                    Post(new { type = "acevoKeys", check = true, pending = true, found = true, missing = miss });
+                }
+            }
+            else if (!running && _acRunning && _acKeysPending)
+            {
+                // the game was closed: write the keys now (give it a moment to save its own files first)
+                _acKeysPendingAt = Environment.TickCount64 + 3000;
+            }
+            _acRunning = running;
+
+            if (_acKeysPending && !running && _acKeysPendingAt > 0 && Environment.TickCount64 >= _acKeysPendingAt) ApplyAcEvoKeys(true);
+        }
+        private long _acKeysPendingAt;
+
+        private void ApplyAcEvoKeys(bool auto)
+        {
+            if (AcEvoBindings.GameRunning())
+            {
+                // pressed while the game runs: done as soon as it is closed
+                _acKeysPending = true;
+                _acKeysPendingAt = 0;
+                _acRunning = true;
+                var m0 = AcEvoBindings.Missing();
+                Post(new { type = "acevoKeys", check = false, ok = false, code = "pending", added = 0, found = m0 != null, missing = m0 ?? new List<string>() });
+                return;
+            }
+            _acKeysPending = false;
+            _acKeysPendingAt = 0;
+            var r = AcEvoBindings.Apply(_cfg.AcEvo);
+            SaveQuiet();
+            PushConfig();
+            var miss = AcEvoBindings.Missing();
+            Post(new { type = "acevoKeys", check = false, ok = r.Ok, code = r.Code, added = r.Added, found = miss != null, missing = miss ?? new List<string>() });
+            if (auto && r.Ok && r.Added > 0) Balloon(string.Format(AcEvoStrings()[1], r.Added));
+        }
 
         private string[] TrayStrings()
         {
@@ -397,6 +497,8 @@ namespace OpenStalkBridge
                 ToastKey("tRejected", "err", "The game does not know these controls: " + rejected, new { list = rejected });
             }
 
+            if (_uiCount % 25 == 0) AcEvoWatch();
+
             var logs = new List<string>();
             while (logs.Count < 200 && Log.Pending.TryDequeue(out string? line)) logs.Add(line);
 
@@ -436,6 +538,7 @@ namespace OpenStalkBridge
                            limit = _engine.SpeedLimitValue, cruise = _engine.SpeedLimitCruise, unit = t.Unit },
                 log = logs,
                 lastGame = _cfg.LastGame,
+                acAdmin = _acElevated,
             });
         }
 
@@ -518,6 +621,18 @@ namespace OpenStalkBridge
                         break;
                     case "install":
                         Install(root.GetProperty("game").GetString() ?? "");
+                        break;
+                    case "acevoKeysCheck":
+                    {
+                        var miss = AcEvoBindings.Missing();
+                        Post(new { type = "acevoKeys", check = true, pending = _acKeysPending, found = miss != null, missing = miss ?? new List<string>() });
+                        break;
+                    }
+                    case "acevoKeysApply":
+                        ApplyAcEvoKeys(false);
+                        break;
+                    case "restartAdmin":
+                        if (Elevation.RestartAsAdmin()) { _exiting = true; Close(); }
                         break;
                     case "openLogFolder":
                         string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenStalkBridge");

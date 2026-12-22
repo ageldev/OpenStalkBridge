@@ -70,6 +70,7 @@ namespace OpenStalkBridge
         // wipers
         private int _wiperAssumed;
         private long? _mistReturnAt;
+        private bool _mistHeld;
 
         // speed-limit cruise
         public bool SpeedLimitMode { get; private set; }
@@ -237,9 +238,16 @@ namespace OpenStalkBridge
             {
                 // AC EVO has its own layout (wipers on the right stalk, rain light on the fog switch, flash on both
                 // push and pull: see AppConfig.ToAcEvoLayout), so the truck layout options do not apply. The high beam
-                // comes from the light ring there; a push toggle got out of step.
-                if (fn == Fn.HighBeamToggle) return (Fn.None, 0);
+                // comes from the light ring there; a push toggle got out of step until 1.6 (no direct stages before).
+                if (fn == Fn.HighBeamToggle && !_cfg.AcEvo.HasLightStages) return (Fn.None, 0);
                 if (fn == Fn.HeadlightFlash && _cfg.FlashStyle == "flasher") return (Fn.HeadlightFlasher, 0);
+                // wipers on the right stalk (default) or on the wiper slide switch, as in ETS2/ATS - not both
+                bool wiperFn = fn == Fn.WiperMist || fn == Fn.WiperOff || fn == Fn.WiperInt || fn == Fn.WiperLow || fn == Fn.WiperHigh;
+                if (wiperFn)
+                {
+                    bool onSwitch = b.Button >= 14 && b.Button <= 18, onStalk = b.Button >= 19 && b.Button <= 24;
+                    if (_cfg.AcEvoWiperControl == "switch" ? onStalk : onSwitch) return (Fn.None, 0);
+                }
                 return (fn, 0);
             }
             if (_cfg.EuLightLayout)
@@ -406,7 +414,10 @@ namespace OpenStalkBridge
                     if (down) _game.Pulse(n.Hazard);
                     break;
 
-                case Fn.WiperMist: if (down) WiperMist(now); break;
+                case Fn.WiperMist:
+                    if (down) WiperMist(now);
+                    else _mistHeld = false;   // AC EVO: wipes go on while the stalk is held
+                    break;
                 case Fn.RainLight:
                     // the MOZA fog switch (button 7) springs back: every flick up switches the light on / off
                     if (_t.GameId == "beamng") { if (down) _game.Pulse(BeamNgLink.FogInput); break; }
@@ -513,7 +524,7 @@ namespace OpenStalkBridge
             }
 
             // MIST return
-            if (_mistReturnAt.HasValue && now >= _mistReturnAt.Value)
+            if (_mistReturnAt.HasValue && now >= _mistReturnAt.Value && !_mistHeld)
             {
                 _mistReturnAt = null;
                 SetWiper(0);
@@ -629,6 +640,14 @@ namespace OpenStalkBridge
 
         private void SetLights(int mode)
         {
+            if (_t.GameId == "acevo" && _cfg.AcEvo.HasLightStages)
+            {
+                // one key per stage: no need to check the result (the game may not report it on some cars)
+                var an = _cfg.Names;
+                _game.Pulse(mode == 0 ? an.LightOff : mode == 1 ? an.LightPark : an.LightOn);
+                _lightEnforce = false;
+                return;
+            }
             _lightTarget = mode;
             _lightEnforce = true;
             _lightTries = 0;
@@ -841,10 +860,12 @@ namespace OpenStalkBridge
             int cur = _t.Valid && !_t.Wipers ? 0 : _wiperAssumed;
             if (_t.GameId == "acevo")
             {
-                // AC EVO: the washer button gives one wipe and does nothing while the wipers already run
+                // AC EVO: pulling the stalk wipes at the slowest stage while held (at least one wipe), then off.
+                // Does nothing while the wipers already run.
                 if (cur != 0) return;
-                SetWiper(2);
-                _mistReturnAt = now + Math.Max(_cfg.MistDurationMs, 1800);   // stepping there takes ~0.5 s
+                SetWiper(_cfg.AcEvo.HasWiperStages ? 1 : 2);   // stalk INT = game stage 2, the slowest
+                _mistHeld = true;
+                _mistReturnAt = now + Math.Max(_cfg.MistDurationMs, _cfg.AcEvo.HasWiperStages ? 1200 : 1800);   // stepping takes ~0.5 s
                 return;
             }
             if (cur != 0) { SetWiper(0); return; } // MIST from a running position = switch off
@@ -997,6 +1018,7 @@ namespace OpenStalkBridge
             _indRelease = null;
             _comfortOffAt = null;
             _mistReturnAt = null;
+            _mistHeld = false;
             _syncAt = null;
             _flashOnceOffAt = null;
             _flasherActive = _flasherOn = false;

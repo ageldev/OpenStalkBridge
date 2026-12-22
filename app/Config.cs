@@ -101,6 +101,20 @@ namespace OpenStalkBridge
         public string WiperDown { get; set; } = "NumPad1";    // Wiper Cycle -
         public string Horn { get; set; } = "";               // empty = the horn stays on the wheel
         public string RainLights { get; set; } = "NumPad2";
+
+        // Direct stages (1.6): one key per stage, so no stepping and no reading the stage back from the game.
+        // F13-F20 are not on normal keyboards, so they never clash with the user's own keys.
+        public string LightStage1 { get; set; } = "F13";   // headlights off (position lights stay on)
+        public string LightStage2 { get; set; } = "F14";   // low beam
+        public string LightStage3 { get; set; } = "F15";   // high beam
+        public string WiperStage1 { get; set; } = "F16";   // wipers off
+        public string WiperStage2 { get; set; } = "F17";   // slowest
+        public string WiperStage3 { get; set; } = "F18";
+        public string WiperStage4 { get; set; } = "F19";
+        public string WiperStage5 { get; set; } = "F20";   // fastest
+
+        [JsonIgnore] public bool HasLightStages => !string.IsNullOrWhiteSpace(LightStage1) && !string.IsNullOrWhiteSpace(LightStage2) && !string.IsNullOrWhiteSpace(LightStage3);
+        [JsonIgnore] public bool HasWiperStages => !string.IsNullOrWhiteSpace(WiperStage1) && !string.IsNullOrWhiteSpace(WiperStage2);
     }
 
     [TypeConverter(typeof(ExpandableObjectConverter))]
@@ -330,6 +344,10 @@ namespace OpenStalkBridge
         /// <summary>AC EVO blinks slower than ETS2/ATS: comfort signal duration there (3 blinks).</summary>
         [Browsable(false)]
         public int AcEvoComfortDurationMs { get; set; } = 2700;
+
+        /// <summary>AC EVO wipers: "stalk" = the right stalk (pull = single wipe, up = faster), "switch" = the wiper slide switch, as in ETS2/ATS.</summary>
+        [Browsable(false)]
+        public string AcEvoWiperControl { get; set; } = "stalk";
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
 
         /// <summary>Game seen last ("truck" = ETS2/ATS, "acevo"); the UI opens in that layout when no game runs.</summary>

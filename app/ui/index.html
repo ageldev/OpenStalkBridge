@@ -372,6 +372,7 @@ body{animation:appIn .45s var(--ease) both}
     <section class="page active" id="page-dash">
       <div class="page-head"><div><h1 data-t="dashTitle"></h1><p data-t="dashSub"></p></div></div>
       <div class="upd" id="updCard" hidden></div>
+      <div class="setup" id="adminCard" hidden></div>
       <div class="setup" id="setupCard" hidden></div>
       <div class="grid g-dash">
         <div class="card">
@@ -637,7 +638,24 @@ const I18N = {
 "acSetupTitle": "Assetto Corsa EVO: one-time setup",
 "acSetupText": "OpenStalk drives the lights, signals and wipers of your car in AC EVO. Set up the game once:",
 "acStep1": "In AC EVO <b>Assists</b>: turn off <b>Automatic Headlights</b> and <b>Automatic Wipers</b>.",
-"acStep2": "In AC EVO <b>Controls</b>: remove the stalk from the controls below and bind these keys instead (NumLock on):",
+"acStep2": "In AC EVO <b>Controls</b>: remove the stalk from the controls below. Then close the game and let OpenStalk set the keys:",
+"acKeysApply": "Set up the keys in AC EVO",
+"acKeysPending": "AC EVO is running. The keys will be set as soon as you close the game.",
+"acKeysPendingSt": "Will be set when you close AC EVO",
+"adminTitle": "AC EVO runs as administrator",
+"adminText": "Windows blocks keys from a normal program to a game that runs as administrator, so the stalk cannot work the lights, signals and wipers. Restart OpenStalk Bridge as administrator, or start AC EVO normally (Steam and the game must not be set to run as administrator).",
+"adminBtn": "Restart as administrator",
+"acKeysApplyD": "Writes the missing keys into the game's controls. The game must be closed; a backup is kept.",
+"acKeysAllSet": "All keys are set in the game.",
+"acKeysMissing": "No key in the game: {list}",
+"acKeysNoFile": "AC EVO's controls file was not found. Start the game once, then try again.",
+"acKeysRunning": "Close AC EVO first, then try again.",
+"acKeysDone": "{n} keys set in AC EVO.",
+"acKeysErr": "Could not change AC EVO's controls file. See the log.",
+"s_AcEvoWiperControl": "Wipers",
+"s_AcEvoWiperControl_d": "Right stalk: pull for a single wipe, up for faster · Slide switch: the wiper switch, as in ETS2/ATS",
+"fs_stalk": "Right stalk",
+"fs_switch": "Slide switch",
 "acStep3": "Get in a car and drive. The stalk takes over.",
 "acLive": "✓ AC EVO connected",
 "acWaiting": "Waiting for AC EVO…",
@@ -987,7 +1005,24 @@ const I18N = {
 "acSetupTitle": "Assetto Corsa EVO: bir kerelik kurulum",
 "acSetupText": "OpenStalk, AC EVO'da arabanın farlarını, sinyallerini ve sileceklerini yönetir. Oyunu bir kez ayarla:",
 "acStep1": "AC EVO'da <b>Assists</b>: <b>Automatic Headlights</b> ve <b>Automatic Wipers</b>'ı kapat.",
-"acStep2": "AC EVO'da <b>Controls</b>: aşağıdaki kontrollerden kolu kaldır, yerine bu tuşları ata (NumLock açık):",
+"acStep2": "AC EVO'da <b>Controls</b>: aşağıdaki kontrollerden kolu kaldır. Sonra oyunu kapat ve tuşları OpenStalk atasın:",
+"acKeysApply": "Tuşları AC EVO'ya ata",
+"acKeysPending": "AC EVO açık. Oyunu kapattığın anda tuşlar atanacak.",
+"acKeysPendingSt": "AC EVO'yu kapatınca atanacak",
+"adminTitle": "AC EVO yönetici olarak çalışıyor",
+"adminText": "Windows, normal bir programın yönetici olarak çalışan bir oyuna tuş göndermesini engeller; bu yüzden kol farları, sinyalleri ve silecekleri kontrol edemiyor. OpenStalk Bridge'i yönetici olarak yeniden başlat ya da AC EVO'yu normal aç (Steam ve oyun yönetici olarak çalışacak şekilde ayarlı olmamalı).",
+"adminBtn": "Yönetici olarak yeniden başlat",
+"acKeysApplyD": "Eksik tuşları oyunun kontrol ayarlarına yazar. Oyun kapalı olmalı; yedek alınır.",
+"acKeysAllSet": "Tüm tuşlar oyunda atanmış.",
+"acKeysMissing": "Oyunda tuşu olmayanlar: {list}",
+"acKeysNoFile": "AC EVO'nun kontrol dosyası bulunamadı. Oyunu bir kez açıp kapat, sonra tekrar dene.",
+"acKeysRunning": "Önce AC EVO'yu kapat, sonra tekrar dene.",
+"acKeysDone": "AC EVO'ya {n} tuş atandı.",
+"acKeysErr": "AC EVO'nun kontrol dosyası değiştirilemedi. Log'a bak.",
+"s_AcEvoWiperControl": "Silecekler",
+"s_AcEvoWiperControl_d": "Sağ kol: çekince tek silme, yukarı doğru hızlanır · Kaydırmalı düğme: ETS2/ATS'deki gibi silecek düğmesi",
+"fs_stalk": "Sağ kol",
+"fs_switch": "Kaydırmalı düğme",
 "acStep3": "Bir arabaya bin ve sür. Kol kontrolü devralır.",
 "acLive": "✓ AC EVO bağlı",
 "acWaiting": "AC EVO bekleniyor…",
@@ -1337,7 +1372,24 @@ const I18N = {
 "acSetupTitle": "Assetto Corsa EVO: einmalige Einrichtung",
 "acSetupText": "OpenStalk steuert in AC EVO Licht, Blinker und Scheibenwischer deines Autos. Richte das Spiel einmal ein:",
 "acStep1": "In AC EVO unter <b>Assists</b>: <b>Automatic Headlights</b> und <b>Automatic Wipers</b> ausschalten.",
-"acStep2": "In AC EVO unter <b>Controls</b>: den Hebel bei den Steuerungen unten entfernen und stattdessen diese Tasten belegen (NumLock an):",
+"acStep2": "In AC EVO unter <b>Controls</b>: den Hebel bei den Steuerungen unten entfernen. Dann das Spiel schließen und OpenStalk die Tasten belegen lassen:",
+"acKeysApply": "Tasten in AC EVO belegen",
+"acKeysPending": "AC EVO läuft. Die Tasten werden belegt, sobald du das Spiel schließt.",
+"acKeysPendingSt": "Wird belegt, wenn du AC EVO schließt",
+"adminTitle": "AC EVO läuft als Administrator",
+"adminText": "Windows blockiert Tasten eines normalen Programms an ein Spiel, das als Administrator läuft. Daher kann der Hebel Licht, Blinker und Wischer nicht steuern. Starte OpenStalk Bridge als Administrator neu oder starte AC EVO normal (Steam und das Spiel dürfen nicht auf „Als Administrator ausführen“ stehen).",
+"adminBtn": "Als Administrator neu starten",
+"acKeysApplyD": "Schreibt die fehlenden Tasten in die Steuerung des Spiels. Das Spiel muss geschlossen sein; eine Sicherung wird angelegt.",
+"acKeysAllSet": "Alle Tasten sind im Spiel belegt.",
+"acKeysMissing": "Ohne Taste im Spiel: {list}",
+"acKeysNoFile": "Die Steuerungsdatei von AC EVO wurde nicht gefunden. Starte das Spiel einmal und versuche es dann erneut.",
+"acKeysRunning": "Schließe zuerst AC EVO und versuche es dann erneut.",
+"acKeysDone": "{n} Tasten in AC EVO belegt.",
+"acKeysErr": "Die Steuerungsdatei von AC EVO konnte nicht geändert werden. Siehe Log.",
+"s_AcEvoWiperControl": "Scheibenwischer",
+"s_AcEvoWiperControl_d": "Rechter Hebel: ziehen für einmal wischen, nach oben schneller · Schiebeschalter: der Wischerschalter, wie in ETS2/ATS",
+"fs_stalk": "Rechter Hebel",
+"fs_switch": "Schiebeschalter",
 "acStep3": "Steig in ein Auto und fahr los. Der Hebel übernimmt.",
 "acLive": "✓ AC EVO verbunden",
 "acWaiting": "Warte auf AC EVO…",
@@ -1687,7 +1739,24 @@ const I18N = {
 "acSetupTitle": "Assetto Corsa EVO：一次性设置",
 "acSetupText": "OpenStalk 在 AC EVO 中控制车辆的灯光、转向灯和雨刷。只需设置一次：",
 "acStep1": "在 AC EVO 的 <b>Assists</b> 中关闭 <b>Automatic Headlights</b> 和 <b>Automatic Wipers</b>。",
-"acStep2": "在 AC EVO 的 <b>Controls</b> 中移除下列控制上的拨杆绑定，改为绑定这些按键（打开 NumLock）：",
+"acStep2": "在 AC EVO 的 <b>Controls</b> 中移除下列控制上的拨杆绑定。然后关闭游戏，让 OpenStalk 设置按键：",
+"acKeysApply": "在 AC EVO 中设置按键",
+"acKeysPending": "AC EVO 正在运行。关闭游戏后将立即设置按键。",
+"acKeysPendingSt": "关闭 AC EVO 后设置",
+"adminTitle": "AC EVO 以管理员身份运行",
+"adminText": "Windows 会阻止普通程序向以管理员身份运行的游戏发送按键，因此拨杆无法控制车灯、转向灯和雨刷。请以管理员身份重新启动 OpenStalk Bridge，或正常启动 AC EVO（Steam 和游戏不能设置为以管理员身份运行）。",
+"adminBtn": "以管理员身份重新启动",
+"acKeysApplyD": "将缺少的按键写入游戏的控制设置。游戏必须关闭；会保留备份。",
+"acKeysAllSet": "游戏中所有按键均已设置。",
+"acKeysMissing": "游戏中未设置按键：{list}",
+"acKeysNoFile": "未找到 AC EVO 的控制文件。请先启动一次游戏，然后重试。",
+"acKeysRunning": "请先关闭 AC EVO，然后重试。",
+"acKeysDone": "已在 AC EVO 中设置 {n} 个按键。",
+"acKeysErr": "无法修改 AC EVO 的控制文件。请查看日志。",
+"s_AcEvoWiperControl": "雨刷",
+"s_AcEvoWiperControl_d": "右拨杆：向后拉刮一次，向上越来越快 · 滑动开关：与 ETS2/ATS 相同的雨刷开关",
+"fs_stalk": "右拨杆",
+"fs_switch": "滑动开关",
 "acStep3": "上车开始驾驶，拨杆即接管控制。",
 "acLive": "✓ AC EVO 已连接",
 "acWaiting": "等待 AC EVO…",
@@ -2037,7 +2106,24 @@ const I18N = {
 "acSetupTitle": "Assetto Corsa EVO: configuración única",
 "acSetupText": "OpenStalk maneja las luces, intermitentes y limpias de tu coche en AC EVO. Configura el juego una vez:",
 "acStep1": "En AC EVO <b>Assists</b>: desactiva <b>Automatic Headlights</b> y <b>Automatic Wipers</b>.",
-"acStep2": "En AC EVO <b>Controls</b>: quita la palanca de los controles de abajo y asigna estas teclas en su lugar (NumLock activado):",
+"acStep2": "En AC EVO <b>Controls</b>: quita la palanca de los controles de abajo. Después cierra el juego y deja que OpenStalk asigne las teclas:",
+"acKeysApply": "Asignar las teclas en AC EVO",
+"acKeysPending": "AC EVO está abierto. Las teclas se asignarán en cuanto cierres el juego.",
+"acKeysPendingSt": "Se asignarán al cerrar AC EVO",
+"adminTitle": "AC EVO se ejecuta como administrador",
+"adminText": "Windows bloquea las teclas que un programa normal envía a un juego que se ejecuta como administrador, así que la palanca no puede manejar las luces, los intermitentes ni los limpiaparabrisas. Reinicia OpenStalk Bridge como administrador o abre AC EVO de forma normal (Steam y el juego no deben estar configurados para ejecutarse como administrador).",
+"adminBtn": "Reiniciar como administrador",
+"acKeysApplyD": "Escribe las teclas que faltan en los controles del juego. El juego debe estar cerrado; se guarda una copia de seguridad.",
+"acKeysAllSet": "Todas las teclas están asignadas en el juego.",
+"acKeysMissing": "Sin tecla en el juego: {list}",
+"acKeysNoFile": "No se encontró el archivo de controles de AC EVO. Abre el juego una vez y vuelve a intentarlo.",
+"acKeysRunning": "Cierra AC EVO primero y vuelve a intentarlo.",
+"acKeysDone": "{n} teclas asignadas en AC EVO.",
+"acKeysErr": "No se pudo cambiar el archivo de controles de AC EVO. Mira el registro.",
+"s_AcEvoWiperControl": "Limpiaparabrisas",
+"s_AcEvoWiperControl_d": "Palanca derecha: tira para un barrido, hacia arriba más rápido · Interruptor deslizante: el interruptor de los limpiaparabrisas, como en ETS2/ATS",
+"fs_stalk": "Palanca derecha",
+"fs_switch": "Interruptor deslizante",
 "acStep3": "Súbete a un coche y conduce. La palanca se encarga del resto.",
 "acLive": "✓ AC EVO conectado",
 "acWaiting": "Esperando a AC EVO…",
@@ -2387,7 +2473,24 @@ const I18N = {
 "acSetupTitle": "Assetto Corsa EVO: разовая настройка",
 "acSetupText": "OpenStalk управляет светом, поворотниками и дворниками вашей машины в AC EVO. Настройте игру один раз:",
 "acStep1": "В AC EVO <b>Assists</b>: выключите <b>Automatic Headlights</b> и <b>Automatic Wipers</b>.",
-"acStep2": "В AC EVO <b>Controls</b>: уберите переключатель с перечисленных ниже команд и назначьте вместо него эти клавиши (NumLock включён):",
+"acStep2": "В AC EVO <b>Controls</b>: уберите переключатель с перечисленных ниже команд. Затем закройте игру, и OpenStalk назначит клавиши:",
+"acKeysApply": "Назначить клавиши в AC EVO",
+"acKeysPending": "AC EVO запущена. Клавиши будут назначены, как только вы закроете игру.",
+"acKeysPendingSt": "Будут назначены после закрытия AC EVO",
+"adminTitle": "AC EVO запущена от имени администратора",
+"adminText": "Windows блокирует клавиши, которые обычная программа отправляет игре, запущенной от имени администратора, поэтому переключатель не может управлять светом, поворотниками и стеклоочистителями. Перезапустите OpenStalk Bridge от имени администратора или запустите AC EVO обычным способом (Steam и игра не должны быть настроены на запуск от имени администратора).",
+"adminBtn": "Перезапустить от имени администратора",
+"acKeysApplyD": "Записывает недостающие клавиши в настройки управления игры. Игра должна быть закрыта; создаётся резервная копия.",
+"acKeysAllSet": "Все клавиши назначены в игре.",
+"acKeysMissing": "Нет клавиши в игре: {list}",
+"acKeysNoFile": "Файл управления AC EVO не найден. Запустите игру один раз и попробуйте снова.",
+"acKeysRunning": "Сначала закройте AC EVO, затем попробуйте снова.",
+"acKeysDone": "В AC EVO назначено клавиш: {n}.",
+"acKeysErr": "Не удалось изменить файл управления AC EVO. См. журнал.",
+"s_AcEvoWiperControl": "Стеклоочистители",
+"s_AcEvoWiperControl_d": "Правый подрулевой переключатель: на себя — один взмах, вверх — быстрее · Ползунковый переключатель: как в ETS2/ATS",
+"fs_stalk": "Правый переключатель",
+"fs_switch": "Ползунок",
 "acStep3": "Садитесь в машину и поезжайте. Дальше работает переключатель.",
 "acLive": "✓ AC EVO подключена",
 "acWaiting": "Ожидание AC EVO…",
@@ -2649,10 +2752,49 @@ const MATRIX = [{name:"leftStalk", from:1, to:10}, {name:"rightStalk", from:11, 
 const ACEVO_KEYS = [
   ["LeftIndicator","Left Direction Indicator"], ["RightIndicator","Right Direction Indicator"],
   ["Hazard","Hazard Lights"], ["Flash","Flashing Lights"], ["RainLights","Rain Lights"],
-  ["LightUp","Light Cycle +"], ["LightDown","Light Cycle -"],
-  ["WiperUp","Wiper Cycle +"], ["WiperDown","Wiper Cycle -"],
+  ["LightStage1","Light Stage 1"], ["LightStage2","Light Stage 2"], ["LightStage3","Light Stage 3"], ["LightDown","Light Cycle -"],
+  ["WiperStage1","Wipers Stage 1"], ["WiperStage2","Wipers Stage 2"], ["WiperStage3","Wipers Stage 3"],
+  ["WiperStage4","Wipers Stage 4"], ["WiperStage5","Wipers Stage 5"],
   ["Horn","Horn"],
 ];
+// AC EVO keys in the game's controls file (the host reads / writes it)
+let acKeys = null, acKeysAsked = 0;
+function askAcKeys(){ const n = Date.now(); if (n - acKeysAsked > 4000) { acKeysAsked = n; send({cmd:"acevoKeysCheck"}); } }
+function acKeysHtml(){
+  let st = "";
+  if (acKeys && acKeys.pending && acKeys.missing.length) st = "⏳ " + t("acKeysPendingSt");
+  else if (acKeys) st = !acKeys.found ? t("acKeysNoFile")
+    : acKeys.missing.length ? t("acKeysMissing", {list: acKeys.missing.join(", ")}) : "✓ " + t("acKeysAllSet");
+  const ok = acKeys && acKeys.found && !acKeys.missing.length;
+  return `<div class="row-inline" style="margin-top:10px;align-items:center;flex-wrap:wrap;gap:8px"><button class="btn ${ok ? "" : "primary"} sm" data-acapply>${esc(t("acKeysApply"))}</button>
+    <span class="acstatus ${ok ? "ok" : ""}" data-acst>${esc(st)}</span></div>
+    <div class="hint">${esc(t("acKeysApplyD"))}</div>`;
+}
+// AC EVO runs as administrator: Windows blocks our keys -> offer a restart as administrator
+let adminKey = "";
+function renderAdmin(s){
+  const card = $("#adminCard"), on = !!s.acAdmin, key = on + LANG;
+  if (key === adminKey) return;
+  adminKey = key;
+  card.hidden = !on;
+  if (!on) return;
+  card.innerHTML = `<h2>⚠ ${esc(t("adminTitle"))}</h2><p class="lead">${esc(t("adminText"))}</p>
+    <div class="foot"><button class="btn primary sm" id="adminGo">${esc(t("adminBtn"))}</button></div>`;
+  $("#adminGo").onclick = () => send({cmd:"restartAdmin"});
+}
+function bindAcKeys(root){ $$("[data-acapply]", root).forEach(b => b.onclick = () => { b.disabled = true; send({cmd:"acevoKeysApply"}); }); }
+function onAcKeys(m){
+  acKeys = {found: !!m.found, missing: m.missing || [], pending: !!m.pending || m.code === "pending"};
+  if (m.code === "pending") toast(t("acKeysPending"), "ok");
+  else if (!m.check) {
+    const msg = m.ok ? (m.added ? t("acKeysDone", {n: m.added}) : t("acKeysAllSet"))
+      : t({running:"acKeysRunning", nofile:"acKeysNoFile"}[m.code] || "acKeysErr");
+    toast(msg, m.ok ? "ok" : "err");
+  }
+  if (cfg) renderSettings();
+  setupKey = "";
+  if (st) renderSetup(st);
+}
 const SETTINGS = [
   {title:"sStalk", items:[
     {k:"EuLightLayout",t:"toggle",truck:true},
@@ -2864,7 +3006,8 @@ function renderSettings(){
         <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
     else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
       <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
-    else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"}) + settingHtml({k:"AcEvoComfortDurationMs",t:"range",u:"ms",min:1500,max:4500,step:50}) + `
+    else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"}) + settingHtml({k:"AcEvoComfortDurationMs",t:"range",u:"ms",min:1500,max:4500,step:50})
+      + settingHtml({k:"AcEvoWiperControl",t:"seg",opts:["stalk","switch"]}) + acKeysHtml() + `
       <div class="hint" style="margin:6px 0 10px">${esc(t("acevoHint"))}</div>
       <div class="names">${ACEVO_KEYS.map(([k, label]) => `<label>${esc(label)}<input class="field" data-acevo="${k}" value="${esc(cfg.AcEvo?.[k] ?? "")}" placeholder="—"></label>`).join("")}</div>
       <div class="hint">${esc(t("acevoKeysHint"))}</div>
@@ -2895,6 +3038,8 @@ function renderSettings(){
   $$("[data-acevo]").forEach(inp => inp.oninput = () => { cfg.AcEvo = cfg.AcEvo || {}; cfg.AcEvo[inp.dataset.acevo] = inp.value.trim(); save(); });
   const bg = $("#bngGuide");
   if (bg) bg.onclick = () => { cfg.BeamNgSetupDone = false; bngPreview = true; save(); setupKey = ""; $('.nav[data-page="dash"]').click(); if (st) renderSetup(st); };
+  bindAcKeys(root);
+  if (root.querySelector("[data-acapply]")) askAcKeys();
   const acg = $("#acGuide");
   if (acg) acg.onclick = () => { cfg.AcEvoSetupDone = false; save(); setupKey = ""; carPreview = true; setCarMode(true, true); $('.nav[data-page="dash"]').click(); if (st) renderSetup(st); };
   $("#updCheck").onclick = () => { updManual = true; updDismissed = false; send({cmd:"checkUpdates"}); };
@@ -3179,7 +3324,7 @@ function renderAcSetup(s){
   const card = $("#setupCard");
   if (cfg.AcEvoSetupDone) { card.hidden = true; setupKey = ""; return; }
   const live = s.plugin.connected && s.plugin.game === "acevo";
-  const key = "acevo" + LANG + JSON.stringify(cfg.AcEvo) + live;
+  const key = "acevo" + LANG + JSON.stringify(cfg.AcEvo) + live + JSON.stringify(acKeys);
   if (key === setupKey && !card.hidden) return;
   setupKey = key;
   const keys = ACEVO_KEYS.filter(([k]) => cfg.AcEvo && cfg.AcEvo[k]).map(([k, label]) => `<div><span>${esc(label)}</span><kbd>${esc(keyLabel(cfg.AcEvo[k]))}</kbd></div>`).join("");
@@ -3187,13 +3332,15 @@ function renderAcSetup(s){
     <p class="lead">${esc(t("acSetupText"))}</p>
     <ol class="acsteps">
       <li>${t("acStep1")}</li>
-      <li>${t("acStep2")}<div class="ackeys">${keys}</div></li>
+      <li>${t("acStep2")}${acKeysHtml()}<div class="ackeys">${keys}</div></li>
       <li>${t("acStep3")} <span class="acstatus ${live ? "ok" : ""}">${esc(t(live ? "acLive" : "acWaiting"))}</span></li>
     </ol>
     <div class="foot"><span>${esc(t("acSetupFoot"))}</span><div class="grow" style="flex:1"></div>
       <button class="btn primary sm" id="acDone">${esc(t("acDone"))}</button></div>`;
   card.hidden = false;
   $("#acDone").onclick = () => { cfg.AcEvoSetupDone = true; save(); setupKey = ""; renderAcSetup(s); renderSettings(); };
+  bindAcKeys(card);
+  askAcKeys();
 }
 // ---- BeamNG.drive: first-time setup, shown when BeamNG is started (the app puts the mod in place by itself) ----
 let bngPreview = false;
@@ -3248,6 +3395,7 @@ function renderSetup(s){
 }
 let lastProfile = "", shownGameMode = "";
 function onState(s){
+  renderAdmin(s);
   // BeamNG first: the labels and the pressed caption below depend on it
   bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
   document.documentElement.classList.toggle("bng", bngMode);
@@ -3418,6 +3566,7 @@ function onMessage(m){
   if (m.type === "state") onState(m);
   else if (m.type === "config") onConfig(m);
   else if (m.type === "toast") toast(m.key ? t(m.key, m.args || {}) : m.text, m.kind);
+  else if (m.type === "acevoKeys") onAcKeys(m);
   else if (m.type === "devices") { devices = m.devices || []; if (cfg) renderSettings(); }
   else if (m.type === "update") onUpdate(m);
 }
@@ -3440,7 +3589,7 @@ function startPreview(){
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
     LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
-    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"NumPad6",LightDown:"NumPad4",WiperUp:"NumPad3",WiperDown:"NumPad1",Horn:""},
+    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"NumPad6",LightDown:"NumPad4",WiperUp:"NumPad3",WiperDown:"NumPad1",Horn:"",LightStage1:"F13",LightStage2:"F14",LightStage3:"F15",WiperStage1:"F16",WiperStage2:"F17",WiperStage3:"F18",WiperStage4:"F19",WiperStage5:"F20"},AcEvoWiperControl:"stalk",
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},
@@ -3452,7 +3601,7 @@ function startPreview(){
     if (tick % 4 === 0) blink = !blink;
     if (tick % 20 === 0) { const pool = [1,2,3,4,6,7,8,10,12,13,14,16,19,20,22,23,24,25,26,27]; pressed = [pool[Math.floor(Math.random() * pool.length)]]; }
     onState({
-      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:"eut2",version:"1.2.0"}, vehicle:{kind:"truck",brand:"Scania",name:"S"},
+      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:"eut2",version:"1.5.1"}, vehicle:{kind:"truck",brand:"Scania",name:"S"},
       pressed: pressed.slice(),
       tele:{valid:true,speed:22 + Math.sin(tick / 30) * 3,cruise:22.2,limit:22.2,factor:3.6,unit:"km/h",lb:pressed.includes(10),rb:pressed.includes(8),llb:pressed.includes(10) && blink,lrb:pressed.includes(8) && blink,
         hz:false,pb:pressed.includes(24),lp:!pressed.includes(1),lo:pressed.includes(3),hi:pressed.includes(4) || pressed.includes(6),wp:pressed.some(n => n >= 16 && n <= 18),bc:pressed.includes(12),en:true,gear:pressed.includes(23) ? -1 : pressed.includes(24) ? 0 : 6,retarder:0,paused:false},

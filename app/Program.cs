@@ -13,7 +13,23 @@ namespace OpenStalkBridge
         [STAThread]
         private static void Main(string[] args)
         {
-            using var mutex = new Mutex(true, "OpenStalkBridge.SingleInstance", out bool first);
+            // "--restart": started by the running copy (e.g. as administrator), which is closing: wait for it
+            bool restart = args.Any(a => string.Equals(a, "--restart", StringComparison.OrdinalIgnoreCase));
+            Mutex mutex;
+            bool first;
+            try
+            {
+                mutex = new Mutex(false, "OpenStalkBridge.SingleInstance");
+                try { first = mutex.WaitOne(restart ? 15000 : 0); }
+                catch (AbandonedMutexException) { first = true; }   // the old copy closed without letting go
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // the running copy is an administrator one: a normal copy may not even open its mutex
+                MessageBox.Show("OpenStalk Bridge is already running as administrator (check the system tray).", "OpenStalk Bridge");
+                return;
+            }
+            using var mutexScope = mutex;
             if (!first)
             {
                 // already running (maybe hidden in the tray): ask it to show itself

@@ -9,9 +9,10 @@ namespace OpenStalkBridge
 {
     /// <summary>
     /// Assetto Corsa EVO: reads the game state from its shared memory ("Local\acevo_pmf_graphics") and operates the
-    /// game with keyboard keys that the user binds in the game's Controls. Lights and wipers are stepped with the
-    /// game's "cycle +/-" controls until the shared memory shows the wanted stage (the game's direct "stage N"
-    /// controls toggle and cannot be used blindly). Keys are only sent while the game window is in front.
+    /// game with keyboard keys bound in the game's Controls (AcEvoBindings can write them). Lights and wipers use the
+    /// game's direct "Light Stage N" / "Wipers Stage N" controls: one key per stage, nothing is read back, because
+    /// the game does not report the stage on every car / PC (1.5 log from a user: always 0). Without stage keys the
+    /// old way is used: "cycle +/-" until the shared memory shows the stage. Keys are only sent while the game is in front.
     /// </summary>
     public sealed class AcEvoLink : IGameLink, IDisposable
     {
@@ -74,6 +75,12 @@ namespace OpenStalkBridge
         private int _lightBase = -1;   // 0 off, 1 parking, 2 low beam (from the stalk)
         private bool _highBeam;
 
+        // direct stages
+        private bool _flashHeld;            // flash with stage keys: high beam while held (low beam if it is on high)
+        private long _flashOffAt = -1;      // momentary flash
+        private int _lightSent = -1;        // last light stage key sent (1..3)
+        private long _offCheckAt = -1;      // "off": stage 1 may leave the position lights on -> one "cycle -" more
+
         // turn signal lamps: the game reports the signals as steady flags, so the dashboard blink is made here.
         // The period is learned from the hazard flag, which the game does report as a blinking lamp.
         private long _lOnAt = -1, _rOnAt = -1, _hzSeenAt = -1, _hzRiseAt = -1;
@@ -132,6 +139,18 @@ namespace OpenStalkBridge
             count = Math.Max(1, Math.Min(10, count));
 
             if (input == RainLightInput) RainSet(!_rainOn);
+            else if (k.HasLightStages && input == n.Flash)
+            {
+                _flashHeld = true;
+                _flashOffAt = Environment.TickCount64 + 250;
+                ApplyLightStage();
+            }
+            else if (k.HasLightStages && input == n.HighBeam)
+            {
+                if (_lightBase != 2) return;   // like a real car: high beam needs the low beam on
+                _highBeam = !_highBeam;
+                ApplyLightStage();
+            }
             else if (input == n.LightOff) SetLightBase(0);
             else if (input == n.LightPark) SetLightBase(1);
             else if (input == n.LightOn) SetLightBase(2);
@@ -146,7 +165,10 @@ namespace OpenStalkBridge
             }
             else if (input.StartsWith(n.WipersLevelPrefix, StringComparison.Ordinal)
                      && int.TryParse(input.Substring(n.WipersLevelPrefix.Length), out int lvl))
-                _wipers.Start(Math.Max(0, Math.Min(5, lvl)), "stalk");
+            {
+                if (k.HasWiperStages) WiperStage(lvl);
+                else _wipers.Start(Math.Max(0, Math.Min(5, lvl)), "stalk");
+            }
             else
             {
                 string key = input == n.LeftBlinker ? k.LeftIndicator
@@ -170,6 +192,13 @@ namespace OpenStalkBridge
             var n = _cfg().Names;
             var k = _cfg().AcEvo;
             if (input == RainLightInput) { RainSet(on); return; }
+            if (input == n.Flash && k.HasLightStages)
+            {
+                _flashHeld = on;
+                _flashOffAt = -1;
+                ApplyLightStage();
+                return;
+            }
             string key = input == n.Flash ? k.Flash
                        : input == n.Horn || input == n.AirHorn ? k.Horn
                        : "";
@@ -202,6 +231,10 @@ namespace OpenStalkBridge
             _rainOn = false;
             _flashWant = false;
             _flashFix = 2;
+            _flashHeld = false;
+            _flashOffAt = -1;
+            _offCheckAt = -1;
+            _lightSent = -1;
         }
 
         /// <summary>
@@ -314,6 +347,7 @@ namespace OpenStalkBridge
             LogStateChanges();
             _lights.Tick(now);
             _wipers.Tick(now);
+            StageTick(now);
             FlashWatch(now);
             TapTick(now);
         }
@@ -393,7 +427,48 @@ namespace OpenStalkBridge
             if (b == _lightBase) return;   // repeated requests must not restart the loop (see StepLoop)
             _lightBase = b;
             if (b < 2) _highBeam = false;
+            if (_cfg().AcEvo.HasLightStages) { _lightSent = -1; ApplyLightStage(); return; }
             _lights.Start(LightTarget, "stalk");
+        }
+
+        /// <summary>
+        /// Light stage keys: 1 = headlights off, 2 = low beam, 3 = high beam (the game has no parking stage, so
+        /// parking = 1). Flash: high beam while held, or low beam while the high beam is on.
+        /// </summary>
+        private void ApplyLightStage()
+        {
+            var k = _cfg().AcEvo;
+            if (_lightBase < 0 && !_flashHeld) return;   // ring position not known yet
+            int normal = _lightBase == 2 ? (_highBeam ? 3 : 2) : 1;
+            int stage = _flashHeld ? (normal == 3 ? 2 : 3) : normal;
+            if (stage == _lightSent) return;
+            _lightSent = stage;
+            Tap(stage == 1 ? k.LightStage1 : stage == 2 ? k.LightStage2 : k.LightStage3);
+            // ring at OFF: stage 1 keeps the position lights on in some cars; one "cycle -" switches them off too
+            _offCheckAt = stage == 1 && _lightBase == 0 && !string.IsNullOrWhiteSpace(k.LightDown)
+                ? Environment.TickCount64 + 450 : -1;
+        }
+
+        /// <summary>Stalk wiper position 0 off / 1 INT / 2 LO / 3 HI -> game stage 1 / 2 / 4 / 5 (1 = off, 2 = slowest).</summary>
+        private void WiperStage(int pos)
+        {
+            var k = _cfg().AcEvo;
+            int want = pos <= 0 ? 1 : pos == 1 ? 2 : pos == 2 ? 4 : 5;
+            string[] keys = { k.WiperStage1, k.WiperStage2, k.WiperStage3, k.WiperStage4, k.WiperStage5 };
+            for (int st = want; st >= 1; st--)   // a stage without a key: the next slower one
+                if (!string.IsNullOrWhiteSpace(keys[st - 1])) { Tap(keys[st - 1]); return; }
+        }
+
+        private void StageTick(long now)
+        {
+            if (_flashOffAt >= 0 && now >= _flashOffAt) { _flashOffAt = -1; _flashHeld = false; ApplyLightStage(); }
+            if (_offCheckAt >= 0 && now >= _offCheckAt)
+            {
+                _offCheckAt = -1;
+                // only when the game reports the position lights (1): on cars where stage 1 is already all off,
+                // "cycle -" would wrap around to the high beam
+                if (_lightBase == 0 && !_flashHeld && _buf[OffLight] == 1) Tap(_cfg().AcEvo.LightDown);
+            }
         }
 
         /// <summary>
@@ -507,7 +582,13 @@ namespace OpenStalkBridge
                 if (_view.Capacity < ReadLen) { Log.Write("AC EVO: shared memory too small - game version not supported"); Close(); return; }
                 _lastPacket = int.MinValue;
                 _lastPacketChange = Environment.TickCount64;
-                if (!_found) Log.Write("AC EVO: game found");
+                if (!_found)
+                {
+                    Log.Write("AC EVO: game found");
+                    var miss = AcEvoBindings.Missing();
+                    if (miss == null) Log.Write("AC EVO: keyboard bindings file not found");
+                    else if (miss.Count > 0) Log.Write("AC EVO: no key in the game for: " + string.Join(", ", miss));
+                }
                 _found = true;
             }
             catch (FileNotFoundException) { _found = false; Close(); }
