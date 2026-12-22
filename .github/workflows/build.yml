@@ -51,3 +51,33 @@ jobs:
         with:
           name: OpenStalkBridge-portable
           path: dist/
+
+      # BeamNG.drive mod: the zip goes into BeamNG's mods folder as it is (lua/ at the top of the zip)
+      - name: Pack BeamNG mod
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-beamng | Out-Null
+          Copy-Item dist/plugin/OpenStalkBridge_BeamNG.zip dist-beamng/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenStalkBridge_BeamNG
+          path: dist-beamng/OpenStalkBridge_BeamNG.zip
+
+      # SHA-256 of the files that go into a release: shown on the run's summary page and saved as SHA256SUMS.txt
+      - name: SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem dist-installer/*.exe) + @(Get-Item dist-beamng/OpenStalkBridge_BeamNG.zip)
+          $lines = foreach ($f in $files) { "{0}  {1}" -f (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower(), $f.Name }
+          $lines | Set-Content -Encoding ascii SHA256SUMS.txt
+          $lines | ForEach-Object { Write-Host $_ }
+          "## SHA-256" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          '```' | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          $lines | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          '```' | Out-File $env:GITHUB_STEP_SUMMARY -Append
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: SHA256SUMS.txt
