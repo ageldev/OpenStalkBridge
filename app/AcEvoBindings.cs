@@ -40,13 +40,6 @@ namespace OpenStalkBridge
         /// <summary>Old "cycle +/-" controls (Light Cycle 120, Wiper Cycle 155): replaced by the stage keys, removed from the game.</summary>
         private static readonly int[] Obsolete = { 120, 155 };
 
-        /// <summary>Keys for a control whose own key is taken: the rest of the number pad.</summary>
-        private static readonly Keys[] Spare =
-        {
-            Keys.NumPad0, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad4, Keys.NumPad5, Keys.NumPad6, Keys.NumPad7,
-            Keys.NumPad8, Keys.NumPad9, Keys.Decimal, Keys.Divide, Keys.Multiply,
-        };
-
         private sealed class Entry
         {
             public int Action, Stage, Vk;
@@ -112,7 +105,10 @@ namespace OpenStalkBridge
                 var bad = Controls.Where(c =>
                 {
                     int vk = VkOf(Get(keys, c.Key));
-                    return !entries.Any(e => e.Action == c.Action && e.Stage == c.Stage && !e.Modifier && e.Vk == vk);
+                    bool bound = entries.Any(e => e.Action == c.Action && e.Stage == c.Stage && !e.Modifier && e.Vk == vk);
+                    bool other = entries.Any(e => e.Action == c.Action && e.Stage == c.Stage && e.Vk != vk);   // a second key on it
+                    bool clash = entries.Any(e => !e.Modifier && e.Vk == vk && !Controls.Any(x => x.Action == e.Action && x.Stage == e.Stage));
+                    return !bound || other || clash;
                 }).ToList();
                 LightsReady = !bad.Any(c => c.Action == 122);
                 WipersReady = !bad.Any(c => c.Action == 156);
@@ -122,8 +118,7 @@ namespace OpenStalkBridge
         }
 
         /// <summary>
-        /// Gives every control a key in the game. Controls the user already bound keep their key, and OpenStalk takes
-        /// it over (keys changes); the rest get a free key. Writes a backup first. Returns a message for the user (log text).
+        /// Gives every control exactly the key set in OpenStalk (Settings -> Assetto Corsa EVO). Writes a backup first.
         /// </summary>
         public static (bool Ok, string Code, int Added) Apply(AcEvoKeys keys)
         {
@@ -137,35 +132,37 @@ namespace OpenStalkBridge
 
             // drop the old cycle controls, and the F13-F24 keys of the 1.5.1 test build (not on normal keyboards)
             var drop = entries.Where(Stale).ToList();
-            entries = entries.Except(drop).ToList();
+            entries = entries.Except(drop).ToList();   // drop grows below; it lists everything taken out of the file
             foreach (var e in drop) Log.Write($"AC EVO keys: removed old binding (control {e.Action}/{e.Stage}, key {KeyName(e.Vk) ?? e.Vk.ToString()})");
 
-            var used = new HashSet<int>(entries.Where(e => !e.Modifier).Select(e => e.Vk));
+            // The keys set in OpenStalk are the truth: each control gets exactly that key in the game. Other keys on the
+            // same control go (often test bindings on F keys that also work game functions), and so does another
+            // control on that key (one key would work both).
             var add = new List<byte>();
             int added = 0;
+            var want = new Dictionary<(int, int), int>();
             foreach (var c in Controls)
             {
-                var have = entries.FirstOrDefault(e => e.Action == c.Action && e.Stage == c.Stage && !e.Modifier && KeyName(e.Vk) != null)
-                        ?? entries.FirstOrDefault(e => e.Action == c.Action && e.Stage == c.Stage);
-                if (have != null)
-                {
-                    // already bound in the game: use that key (a key with Ctrl / Shift cannot be sent, keep ours then)
-                    string? name = have.Modifier ? null : KeyName(have.Vk);
-                    if (name != null && !string.Equals(Get(keys, c.Key), name, StringComparison.OrdinalIgnoreCase))
-                    {
-                        Log.Write($"AC EVO keys: '{c.Label}' is on {name} in the game - using that");
-                        Set(keys, c.Key, name);
-                    }
-                    continue;
-                }
                 int vk = VkOf(Get(keys, c.Key));
-                if (vk == 0 || used.Contains(vk))
-                {
-                    vk = Spare.Select(k => (int)k).FirstOrDefault(k => !used.Contains(k));
-                    if (vk == 0) { Log.Write($"AC EVO keys: no free key for '{c.Label}'"); continue; }
-                    Set(keys, c.Key, KeyName(vk)!);
-                }
-                used.Add(vk);
+                if (vk != 0 && !want.ContainsValue(vk)) want[(c.Action, c.Stage)] = vk;
+                else if (vk != 0) Log.Write($"AC EVO keys: {KeyName(vk)} is set for two controls - '{c.Label}' skipped");
+            }
+            foreach (var e in entries.ToList())
+            {
+                bool mine = want.TryGetValue((e.Action, e.Stage), out int vk);
+                bool wrongKey = mine && (e.Vk != vk || e.Modifier);
+                bool clash = !mine && !e.Modifier && want.ContainsValue(e.Vk);
+                if (!wrongKey && !clash) continue;
+                drop.Add(e);
+                entries.Remove(e);
+                Log.Write(wrongKey
+                    ? $"AC EVO keys: removed {KeyName(e.Vk) ?? e.Vk.ToString()} from control {e.Action}/{e.Stage} (OpenStalk uses {KeyName(vk)})"
+                    : $"AC EVO keys: removed control {e.Action}/{e.Stage} from {KeyName(e.Vk)} (OpenStalk needs that key)");
+            }
+            foreach (var c in Controls)
+            {
+                if (!want.TryGetValue((c.Action, c.Stage), out int vk)) continue;
+                if (entries.Any(e => e.Action == c.Action && e.Stage == c.Stage && e.Vk == vk && !e.Modifier)) continue;
                 add.AddRange(EncodeEntry(c.Action, c.Stage, vk));
                 added++;
                 Log.Write($"AC EVO keys: '{c.Label}' -> {KeyName(vk)}");
@@ -195,16 +192,16 @@ namespace OpenStalkBridge
             }
         }
 
-        /// <summary>A binding Apply removes: an old cycle control, or an F13-F24 stage key of the 1.5.1 test build.</summary>
+        /// <summary>A binding Apply removes: an old cycle control, an F13-F24 stage key of a 1.5.1 test build, or Wipers Stage 3.</summary>
         private static bool Stale(Entry e) =>
-            Obsolete.Contains(e.Action) || (e.Action == 122 || e.Action == 156) && e.Vk >= (int)Keys.F13 && e.Vk <= (int)Keys.F24;
+            Obsolete.Contains(e.Action) || (e.Action == 122 || e.Action == 156) && e.Vk >= (int)Keys.F13 && e.Vk <= (int)Keys.F24
+            || e.Action == 156 && e.Stage == 3;   // Wipers Stage 3: the stalk does not use it, a key there is a leftover test
 
         // =========================================================================================
         // Keys
         // =========================================================================================
 
         private static string Get(AcEvoKeys k, string name) => (typeof(AcEvoKeys).GetProperty(name)?.GetValue(k) as string) ?? "";
-        private static void Set(AcEvoKeys k, string name, string value) => typeof(AcEvoKeys).GetProperty(name)?.SetValue(k, value);
 
         private static int VkOf(string name) =>
             !string.IsNullOrWhiteSpace(name) && Enum.TryParse(name.Trim(), true, out Keys key) ? (int)(key & Keys.KeyCode) : 0;

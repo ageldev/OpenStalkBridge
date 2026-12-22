@@ -292,7 +292,7 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public int AcEvoLayoutVersion { get; set; }
 
-        /// <summary>1 = AC EVO keys moved to the direct stage keys on the number pad (1.5.1).</summary>
+        /// <summary>1 / 2 = AC EVO keys moved to the direct stage keys on the number pad (1.5.1).</summary>
         [Browsable(false)]
         public int AcEvoKeysVersion { get; set; }
 
@@ -441,6 +441,15 @@ namespace OpenStalkBridge
                             if (F(k.WiperStage4)) k.WiperStage4 = d.WiperStage4;
                             if (F(k.WiperStage5)) k.WiperStage5 = d.WiperStage5;
                             cfg.AcEvoKeysVersion = 1;
+                        }
+                        if (cfg.AcEvoKeysVersion < 2)
+                        {
+                            // test builds of 1.5.1 took over keys found in the game (F2, F3 ...): back to the number pad
+                            var k = cfg.AcEvo; var d = new AcEvoKeys();
+                            k.LightStage1 = d.LightStage1; k.LightStage2 = d.LightStage2; k.LightStage3 = d.LightStage3;
+                            k.WiperStage1 = d.WiperStage1; k.WiperStage2 = d.WiperStage2; k.WiperStage3 = d.WiperStage3;
+                            k.WiperStage4 = d.WiperStage4; k.WiperStage5 = d.WiperStage5;
+                            cfg.AcEvoKeysVersion = 2;
                         }
                         cfg.Names.FixKnownWrongNames();
                         cfg.Bindings ??= new List<Binding>();
