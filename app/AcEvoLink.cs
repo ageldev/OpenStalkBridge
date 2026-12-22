@@ -78,7 +78,7 @@ namespace OpenStalkBridge
         // direct stages
         private bool _flashHeld;            // flash with stage keys: high beam while held (low beam if it is on high)
         private long _flashOffAt = -1;      // momentary flash
-        private int _lightSent = -1;        // last light stage key sent (1..3)
+        private int _flashRestore = 1;      // light stage to go back to when the flash is let go
 
         // turn signal lamps: the game reports the signals as steady flags, so the dashboard blink is made here.
         // The period is learned from the hazard flag, which the game does report as a blinking lamp.
@@ -140,14 +140,15 @@ namespace OpenStalkBridge
             if (input == RainLightInput) RainSet(!_rainOn);
             else if (k.HasLightStages && input == n.Flash)
             {
-                _flashHeld = true;
+                FlashStage(true);
                 _flashOffAt = Environment.TickCount64 + 250;
-                ApplyLightStage();
             }
             else if (k.HasLightStages && input == n.HighBeam)
             {
-                if (_lightBase != 2) return;   // like a real car: high beam needs the low beam on
-                _highBeam = !_highBeam;
+                bool highNow = _highBeam || GameStage() == 3;
+                if (!highNow && _lightBase < 1) return;   // like a real car: high beam needs the low beam on
+                _highBeam = !highNow;
+                if (_lightBase < 0) _lightBase = 1;
                 ApplyLightStage();
             }
             else if (input == n.LightOff) SetLightBase(0);
@@ -193,9 +194,8 @@ namespace OpenStalkBridge
             if (input == RainLightInput) { RainSet(on); return; }
             if (input == n.Flash && k.HasLightStages)
             {
-                _flashHeld = on;
                 _flashOffAt = -1;
-                ApplyLightStage();
+                FlashStage(on);
                 return;
             }
             string key = input == n.Flash ? k.Flash
@@ -232,7 +232,6 @@ namespace OpenStalkBridge
             _flashFix = 2;
             _flashHeld = false;
             _flashOffAt = -1;
-            _lightSent = -1;
         }
 
         /// <summary>
@@ -425,23 +424,49 @@ namespace OpenStalkBridge
             if (b == _lightBase) return;   // repeated requests must not restart the loop (see StepLoop)
             _lightBase = b;
             if (b < 2) _highBeam = false;
-            if (_cfg().AcEvo.HasLightStages) { _lightSent = -1; ApplyLightStage(); return; }
+            if (_cfg().AcEvo.HasLightStages) { _highBeam = false; ApplyLightStage(); return; }   // the ring decides the stage
             _lights.Start(LightTarget, "stalk");
         }
 
         /// <summary>
-        /// Light stage keys: 1 = headlights off, 2 = low beam, 3 = high beam (the game has no parking stage, so
-        /// parking = 1). Flash: high beam while held, or low beam while the high beam is on.
+        /// Light stage keys: 1 = off, 2 = low beam, 3 = high beam (the game reports stage - 1). The light ring's three
+        /// positions are the three stages: 1st = Light Stage 1, 2nd = Light Stage 2, 3rd = Light Stage 3.
+        /// A high beam push toggle (if mapped) puts stage 3 on top of the ring.
         /// </summary>
+        private int RingStage => _highBeam ? 3 : Math.Max(0, _lightBase) + 1;
+
         private void ApplyLightStage()
         {
+            if (_lightBase < 0) return;   // ring position not known yet
+            int stage = RingStage;
+            if (_flashHeld) { _flashRestore = stage; return; }   // the flash lets go to the new position
+            TapStage(stage);
+        }
+
+        private void TapStage(int stage)
+        {
             var k = _cfg().AcEvo;
-            if (_lightBase < 0 && !_flashHeld) return;   // ring position not known yet
-            int normal = _lightBase == 2 ? (_highBeam ? 3 : 2) : 1;
-            int stage = _flashHeld ? (normal == 3 ? 2 : 3) : normal;
-            if (stage == _lightSent) return;
-            _lightSent = stage;
             Tap(stage == 1 ? k.LightStage1 : stage == 2 ? k.LightStage2 : k.LightStage3);
+        }
+
+        /// <summary>The stage the game shows (1..3), or 0 if it does not tell (the value stays 0 on some PCs).</summary>
+        private int GameStage() => _tele.Valid ? Math.Max(0, Math.Min(2, (int)_buf[OffLight])) + 1 : 0;
+
+        /// <summary>
+        /// Flash: high beam while held, or low beam while the high beam is on; on release back to where it was.
+        /// "Where it was" is the higher of the game's stage and the stalk's, so a high beam switched on in the game
+        /// counts too, and a PC where the game reports nothing still goes back to the ring position.
+        /// </summary>
+        private void FlashStage(bool on)
+        {
+            if (on == _flashHeld) return;
+            _flashHeld = on;
+            if (on)
+            {
+                _flashRestore = Math.Max(_lightBase < 0 ? 1 : RingStage, GameStage());
+                TapStage(_flashRestore == 3 ? 2 : 3);
+            }
+            else TapStage(_flashRestore);
         }
 
         /// <summary>Stalk wiper position 0 off / 1 INT / 2 LO / 3 HI -> game stage 1 / 2 / 4 / 5 (1 = off, 2 = slowest).</summary>
@@ -456,7 +481,7 @@ namespace OpenStalkBridge
 
         private void StageTick(long now)
         {
-            if (_flashOffAt >= 0 && now >= _flashOffAt) { _flashOffAt = -1; _flashHeld = false; ApplyLightStage(); }
+            if (_flashOffAt >= 0 && now >= _flashOffAt) { _flashOffAt = -1; FlashStage(false); }
         }
 
         /// <summary>
