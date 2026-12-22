@@ -86,7 +86,7 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 @keyframes setupIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .setup h2{font-size:21px;margin:0 0 6px}
 .setup .lead{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:780px;line-height:1.5}
-.setup-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.setup-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .sg{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line-2)}
 .sg .nm{font-weight:700;font-size:15px}
 .sg .chip{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--muted)}
@@ -373,7 +373,6 @@ body{animation:appIn .45s var(--ease) both}
       <div class="page-head"><div><h1 data-t="dashTitle"></h1><p data-t="dashSub"></p></div></div>
       <div class="upd" id="updCard" hidden></div>
       <div class="setup" id="adminCard" hidden></div>
-      <div class="setup" id="acKeysCard" hidden></div>
       <div class="setup" id="setupCard" hidden></div>
       <div class="grid g-dash">
         <div class="card">
@@ -641,8 +640,14 @@ const I18N = {
 "acStep1": "In AC EVO <b>Assists</b>: turn off <b>Automatic Headlights</b> and <b>Automatic Wipers</b>.",
 "acStep2": "In AC EVO <b>Controls</b>: remove the stalk from the controls below. Then close the game and let OpenStalk set the keys:",
 "acKeysApply": "Set up the keys in AC EVO",
-"acKeysCardTitle": "Assetto Corsa EVO: set up the keys",
-"acKeysCardText": "The stalk needs a few keys in AC EVO's controls. OpenStalk sets them for you, no need to open the game.",
+"gamesTitle": "Set up your games",
+"gamesTitleOk": "Your games",
+"gamesText": "OpenStalk Bridge works with these games. Do the step on every game you play; games you don't have can be ignored.",
+"acChipKeys": "Keys missing",
+"acBtnKeys": "Set up keys",
+"acChipOk": "Keys set",
+"acChipStart": "Start the game once",
+"gGuide": "Guide",
 "acKeysPending": "AC EVO is running. The keys will be set as soon as you close the game.",
 "acKeysPendingSt": "Will be set when you close AC EVO",
 "adminTitle": "AC EVO runs as administrator",
@@ -1010,8 +1015,14 @@ const I18N = {
 "acStep1": "AC EVO'da <b>Assists</b>: <b>Automatic Headlights</b> ve <b>Automatic Wipers</b>'ı kapat.",
 "acStep2": "AC EVO'da <b>Controls</b>: aşağıdaki kontrollerden kolu kaldır. Sonra oyunu kapat ve tuşları OpenStalk atasın:",
 "acKeysApply": "Tuşları AC EVO'ya ata",
-"acKeysCardTitle": "Assetto Corsa EVO: tuşları ata",
-"acKeysCardText": "Kolun çalışması için AC EVO'nun kontrol ayarlarında birkaç tuş gerekiyor. OpenStalk bunları senin yerine atar, oyunu açmana gerek yok.",
+"gamesTitle": "Oyunlarını kur",
+"gamesTitleOk": "Oyunların",
+"gamesText": "OpenStalk Bridge bu oyunlarla çalışır. Oynadığın her oyunda adımı tamamla; sende olmayan oyunları boş ver.",
+"acChipKeys": "Tuşlar eksik",
+"acBtnKeys": "Tuşları ata",
+"acChipOk": "Tuşlar atanmış",
+"acChipStart": "Oyunu bir kez aç",
+"gGuide": "Rehber",
 "acKeysPending": "AC EVO açık. Oyunu kapattığın anda tuşlar atanacak.",
 "acKeysPendingSt": "AC EVO'yu kapatınca atanacak",
 "adminTitle": "AC EVO yönetici olarak çalışıyor",
@@ -1379,8 +1390,14 @@ const I18N = {
 "acStep1": "In AC EVO unter <b>Assists</b>: <b>Automatic Headlights</b> und <b>Automatic Wipers</b> ausschalten.",
 "acStep2": "In AC EVO unter <b>Controls</b>: den Hebel bei den Steuerungen unten entfernen. Dann das Spiel schließen und OpenStalk die Tasten belegen lassen:",
 "acKeysApply": "Tasten in AC EVO belegen",
-"acKeysCardTitle": "Assetto Corsa EVO: Tasten belegen",
-"acKeysCardText": "Der Hebel braucht ein paar Tasten in der Steuerung von AC EVO. OpenStalk belegt sie für dich, das Spiel muss dafür nicht laufen.",
+"gamesTitle": "Spiele einrichten",
+"gamesTitleOk": "Deine Spiele",
+"gamesText": "OpenStalk Bridge funktioniert mit diesen Spielen. Erledige den Schritt für jedes Spiel, das du spielst; Spiele, die du nicht hast, kannst du ignorieren.",
+"acChipKeys": "Tasten fehlen",
+"acBtnKeys": "Tasten belegen",
+"acChipOk": "Tasten belegt",
+"acChipStart": "Spiel einmal starten",
+"gGuide": "Anleitung",
 "acKeysPending": "AC EVO läuft. Die Tasten werden belegt, sobald du das Spiel schließt.",
 "acKeysPendingSt": "Wird belegt, wenn du AC EVO schließt",
 "adminTitle": "AC EVO läuft als Administrator",
@@ -1748,8 +1765,14 @@ const I18N = {
 "acStep1": "在 AC EVO 的 <b>Assists</b> 中关闭 <b>Automatic Headlights</b> 和 <b>Automatic Wipers</b>。",
 "acStep2": "在 AC EVO 的 <b>Controls</b> 中移除下列控制上的拨杆绑定。然后关闭游戏，让 OpenStalk 设置按键：",
 "acKeysApply": "在 AC EVO 中设置按键",
-"acKeysCardTitle": "Assetto Corsa EVO：设置按键",
-"acKeysCardText": "拨杆需要在 AC EVO 的控制设置中绑定几个按键。OpenStalk 会替你设置，无需打开游戏。",
+"gamesTitle": "设置你的游戏",
+"gamesTitleOk": "你的游戏",
+"gamesText": "OpenStalk Bridge 支持以下游戏。为你玩的每个游戏完成对应步骤；没有的游戏可以忽略。",
+"acChipKeys": "缺少按键",
+"acBtnKeys": "设置按键",
+"acChipOk": "按键已设置",
+"acChipStart": "请先启动一次游戏",
+"gGuide": "指南",
 "acKeysPending": "AC EVO 正在运行。关闭游戏后将立即设置按键。",
 "acKeysPendingSt": "关闭 AC EVO 后设置",
 "adminTitle": "AC EVO 以管理员身份运行",
@@ -2117,8 +2140,14 @@ const I18N = {
 "acStep1": "En AC EVO <b>Assists</b>: desactiva <b>Automatic Headlights</b> y <b>Automatic Wipers</b>.",
 "acStep2": "En AC EVO <b>Controls</b>: quita la palanca de los controles de abajo. Después cierra el juego y deja que OpenStalk asigne las teclas:",
 "acKeysApply": "Asignar las teclas en AC EVO",
-"acKeysCardTitle": "Assetto Corsa EVO: asignar las teclas",
-"acKeysCardText": "La palanca necesita algunas teclas en los controles de AC EVO. OpenStalk las asigna por ti, no hace falta abrir el juego.",
+"gamesTitle": "Configura tus juegos",
+"gamesTitleOk": "Tus juegos",
+"gamesText": "OpenStalk Bridge funciona con estos juegos. Completa el paso en cada juego que uses; ignora los que no tengas.",
+"acChipKeys": "Faltan teclas",
+"acBtnKeys": "Asignar teclas",
+"acChipOk": "Teclas asignadas",
+"acChipStart": "Abre el juego una vez",
+"gGuide": "Guía",
 "acKeysPending": "AC EVO está abierto. Las teclas se asignarán en cuanto cierres el juego.",
 "acKeysPendingSt": "Se asignarán al cerrar AC EVO",
 "adminTitle": "AC EVO se ejecuta como administrador",
@@ -2486,8 +2515,14 @@ const I18N = {
 "acStep1": "В AC EVO <b>Assists</b>: выключите <b>Automatic Headlights</b> и <b>Automatic Wipers</b>.",
 "acStep2": "В AC EVO <b>Controls</b>: уберите переключатель с перечисленных ниже команд. Затем закройте игру, и OpenStalk назначит клавиши:",
 "acKeysApply": "Назначить клавиши в AC EVO",
-"acKeysCardTitle": "Assetto Corsa EVO: назначить клавиши",
-"acKeysCardText": "Переключателю нужны несколько клавиш в настройках управления AC EVO. OpenStalk назначит их сам, игру открывать не нужно.",
+"gamesTitle": "Настройте свои игры",
+"gamesTitleOk": "Ваши игры",
+"gamesText": "OpenStalk Bridge работает с этими играми. Выполните шаг для каждой игры, в которую играете; игры, которых у вас нет, можно пропустить.",
+"acChipKeys": "Нет клавиш",
+"acBtnKeys": "Назначить клавиши",
+"acChipOk": "Клавиши назначены",
+"acChipStart": "Запустите игру один раз",
+"gGuide": "Инструкция",
 "acKeysPending": "AC EVO запущена. Клавиши будут назначены, как только вы закроете игру.",
 "acKeysPendingSt": "Будут назначены после закрытия AC EVO",
 "adminTitle": "AC EVO запущена от имени администратора",
@@ -2794,21 +2829,6 @@ function renderAdmin(s){
     <div class="foot"><button class="btn primary sm" id="adminGo">${esc(t("adminBtn"))}</button></div>`;
   $("#adminGo").onclick = () => send({cmd:"restartAdmin"});
 }
-// AC EVO keys missing: own card on the dashboard, whatever game the dashboard shows (the game does not have to run)
-let acCardKey = "";
-function renderAcKeysCard(s){
-  const card = $("#acKeysCard");
-  const evoLive = s && s.plugin && s.plugin.connected && s.plugin.game === "acevo";
-  const acCardShown = carMode && !cfg.AcEvoSetupDone;   // the AC EVO setup card has the same button
-  const on = !!(acKeys && acKeys.found && acKeys.missing.length && !evoLive && !acCardShown && cfg.AcEvoEnabled !== false);
-  const key = on + LANG + JSON.stringify(acKeys);
-  if (key === acCardKey) return;
-  acCardKey = key;
-  card.hidden = !on;
-  if (!on) return;
-  card.innerHTML = `<h2>${esc(t("acKeysCardTitle"))}</h2><p class="lead">${esc(t("acKeysCardText"))}</p>${acKeysHtml()}`;
-  bindAcKeys(card);
-}
 function bindAcKeys(root){ $$("[data-acapply]", root).forEach(b => b.onclick = () => { b.disabled = true; send({cmd:"acevoKeysApply"}); }); }
 function onAcKeys(m){
   acKeys = {found: !!m.found, missing: m.missing || [], pending: !!m.pending || m.code === "pending"};
@@ -2820,8 +2840,7 @@ function onAcKeys(m){
   }
   if (cfg) renderSettings();
   setupKey = "";
-  acCardKey = "";
-  if (st) { renderSetup(st); renderAcKeysCard(st); }
+  if (st) renderSetup(st);
 }
 const SETTINGS = [
   {title:"sStalk", items:[
@@ -3396,36 +3415,60 @@ function renderBngSetup(s){
 }
 function renderSetup(s){
   if (!cfg.BeamNgSetupDone && cfg.BeamNgEnabled !== false && (bngMode || bngPreview || (s.games && s.games.beamngRunning))) { renderBngSetup(s); return; }
-  if (carMode) { renderAcSetup(s); return; }
+  if (carMode && !cfg.AcEvoSetupDone) { renderAcSetup(s); return; }
+  renderGames(s);
+}
+// ---- one card for all games: ETS2 / ATS plugin, AC EVO keys, BeamNG mod (shown while something needs doing) ----
+function renderGames(s){
   const card = $("#setupCard");
   const g = s.games;
   if (s.plugin.connected || !g) { card.hidden = true; setupKey = ""; return; }
-  const key = LANG + JSON.stringify(g);
+  const key = "games" + LANG + JSON.stringify(g) + JSON.stringify(acKeys) + cfg.AcEvoEnabled + cfg.BeamNgEnabled;
   if (key === setupKey && !card.hidden) return;
   setupKey = key;
-  const games = [["ets2","Euro Truck Simulator 2",g.ets2],["ats","American Truck Simulator",g.ats]];
-  const ready = games.some(([, , x]) => x && x.Installed && x.Current);
-  const tile = ([id, name, x]) => {
+  const tiles = [];   // [name, chip, cls, button html, needs action, found]
+  const truck = (id, name, x) => {
     x = x || {};
-    let chip, cls, btn;
-    if (!x.Found)          { chip = t("gNotFound");     cls = "";     btn = `<button class="btn" data-sinst="browse">${esc(t("chooseFolder"))}</button>`; }
-    else if (!x.Installed) { chip = t("gNotInstalled"); cls = "warn"; btn = `<button class="btn primary" data-sinst="${id}">${esc(t("btnInstall"))}</button>`; }
-    else if (!x.Current)   { chip = t("gUpdate");       cls = "warn"; btn = `<button class="btn primary" data-sinst="${id}">${esc(t("btnUpdate"))}</button>`; }
-    else                   { chip = "✓ " + t("gInstalled"); cls = "ok"; btn = `<button class="btn" data-sinst="${id}">${esc(t("btnReinstall"))}</button>`; }
-    return `<div class="sg"><div class="grow"><div class="nm">${esc(name)}</div><span class="chip ${cls}">${esc(chip)}</span></div>${btn}</div>`;
+    if (!x.Found)          return [name, t("gNotFound"), "", `<button class="btn" data-sinst="browse">${esc(t("chooseFolder"))}</button>`, false, false];
+    if (!x.Installed)      return [name, t("gNotInstalled"), "warn", `<button class="btn primary" data-sinst="${id}">${esc(t("btnInstall"))}</button>`, true, true];
+    if (!x.Current)        return [name, t("gUpdate"), "warn", `<button class="btn primary" data-sinst="${id}">${esc(t("btnUpdate"))}</button>`, true, true];
+    return [name, "✓ " + t("gInstalled"), "ok", `<button class="btn" data-sinst="${id}">${esc(t("btnReinstall"))}</button>`, false, true];
   };
-  card.innerHTML = `<h2>${esc(t(ready ? "setupTitleDone" : "setupTitle"))}</h2>
-    <p class="lead">${esc(t(ready ? "setupTextDone" : "setupText"))}</p>
-    <div class="setup-games">${games.map(tile).join("")}</div>
-    <div class="foot"><span>${t("setupStep2")}</span><div class="grow" style="flex:1"></div>
+  tiles.push(truck("ets2", "Euro Truck Simulator 2", g.ets2));
+  tiles.push(truck("ats", "American Truck Simulator", g.ats));
+  if (cfg.AcEvoEnabled !== false) {
+    const n = "Assetto Corsa EVO", guide = `<button class="btn" data-acguide>${esc(t("gGuide"))}</button>`;
+    if (!acKeys) tiles.push([n, "…", "", "", false, false]);
+    else if (!acKeys.found) tiles.push([n, t("gNotFound"), "", "", false, false]);
+    else if (acKeys.pending && acKeys.missing.length) tiles.push([n, "⏳ " + t("acKeysPendingSt"), "warn", guide, true, true]);
+    else if (acKeys.missing.length) tiles.push([n, t("acChipKeys"), "warn", `<button class="btn primary" data-acapply>${esc(t("acBtnKeys"))}</button>`, true, true]);
+    else tiles.push([n, "✓ " + t("acChipOk"), "ok", guide, false, true]);
+  }
+  if (cfg.BeamNgEnabled !== false) {
+    const m = g.beamng || {}, n = "BeamNG.drive";
+    if (!m.Found) tiles.push([n, t("gNotFound"), "", "", false, false]);
+    else if (!m.Installed || !m.Current) tiles.push([n, t(m.Installed ? "gUpdate" : "gNotInstalled"), "warn", `<button class="btn primary" data-sinst="beamng">${esc(t(m.Installed ? "btnUpdate" : "btnInstall"))}</button>`, true, true]);
+    else tiles.push([n, "✓ " + t("gInstalled"), "ok", `<button class="btn" data-bngguide>${esc(t("gGuide"))}</button>`, false, true]);
+  }
+  const todo = tiles.some(x => x[4]), any = tiles.some(x => x[5]);
+  // nothing to do: hide (a first start where no game is found still shows it, with "choose folder")
+  if (!todo && any) { card.hidden = true; return; }
+  const truckTodo = tiles.slice(0, 2).some(x => x[4]);
+  card.innerHTML = `<h2>${esc(t(todo || !any ? "gamesTitle" : "gamesTitleOk"))}</h2>
+    <p class="lead">${esc(t("gamesText"))}</p>
+    <div class="setup-games">${tiles.map(([n, chip, cls, btn]) => `<div class="sg"><div class="grow"><div class="nm">${esc(n)}</div><span class="chip ${cls}">${esc(chip)}</span></div>${btn}</div>`).join("")}</div>
+    <div class="foot">${truckTodo ? `<span>${t("setupStep2")}</span>` : ""}<div class="grow" style="flex:1"></div>
       <button class="btn sm ghost" data-sinst="browse">${esc(t("chooseFolder"))}</button></div>`;
   card.hidden = false;
   $$("[data-sinst]", card).forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.sinst}));
+  bindAcKeys(card);
+  $$("[data-acguide]", card).forEach(b => b.onclick = () => { cfg.AcEvoSetupDone = false; save(); setupKey = ""; carPreview = true; setCarMode(true, true); renderSetup(s); });
+  $$("[data-bngguide]", card).forEach(b => b.onclick = () => { cfg.BeamNgSetupDone = false; bngPreview = true; save(); setupKey = ""; renderSetup(s); });
 }
 let lastProfile = "", shownGameMode = "";
 function onState(s){
   renderAdmin(s);
-  if (cfg) { if (!acKeys) askAcKeys(); renderAcKeysCard(s); }
+  if (cfg && !acKeys) askAcKeys();
   // BeamNG first: the labels and the pressed caption below depend on it
   bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
   document.documentElement.classList.toggle("bng", bngMode);
