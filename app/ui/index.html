@@ -327,6 +327,84 @@ body{animation:appIn .45s var(--ease) both}
 .lamp{transition:background .12s linear,border-color .12s linear,box-shadow .2s,color .12s}
 .speed{transition:color .3s}
 .veh-name{color:var(--faint);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+
+/* =====================================================================================
+   1.6: closer to MOZA Pit House - black window, flat grey panels, orange (dark) / blue (light)
+   accent, section titles with a line, slider knob with grip, flat boxes for numbers and buttons
+   ===================================================================================== */
+[data-theme="dark"]{
+  --bg:#000; --bg-2:#2a2a2a; --panel:#2a2a2a; --panel-2:#323232; --panel-3:#3b3b3b; --field:#1d1d1d;
+  --line:#383838; --line-2:#474747; --text:#e4e4e4; --muted:#a6a6a6; --faint:#6e6e6e;
+  --accent:#f26d21; --accent-2:#ff8b3d; --accent-soft:rgba(242,109,33,.14); --accent-glow:rgba(242,109,33,.38);
+  --knob:#5c3622; --shadow:none;
+}
+[data-theme="light"]{
+  --bg:#f3f4f6; --bg-2:#fff; --panel:#fff; --panel-2:#f5f6f8; --panel-3:#eceef1; --field:#f3f4f6;
+  --line:#eceef1; --line-2:#dfe2e6; --text:#2b2f36; --muted:#6c727c; --faint:#a9aeb6;
+  --accent:#2b7ff7; --accent-2:#5aa2ff; --accent-soft:rgba(43,127,247,.1); --accent-glow:rgba(43,127,247,.32);
+  --knob:#2b7ff7; --shadow:0 2px 10px rgba(30,40,60,.05);
+}
+:root{--r:8px;--r-sm:4px;font-family:"Segoe UI","Noto Sans","Source Sans 3",system-ui,sans-serif}
+body{font-size:14.5px}
+/* sidebar: one rounded panel flush with the window's left edge */
+.side{background:var(--panel);border:0;border-radius:0 var(--r) var(--r) 0;margin:0 0 14px 0;box-shadow:var(--shadow)}
+.nav{border-radius:12px;color:var(--faint)}
+.nav:hover{background:transparent;color:var(--text)}
+.nav.active{background:linear-gradient(160deg,var(--accent-2),var(--accent));box-shadow:0 4px 14px var(--accent-glow)}
+/* top bar: plain status text, no pills */
+.pill{background:transparent;border:0;padding:6px 8px;font-weight:500;font-size:13.5px}
+.icon-btn{border:0;background:var(--panel);border-radius:6px}
+/* page title: a panel like Pit House's tab bar, the title underlined with the accent */
+.page-head{background:var(--panel);border-radius:var(--r);padding:16px 24px 20px;margin:0 0 14px;box-shadow:var(--shadow)}
+.page-head h1{font-size:20px;font-weight:500;position:relative;color:var(--accent)}
+.page-head h1::after{content:"";position:absolute;left:0;bottom:-9px;width:26px;height:4px;border-radius:4px;background:var(--accent)}
+.page-head p{margin-top:16px}
+/* cards: flat */
+.card{border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 24px}
+.card:hover{border-color:transparent}
+.card-h{margin-bottom:16px}
+.card-h h2{display:flex;align-items:center;gap:14px;flex:1;font-size:15px;font-weight:500;color:var(--muted)}
+.card-h h2::after{content:"";flex:1;height:1px;background:var(--line-2);min-width:20px}
+/* setting rows: roomy, no separators */
+.setting{border-top:0;padding:12px 0}
+.setting .t{font-weight:400;color:var(--text)}
+.setting .d{color:var(--faint)}
+/* switches: grey track, dark knob when off */
+.switch{width:44px;height:24px}
+.switch span{background:var(--panel-3);border:0}
+.switch span::after{width:18px;height:18px;left:3px;top:3px;background:var(--field);box-shadow:none}
+[data-theme="light"] .switch span::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--accent);box-shadow:none}
+.switch input:checked+span::after{background:#fff;transform:translateX(20px)}
+/* sliders: thin track, round knob with a three-line grip */
+input[type=range]{height:4px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--panel-3) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-radius:50%;
+  background:linear-gradient(90deg,transparent 7px,var(--accent) 7px 8.5px,transparent 8.5px 11.25px,var(--accent) 11.25px 12.75px,transparent 12.75px 15.5px,var(--accent) 15.5px 17px,transparent 17px) center/100% 9px no-repeat,var(--knob);
+  box-shadow:0 0 10px var(--accent-glow)}
+[data-theme="light"] input[type=range]::-webkit-slider-thumb{background:linear-gradient(90deg,transparent 7px,#fff 7px 8.5px,transparent 8.5px 11.25px,#fff 11.25px 12.75px,transparent 12.75px 15.5px,#fff 15.5px 17px,transparent 17px) center/100% 9px no-repeat,var(--knob)}
+.range .v{width:auto;min-width:68px;padding:4px 8px;border:1px solid var(--line-2);border-radius:var(--r-sm);font-weight:500}
+/* buttons: flat boxes; primary = accent fill, ghost = accent outline */
+.btn{border-radius:var(--r-sm);border:1px solid transparent;background:var(--panel-3);font-weight:500}
+.btn:hover{border-color:transparent;color:var(--accent)}
+.btn.primary{background:linear-gradient(160deg,var(--accent-2),var(--accent));box-shadow:0 2px 10px var(--accent-glow)}
+.btn.ghost{background:transparent;border-color:var(--accent);color:var(--accent)}
+.btn.sm{border-radius:var(--r-sm)}
+.field,select.field{border:0;border-radius:var(--r-sm);background-color:var(--field)}
+.chip input{border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--field);font-weight:600}
+/* segmented choices: separate boxes like Pit House's 360 / 540 / 720 */
+.seg{background:transparent;border:0;padding:0;gap:6px}
+.seg button{background:var(--panel-3);border-radius:var(--r-sm);height:30px;padding:0 12px;font-weight:500;border:1px solid transparent}
+.seg button.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);box-shadow:none}
+/* lamps and game tiles */
+.lamp{border-radius:8px;border:0;background:var(--panel-3)}
+.setup{background:var(--panel);border:1px solid var(--accent);box-shadow:none;border-radius:var(--r)}
+.sg{background:var(--panel-2);border:0;border-radius:6px}
+.upd{border-radius:var(--r);box-shadow:none}
+/* settings tabs (General / Advanced), like Pit House's centered tab bar */
+.settabs{display:flex;justify-content:center;gap:56px;background:var(--panel);border-radius:var(--r);padding:16px 24px 18px;margin:0 0 14px;box-shadow:var(--shadow)}
+.settabs button{position:relative;border:0;background:transparent;font-size:19px;color:var(--text);cursor:pointer;padding:0}
+.settabs button.on{color:var(--accent)}
+.settabs button.on::after{content:"";position:absolute;left:50%;bottom:-9px;width:26px;height:4px;margin-left:-13px;border-radius:4px;background:var(--accent)}
 </style>
 </head>
 <body>
@@ -672,11 +750,21 @@ const I18N = {
 "acDone": "Done",
 "acShowGuide": "Show setup guide",
 "s_AcEvoEnabled_d": "While you drive AC EVO, OpenStalk reads the car's lights, signals and wipers and keeps them in step with the stalk.",
-"acevoHint": "One-time setup in AC EVO: in Controls, remove the stalk from the controls below and bind these keys instead. In Assists, turn off Automatic Headlights and Automatic Wipers.",
+"acevoHint": "The keys OpenStalk sends to AC EVO. \"Set up the keys in AC EVO\" on the General tab writes them into the game; change one here, then click it again.",
 "acevoKeysHint": "Key names: NumPad0–9, Decimal, Divide, Multiply, F1–F12, A–Z … Leave Horn empty to keep it on the wheel. Keys are only sent while AC EVO is the window in front.",
 "veh_car": "Car",
-"s_EuLightLayout": "EU light stalk layout",
-"s_EuLightLayout_d": "Pull = headlight flash, push = high beam toggle",
+"s_EuLightLayout": "Invert high beam / flash",
+"s_EuLightLayout_d": "Swaps push and pull: push = headlight flash, pull = high beam on / off",
+"stab_basic": "General",
+"stab_adv": "Advanced",
+"sSupport": "Help & logs",
+"logExport": "Export logs",
+"logExportD": "Saves the log and your settings in one zip, to attach to a bug report.",
+"logExportBtn": "Export…",
+"logExported": "Logs exported.",
+"logExportFail": "Could not export the logs. See the log.",
+"logFolder": "Log folder",
+"logFolderBtn": "Open",
 "s_ComfortIndicator": "3-blink comfort turn signal",
 "s_ComfortIndicator_d": "A short tap keeps the turn signal on for about three flashes",
 "s_ComfortTapMaxMs": "Tap threshold",
@@ -1048,11 +1136,21 @@ const I18N = {
 "acDone": "Tamam",
 "acShowGuide": "Kurulum rehberini göster",
 "s_AcEvoEnabled_d": "AC EVO'da sürerken OpenStalk arabanın farlarını, sinyallerini ve sileceklerini okur ve kolla aynı tutar.",
-"acevoHint": "AC EVO'da bir kerelik ayar: Controls'ta aşağıdaki kontrollerden kolu kaldır, yerine bu tuşları ata. Assists'te Automatic Headlights ve Automatic Wipers'ı kapat.",
+"acevoHint": "OpenStalk'un AC EVO'ya gönderdiği tuşlar. Genel sekmesindeki \"Tuşları AC EVO'ya ata\" bunları oyuna yazar; burada birini değiştirirsen o düğmeye tekrar bas.",
 "acevoKeysHint": "Tuş adları: NumPad0–9, Decimal, Divide, Multiply, F1–F12, A–Z … Korna direksiyonda kalsın istiyorsan Horn'u boş bırak. Tuşlar sadece AC EVO öndeki pencereyken gönderilir.",
 "veh_car": "Araba",
-"s_EuLightLayout": "AB ışık kolu düzeni",
-"s_EuLightLayout_d": "Çekince selektör, itince uzun far aç/kapa",
+"s_EuLightLayout": "Uzun far / selektörü ters çevir",
+"s_EuLightLayout_d": "İtme ve çekmeyi yer değiştirir: itince selektör, çekince uzun far aç / kapa",
+"stab_basic": "Genel",
+"stab_adv": "Gelişmiş",
+"sSupport": "Yardım ve log",
+"logExport": "Log'ları dışa aktar",
+"logExportD": "Log'u ve ayarlarını tek bir zip'e kaydeder; hata bildirirken eklemek için.",
+"logExportBtn": "Dışa aktar…",
+"logExported": "Log'lar dışa aktarıldı.",
+"logExportFail": "Log'lar dışa aktarılamadı. Log'a bak.",
+"logFolder": "Log klasörü",
+"logFolderBtn": "Aç",
 "s_ComfortIndicator": "3 yanıp sönmeli konfor sinyali",
 "s_ComfortIndicator_d": "Kısa dokunuşta sinyal yaklaşık üç kez yanıp söner",
 "s_ComfortTapMaxMs": "Dokunma eşiği",
@@ -1424,11 +1522,21 @@ const I18N = {
 "acDone": "Fertig",
 "acShowGuide": "Einrichtungshilfe anzeigen",
 "s_AcEvoEnabled_d": "Während du AC EVO fährst, liest OpenStalk Licht, Blinker und Scheibenwischer des Autos und hält sie im Einklang mit dem Hebel.",
-"acevoHint": "Einmalig in AC EVO: Unter Controls den Hebel bei den Steuerungen unten entfernen und stattdessen diese Tasten belegen. Unter Assists Automatic Headlights und Automatic Wipers ausschalten.",
+"acevoHint": "Die Tasten, die OpenStalk an AC EVO sendet. \"Tasten in AC EVO belegen\" auf dem Tab Allgemein schreibt sie ins Spiel; änderst du hier eine, klicke ihn erneut.",
 "acevoKeysHint": "Tastennamen: NumPad0–9, Decimal, Divide, Multiply, F1–F12, A–Z … Horn leer lassen, um die Hupe am Lenkrad zu behalten. Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist.",
 "veh_car": "Auto",
-"s_EuLightLayout": "EU-Lichthebel-Belegung",
-"s_EuLightLayout_d": "Ziehen = Lichthupe, Drücken = Fernlicht ein/aus",
+"s_EuLightLayout": "Fernlicht / Lichthupe tauschen",
+"s_EuLightLayout_d": "Tauscht Drücken und Ziehen: Drücken = Lichthupe, Ziehen = Fernlicht ein / aus",
+"stab_basic": "Allgemein",
+"stab_adv": "Erweitert",
+"sSupport": "Hilfe & Logs",
+"logExport": "Logs exportieren",
+"logExportD": "Speichert das Log und deine Einstellungen in einer ZIP-Datei, zum Anhängen an einen Fehlerbericht.",
+"logExportBtn": "Exportieren…",
+"logExported": "Logs exportiert.",
+"logExportFail": "Logs konnten nicht exportiert werden. Siehe Log.",
+"logFolder": "Log-Ordner",
+"logFolderBtn": "Öffnen",
 "s_ComfortIndicator": "Komfortblinker (3x)",
 "s_ComfortIndicator_d": "Kurzes Antippen lässt den Blinker etwa dreimal blinken",
 "s_ComfortTapMaxMs": "Tipp-Schwelle",
@@ -1800,11 +1908,21 @@ const I18N = {
 "acDone": "完成",
 "acShowGuide": "显示设置指南",
 "s_AcEvoEnabled_d": "驾驶 AC EVO 时，OpenStalk 读取车辆的灯光、转向灯和雨刷状态，并与拨杆保持一致。",
-"acevoHint": "在 AC EVO 中设置一次：在 Controls 中移除下列控制上的拨杆绑定，改为绑定这些按键。在 Assists 中关闭 Automatic Headlights 和 Automatic Wipers。",
+"acevoHint": "OpenStalk 发送给 AC EVO 的按键。“常规”页中的“在 AC EVO 中设置按键”会把它们写入游戏；在此修改后请再点击一次。",
 "acevoKeysHint": "按键名称：NumPad0–9, Decimal, Divide, Multiply、F1–F12、A–Z… Horn 留空则喇叭仍由方向盘控制。仅当 AC EVO 为前台窗口时才发送按键。",
 "veh_car": "轿车",
-"s_EuLightLayout": "欧式灯光拨杆布局",
-"s_EuLightLayout_d": "拉 = 闪灯，推 = 远光灯开关",
+"s_EuLightLayout": "互换远光 / 闪灯",
+"s_EuLightLayout_d": "互换推和拉：推 = 闪灯，拉 = 远光开关",
+"stab_basic": "常规",
+"stab_adv": "高级",
+"sSupport": "帮助与日志",
+"logExport": "导出日志",
+"logExportD": "将日志和你的设置保存到一个 zip 文件中，便于在报告问题时附上。",
+"logExportBtn": "导出…",
+"logExported": "日志已导出。",
+"logExportFail": "无法导出日志。请查看日志。",
+"logFolder": "日志文件夹",
+"logFolderBtn": "打开",
 "s_ComfortIndicator": "三闪舒适转向灯",
 "s_ComfortIndicator_d": "轻点一下，转向灯闪烁约三次",
 "s_ComfortTapMaxMs": "轻点阈值",
@@ -2176,11 +2294,21 @@ const I18N = {
 "acDone": "Hecho",
 "acShowGuide": "Mostrar guía de configuración",
 "s_AcEvoEnabled_d": "Mientras conduces en AC EVO, OpenStalk lee las luces, intermitentes y limpias del coche y los mantiene acordes con la palanca.",
-"acevoHint": "Configuración única en AC EVO: en Controls, quita la palanca de los controles de abajo y asigna estas teclas en su lugar. En Assists, desactiva Automatic Headlights y Automatic Wipers.",
+"acevoHint": "Las teclas que OpenStalk envía a AC EVO. \"Asignar las teclas en AC EVO\" en la pestaña General las escribe en el juego; si cambias una aquí, vuelve a pulsarlo.",
 "acevoKeysHint": "Nombres de teclas: NumPad0–9, Decimal, Divide, Multiply, F1–F12, A–Z … Deja Horn vacío para mantener el claxon en el volante. Las teclas solo se envían mientras AC EVO es la ventana activa.",
 "veh_car": "Coche",
-"s_EuLightLayout": "Disposición europea de la palanca de luces",
-"s_EuLightLayout_d": "Tirar = ráfaga, empujar = luz larga sí/no",
+"s_EuLightLayout": "Invertir luz larga / ráfaga",
+"s_EuLightLayout_d": "Intercambia empujar y tirar: empujar = ráfaga, tirar = luz larga sí / no",
+"stab_basic": "General",
+"stab_adv": "Avanzado",
+"sSupport": "Ayuda y registros",
+"logExport": "Exportar registros",
+"logExportD": "Guarda el registro y tus ajustes en un zip, para adjuntarlo a un informe de error.",
+"logExportBtn": "Exportar…",
+"logExported": "Registros exportados.",
+"logExportFail": "No se pudieron exportar los registros. Mira el registro.",
+"logFolder": "Carpeta de registros",
+"logFolderBtn": "Abrir",
 "s_ComfortIndicator": "Intermitente de confort (3 destellos)",
 "s_ComfortIndicator_d": "Un toque corto mantiene el intermitente unos tres destellos",
 "s_ComfortTapMaxMs": "Umbral del toque",
@@ -2552,11 +2680,21 @@ const I18N = {
 "acDone": "Готово",
 "acShowGuide": "Показать инструкцию",
 "s_AcEvoEnabled_d": "Пока вы едете в AC EVO, OpenStalk считывает свет, поворотники и дворники машины и держит их в соответствии с переключателем.",
-"acevoHint": "Разовая настройка в AC EVO: в Controls уберите переключатель с перечисленных ниже команд и назначьте вместо него эти клавиши. В Assists выключите Automatic Headlights и Automatic Wipers.",
+"acevoHint": "Клавиши, которые OpenStalk отправляет в AC EVO. «Назначить клавиши в AC EVO» на вкладке «Основные» записывает их в игру; если измените здесь, нажмите её снова.",
 "acevoKeysHint": "Имена клавиш: NumPad0–9, Decimal, Divide, Multiply, F1–F12, A–Z … Оставьте Horn пустым, чтобы гудок остался на руле. Клавиши отправляются, только пока окно AC EVO на переднем плане.",
 "veh_car": "Автомобиль",
-"s_EuLightLayout": "Европейская схема переключателя света",
-"s_EuLightLayout_d": "На себя = мигание фарами, от себя = дальний свет",
+"s_EuLightLayout": "Поменять дальний свет / мигание",
+"s_EuLightLayout_d": "Меняет местами «от себя» и «на себя»: от себя = мигание фарами, на себя = дальний свет вкл. / выкл.",
+"stab_basic": "Основные",
+"stab_adv": "Дополнительно",
+"sSupport": "Помощь и журналы",
+"logExport": "Экспорт журналов",
+"logExportD": "Сохраняет журнал и ваши настройки в один zip-файл, чтобы приложить его к сообщению об ошибке.",
+"logExportBtn": "Экспорт…",
+"logExported": "Журналы экспортированы.",
+"logExportFail": "Не удалось экспортировать журналы. См. журнал.",
+"logFolder": "Папка журналов",
+"logFolderBtn": "Открыть",
 "s_ComfortIndicator": "Комфортный поворотник (3 мигания)",
 "s_ComfortIndicator_d": "Короткое касание включает поворотник примерно на три мигания",
 "s_ComfortTapMaxMs": "Порог касания",
@@ -2848,34 +2986,35 @@ function onAcKeys(m){
   setupKey = "";
   if (st) renderSetup(st);
 }
+// adv: shown on the "Advanced" tab; everything else is on "General" (what most people change)
 const SETTINGS = [
   {title:"sStalk", items:[
     {k:"EuLightLayout",t:"toggle",truck:true},
     {k:"FlashStyle",t:"seg",opts:["hold","flasher"]},
-    {k:"FlasherMs",t:"range",u:"ms",min:100,max:600,step:10},
+    {k:"FlasherMs",t:"range",u:"ms",min:100,max:600,step:10,adv:true},
     {k:"ComfortIndicator",t:"toggle"},
-    {k:"ComfortTapMaxMs",t:"range",u:"ms",min:150,max:900,step:10},
+    {k:"ComfortTapMaxMs",t:"range",u:"ms",min:150,max:900,step:10,adv:true},
     {k:"ComfortDurationMs",t:"range",u:"ms",min:800,max:4000,step:50},
-    {k:"SyncOnConnect",t:"toggle"},
-    {k:"ReleaseParkingBrakeOnDrive",t:"toggle"},
+    {k:"SyncOnConnect",t:"toggle",adv:true},
+    {k:"ReleaseParkingBrakeOnDrive",t:"toggle",adv:true},
   ]},
-  {title:"sGestures", items:[
+  {title:"sGestures", adv:true, items:[
     {k:"LongPressMs",t:"range",u:"ms",min:250,max:1500,step:25},
     {k:"DoubleTapMs",t:"range",u:"ms",min:150,max:700,step:10},
   ], hint:"gestureHint"},
-  {title:"sRetarder", truck:true, items:[
+  {title:"sRetarder", truck:true, adv:true, items:[
     {k:"RightStalkRetarder",t:"toggle"},
     {k:"RetarderTopIsOff",t:"toggle"},
   ], hint:"retarderHint"},
   {title:"sCruise", items:[
     {k:"CruiseStep",t:"range",u:"",min:1,max:10,step:1},
     {k:"SpeedLimitOffsetSteps",t:"range",u:"steps",min:-4,max:4,step:1},
-    {k:"SpeedLimitIntervalMs",t:"range",u:"ms",min:100,max:1000,step:20},
-    {k:"ManualCruisePausesAuto",t:"toggle"},
-    {k:"CruiseRepeatDelayMs",t:"range",u:"ms",min:150,max:1000,step:10},
-    {k:"CruiseRepeatMs",t:"range",u:"ms",min:60,max:600,step:10},
+    {k:"SpeedLimitIntervalMs",t:"range",u:"ms",min:100,max:1000,step:20,adv:true},
+    {k:"ManualCruisePausesAuto",t:"toggle",adv:true},
+    {k:"CruiseRepeatDelayMs",t:"range",u:"ms",min:150,max:1000,step:10,adv:true},
+    {k:"CruiseRepeatMs",t:"range",u:"ms",min:60,max:600,step:10,adv:true},
   ]},
-  {title:"sWipers", items:[
+  {title:"sWipers", adv:true, items:[
     {k:"MistDurationMs",t:"range",u:"ms",min:500,max:4000,step:50},
     {k:"DebounceMs",t:"range",u:"ms",min:0,max:60,step:1},
   ]},
@@ -2884,18 +3023,20 @@ const SETTINGS = [
     {k:"StartMinimized",t:"toggle"},
     {k:"CloseToTray",t:"toggle"},
   ]},
-  {title:"sDevice", custom:"device"},
-  {title:"sPlugin", custom:"plugin"},
   {title:"sAppearance", custom:"theme"},
   {title:"sUpdates", custom:"updates"},
-  {title:"sAcEvo", custom:"acevo", span:true},
-  {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1}], hint:"bngHint"},
-  {title:"sNames", custom:"names", span:true},
+  {title:"sSupport", custom:"support"},
+  {title:"sAcEvo", custom:"acevo"},
+  {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1,adv:true}], hint:"bngHint"},
+  {title:"sDevice", custom:"device", adv:true},
+  {title:"sPlugin", custom:"plugin", adv:true},
+  {title:"sAcEvo", custom:"acevoKeys", adv:true, span:true},
+  {title:"sNames", custom:"names", adv:true, span:true},
 ];
 const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard","Beacon","Horn","AirHorn","Wipers","WipersBack","Cruise","CruiseInc",
   "CruiseDec","CruiseResume","ParkingBrake","GearUp","GearDown","Neutral","RetarderUp","RetarderDown"];
 
-let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0;
+let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0, setTab = "basic";
 let carMode = false, carPreview = false, bngMode = false;
 const carFlash = {start: -1e9, last: false, base: false, timer: 0};
 let FLASH_PER = 300, FLASH_ON = 160, FLASH_N = 3;   // let: the GIF recorder slows them down with its clock
@@ -3037,12 +3178,13 @@ function renderQuick(){
 function renderSettings(){
   const root = $("#settings");
   // AC EVO and BeamNG: the high beam comes from the light ring and there is no retarder, so the truck-only options are hidden
-  const carGame = carMode || bngMode;
-  const cards = SETTINGS.filter(sec => !(sec.truck && carGame)).map(sec0 => {
-    const sec = sec0.items ? Object.assign({}, sec0, {items: sec0.items.filter(it => !(it.truck && carGame))}) : sec0;
+  const carGame = carMode || bngMode, adv = setTab === "adv";
+  const cards = SETTINGS.filter(sec => !(sec.truck && carGame) && (sec.items ? true : !!sec.adv === adv)).map(sec0 => {
+    const sec = sec0.items ? Object.assign({}, sec0, {items: sec0.items.filter(it => !(it.truck && carGame) && !!(it.adv || sec0.adv) === adv)}) : sec0;
+    if (sec.items && !sec.items.length) return null;
     let body = "";
-    if (sec.items) body = sec.items.map(settingHtml).join("") + (sec.hint ? `<div class="hint">${esc(t(sec.hint))}</div>` : "")
-      + (sec.title === "sBeamNg" ? `<div class="row-inline" style="margin-top:10px"><button class="btn primary sm" data-inst="beamng">${esc(t("bngInstall"))}</button><button class="btn sm" id="bngGuide">${esc(t("acShowGuide"))}</button></div>` : "");
+    if (sec.items) body = sec.items.map(settingHtml).join("") + (sec.hint && (!adv || sec0.adv) ? `<div class="hint">${esc(t(sec.hint))}</div>` : "")
+      + (sec.title === "sBeamNg" && !adv ? `<div class="row-inline" style="margin-top:10px"><button class="btn primary sm" data-inst="beamng">${esc(t("bngInstall"))}</button><button class="btn sm" id="bngGuide">${esc(t("acShowGuide"))}</button></div>` : "");
     else if (sec.custom === "device") body = `
       <div class="setting"><div class="txt"><div class="t">${esc(t("controller"))}</div><div class="d">${esc(t("controllerD"))}</div></div></div>
       <div class="row-inline"><select class="field" id="devSel" style="flex:1">${devices.map((d, j) => `<option value="${j}">VID ${d.vid} · PID ${d.pid}${d.vid === cfg.DeviceVid && d.pid === cfg.DevicePid ? "  (" + esc(t("selected")) + ")" : ""}</option>`).join("") || `<option>${esc(t("noDevices"))}</option>`}</select>
@@ -3059,31 +3201,43 @@ function renderSettings(){
         <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
     else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
       <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
-    else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"}) + settingHtml({k:"AcEvoComfortDurationMs",t:"range",u:"ms",min:1500,max:4500,step:50})
+    else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"})
       + settingHtml({k:"AcEvoWiperControl",t:"seg",opts:["stalk","switch"]}) + acKeysHtml() + `
+      <div class="row-inline" style="margin-top:10px"><button class="btn sm" id="acGuide">${esc(t("acShowGuide"))}</button></div>`;
+    else if (sec.custom === "support") body = `
+      <div class="setting"><div class="txt"><div class="t">${esc(t("logExport"))}</div><div class="d">${esc(t("logExportD"))}</div></div>
+        <button class="btn ghost sm" id="logExport">${esc(t("logExportBtn"))}</button></div>
+      <div class="setting"><div class="txt"><div class="t">${esc(t("logFolder"))}</div></div>
+        <button class="btn sm" id="logFolder">${esc(t("logFolderBtn"))}</button></div>`;
+    else if (sec.custom === "acevoKeys") body = settingHtml({k:"AcEvoComfortDurationMs",t:"range",u:"ms",min:1500,max:4500,step:50}) + `
       <div class="hint" style="margin:6px 0 10px">${esc(t("acevoHint"))}</div>
       <div class="names">${ACEVO_KEYS.map(([k, label]) => `<label>${esc(label)}<input class="field" data-acevo="${k}" value="${esc(cfg.AcEvo?.[k] ?? "")}" placeholder="—"></label>`).join("")}</div>
-      <div class="hint">${esc(t("acevoKeysHint"))}</div>
-      <div class="row-inline" style="margin-top:10px"><button class="btn sm" id="acGuide">${esc(t("acShowGuide"))}</button></div>`;
+      <div class="hint">${esc(t("acevoKeysHint"))}</div>`;
     else if (sec.custom === "names") body = `
       <div class="names">${NAMES.map(k => `<label>${esc(t("n_" + k))}<input class="field" data-name="${k}" value="${esc(cfg.Names?.[k] ?? "")}"></label>`).join("")}</div>
       <div class="hint">${esc(t("namesHint"))}</div>`;
     // weight ~ card height, used to balance the two columns
     const w = sec.items ? sec.items.length + 1.2 + (sec.hint ? 0.6 : 0)
-            : ({device:4.2, plugin:2.6, theme:3.2, updates:2.6, names:6, acevo:6}[sec.custom] || 3);
+            : ({device:4.2, plugin:2.6, theme:3.2, updates:2.6, names:6, acevo:4.5, support:2.6, acevoKeys:6}[sec.custom] || 3);
     return {html:`<div class="card${sec.span ? " span2" : ""}"><div class="card-h"><h2>${esc(t(sec.title))}</h2></div>${body}</div>`, w, span:!!sec.span};
   });
   // masonry: put each card into the shorter column, full-width cards below
   const cols = [[], []], h = [0, 0];
+  const shown = cards.filter(Boolean); cards.length = 0; cards.push(...shown);
   cards.filter(c => !c.span).forEach(c => { const i = h[0] <= h[1] ? 0 : 1; cols[i].push(c.html); h[i] += c.w; });
-  root.innerHTML = `<div class="set-cols">${cols.map(c => `<div class="set-col">${c.join("")}</div>`).join("")}</div>` +
+  root.innerHTML = `<div class="settabs">${["basic","adv"].map(k => `<button data-stab="${k}" class="${setTab === k ? "on" : ""}">${esc(t("stab_" + k))}</button>`).join("")}</div>` + `<div class="set-cols">${cols.map(c => `<div class="set-col">${c.join("")}</div>`).join("")}</div>` +
                    cards.filter(c => c.span).map(c => c.html).join("");
 
   bindSettingInputs(root);
-  $("#devRefresh").onclick = () => send({cmd:"refreshDevices"});
-  $("#devUse").onclick = () => { const d = devices[Number($("#devSel").value)]; if (d) { cfg.DeviceVid = d.vid; cfg.DevicePid = d.pid; renderSettings(); save(); toast(t("tUsing", {vid:d.vid, pid:d.pid})); } };
-  $("#vid").onchange = e => { cfg.DeviceVid = e.target.value.trim(); save(); };
-  $("#pid").onchange = e => { cfg.DevicePid = e.target.value.trim(); save(); };
+  $$("[data-stab]", root).forEach(b => b.onclick = () => { setTab = b.dataset.stab; renderSettings(); });
+  const lx = $("#logExport"); if (lx) lx.onclick = () => send({cmd:"exportLogs"});
+  const lf = $("#logFolder"); if (lf) lf.onclick = () => send({cmd:"openLogFolder"});
+  // the cards differ per tab: bind only what is there
+  const on = (id, ev, fn) => { const el = $(id); if (el) el[ev] = fn; };
+  on("#devRefresh", "onclick", () => send({cmd:"refreshDevices"}));
+  on("#devUse", "onclick", () => { const d = devices[Number($("#devSel").value)]; if (d) { cfg.DeviceVid = d.vid; cfg.DevicePid = d.pid; renderSettings(); save(); toast(t("tUsing", {vid:d.vid, pid:d.pid})); } });
+  on("#vid", "onchange", e => { cfg.DeviceVid = e.target.value.trim(); save(); });
+  on("#pid", "onchange", e => { cfg.DevicePid = e.target.value.trim(); save(); });
   $$("[data-inst]").forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.inst}));
   $$("#themeSeg button").forEach(b => b.onclick = () => { cfg.Theme = b.dataset.th; applyTheme(); renderSettings(); save(); });
   $$("#langSeg button").forEach(b => b.onclick = () => setLanguage(b.dataset.lang));
@@ -3095,7 +3249,7 @@ function renderSettings(){
   if (root.querySelector("[data-acapply]")) askAcKeys();
   const acg = $("#acGuide");
   if (acg) acg.onclick = () => { cfg.AcEvoSetupDone = false; save(); setupKey = ""; carPreview = true; setCarMode(true, true); $('.nav[data-page="dash"]').click(); if (st) renderSetup(st); };
-  $("#updCheck").onclick = () => { updManual = true; updDismissed = false; send({cmd:"checkUpdates"}); };
+  on("#updCheck", "onclick", () => { updManual = true; updDismissed = false; send({cmd:"checkUpdates"}); });
   renderUpdate();
 }
 

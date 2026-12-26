@@ -453,6 +453,55 @@ namespace OpenStalkBridge
 
         private void Toast(string text, string kind = "") => Post(new { type = "toast", text, kind });
 
+        /// <summary>
+        /// Saves the log, the settings and a short system summary into one zip the user can attach to a bug report.
+        /// </summary>
+        private void ExportLogs()
+        {
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenStalkBridge");
+            using var dlg = new SaveFileDialog
+            {
+                Filter = "ZIP (*.zip)|*.zip",
+                FileName = "OpenStalkBridge-logs-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".zip",
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                OverwritePrompt = true,
+            };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            try
+            {
+                if (File.Exists(dlg.FileName)) File.Delete(dlg.FileName);
+                using var zip = System.IO.Compression.ZipFile.Open(dlg.FileName, System.IO.Compression.ZipArchiveMode.Create);
+                void Add(string path, string name)
+                {
+                    if (!File.Exists(path)) return;
+                    // the log is open for writing: read it shared instead of ZipFile.CreateEntryFromFile
+                    using var src = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                    using var dst = zip.CreateEntry(name).Open();
+                    src.CopyTo(dst);
+                }
+                Add(Path.Combine(dir, "openstalk.log"), "openstalk.log");
+                Add(AppConfig.FilePath, "config.json");
+                var info = zip.CreateEntry("info.txt");
+                using (var w = new StreamWriter(info.Open()))
+                {
+                    w.WriteLine("OpenStalk Bridge " + AppVersion);
+                    w.WriteLine("Windows: " + Environment.OSVersion.VersionString + (Environment.Is64BitOperatingSystem ? " 64-bit" : ""));
+                    w.WriteLine(".NET: " + Environment.Version);
+                    w.WriteLine("Language: " + CultureInfo.CurrentUICulture.Name + " / app: " + (_cfg.Language ?? ""));
+                    w.WriteLine("Administrator: " + Elevation.Self);
+                    w.WriteLine("Exported: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                }
+                Log.Write("Logs exported to " + dlg.FileName);
+                Post(new { type = "toast", key = "logExported", kind = "ok" });
+                try { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + dlg.FileName + "\""); } catch { }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("Log export failed: " + ex.Message);
+                Post(new { type = "toast", key = "logExportFail", kind = "err" });
+            }
+        }
+
         /// <summary>Toast translated by the UI: key from the UI dictionary, args fill {placeholders}, text is the English fallback.</summary>
         private void ToastKey(string key, string kind, string text, object? args = null) =>
             Post(new { type = "toast", key, kind, text, args });
@@ -633,6 +682,9 @@ namespace OpenStalkBridge
                         break;
                     case "restartAdmin":
                         if (Elevation.RestartAsAdmin()) { _exiting = true; Close(); }
+                        break;
+                    case "exportLogs":
+                        ExportLogs();
                         break;
                     case "openLogFolder":
                         string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenStalkBridge");
