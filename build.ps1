@@ -24,6 +24,11 @@ Write-Host "== Plugin (C++) ==" -ForegroundColor Cyan
 Run cmake @("-S", "$PSScriptRoot\plugin", "-B", $build, "-A", "x64", "-DSCS_SDK_DIR=$SdkDir", "-DOSB_VERSION=$version")
 Run cmake @("--build", $build, "--config", "Release")
 
+Write-Host "== OMSI 2 plugin (C++, 32-bit) ==" -ForegroundColor Cyan
+$buildOmsi = Join-Path $PSScriptRoot "build\plugin_omsi"
+Run cmake @("-S", "$PSScriptRoot\plugin_omsi", "-B", $buildOmsi, "-A", "Win32", "-DOSB_VERSION=$version")
+Run cmake @("--build", $buildOmsi, "--config", "Release")
+
 Write-Host "== App (C#) ==" -ForegroundColor Cyan
 Run dotnet @("publish", "$PSScriptRoot\app\OpenStalkBridge.csproj", "-c", "Release", "-r", "win-x64",
              "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true",
@@ -32,6 +37,12 @@ Run dotnet @("publish", "$PSScriptRoot\app\OpenStalkBridge.csproj", "-c", "Relea
 New-Item -ItemType Directory -Force (Join-Path $dist "plugin") | Out-Null
 Copy-Item (Join-Path $build "Release\openstalk_plugin.dll") (Join-Path $dist "plugin\")
 Copy-Item "$PSScriptRoot\plugin\openstalk_inputs.txt" (Join-Path $dist "plugin\")
+# OMSI 2: the app copies both files into OMSI 2\plugins
+New-Item -ItemType Directory -Force (Join-Path $dist "plugin\omsi") | Out-Null
+Copy-Item (Join-Path $buildOmsi "Release\openstalk_omsi.dll") (Join-Path $dist "plugin\omsi\")
+Copy-Item "$PSScriptRoot\plugin_omsi\openstalk_omsi.opl" (Join-Path $dist "plugin\omsi\")
+Copy-Item "$PSScriptRoot\plugin_omsi\omsi_test.ps1" (Join-Path $dist "plugin\omsi\")
+Copy-Item "$PSScriptRoot\plugin_omsi\omsi_test.bat" (Join-Path $dist "plugin\omsi\")
 # BeamNG.drive mod: the app copies this zip into BeamNG's mods folder (lua\ at the top of the zip)
 # .NET ZipFile writes "/" in the paths (Compress-Archive in Windows PowerShell writes "\", which BeamNG cannot read)
 Add-Type -AssemblyName System.IO.Compression.FileSystem

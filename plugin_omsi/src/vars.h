@@ -1,0 +1,50 @@
+// Variables and triggers of the stock MAN NL202 / NG272 scripts (OMSI 2 2.2.032). The .opl lists them in this order;
+// OMSI calls AccessVariable / AccessTrigger with the index in that list.
+#pragma once
+static const char* const kVars[] = {
+    "lights_sw_blinker",       // 0 off, 1 left, 2 right
+    "lights_sw_warnblinker",   // hazards 0 / 1
+    "cp_schluessel_rot",       // light key: 0 off, 0.5 parking, 1 low beam
+    "lights_sw_fern",          // high beam switch 0 / 1
+    "lights_fern",             // high beam lamp
+    "lights_abbl",             // low beam lamp
+    "lights_stand",            // parking lamp
+    "cp_licht_nebelschw_sw",   // front fog switch
+    "lights_nebelschluss",     // rear fog lamp
+    "cp_wischer_einaus_sw",    // wipers on
+    "cp_wischer_intervall_sw", // interval
+    "cp_wischer_schnell_sw",   // fast
+    "cp_wischer_wascher_sw",   // washer
+    "cockpit_hupe",            // horn
+    "cockpit_gangR",           // gear buttons
+    "cockpit_gangN",
+    "cockpit_gang2",
+    "cockpit_gang3",
+    "bremse_feststell",        // parking brake
+    "bremse_halte",            // bus stop brake
+    "cp_kneeling_sw",          // kneeling switch
+    "bremse_kneeling",         // kneeling active
+    "door_0",                  // door positions (0 closed .. 1 open)
+    "door_2",
+    "door_4",
+    "cp_retarder_sw",
+    "elec_busbar_main",        // voltage: lights and doors need power
+    "Velocity",                // km/h
+};
+static const char* const kTriggers[] = {
+    "blinker_left_set", "blinker_right_set", "blinker_off",
+    "blinker_warn_toggle", "blinker_warn_toggle_off",
+    "kw_standlicht_toggle", "kw_scheinwerfer_toggle",
+    "kw_fernlicht_toggle", "kw_fernlicht_toggle_off",
+    "cp_licht_nebelschw_sw", "taster_nebelschluss", "taster_nebelschluss_off",
+    "kw_wipermode_up", "cp_wischer_intervall_toggle", "cp_wischer_schnell_toggle",
+    "cp_wischer_wascher_button", "cp_wischer_wascher_button_off",
+    "horn", "horn_off",
+    "automatic_D", "automatic_D_off", "automatic_N", "automatic_N_off", "automatic_R", "automatic_R_off",
+    "parking_brake_set", "parking_brake_release", "parking_brake_toggle",
+    "cp_kneeling_toggle",
+    "bus_doorfront0", "bus_doorfront0_off", "bus_doorfront1", "bus_doorfront1_off", "bus_dooraft",
+    "cp_retarder_toggle",
+};
+constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);
+constexpr int kTrigCount = sizeof(kTriggers) / sizeof(kTriggers[0]);
