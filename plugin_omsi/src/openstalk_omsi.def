@@ -1,8 +1,8 @@
 LIBRARY openstalk_omsi
 EXPORTS
-    PluginStart=PluginStart@4
-    PluginFinalize=PluginFinalize@0
-    AccessVariable=AccessVariable@12
-    AccessTrigger=AccessTrigger@8
-    AccessSystemVariable=AccessSystemVariable@12
-    AccessStringVariable=AccessStringVariable@12
+    PluginStart=_PluginStart@4
+    PluginFinalize=_PluginFinalize@0
+    AccessVariable=_AccessVariable@12
+    AccessTrigger=_AccessTrigger@8
+    AccessSystemVariable=_AccessSystemVariable@12
+    AccessStringVariable=_AccessStringVariable@12
