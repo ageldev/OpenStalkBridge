@@ -40,6 +40,7 @@ static const char* const kVars[] = {
     "cp_retarder_sw_direkt",   // retarder without the brake pedal (MAN: stage 2)
     "antrieb_retarder",        // the retarder is braking
     "cockpit_retarderhebel",   // retarder lever of some add-ons
+    "FrontFogLight",           // front fog lights of some add-ons (taster_frontfoglight)
     "hebel_ratardera",
     "haltewunsch",             // stop requested by a passenger
     "haltewunschlampe",        // the "stop" lamp
@@ -79,6 +80,7 @@ static const char* const kTriggers[] = {
     "cp_kneelup",
     "cp_kneelup_off",
     "cp_retarder_toggle",
+    "taster_frontfoglight",
     "cp_retarder_plus",
     "cp_retarder_plus_off",
     "cp_retarder_minus",
@@ -95,7 +97,6 @@ static const char* const kTriggers[] = {
     "cp_kneel_up_toggle",
     "cp_kneel_up_toggle_off",
     "cp_retarder_direkt_toggle",
-    "cp_retarder_toggle",
 };
 constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);
 constexpr int kTrigCount = sizeof(kTriggers) / sizeof(kTriggers[0]);

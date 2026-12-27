@@ -392,12 +392,6 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public string OmsiSlideSwitch { get; set; } = "gears";
 
-        /// <summary>
-        /// Buses with a retarder lever in steps: the trigger names for one step up / down (empty: the MAN switches).
-        /// </summary>
-        [Description("OMSI 2: retarder lever one step up (trigger name of the bus)")] public string OmsiRetarderUp { get; set; } = "";
-        [Description("OMSI 2: retarder lever one step down (trigger name of the bus)")] public string OmsiRetarderDown { get; set; } = "";
-
         /// <summary>openOMSI's folder (it loads plugins from its own plugins folder); found while it runs.</summary>
         [Browsable(false)]
         public string OpenOmsiPath { get; set; } = "";

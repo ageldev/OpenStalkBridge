@@ -579,7 +579,7 @@ namespace OpenStalkBridge
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
                 vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar, fogF = _router.AcEvoFrontFog, fogR = _router.AcEvoRearFog, rain = _router.AcEvoRainLight }
                         : bng ? new { kind = "car", brand = "", name = _router.BeamNgCar, fogF = true, fogR = false, rain = false }
-                        : omsi ? new { kind = "bus", brand = "", name = "", fogF = _omsi.HasFrontFog, fogR = true, rain = false }
+                        : omsi ? new { kind = "bus", brand = "", name = "", fogF = true, fogR = true, rain = false }
                               : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName, fogF = false, fogR = false, rain = false },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
@@ -842,9 +842,7 @@ namespace OpenStalkBridge
             foreach (var b in _cfg.BindingsFor("omsi"))
                 if ((b.Function == Fn.GameInputPulse || b.Function == Fn.GameInputHold) && !string.IsNullOrWhiteSpace(b.Param))
                     list.Add(b.Param.Trim());
-            // the stepped retarder lever of some buses (Settings)
-            if (!string.IsNullOrWhiteSpace(_cfg.OmsiRetarderUp)) list.Add(_cfg.OmsiRetarderUp.Trim());
-            if (!string.IsNullOrWhiteSpace(_cfg.OmsiRetarderDown)) list.Add(_cfg.OmsiRetarderDown.Trim());
+
             return list;
         }
 

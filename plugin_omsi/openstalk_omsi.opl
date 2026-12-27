@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-69
+70
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -45,6 +45,7 @@ cp_kneel_up_mode
 cp_retarder_sw_direkt
 antrieb_retarder
 cockpit_retarderhebel
+FrontFogLight
 hebel_ratardera
 haltewunsch
 haltewunschlampe
@@ -121,6 +122,7 @@ cp_kneeldn_off
 cp_kneelup
 cp_kneelup_off
 cp_retarder_toggle
+taster_frontfoglight
 cp_retarder_plus
 cp_retarder_plus_off
 cp_retarder_minus
@@ -137,4 +139,3 @@ cp_kneel_down_toggle_off
 cp_kneel_up_toggle
 cp_kneel_up_toggle_off
 cp_retarder_direkt_toggle
-cp_retarder_toggle
