@@ -45,6 +45,7 @@ namespace OpenStalkBridge
         private readonly Timer _updTimer = new Timer { Interval = 6 * 60 * 60 * 1000 }; // re-check every 6 h
         private readonly AcEvoLink _evo;       // Assetto Corsa EVO (shared memory + keyboard)
         private readonly BeamNgLink _bng;      // BeamNG.drive (Lua mod + UDP)
+        private readonly OmsiLink _omsi;       // OMSI 2 / openOMSI (plugin DLL + UDP)
         private readonly GameRouter _router;   // AC EVO while it is driven, otherwise the ETS2/ATS plugin
         private System.Threading.EventWaitHandle? _showEvent;
 
@@ -64,7 +65,8 @@ namespace OpenStalkBridge
             _startHidden = startMinimized && _cfg.StartMinimized;
             _evo = new AcEvoLink(() => _cfg);
             _bng = new BeamNgLink(() => _cfg);
-            _router = new GameRouter(_pipe, _evo, _bng);
+            _omsi = new OmsiLink(() => _cfg);
+            _router = new GameRouter(_pipe, _evo, _bng, _omsi);
             _engine = new Engine(_router, _cfg);
 
             Text = "OpenStalk Bridge";
@@ -102,7 +104,12 @@ namespace OpenStalkBridge
                 else _engine.OnGameDisconnected();
             });
 
-            _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _engine.Tick(); };
+            _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _omsi.Poll(); _engine.Tick(); };
+            _omsi.ConnectionChanged += connected =>
+            {
+                if (connected) _engine.OnGameConnected();
+                else _engine.OnGameDisconnected();
+            };
             _bng.ConnectionChanged += connected =>
             {
                 if (connected) _engine.OnGameConnected();
@@ -411,6 +418,7 @@ namespace OpenStalkBridge
             _updTimer.Stop();
             _evo.Dispose();
             _bng.Dispose();
+            _omsi.Dispose();
             _pipe.Dispose();
             _hid.Dispose();
             _tray.Visible = false;
@@ -557,7 +565,8 @@ namespace OpenStalkBridge
             var t = _router.Telemetry;
             bool evo = _router.IsAcEvo;
             bool bng = _router.IsBeamNg;
-            string? playing = evo ? "acevo" : bng ? "beamng" : _pipe.Connected ? "truck" : null;
+            bool omsi = _router.IsOmsi;
+            string? playing = evo ? "acevo" : bng ? "beamng" : (omsi || _pipe.Connected) ? "truck" : null;
             if (playing != null && playing != _cfg.LastGame) { _cfg.LastGame = playing; SaveQuiet(); }
             Post(new
             {
@@ -566,9 +575,11 @@ namespace OpenStalkBridge
                 device = new { active = _hid.DeviceActive, vid = _hid.WantVid.ToString("X4"), pid = _hid.WantPid.ToString("X4") },
                 plugin = evo ? new { connected = true, game = "acevo", version = AppVersion }
                        : bng ? new { connected = true, game = "beamng", version = AppVersion }
+                       : omsi ? new { connected = true, game = "omsi", version = AppVersion }
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
                 vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar, fogF = _router.AcEvoFrontFog, fogR = _router.AcEvoRearFog, rain = _router.AcEvoRainLight }
                         : bng ? new { kind = "car", brand = "", name = _router.BeamNgCar, fogF = true, fogR = false, rain = false }
+                        : omsi ? new { kind = "bus", brand = "", name = "", fogF = false, fogR = false, rain = false }
                               : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName, fogF = false, fogR = false, rain = false },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
@@ -821,6 +832,7 @@ namespace OpenStalkBridge
         private object? _gamesStatus;
 
         private bool _bngAutoTried;
+        private bool _omsiAutoTried;
 
         private void RefreshGameStatus()
         {
@@ -836,6 +848,18 @@ namespace OpenStalkBridge
                 }
                 catch (Exception ex) { Log.Write("BeamNG mod could not be installed: " + ex.Message); }
             }
+            var om = GameLocator.CheckOmsi(_cfg.OmsiPath);
+            // same as BeamNG: put the plugin in place by itself (OMSI keeps it locked while running, so try once)
+            if (om.Found && !om.Current && _cfg.OmsiEnabled && !_omsiAutoTried && !GameLocator.OmsiRunning())
+            {
+                _omsiAutoTried = true;
+                try
+                {
+                    string? root = GameLocator.FindOmsi(_cfg.OmsiPath);
+                    if (root != null) { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(root)); om = GameLocator.CheckOmsi(_cfg.OmsiPath); }
+                }
+                catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); }
+            }
             _gamesStatus = new
             {
                 ets2 = GameLocator.Check(GameLocator.Ets2Folder, "eurotrucks2.exe", _cfg.LastGamePath),
@@ -843,11 +867,37 @@ namespace OpenStalkBridge
                 beamng = bng,
                 beamngRunning = _cfg.BeamNgEnabled && GameLocator.BeamNgRunning(),
                 beamngMods = GameLocator.BeamNgModsFolder() ?? "",
+                omsi = om,
+                omsiRunning = _cfg.OmsiEnabled && GameLocator.OmsiRunning(),
+                omsiFolder = GameLocator.FindOmsi(_cfg.OmsiPath) ?? "",
             };
         }
 
         private void Install(string game)
         {
+            if (game == "omsi" || game == "omsiPick")
+            {
+                try
+                {
+                    string? root = game == "omsi" ? GameLocator.FindOmsi(_cfg.OmsiPath) : null;
+                    if (root == null)
+                    {
+                        // openOMSI or OMSI 2 outside Steam: let the user point at the game
+                        using var dlg = new OpenFileDialog { Filter = "OMSI 2 / openOMSI|*.exe", Title = "Select Omsi.exe (or the openOMSI program)" };
+                        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                        root = Path.GetDirectoryName(dlg.FileName);
+                        if (string.IsNullOrEmpty(root)) return;
+                        _cfg.OmsiPath = root;
+                        SaveQuiet();
+                    }
+                    Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(root));
+                    RefreshGameStatus();
+                    ToastKey("tOmsiInstalled", "ok", "OMSI plugin installed. In openOMSI, turn plugins on in Settings. Restart the game if it is running.");
+                }
+                catch (IOException ex) { ToastKey("tCopyFail", "err", "Could not copy the plugin (is the game running?) " + ex.Message, new { msg = ex.Message }); }
+                catch (Exception ex) { Toast(ex.Message, "err"); }
+                return;
+            }
             if (game == "beamng")
             {
                 try

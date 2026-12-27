@@ -187,6 +187,70 @@ namespace OpenStalkBridge
             return dest;
         }
 
+        // ---------------------------------------------------------------- OMSI 2 / openOMSI
+        public const string OmsiFolder = "OMSI 2";
+        public const string OmsiDll = "openstalk_omsi.dll";
+        public const string OmsiOpl = "openstalk_omsi.opl";
+        public static string OmsiSourceDir => Path.Combine(PluginSourceDir, "omsi");
+
+        /// <summary>OMSI 2 folder: the one chosen by hand (openOMSI, non-Steam copies) or the Steam one.</summary>
+        public static string? FindOmsi(string? chosen)
+        {
+            if (!string.IsNullOrEmpty(chosen) && Directory.Exists(chosen)) return chosen;
+            foreach (string lib in SteamLibraries())
+            {
+                string root = Path.Combine(lib, "steamapps", "common", OmsiFolder);
+                if (File.Exists(Path.Combine(root, "Omsi.exe"))) return root;
+            }
+            return null;
+        }
+
+        public static GameStatus CheckOmsi(string? chosen)
+        {
+            var st = new GameStatus();
+            string? root = FindOmsi(chosen);
+            if (root == null) return st;
+            st.Found = true;
+            try
+            {
+                string dll = Path.Combine(root, "plugins", OmsiDll);
+                string src = Path.Combine(OmsiSourceDir, OmsiDll);
+                st.Installed = File.Exists(dll) && File.Exists(Path.Combine(root, "plugins", OmsiOpl));
+                st.Current = st.Installed && (!File.Exists(src)
+                    || (new FileInfo(dll).Length == new FileInfo(src).Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))));
+            }
+            catch { }
+            return st;
+        }
+
+        /// <summary>Copies the plugin (dll + opl) into OMSI 2\plugins. Returns that folder.</summary>
+        public static string InstallOmsi(string root)
+        {
+            string src = Path.Combine(OmsiSourceDir, OmsiDll);
+            if (!File.Exists(src)) throw new FileNotFoundException("OMSI plugin not found next to the app: " + src);
+            string dest = Path.Combine(root, "plugins");
+            Directory.CreateDirectory(dest);
+            File.Copy(src, Path.Combine(dest, OmsiDll), true);
+            File.Copy(Path.Combine(OmsiSourceDir, OmsiOpl), Path.Combine(dest, OmsiOpl), true);
+            return dest;
+        }
+
+        public static bool OmsiRunning()
+        {
+            try
+            {
+                bool found = false;
+                foreach (var p in Process.GetProcesses())
+                {
+                    try { string n = p.ProcessName; if (n.Equals("Omsi", StringComparison.OrdinalIgnoreCase) || n.StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) found = true; }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+                return found;
+            }
+            catch { return false; }
+        }
+
         public static string Install(string gameRoot)
         {
             string src = Path.Combine(PluginSourceDir, PluginDll);

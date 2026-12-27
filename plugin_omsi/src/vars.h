@@ -30,6 +30,8 @@ static const char* const kVars[] = {
     "cp_retarder_sw",
     "elec_busbar_main",        // voltage: lights and doors need power
     "Velocity",                // km/h
+    "lights_blinker_l",        // blinking lamps (for the dashboard)
+    "lights_blinker_r",
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",

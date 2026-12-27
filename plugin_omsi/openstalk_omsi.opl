@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-28
+30
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -31,6 +31,8 @@ door_4
 cp_retarder_sw
 elec_busbar_main
 Velocity
+lights_blinker_l
+lights_blinker_r
 
 [triggers]
 35

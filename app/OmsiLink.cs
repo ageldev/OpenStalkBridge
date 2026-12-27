@@ -1,0 +1,271 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+
+namespace OpenStalkBridge
+{
+    /// <summary>
+    /// OMSI 2 (and openOMSI): talks to the OpenStalk plugin in OMSI 2\plugins over UDP on 127.0.0.1.
+    ///   state   from the plugin, port 4447:  OSBO1;frames=n;name=value;...   (bus variables, every 50 ms)
+    ///   command to the plugin,   port 4448:  T:trigger   H:trigger:1|0   V:variable=value
+    /// Names come from the stock MAN NL202 / NG272 scripts; other buses that use the same names work too.
+    /// The stalk uses the truck layout (P/R/N/D on the right stalk, wipers on the slide switch), so the engine
+    /// treats OMSI like ETS2/ATS: this class turns those game inputs into bus triggers and variables.
+    /// </summary>
+    public sealed class OmsiLink : IGameLink, IDisposable
+    {
+        public const int StatePort = 4447, CommandPort = 4448;
+
+        private readonly Func<AppConfig> _cfg;
+        private UdpClient? _rx;
+        private UdpClient? _tx;
+        private readonly IPEndPoint _cmdEp = new IPEndPoint(IPAddress.Loopback, CommandPort);
+        private long _openRetry;
+        private long _lastRx = -100000, _lastFrameAt = -100000;
+        private long _frames = -1;
+        private bool _connected;
+        private TeleSnapshot _tele;
+        private readonly Dictionary<string, double> _v = new Dictionary<string, double>(StringComparer.Ordinal);
+        // commands sent a little later (the *_off of a button, a second step)
+        private readonly List<(long At, string Cmd)> _later = new List<(long, string)>();
+        private int _wiperWant = -1;
+        private long _wiperCheckAt;
+        private int _wiperTries;
+        private bool _flashOn;
+        private long _flashOffAt;
+        private long _blinkOffAt;
+        private int _blinkOffSide;
+        private double _flashRestore;
+
+        public event Action<bool>? ConnectionChanged;
+
+        public OmsiLink(Func<AppConfig> cfg) { _cfg = cfg; }
+
+        public bool Connected => _connected;
+        public TeleSnapshot Telemetry => _tele;
+        public string RejectedControls => "";
+        public string ShifterType => "automatic";
+
+        public string[] PluginInputs
+        {
+            get
+            {
+                var n = _cfg().Names;
+                return new[] { n.LeftBlinkerHold, n.RightBlinkerHold, n.LightOff, n.LightPark, n.LightOn, n.HighBeam, n.Flash,
+                               n.Hazard, n.Horn, n.AirHorn, n.Drive, n.Reverse, n.Neutral, n.ParkingBrake,
+                               n.WipersLevelPrefix + "0", n.WipersLevelPrefix + "1", n.WipersLevelPrefix + "2", n.WipersLevelPrefix + "3" };
+            }
+        }
+
+        private double V(string name) => _v.TryGetValue(name, out double x) ? x : 0;
+
+        // ------------------------------------------------------------------ commands
+        private void Send(string cmd)
+        {
+            if (!_connected) return;
+            try
+            {
+                _tx ??= new UdpClient();
+                byte[] b = Encoding.ASCII.GetBytes(cmd);
+                _tx.Send(b, b.Length, _cmdEp);
+            }
+            catch (Exception ex) { Log.Write("OMSI: send failed: " + ex.Message); }
+        }
+
+        /// <summary>A bus button: the trigger now, its *_off a moment later (like pressing a key).</summary>
+        private void Press(string trigger)
+        {
+            Send("T:" + trigger);
+            _later.Add((Environment.TickCount64 + 120, "T:" + trigger + "_off"));
+        }
+
+        public void Pulse(string input, int count = 1)
+        {
+            var n = _cfg().Names;
+            // light key: 0 off, 0.5 parking light, 1 low beam - written directly, so it can never get out of step
+            if (input == n.LightOff) Send("V:cp_schluessel_rot=0");
+            else if (input == n.LightPark) Send("V:cp_schluessel_rot=0.5");
+            else if (input == n.LightOn) Send("V:cp_schluessel_rot=1");
+            else if (input == n.HighBeam) Press("kw_fernlicht_toggle");
+            else if (input == n.Hazard) Press("blinker_warn_toggle");
+            else if (input == n.ParkingBrake) Send("T:parking_brake_toggle");
+            else if (input == n.Horn || input == n.AirHorn) { Send("H:horn:1"); _later.Add((Environment.TickCount64 + 250, "H:horn:0")); }
+            else if (input == n.Flash) { Flash(true); _flashOffAt = Environment.TickCount64 + 300; }
+            else if (input == n.Drive) Press("automatic_D");
+            else if (input == n.Reverse) Press("automatic_R");
+            else if (input == n.Neutral) Press("automatic_N");
+            else if (input.StartsWith(n.WipersLevelPrefix, StringComparison.Ordinal)
+                     && int.TryParse(input.Substring(n.WipersLevelPrefix.Length), out int lvl))
+                SetWipers(Math.Max(0, Math.Min(3, lvl)));
+        }
+
+        public void Set(string input, bool on)
+        {
+            var n = _cfg().Names;
+            if (input == n.LeftBlinkerHold) Blinker(1, on);
+            else if (input == n.RightBlinkerHold) Blinker(2, on);
+            else if (input == n.Horn || input == n.AirHorn) Send(on ? "H:horn:1" : "H:horn:0");
+            else if (input == n.Flash) Flash(on);
+            else if (on && (input == n.Drive || input == n.Reverse || input == n.Neutral)) Pulse(input);
+        }
+
+        /// <summary>Signal stalk: 1 left, 2 right. Off only switches off the side that is on.</summary>
+        private void Blinker(int side, bool on)
+        {
+            if (on) { _blinkOffAt = 0; Send(side == 1 ? "T:blinker_left_set" : "T:blinker_right_set"); }
+            // a moment later: when the stalk goes straight from left to right, the other side's *_set comes first
+            else if ((int)Math.Round(V("lights_sw_blinker")) == side) { _blinkOffAt = Environment.TickCount64 + 60; _blinkOffSide = side; }
+        }
+
+        /// <summary>Headlight flash: high beam while held (or off while held if it is on), then back.</summary>
+        private void Flash(bool on)
+        {
+            if (on == _flashOn) return;
+            _flashOn = on;
+            if (on)
+            {
+                _flashRestore = V("lights_sw_fern") > 0.5 ? 1 : 0;
+                Send("V:lights_sw_fern=" + (_flashRestore > 0.5 ? "0" : "1"));
+            }
+            else Send("V:lights_sw_fern=" + (_flashRestore > 0.5 ? "1" : "0"));
+        }
+
+        /// <summary>
+        /// Wiper position 0 off, 1 interval, 2 slow, 3 fast. The bus has three switches (on, interval, fast) that only
+        /// toggle: flip the ones that differ, check again a moment later.
+        /// </summary>
+        private void SetWipers(int lvl)
+        {
+            _wiperWant = lvl;
+            _wiperTries = 0;
+            WiperStep();
+        }
+
+        private void WiperStep()
+        {
+            bool on = V("cp_wischer_einaus_sw") > 0.5, iv = V("cp_wischer_intervall_sw") > 0.5, fast = V("cp_wischer_schnell_sw") > 0.5;
+            bool wantOn = _wiperWant >= 2, wantIv = _wiperWant == 1, wantFast = _wiperWant == 3;
+            if (on == wantOn && iv == wantIv && fast == wantFast) { _wiperWant = -1; return; }
+            if (++_wiperTries > 4) { Log.Write($"OMSI: wipers did not reach position {_wiperWant}"); _wiperWant = -1; return; }
+            if (fast != wantFast) Send("T:cp_wischer_schnell_toggle");
+            if (on != wantOn) Send("T:kw_wipermode_up");
+            else if (iv != wantIv) Send("T:cp_wischer_intervall_toggle");   // the interval switch works with the wipers off
+            _wiperCheckAt = Environment.TickCount64 + 300;
+        }
+
+        public void ReleaseAll()
+        {
+            if (!_connected) return;
+            Send("H:horn:0");
+            if (_flashOn) Flash(false);
+        }
+
+        // ------------------------------------------------------------------ state
+        public void Poll()
+        {
+            long now = Environment.TickCount64;
+            if (!_cfg().OmsiEnabled) { Close(); SetConnected(false); return; }
+            if (_rx == null && now >= _openRetry)
+            {
+                try { _rx = new UdpClient(new IPEndPoint(IPAddress.Loopback, StatePort)); }
+                catch (Exception ex)
+                {
+                    _rx = null;
+                    _openRetry = now + 10000;
+                    Log.Write($"OMSI: cannot listen on UDP {StatePort}: {ex.Message}");
+                }
+            }
+            if (_rx != null)
+            {
+                try
+                {
+                    int guard = 0;
+                    while (_rx.Available > 0 && guard++ < 50)
+                    {
+                        var ep = new IPEndPoint(IPAddress.Any, 0);
+                        Parse(Encoding.ASCII.GetString(_rx.Receive(ref ep)), now);
+                    }
+                }
+                catch (Exception ex) { Log.Write("OMSI: receive failed: " + ex.Message); Close(); }
+            }
+            // driving = the plugin talks AND a bus is loaded (OMSI only calls the plugin's variables for a bus)
+            bool c = now - _lastRx < 2000 && now - _lastFrameAt < 2000;
+            if (!c && _connected) _tele = default;
+            SetConnected(c);
+
+            for (int i = _later.Count - 1; i >= 0; i--)
+                if (now >= _later[i].At) { Send(_later[i].Cmd); _later.RemoveAt(i); }
+            if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
+            if (_blinkOffAt != 0 && now >= _blinkOffAt)
+            {
+                _blinkOffAt = 0;
+                if ((int)Math.Round(V("lights_sw_blinker")) == _blinkOffSide) Send("T:blinker_off");
+            }
+            if (_flashOffAt != 0 && now >= _flashOffAt) { _flashOffAt = 0; Flash(false); }
+        }
+
+        private void Parse(string msg, long now)
+        {
+            if (!msg.StartsWith("OSBO1", StringComparison.Ordinal)) return;
+            foreach (var part in msg.Split(';'))
+            {
+                int i = part.IndexOf('=');
+                if (i > 0 && double.TryParse(part.Substring(i + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out double x))
+                    _v[part.Substring(0, i)] = x;
+            }
+            _lastRx = now;
+            long frames = (long)V("frames");
+            if (frames != _frames) { _frames = frames; _lastFrameAt = now; }
+
+            int blinker = (int)Math.Round(V("lights_sw_blinker"));
+            bool hz = V("lights_sw_warnblinker") > 0.5;
+            double key = V("cp_schluessel_rot");
+            bool wOn = V("cp_wischer_einaus_sw") > 0.5, wIv = V("cp_wischer_intervall_sw") > 0.5, wFast = V("cp_wischer_schnell_sw") > 0.5;
+            // gear button lamps: 0.7 = lit (selected), 1 = being pressed
+            int gear = V("cockpit_gangR") > 0.5 ? -1 : (V("cockpit_gang2") > 0.5 || V("cockpit_gang3") > 0.5) ? 1 : 0;
+            _tele = new TeleSnapshot
+            {
+                Valid = true,
+                GameId = "omsi",
+                Speed = Math.Abs(V("Velocity")) / 3.6,
+                ParkingBrake = V("bremse_feststell") > 0.5,
+                LBlinker = blinker == 1 && !hz,
+                RBlinker = blinker == 2 && !hz,
+                LBlinkerLight = V("lights_blinker_l") > 0.5,
+                RBlinkerLight = V("lights_blinker_r") > 0.5,
+                Hazard = hz,
+                LightParking = key > 0.25,
+                LightLow = key > 0.75,
+                LightHigh = V("lights_sw_fern") > 0.5,
+                Wipers = wOn || wIv,
+                WiperLevel = wFast ? 3 : wOn ? 2 : wIv ? 1 : 0,
+                Engine = true,
+                Gear = gear,
+            };
+        }
+
+        private void SetConnected(bool c)
+        {
+            if (c == _connected) return;
+            _connected = c;
+            if (!c) { _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; }
+            Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
+            ConnectionChanged?.Invoke(c);
+        }
+
+        private void Close()
+        {
+            try { _rx?.Dispose(); } catch { }
+            _rx = null;
+        }
+
+        public void Dispose()
+        {
+            Close();
+            try { _tx?.Dispose(); } catch { }
+        }
+    }
+}

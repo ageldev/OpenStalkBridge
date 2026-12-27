@@ -354,6 +354,11 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public string AcEvoWiperControl { get; set; } = "stalk";
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
+        [Description("Control OMSI 2 / openOMSI buses (needs the OpenStalk plugin in OMSI 2\\plugins)")] public bool OmsiEnabled { get; set; } = true;
+
+        /// <summary>OMSI 2 folder chosen by hand (openOMSI or a copy outside Steam). Empty = find the Steam one.</summary>
+        [Browsable(false)]
+        public string OmsiPath { get; set; } = "";
 
         /// <summary>Game seen last ("truck" = ETS2/ATS, "acevo"); the UI opens in that layout when no game runs.</summary>
         [Browsable(false)]

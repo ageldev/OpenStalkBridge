@@ -26,18 +26,21 @@ namespace OpenStalkBridge
         private readonly PipeClient _pipe;
         private readonly AcEvoLink _evo;
         private readonly BeamNgLink _bng;
+        private readonly OmsiLink _omsi;
 
-        public GameRouter(PipeClient pipe, AcEvoLink evo, BeamNgLink bng)
+        public GameRouter(PipeClient pipe, AcEvoLink evo, BeamNgLink bng, OmsiLink omsi)
         {
             _pipe = pipe;
             _evo = evo;
             _bng = bng;
+            _omsi = omsi;
         }
 
-        private IGameLink Active => _evo.Connected ? _evo : _bng.Connected ? _bng : _pipe;
+        private IGameLink Active => _evo.Connected ? _evo : _bng.Connected ? _bng : _omsi.Connected ? _omsi : _pipe;
 
         public bool IsAcEvo => _evo.Connected;
         public bool IsBeamNg => !_evo.Connected && _bng.Connected;
+        public bool IsOmsi => !_evo.Connected && !_bng.Connected && _omsi.Connected;
         public string BeamNgCar => _bng.CarName;
         public string BeamNgGear => _bng.GearLetter;
         public bool BeamNgManual => _bng.Manual;
@@ -58,6 +61,7 @@ namespace OpenStalkBridge
         {
             _evo.ReleaseAll();
             _bng.ReleaseAll();
+            _omsi.ReleaseAll();
             _pipe.ReleaseAll();
         }
     }
