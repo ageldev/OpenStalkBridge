@@ -32,6 +32,7 @@ static const char* const kVars[] = {
     "Velocity",                // km/h
     "lights_blinker_l",        // blinking lamps (for the dashboard)
     "lights_blinker_r",
+    "cp_taster_nebelschluss_target", // rear fog light switch 0 / 1
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",

@@ -258,7 +258,7 @@ namespace OpenStalkBridge
             // "Headlight flash" follows the flash behavior setting
             if (fn == Fn.HeadlightFlash)
                 fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
-            if (_cfg.RightStalkRetarder)
+            if (_cfg.RightStalkRetarder && _t.GameId != "omsi")   // the retarder lever is for ETS2 / ATS trucks
             {
                 int idx = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
                 if (idx >= 0) return (Fn.RetarderLevel, _cfg.RetarderTopIsOff ? idx : 3 - idx);
@@ -405,13 +405,27 @@ namespace OpenStalkBridge
                     break;
                 case Fn.ParkingBrakeOff:
                     // the retarder lever option is for ETS2 / ATS only: in AC EVO and BeamNG it must not block this
-                    if (down && !(_cfg.RightStalkRetarder && _t.GameId != "beamng" && _t.GameId != "acevo")) SetParkingBrake(false, now);
+                    if (down && !(_cfg.RightStalkRetarder && _t.GameId != "beamng" && _t.GameId != "acevo" && _t.GameId != "omsi")) SetParkingBrake(false, now);
                     break;
                 case Fn.BeaconOn: if (down) SetBeacon(true); break;
                 case Fn.BeaconOff: if (down) SetBeacon(false); break;
                 case Fn.SirenToggle: if (down && _t.GameId == "beamng") _game.Pulse(BeamNgLink.SirenInput); break;
                 case Fn.HazardToggle:
                     if (down) _game.Pulse(n.Hazard);
+                    break;
+
+                // OMSI 2 buses (other games ignore these)
+                case Fn.FogFront: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogFrontInput); break;
+                case Fn.FogRearOn: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogRearOnInput); break;
+                case Fn.FogRearOff: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogRearOffInput); break;
+                case Fn.Door1: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door1Input); break;
+                case Fn.Door2: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door2Input); break;
+                case Fn.Door3: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door3Input); break;
+                case Fn.Kneeling: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.KneelingInput); break;
+                case Fn.Washer:
+                    if (_t.GameId != "omsi") break;
+                    if (momentary) { if (down) _game.Pulse(OmsiLink.WasherInput); }
+                    else Hold(OmsiLink.WasherInput, down);
                     break;
 
                 case Fn.WiperMist:

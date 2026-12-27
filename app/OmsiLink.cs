@@ -19,6 +19,11 @@ namespace OpenStalkBridge
     {
         public const int StatePort = 4447, CommandPort = 4448;
 
+        // bus functions without an ETS2-style game control (Fn.FogFront ... in the engine)
+        public const string FogFrontInput = "omsi:fogfront", FogRearOnInput = "omsi:fogrear1", FogRearOffInput = "omsi:fogrear0",
+                            Door1Input = "omsi:door1", Door2Input = "omsi:door2", Door3Input = "omsi:door3",
+                            KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer";
+
         private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
         private UdpClient? _tx;
@@ -38,6 +43,8 @@ namespace OpenStalkBridge
         private long _flashOffAt;
         private long _blinkOffAt;
         private int _blinkOffSide;
+        private int _blinkHeld;         // signal side the stalk holds on (0 = none)
+        private long _blinkResendAt;
         private double _flashRestore;
 
         public event Action<bool>? ConnectionChanged;
@@ -84,6 +91,17 @@ namespace OpenStalkBridge
 
         public void Pulse(string input, int count = 1)
         {
+            switch (input)
+            {
+                case FogFrontInput: Send("V:cp_licht_nebelschw_sw=" + (V("cp_licht_nebelschw_sw") > 0.5 ? "0" : "1")); return;
+                case FogRearOnInput: Send("V:cp_taster_nebelschluss_target=1"); return;
+                case FogRearOffInput: Send("V:cp_taster_nebelschluss_target=0"); return;
+                case Door1Input: Press("bus_doorfront0"); return;
+                case Door2Input: Press("bus_doorfront1"); return;
+                case Door3Input: Send("T:bus_dooraft"); return;
+                case KneelingInput: Send("T:cp_kneeling_toggle"); return;
+                case WasherInput: Send("H:cp_wischer_wascher_button:1"); _later.Add((Environment.TickCount64 + 600, "H:cp_wischer_wascher_button:0")); return;
+            }
             var n = _cfg().Names;
             // light key: 0 off, 0.5 parking light, 1 low beam - written directly, so it can never get out of step
             if (input == n.LightOff) Send("V:cp_schluessel_rot=0");
@@ -104,6 +122,7 @@ namespace OpenStalkBridge
 
         public void Set(string input, bool on)
         {
+            if (input == WasherInput) { Send(on ? "H:cp_wischer_wascher_button:1" : "H:cp_wischer_wascher_button:0"); return; }
             var n = _cfg().Names;
             if (input == n.LeftBlinkerHold) Blinker(1, on);
             else if (input == n.RightBlinkerHold) Blinker(2, on);
@@ -115,7 +134,8 @@ namespace OpenStalkBridge
         /// <summary>Signal stalk: 1 left, 2 right. Off only switches off the side that is on.</summary>
         private void Blinker(int side, bool on)
         {
-            if (on) { _blinkOffAt = 0; Send(side == 1 ? "T:blinker_left_set" : "T:blinker_right_set"); }
+            if (on) { _blinkHeld = side; _blinkResendAt = Environment.TickCount64 + 400; _blinkOffAt = 0; Send(side == 1 ? "T:blinker_left_set" : "T:blinker_right_set"); }
+            else if (_blinkHeld == side) _blinkHeld = 0;
             // a moment later: when the stalk goes straight from left to right, the other side's *_set comes first
             else if ((int)Math.Round(V("lights_sw_blinker")) == side) { _blinkOffAt = Environment.TickCount64 + 60; _blinkOffSide = side; }
         }
@@ -204,6 +224,14 @@ namespace OpenStalkBridge
                 _blinkOffAt = 0;
                 if ((int)Math.Round(V("lights_sw_blinker")) == _blinkOffSide) Send("T:blinker_off");
             }
+            // The bus cancels the signal by itself once the steering wheel comes back (like a real bus). The stalk is
+            // still latched, so put it back on - the signal goes off only with the stalk.
+            if (_blinkHeld != 0 && _connected && now >= _blinkResendAt && V("lights_sw_warnblinker") < 0.5
+                && (int)Math.Round(V("lights_sw_blinker")) != _blinkHeld)
+            {
+                _blinkResendAt = now + 400;
+                Send(_blinkHeld == 1 ? "T:blinker_left_set" : "T:blinker_right_set");
+            }
             if (_flashOffAt != 0 && now >= _flashOffAt) { _flashOffAt = 0; Flash(false); }
         }
 
@@ -251,7 +279,7 @@ namespace OpenStalkBridge
         {
             if (c == _connected) return;
             _connected = c;
-            if (!c) { _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; }
+            if (!c) { _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0; }
             Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
             ConnectionChanged?.Invoke(c);
         }

@@ -63,6 +63,15 @@ namespace OpenStalkBridge
         GameInputPulse,
         GameInputHold,
         KeyboardKey,
+        // OMSI 2 buses
+        FogFront,         // front fog lights on / off
+        FogRearOn,
+        FogRearOff,
+        Door1,            // front door
+        Door2,            // front door, second leaf (or middle door on some buses)
+        Door3,            // rear door
+        Kneeling,
+        Washer,           // windscreen washer (held)
     }
 
     public enum Trigger
@@ -304,8 +313,8 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public bool BeamNgSetupDone { get; set; }
 
-        /// <summary>Layout name for a telemetry game id: "truck", "acevo" or "beamng".</summary>
-        public static string ProfileOf(string? gameId) => gameId == "acevo" ? "acevo" : gameId == "beamng" ? "beamng" : "truck";
+        /// <summary>Layout name for a telemetry game id: "truck", "acevo", "beamng" or "omsi".</summary>
+        public static string ProfileOf(string? gameId) => gameId == "acevo" ? "acevo" : gameId == "beamng" ? "beamng" : gameId == "omsi" ? "omsi" : "truck";
 
         /// <summary>The bindings that are active for this game (creates the game's layout from the defaults when missing).</summary>
         public List<Binding> BindingsFor(string? gameId)
@@ -331,7 +340,13 @@ namespace OpenStalkBridge
         public void ResetBindings(string profile)
         {
             if (profile == "truck") Bindings = DefaultBindings();
-            else { GameBindings ??= new Dictionary<string, List<Binding>>(); GameBindings[profile] = DefaultBindingsFor(profile); }
+            else
+            {
+                GameBindings ??= new Dictionary<string, List<Binding>>();
+                var list = DefaultBindingsFor(profile);
+                if (profile == "omsi" && OmsiRightStalk == "gears") SetOmsiRightStalk(list, false);
+                GameBindings[profile] = list;
+            }
         }
 
         // ---- Assetto Corsa EVO ----
@@ -355,6 +370,10 @@ namespace OpenStalkBridge
         public string AcEvoWiperControl { get; set; } = "stalk";
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
         [Description("Control OMSI 2 / openOMSI buses (needs the OpenStalk plugin in OMSI 2\\plugins)")] public bool OmsiEnabled { get; set; } = true;
+
+        /// <summary>OMSI 2 right stalk: "wipers" (default; gears on the slide switch) or "gears" (as in ETS2/ATS).</summary>
+        [Browsable(false)]
+        public string OmsiRightStalk { get; set; } = "wipers";
 
         /// <summary>OMSI 2 folder chosen by hand (openOMSI or a copy outside Steam). Empty = find the Steam one.</summary>
         [Browsable(false)]
@@ -462,7 +481,7 @@ namespace OpenStalkBridge
                         // AC EVO layouts made by 1.5 pre-releases still hold truck functions
                         if (cfg.AcEvoLayoutVersion < 1 && cfg.GameBindings.TryGetValue("acevo", out var evoList) && evoList != null)
                             ToAcEvoLayout(evoList);
-                        cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng");   // create the game layouts, so the UI shows them
+                        cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng"); cfg.BindingsFor("omsi");   // create the game layouts, so the UI shows them
                         cfg.AcEvoLayoutVersion = 1;
                         // BeamNG layouts of 1.5 pre-releases: the cruise stalk was left empty, give it the cruise functions
                         if (cfg.BeamNgLayoutVersion < 1 && cfg.GameBindings.TryGetValue("beamng", out var bngList) && bngList != null)
@@ -493,7 +512,7 @@ namespace OpenStalkBridge
                 Log.Write("Config could not be read, using defaults: " + ex.Message);
             }
             var fresh = new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
-            fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng");
+            fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng"); fresh.BindingsFor("omsi");
             fresh.BeamNgLayoutVersion = 1;
             return fresh;
         }
@@ -609,10 +628,77 @@ namespace OpenStalkBridge
             }
         }
 
+        /// <summary>
+        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = front fog lights, REAR ring = rear
+        /// fog light; cruise stalk = doors, kneeling and horn. Right stalk pull = washer.
+        /// wipers = true: wipers on the right stalk (off / interval / slow / fast), D / N / R / P on the wiper slide switch.
+        /// wipers = false: D / N / R / P on the right stalk as in ETS2/ATS, wipers on the slide switch.
+        /// </summary>
+        public static void ToOmsiLayout(List<Binding> list, bool wipers)
+        {
+            void SetFn(int button, Fn f, string note)
+            {
+                bool found = false;
+                foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; b.Param = ""; found = true; }
+                if (!found) list.Add(new Binding { Button = button, Function = f, Note = note });
+            }
+            SetFn(7, Fn.FogFront, "Fog switch: front fog lights on / off");
+            SetFn(11, Fn.FogRearOff, "REAR ring OFF: rear fog light off");
+            SetFn(12, Fn.FogRearOn, "REAR ring ON: rear fog light on");
+            SetFn(25, Fn.Door1, "Cruise stalk ON: front door");
+            SetFn(26, Fn.Door3, "Cruise stalk SET / -: rear door");
+            SetFn(27, Fn.Kneeling, "Cruise stalk RES / +: kneeling");
+            SetFn(28, Fn.Horn, "Cruise stalk pull: horn");
+            SetOmsiRightStalk(list, wipers);
+        }
+
+        /// <summary>Right stalk / wiper slide switch of the OMSI layout: wipers on the stalk or gears on the stalk.</summary>
+        public static void SetOmsiRightStalk(List<Binding> list, bool wipers)
+        {
+            list.RemoveAll(b => b.Button >= 14 && b.Button <= 24 && b.Trigger != Trigger.Press);
+            void SetFn(int button, Fn f, string note)
+            {
+                bool found = false;
+                foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; b.Param = ""; found = true; }
+                if (!found) list.Add(new Binding { Button = button, Function = f, Note = note });
+            }
+            SetFn(19, Fn.Washer, "Right stalk pull: washer");
+            if (wipers)
+            {
+                SetFn(20, Fn.None, "");
+                SetFn(21, Fn.WiperOff, "Right stalk rest: wipers off");
+                SetFn(22, Fn.WiperInt, "Right stalk one up: wipers interval");
+                SetFn(23, Fn.WiperLow, "Right stalk two up: wipers slow");
+                SetFn(24, Fn.WiperHigh, "Right stalk top: wipers fast");
+                SetFn(14, Fn.ParkingBrakeToggle, "Slide switch MIST: parking brake on / off");
+                SetFn(15, Fn.GearDrive, "Slide switch OFF: D");
+                SetFn(16, Fn.GearNeutral, "Slide switch INT: N");
+                SetFn(17, Fn.GearReverse, "Slide switch LO: R");
+                SetFn(18, Fn.GearPark, "Slide switch HI: P (N + parking brake)");
+                list.Add(new Binding { Button = 18, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
+            }
+            else
+            {
+                SetFn(20, Fn.ParkingBrakeToggle, "Right stalk bottom: parking brake on / off");
+                SetFn(21, Fn.GearDrive, "Right stalk rest: D");
+                SetFn(22, Fn.GearNeutral, "Right stalk one up: N");
+                SetFn(23, Fn.GearReverse, "Right stalk two up: R");
+                SetFn(24, Fn.GearPark, "Right stalk top: P (N + parking brake)");
+                list.Add(new Binding { Button = 24, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
+                SetFn(14, Fn.None, "");
+                SetFn(15, Fn.WiperOff, "Slide switch OFF: wipers off");
+                SetFn(16, Fn.WiperInt, "Slide switch INT: wipers interval");
+                SetFn(17, Fn.WiperLow, "Slide switch LO: wipers slow");
+                SetFn(18, Fn.WiperHigh, "Slide switch HI: wipers fast");
+            }
+            list.Sort((x, y) => x.Button.CompareTo(y.Button));
+        }
+
         public static List<Binding> DefaultBindingsFor(string profile)
         {
             var list = DefaultBindings();
             if (profile == "acevo") { ToAcEvoLayout(list); return list; }
+            if (profile == "omsi") { ToOmsiLayout(list, true); return list; }
             if (profile != "beamng") return list;
             void SetFn(int button, Fn f, string note)
             {
