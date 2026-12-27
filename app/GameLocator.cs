@@ -237,11 +237,20 @@ namespace OpenStalkBridge
             var l = new List<string>();
             string? o = FindOmsi(chosen);
             if (o != null) l.Add(o);
-            if (!string.IsNullOrEmpty(openOmsi) && Directory.Exists(openOmsi)
-                && !l.Exists(x => string.Equals(Path.GetFullPath(x), Path.GetFullPath(openOmsi), StringComparison.OrdinalIgnoreCase)))
-                l.Add(openOmsi);
+            void Add(string? dir)
+            {
+                if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+                if (!l.Exists(x => string.Equals(Path.GetFullPath(x).TrimEnd('\\'), Path.GetFullPath(dir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+                    l.Add(dir);
+            }
+            Add(openOmsi);
+            Add(OpenOmsiDefaultFolder);   // where the openOMSI installer puts it
             return l;
         }
+
+        /// <summary>openOMSI's standard install folder (%LOCALAPPDATA%\\Programs\\openOMSI); plugins go to its Plugins folder.</summary>
+        public static string OpenOmsiDefaultFolder =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "openOMSI");
 
         /// <summary>The folder of a running openOMSI, or null.</summary>
         public static string? OpenOmsiFolder()
