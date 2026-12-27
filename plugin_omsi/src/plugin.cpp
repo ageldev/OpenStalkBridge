@@ -234,6 +234,7 @@ void __stdcall AccessVariable(unsigned short i, float* value, bool* write)
     static const int vel = VarIndex("Velocity"), volt = VarIndex("elec_busbar_main"),
                      bl = VarIndex("lights_blinker_l"), br = VarIndex("lights_blinker_r");
     if (i == vel || i == volt || i == bl || i == br) return;
+    if (std::strncmp(kVars[i], "PAX_", 4) == 0 && std::strstr(kVars[i], "_Open")) return;
     // doors move smoothly: log only closed / moving / open
     float v = *value;
     if (std::strncmp(kVars[i], "door_", 5) == 0) v = v < 0.02f ? 0.f : v > 0.98f ? 1.f : 0.5f;

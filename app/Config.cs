@@ -486,6 +486,9 @@ namespace OpenStalkBridge
                         if (cfg.AcEvoLayoutVersion < 1 && cfg.GameBindings.TryGetValue("acevo", out var evoList) && evoList != null)
                             ToAcEvoLayout(evoList);
                         cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng"); cfg.BindingsFor("omsi");   // create the game layouts, so the UI shows them
+                        // 1.6 test builds had the bus stop brake on the cruise stalk ON; it is the bus stop button now
+                        foreach (var ob in cfg.BindingsFor("omsi"))
+                            if (ob.Button == 25 && ob.Trigger == Trigger.Press && ob.Function == Fn.Door3) ob.Function = Fn.StopDoors;
                         cfg.AcEvoLayoutVersion = 1;
                         // BeamNG layouts of 1.5 pre-releases: the cruise stalk was left empty, give it the cruise functions
                         if (cfg.BeamNgLayoutVersion < 1 && cfg.GameBindings.TryGetValue("beamng", out var bngList) && bngList != null)

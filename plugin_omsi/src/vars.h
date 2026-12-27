@@ -37,6 +37,16 @@ static const char* const kVars[] = {
     "bremse_halte_sw",         // bus stop brake switch (Num -)
     "haltewunsch",             // stop requested by a passenger
     "haltewunschlampe",        // the "stop" lamp
+    // set by OMSI itself for every bus: a passenger wants to get off at exit n / board at entry n; the bus script
+    // reports which exits are open. These tell which doors a stop needs.
+    "PAX_Exit0_Req", "PAX_Exit0_Open", "PAX_Entry0_Req",
+    "PAX_Exit1_Req", "PAX_Exit1_Open", "PAX_Entry1_Req",
+    "PAX_Exit2_Req", "PAX_Exit2_Open", "PAX_Entry2_Req",
+    "PAX_Exit3_Req", "PAX_Exit3_Open", "PAX_Entry3_Req",
+    "PAX_Exit4_Req", "PAX_Exit4_Open", "PAX_Entry4_Req",
+    "PAX_Exit5_Req", "PAX_Exit5_Open", "PAX_Entry5_Req",
+    "PAX_Exit6_Req", "PAX_Exit6_Open", "PAX_Entry6_Req",
+    "PAX_Exit7_Req", "PAX_Exit7_Open", "PAX_Entry7_Req",
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",

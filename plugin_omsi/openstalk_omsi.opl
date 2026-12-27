@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-39
+63
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -42,6 +42,30 @@ door_7
 bremse_halte_sw
 haltewunsch
 haltewunschlampe
+PAX_Exit0_Req
+PAX_Exit0_Open
+PAX_Entry0_Req
+PAX_Exit1_Req
+PAX_Exit1_Open
+PAX_Entry1_Req
+PAX_Exit2_Req
+PAX_Exit2_Open
+PAX_Entry2_Req
+PAX_Exit3_Req
+PAX_Exit3_Open
+PAX_Entry3_Req
+PAX_Exit4_Req
+PAX_Exit4_Open
+PAX_Entry4_Req
+PAX_Exit5_Req
+PAX_Exit5_Open
+PAX_Entry5_Req
+PAX_Exit6_Req
+PAX_Exit6_Open
+PAX_Entry6_Req
+PAX_Exit7_Req
+PAX_Exit7_Open
+PAX_Entry7_Req
 
 [triggers]
 36
