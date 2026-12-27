@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-31
+36
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -34,6 +34,11 @@ Velocity
 lights_blinker_l
 lights_blinker_r
 cp_taster_nebelschluss_target
+door_1
+door_3
+door_5
+door_6
+door_7
 
 [triggers]
 35

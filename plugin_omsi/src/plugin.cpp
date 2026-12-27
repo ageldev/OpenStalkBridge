@@ -3,6 +3,7 @@
 // OMSI loads plugins\openstalk_omsi.dll because of plugins\openstalk_omsi.opl and calls, every frame:
 //   AccessVariable(i, &value, &write)  for each [varlist] entry: read it, or set write = true to change it
 //   AccessTrigger(i, &active)          for each [triggers] entry: active = true runs that trigger once
+// The standard triggers are the ones OMSI's keyboard settings use (keyboard.cfg), so they work on nearly every bus.
 // all stdcall, 32-bit (OMSI 2 is a 32-bit program).
 //
 // To the app (UDP on 127.0.0.1, like the BeamNG mod):
@@ -24,6 +25,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <vector>
 #include "vars.h"
 
 #ifndef OSB_VERSION
@@ -40,8 +42,11 @@ float g_vals[kVarCount] = {};
 float g_logged[kVarCount];
 bool g_writeWant[kVarCount] = {};
 float g_writeVal[kVarCount] = {};
-int g_fire[kTrigCount] = {};      // frames left: 2 = true this frame, 1 = false next frame (openOMSI sees press + release)
-bool g_hold[kTrigCount] = {};
+// Triggers come from the [triggers] list of openstalk_omsi.opl (OMSI numbers them in that order), so the app can add
+// trigger names the user picked for other buses. vars.h holds the built-in list, used when the file cannot be read.
+std::vector<std::string> g_trig;
+std::vector<int> g_fire;          // frames left: 2 = true this frame, 1 = false next frame (openOMSI sees press + release)
+std::vector<char> g_hold;
 long g_frames = 0;
 
 std::atomic<bool> g_run{false};
@@ -62,7 +67,7 @@ void Log(const char* fmt, ...)
 
 int TrigIndex(const char* name)
 {
-    for (int i = 0; i < kTrigCount; i++) if (_stricmp(kTriggers[i], name) == 0) return i;
+    for (size_t i = 0; i < g_trig.size(); i++) if (_stricmp(g_trig[i].c_str(), name) == 0) return static_cast<int>(i);
     return -1;
 }
 
@@ -83,7 +88,7 @@ void Command(char* s)
         int i = TrigIndex(arg);
         if (i < 0) { Log("unknown trigger '%s'", arg); return; }
         g_fire[i] = 2;
-        Log("run trigger %s", kTriggers[i]);
+        Log("run trigger %s", g_trig[i].c_str());
     } else if (s[0] == 'H') {
         char* c = std::strrchr(arg, ':');
         if (!c) return;
@@ -98,7 +103,7 @@ void Command(char* s)
             int j = TrigIndex(off.c_str());
             if (j >= 0) g_fire[j] = 2;
         }
-        Log("hold %s %s", kTriggers[i], on ? "on" : "off");
+        Log("hold %s %s", g_trig[i].c_str(), on ? "on" : "off");
     } else if (s[0] == 'V') {
         char* e = std::strchr(arg, '=');
         if (!e) return;
@@ -145,6 +150,30 @@ void NetLoop()
     }
 }
 
+void LoadTriggers()
+{
+    g_trig.clear();
+    if (FILE* f = std::fopen((g_dir + "openstalk_omsi.opl").c_str(), "r")) {
+        char line[256];
+        int state = 0, left = 0;           // 0 looking for [triggers], 1 count next, 2 names
+        while (std::fgets(line, sizeof(line), f)) {
+            size_t n = std::strlen(line);
+            while (n && (line[n - 1] == '\r' || line[n - 1] == '\n' || line[n - 1] == ' ' || line[n - 1] == '\t')) line[--n] = 0;
+            if (state == 0) { if (_stricmp(line, "[triggers]") == 0) state = 1; }
+            else if (state == 1) { if (n) { left = std::atoi(line); state = 2; } }
+            else if (left > 0) { g_trig.emplace_back(line); left--; }
+            else break;
+        }
+        std::fclose(f);
+    }
+    if (g_trig.empty()) {
+        Log("could not read the trigger list from openstalk_omsi.opl, using the built-in one");
+        for (int i = 0; i < kTrigCount; i++) g_trig.emplace_back(kTriggers[i]);
+    }
+    g_fire.assign(g_trig.size(), 0);
+    g_hold.assign(g_trig.size(), 0);
+}
+
 } // namespace
 
 extern "C" {
@@ -159,7 +188,8 @@ void __stdcall PluginStart(void* /*owner*/)
     g_dir = path;
     g_dir = g_dir.substr(0, g_dir.find_last_of("\\/") + 1);
     g_log = std::fopen((g_dir + "openstalk_omsi.log").c_str(), "w");
-    Log("OpenStalk Bridge OMSI plugin %s started (%d variables, %d triggers)", OSB_VERSION, kVarCount, kTrigCount);
+    LoadTriggers();
+    Log("OpenStalk Bridge OMSI plugin %s started (%d variables, %d triggers)", OSB_VERSION, kVarCount, static_cast<int>(g_trig.size()));
     for (float& f : g_logged) f = NAN;
 
     WSADATA w;
@@ -215,9 +245,8 @@ void __stdcall AccessVariable(unsigned short i, float* value, bool* write)
 
 void __stdcall AccessTrigger(unsigned short i, bool* active)
 {
-    if (i >= kTrigCount || !active) return;
     std::lock_guard<std::mutex> g(g_lock);
-    if (*active) Log("trigger %s came in as active", kTriggers[i]);   // only to learn how OMSI calls this
+    if (i >= g_trig.size() || !active) return;
     if (g_hold[i]) { *active = true; return; }
     if (g_fire[i] > 0) {
         *active = g_fire[i] == 2;

@@ -205,7 +205,30 @@ namespace OpenStalkBridge
             return null;
         }
 
-        public static GameStatus CheckOmsi(string? chosen)
+        /// <summary>
+        /// The .opl OMSI reads: the one shipped with the app, plus the trigger names the user typed for "Game control"
+        /// in the OMSI layout (other buses). OMSI only passes the triggers listed here to the plugin.
+        /// </summary>
+        public static string BuildOmsiOpl(IEnumerable<string> extraTriggers)
+        {
+            var lines = new List<string>(File.ReadAllLines(Path.Combine(OmsiSourceDir, OmsiOpl)));
+            int at = lines.FindIndex(l => l.Trim().Equals("[triggers]", StringComparison.OrdinalIgnoreCase));
+            if (at < 0 || at + 1 >= lines.Count || !int.TryParse(lines[at + 1].Trim(), out int count)) return string.Join("\r\n", lines) + "\r\n";
+            var have = new HashSet<string>(lines.GetRange(at + 2, Math.Min(count, lines.Count - at - 2)).ConvertAll(x => x.Trim()), StringComparer.OrdinalIgnoreCase);
+            var add = new List<string>();
+            foreach (string t in extraTriggers)
+            {
+                string n = (t ?? "").Trim();
+                if (n.Length == 0 || n.Length > 64 || n.Contains(':') || n.Contains(';') || n.Contains(' ')) continue;
+                if (have.Add(n)) add.Add(n);
+                if (have.Add(n + "_off")) add.Add(n + "_off");   // what a held "Game control" runs when let go
+            }
+            lines[at + 1] = (count + add.Count).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            lines.InsertRange(at + 2 + count, add);
+            return string.Join("\r\n", lines).TrimEnd() + "\r\n";
+        }
+
+        public static GameStatus CheckOmsi(string? chosen, IEnumerable<string> extraTriggers)
         {
             var st = new GameStatus();
             string? root = FindOmsi(chosen);
@@ -214,24 +237,26 @@ namespace OpenStalkBridge
             try
             {
                 string dll = Path.Combine(root, "plugins", OmsiDll);
+                string opl = Path.Combine(root, "plugins", OmsiOpl);
                 string src = Path.Combine(OmsiSourceDir, OmsiDll);
-                st.Installed = File.Exists(dll) && File.Exists(Path.Combine(root, "plugins", OmsiOpl));
+                st.Installed = File.Exists(dll) && File.Exists(opl);
                 st.Current = st.Installed && (!File.Exists(src)
-                    || (new FileInfo(dll).Length == new FileInfo(src).Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))));
+                    || (new FileInfo(dll).Length == new FileInfo(src).Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))
+                        && File.ReadAllText(opl) == BuildOmsiOpl(extraTriggers)));
             }
             catch { }
             return st;
         }
 
         /// <summary>Copies the plugin (dll + opl) into OMSI 2\plugins. Returns that folder.</summary>
-        public static string InstallOmsi(string root)
+        public static string InstallOmsi(string root, IEnumerable<string> extraTriggers)
         {
             string src = Path.Combine(OmsiSourceDir, OmsiDll);
             if (!File.Exists(src)) throw new FileNotFoundException("OMSI plugin not found next to the app: " + src);
             string dest = Path.Combine(root, "plugins");
             Directory.CreateDirectory(dest);
             File.Copy(src, Path.Combine(dest, OmsiDll), true);
-            File.Copy(Path.Combine(OmsiSourceDir, OmsiOpl), Path.Combine(dest, OmsiOpl), true);
+            File.WriteAllText(Path.Combine(dest, OmsiOpl), BuildOmsiOpl(extraTriggers));
             return dest;
         }
 

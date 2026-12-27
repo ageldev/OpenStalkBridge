@@ -344,7 +344,7 @@ namespace OpenStalkBridge
             {
                 GameBindings ??= new Dictionary<string, List<Binding>>();
                 var list = DefaultBindingsFor(profile);
-                if (profile == "omsi" && OmsiRightStalk == "gears") SetOmsiRightStalk(list, false);
+                
                 GameBindings[profile] = list;
             }
         }
