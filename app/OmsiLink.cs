@@ -124,7 +124,7 @@ namespace OpenStalkBridge
                 case Door2Input: DoorKey("bus_doorfront1", Environment.TickCount64); return;   // Num *  rear door(s)
                 case Door3Input: DoorKey("bus_dooraft", Environment.TickCount64); return;      // Num -  stop brake, or door 3
                 case Door4Input: DoorKey("bus_doorfront5", Environment.TickCount64); return;   // Num +
-                case KneelingInput: Send("T:cp_kneeling_toggle"); return;
+                case KneelingInput: Kneel(); return;
                 case WasherInput: Send("H:cp_wischer_wascher_button:1"); _later.Add((Environment.TickCount64 + 600, "H:cp_wischer_wascher_button:0")); return;
             }
             if (input.StartsWith(RetarderLevelPrefix, StringComparison.Ordinal))
@@ -197,7 +197,8 @@ namespace OpenStalkBridge
         // which door leaf (door_0 .. door_7) is learnt by watching every door key the app presses, and which leaves
         // belong to an exit by watching PAX_Exit<n>_Open. So a stop opens the front door plus exactly the doors whose
         // stop button was pressed - also on buses with independent doors, where Num - is a door key, not a stop brake.
-        private static readonly string[] DoorKeys = { "bus_doorfront0", "bus_doorfront1", "bus_dooraft", "bus_doorfront5" };
+        // the four keys in OMSI's keyboard settings plus door 3-5 keys many add-on buses have (bus_doorfront2..4)
+        private static readonly string[] DoorKeys = { "bus_doorfront0", "bus_doorfront1", "bus_doorfront2", "bus_doorfront3", "bus_doorfront4", "bus_dooraft", "bus_doorfront5" };
         private readonly Dictionary<string, HashSet<int>> _keyLeaves = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
         private readonly Dictionary<int, HashSet<int>> _exitLeaves = new Dictionary<int, HashSet<int>>();
         private readonly List<(string Key, long Until, double[] Before, bool[] Busy, bool[] ExitsBefore, bool BrakeBefore, bool UndoIfBrake)> _keyWatch
@@ -218,24 +219,20 @@ namespace OpenStalkBridge
         private void RearCheck(long now)
         {
             if (_rearCheckStep == 0 || now < _rearCheckAt) return;
-            if (_rearCheckStep > 3) { _rearCheckStep = 0; return; }
-            if (!HasDoorVars || !RequestedDoorStillShut() || !_stopOpen) { _rearCheckStep = 0; return; }
-            // keys to try, in order: Num *, Num +, then Num - where it is not the stop brake
-            // keys to try, in order: Num *, Num - (a door on many buses with independent doors), Num +
-            string? key = _rearCheckStep switch
-            {
-                1 => "bus_doorfront1",
-                2 => !_doorAftIsBrake && !_needsStopBrake ? "bus_dooraft" : "bus_doorfront5",
-                3 => !_doorAftIsBrake && !_needsStopBrake ? "bus_doorfront5" : null,
-                _ => null,
-            };
+            if (_rearCheckStep > 8) { _rearCheckStep = 0; return; }
+            if ((!HasDoorVars && !HasPaxInfo) || !RequestedDoorStillShut() || !_stopOpen) { _rearCheckStep = 0; return; }
+            // keys to try, in order: Num *, the door 3 / 4 / 5 keys of add-on buses, Num - (unless it is the stop brake), Num +
+            var order = new List<string> { "bus_doorfront1", "bus_doorfront2", "bus_doorfront3", "bus_doorfront4" };
+            if (!_doorAftIsBrake && !_needsStopBrake) order.Add("bus_dooraft");
+            order.Add("bus_doorfront5");
+            string? key = _rearCheckStep - 1 < order.Count ? order[_rearCheckStep - 1] : null;
             if (key != null && _stopKeys.Contains(key)) { _rearCheckStep++; RearCheck(now); return; }   // already pressed: next one
             if (key == null) { _rearCheckStep = 0; Log.Write("OMSI: bus stop - no other door key opened the requested door"); return; }
             Log.Write("OMSI: bus stop - a requested door is still shut, trying " + key);
             DoorKey(key, now, undoIfBrake: key == "bus_dooraft");
             if (!_stopKeys.Contains(key)) _stopKeys.Add(key);
             _rearCheckStep++;
-            _rearCheckAt = now + 3800;
+            _rearCheckAt = now + 3000;
         }
 
         private bool DoorOpen(int from, int to) { for (int i = from; i <= to; i++) if (Raw("door_" + i) > 0.1) return true; return false; }
@@ -256,7 +253,7 @@ namespace OpenStalkBridge
         /// <summary>Presses a door key and watches which door leaves it moves.</summary>
         private void DoorKey(string key, long at, bool undoIfBrake = false)
         {
-            if (key == "bus_doorfront0" || key == "bus_doorfront1") { _later.Add((at, "T:" + key)); _later.Add((at + 120, "T:" + key + "_off")); }
+            if (key != "bus_dooraft" && key != "bus_doorfront5") { _later.Add((at, "T:" + key)); _later.Add((at + 120, "T:" + key + "_off")); }
             else _later.Add((at, "T:" + key));
             _later.Add((at, (undoIfBrake ? "U:" : "W:") + key));   // start watching when it is sent (handled in Poll)
         }
@@ -455,44 +452,122 @@ namespace OpenStalkBridge
                 {
                     doors,                                   // the bus reports its doors
                     fd = Open(0, 1), rd = Open(2, 7),        // front door / rear doors open
-                    kn = Raw("bremse_kneeling") > 0.5 || Raw("cp_kneeling_sw") > 0.5, hkn = Live("bremse_kneeling") || Live("cp_kneeling_sw"),
+                    kn = Kneeled, hkn = Live("bremse_kneeling") || Live("cp_kneeling_sw") || Live("cp_kneel_down_mode") || _kneelBelief,
                     sb = StopBrakeOn, hsb = StopBrakeLive,
                     fr = V("cp_taster_nebelschluss_target") > 0.5,
                     hw = StopRequested,
                     rt = V("cp_retarder_sw_direkt") > 0.5 ? 2 : V("cp_retarder_sw") > 0.5 ? 1 : 0, rton = Raw("antrieb_retarder") > 0.5,
-                    rtl = IsTriggerName((_cfg().OmsiRetarderUp ?? "").Trim()) ? _rtLevel : -1,
+                    rtl = _rtKind == "none" ? -2 : _rtKind == null ? -1 : _rtLevel,   // -2: no retarder on this bus, -1: not known yet
                     ff = V("cp_licht_nebelschw_sw") > 0.5, hff = HasFrontFog,
                 };
             }
         }
 
-        private int _rtLevel;   // the lever step the app last set (buses with a stepped lever)
+        // ---------------------------------------------------------------- retarder
+        // There is no standard retarder control, but the add-on buses use a handful of names. The first time the lever
+        // is moved on a bus, the app tries each kind until a retarder variable answers, then keeps that kind; if none
+        // answers, the bus has no retarder the app can reach (the dashboard says so) and the lever does nothing there.
+        private static readonly string[] RetarderKinds = { "step", "man", "280", "pl", "auf" };
+        private static readonly string[] RetarderVars = { "cp_retarder_sw", "cp_retarder_sw_direkt", "cockpit_retarderhebel", "hebel_ratardera", "antrieb_retarder" };
+        private string? _rtKind;          // null = not known yet, "none" = this bus has none
+        private int _rtProbe = -1, _rtWant;
+        private long _rtProbeAt;
+        private double[] _rtBefore = new double[5];
+        private int _rtLevel;             // lever step the app last set (stepped levers)
 
-        /// <summary>
-        /// Retarder lever position. Buses with a stepped lever: the trigger names from Settings, pressed as often as the
-        /// steps differ (from off, one press more down first, so the lever is sure to start at 0). Otherwise the MAN switches:
-        /// 0 off, 1 with the brake pedal, 2 and up on its own.
-        /// </summary>
         private void RetarderLevel(int lvl)
         {
-            var c = _cfg();
-            string up = (c.OmsiRetarderUp ?? "").Trim(), dn = (c.OmsiRetarderDown ?? "").Trim();
-            if (IsTriggerName(up) && IsTriggerName(dn))
+            _rtWant = lvl;
+            if (_rtKind == "none") return;
+            if (_rtKind != null) { ApplyRetarder(_rtKind, lvl); return; }
+            if (lvl == 0 || _rtProbe >= 0) return;   // nothing to find out with the lever at off
+            _rtProbe = 0;
+            ProbeRetarder();
+        }
+
+        private void ProbeRetarder()
+        {
+            for (int i = 0; i < RetarderVars.Length; i++) _rtBefore[i] = Raw(RetarderVars[i]);
+            ApplyRetarder(RetarderKinds[_rtProbe], _rtWant);
+            _rtProbeAt = Environment.TickCount64 + 900;
+        }
+
+        private void RetarderProbeStep(long now)
+        {
+            if (_rtProbe < 0 || now < _rtProbeAt) return;
+            bool answered = false;
+            for (int i = 0; i < RetarderVars.Length; i++) if (Math.Abs(Raw(RetarderVars[i]) - _rtBefore[i]) > 0.01) answered = true;
+            if (answered)
             {
-                int diff = lvl - _rtLevel;
-                if (lvl == 0) diff = -(_rtLevel + 1);   // to 0: one extra step down, the lever stops there anyway
-                long at = Environment.TickCount64;
-                for (int i = 0; i < Math.Abs(diff); i++)
-                {
-                    string t = diff > 0 ? up : dn;
-                    _later.Add((at, "T:" + t)); _later.Add((at + 60, "T:" + t + "_off"));
-                    at += 130;
-                }
-                _rtLevel = lvl;
-                Believe("cp_retarder_level", lvl);
+                _rtKind = RetarderKinds[_rtProbe];
+                _rtProbe = -1;
+                Log.Write("OMSI: retarder found (" + _rtKind + ")");
                 return;
             }
-            Retarder(lvl >= 1, lvl >= 2);
+            _rtProbe++;
+            if (_rtProbe >= RetarderKinds.Length) { _rtProbe = -1; _rtKind = "none"; Log.Write("OMSI: this bus has no retarder the app can control"); return; }
+            ProbeRetarder();
+        }
+
+        private void ApplyRetarder(string kind, int lvl)
+        {
+            switch (kind)
+            {
+                case "step": Steps("cp_retarder_plus", "cp_retarder_minus", lvl, Live("cp_retarder_sw") ? (int)Math.Round(Raw("cp_retarder_sw")) : _rtLevel); break;
+                case "pl": Steps("retarder_wiecej", "retarder_mniej", lvl, _rtLevel); break;
+                case "man": Retarder(lvl >= 1, lvl >= 2); break;
+                case "280":
+                    if ((V("280sw") > 0.5) != (lvl >= 1)) { Send("T:280_cp_retarder_toggle"); Believe("280sw", lvl >= 1 ? 1 : 0); }
+                    if ((V("280dk") > 0.5) != (lvl >= 2)) { Send("T:280_cp_retarder_direkt_toggle"); Believe("280dk", lvl >= 2 ? 1 : 0); }
+                    break;
+                case "auf": Send(lvl > 0 ? "T:retarder_aufschalten" : "T:retarder_abschalten"); break;
+            }
+            _rtLevel = lvl;
+        }
+
+        /// <summary>A stepped lever: one key press per step (to off: one extra press down, the lever stops at 0).</summary>
+        private void Steps(string up, string down, int lvl, int cur)
+        {
+            int diff = lvl == 0 ? -(Math.Max(cur, 0) + 1) : lvl - cur;
+            long at = Environment.TickCount64;
+            for (int i = 0; i < Math.Abs(diff); i++)
+            {
+                string t = diff > 0 ? up : down;
+                _later.Add((at, "T:" + t)); _later.Add((at + 60, "T:" + t + "_off"));
+                at += 130;
+            }
+        }
+
+        private bool _kneelBelief;
+
+        /// <summary>The bus is lowered (from whichever variable this bus reports, else what the app last did).</summary>
+        private bool Kneeled
+        {
+            get
+            {
+                if (Live("bremse_kneeling") || Live("cp_kneeling_sw")) return Raw("bremse_kneeling") > 0.5 || Raw("cp_kneeling_sw") > 0.5;
+                if (Live("cp_kneel_down_mode")) return Raw("cp_kneel_down_mode") > 0.5;
+                return _kneelBelief;
+            }
+        }
+
+        /// <summary>
+        /// Kneeling, one button: MAN has a toggle switch (cp_kneeling_toggle); Irisbus, Citaro and others have separate
+        /// down / up buttons (cp_kneel_down_toggle / cp_kneel_up_toggle, or cp_kneeldn / cp_kneelup), some of them
+        /// hold-to-lower - so the button is held for a few seconds. On buses with down / up buttons the MAN toggle is left
+        /// alone (some use that name for another switch).
+        /// </summary>
+        private void Kneel()
+        {
+            bool down = !Kneeled;
+            bool upDownBus = Live("cp_kneel_down_mode") || Live("cp_kneel_up_mode");
+            if (!upDownBus) Send("T:cp_kneeling_toggle");
+            foreach (string t in down ? new[] { "cp_kneel_down_toggle", "cp_kneeldn" } : new[] { "cp_kneel_up_toggle", "cp_kneelup" })
+            {
+                Send("H:" + t + ":1");
+                _later.Add((Environment.TickCount64 + 3000, "H:" + t + ":0"));
+            }
+            _kneelBelief = down;
         }
 
         /// <summary>Retarder switches of the MAN scripts (a toggle each, so the app keeps track of them).</summary>
@@ -629,6 +704,7 @@ namespace OpenStalkBridge
             LearnDoors(now);
             if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
             StopProbe(now);
+            RetarderProbeStep(now);
             RearCheck(now);
             StopBrakeRelease(now);
             if (_blinkOffAt != 0 && now >= _blinkOffAt)
@@ -700,7 +776,7 @@ namespace OpenStalkBridge
             if (!c)
             {
                 _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-                _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _stopOpen = false; _stopReleaseUntil = 0;
+                _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _stopOpen = false; _stopReleaseUntil = 0;
                 _needsStopBrake = _stopProbeDone = false; _stopProbeAt = _stopProbeCheckAt = 0;
                 _keyLeaves.Clear(); _exitLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; Array.Clear(_exitWasOpen, 0, 8); _stopKeys.Clear();   // the next bus may use other variables
             }

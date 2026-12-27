@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-65
+69
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -40,8 +40,12 @@ door_5
 door_6
 door_7
 bremse_halte_sw
+cp_kneel_down_mode
+cp_kneel_up_mode
 cp_retarder_sw_direkt
 antrieb_retarder
+cockpit_retarderhebel
+hebel_ratardera
 haltewunsch
 haltewunschlampe
 PAX_Exit0_Req
@@ -70,7 +74,7 @@ PAX_Exit7_Open
 PAX_Entry7_Req
 
 [triggers]
-38
+63
 blinker_left_set
 blinker_right_set
 blinker_off
@@ -106,6 +110,31 @@ bus_doorfront1
 bus_doorfront1_off
 bus_dooraft
 bus_doorfront5
+bus_doorfront2
+bus_doorfront2_off
+bus_doorfront3
+bus_doorfront3_off
+bus_doorfront4
+bus_doorfront4_off
+cp_kneeldn
+cp_kneeldn_off
+cp_kneelup
+cp_kneelup_off
 cp_retarder_toggle
+cp_retarder_plus
+cp_retarder_plus_off
+cp_retarder_minus
+cp_retarder_minus_off
+280_cp_retarder_toggle
+280_cp_retarder_direkt_toggle
+retarder_aufschalten
+retarder_abschalten
+retarder_abschalten_off
+retarder_wiecej
+retarder_mniej
+cp_kneel_down_toggle
+cp_kneel_down_toggle_off
+cp_kneel_up_toggle
+cp_kneel_up_toggle_off
 cp_retarder_direkt_toggle
 cp_retarder_toggle

@@ -126,6 +126,9 @@ html.bng #lmpBc.on{color:#fff}
 .bus .busbar{display:flex}
 .busbar .bpill{flex:1 1 130px;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--faint);transition:all .15s linear}
 .busbar .bpill[hidden]{display:none}
+.busbar .bpill.na{opacity:.45;border-style:dashed}
+.busbar .bpill.na span{display:none}
+.busbar .bpill.na .rtv{margin-left:0;font-size:12.5px;text-transform:uppercase;white-space:nowrap}
 .busbar .bpill .rtv{margin-left:auto;font-size:11px;letter-spacing:.06em}
 .busbar .bpill span{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
 .busbar .bpill.on{color:var(--accent);border-color:var(--accent)}
@@ -503,6 +506,7 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
             <div class="bpill" id="busRd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busRd"></span></div>
             <div class="bpill amber" id="busSb"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="7"/><path d="M4.6 7.5a11 11 0 0 0 0 11M21.4 7.5a11 11 0 0 1 0 11"/><text x="13" y="16.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">H</text></svg><span data-t="busSb"></span></div>
             <div class="bpill amber" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
+            <div class="bpill" id="busRt"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M8 13h10M13 8v10"/></svg><span data-t="busRt"></span><b class="rtv"></b></div>
             <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
           </div>
           <div class="carbar">
@@ -733,6 +737,7 @@ const I18N = {
 "omsiRtHint": "For buses whose retarder lever has steps: the bus's trigger names for one step up and one step down (from its script, e.g. the cockpit .osc file). The right stalk then moves the lever to its step: rest = off, one up = 1, two up = 2, top = 3. Empty: the MAN switches (1 = with the brake pedal, 2 and up = on). Restart OMSI after changing.",
 "fs_retarder": "Retarder",
 "busRt": "Retarder",
+"busRtNone": "No retarder",
 "busHw": "Stop request",
 "busFd": "Front door",
 "busRd": "Rear doors",
@@ -1161,6 +1166,7 @@ const I18N = {
 "omsiRtHint": "Retarder kolu kademeli olan otobüsler için: otobüsün bir kademe yukarı ve bir kademe aşağı trigger adları (script'inden, ör. kokpit .osc dosyası). Sağ kol kolu kendi kademesine getirir: orta = kapalı, bir yukarı = 1, iki yukarı = 2, en üst = 3. Boş bırakılırsa MAN anahtarları (1 = fren pedalıyla, 2 ve üstü = açık). Değiştirdikten sonra OMSI'yi yeniden başlat.",
 "fs_retarder": "Retarder",
 "busRt": "Retarder",
+"busRtNone": "Retarder yok",
 "busHw": "Durak isteği",
 "busFd": "Ön kapı",
 "busRd": "Arka kapılar",
@@ -1589,6 +1595,7 @@ const I18N = {
 "omsiRtHint": "Für Busse mit gestuftem Retarderhebel: die Trigger-Namen des Busses für eine Stufe hoch und runter (aus seinem Script, z. B. der Cockpit-.osc-Datei). Der rechte Hebel stellt dann die Stufe ein: Ruhe = aus, eins hoch = 1, zwei hoch = 2, oben = 3. Leer: die MAN-Schalter (1 = mit Bremspedal, ab 2 = an). Danach OMSI neu starten.",
 "fs_retarder": "Retarder",
 "busRt": "Retarder",
+"busRtNone": "Kein Retarder",
 "busHw": "Haltewunsch",
 "busFd": "Vordertür",
 "busRd": "Hintere Türen",
@@ -2017,6 +2024,7 @@ const I18N = {
 "omsiRtHint": "适用于缓速器手柄分挡的巴士：填写该巴士升一挡和降一挡的 trigger 名称（见其脚本，例如驾驶舱 .osc 文件）。右拨杆会把手柄拨到对应挡位：中位 = 关，上一格 = 1，上两格 = 2，最上 = 3。留空：使用 MAN 开关（1 = 随制动踏板，2 及以上 = 开）。修改后请重启 OMSI。",
 "fs_retarder": "缓速器",
 "busRt": "缓速器",
+"busRtNone": "无缓速器",
 "busHw": "下车请求",
 "busFd": "前门",
 "busRd": "后门",
@@ -2445,6 +2453,7 @@ const I18N = {
 "omsiRtHint": "Para autobuses con palanca de retardador por pasos: los nombres de trigger del autobús para subir y bajar un paso (de su script, p. ej. el archivo .osc de la cabina). La palanca derecha la lleva a su paso: reposo = apagado, uno arriba = 1, dos arriba = 2, arriba del todo = 3. Vacío: los interruptores del MAN (1 = con el pedal de freno, 2 o más = encendido). Reinicia OMSI tras cambiarlo.",
 "fs_retarder": "Retardador",
 "busRt": "Retardador",
+"busRtNone": "Sin retardador",
 "busHw": "Solicitud de parada",
 "busFd": "Puerta delantera",
 "busRd": "Puertas traseras",
@@ -2873,6 +2882,7 @@ const I18N = {
 "omsiRtHint": "Для автобусов со ступенчатым рычагом ретардера: имена триггеров автобуса для шага вверх и вниз (из его скрипта, например .osc кабины). Правый переключатель ставит рычаг на свою ступень: покой = выкл., одна вверх = 1, две вверх = 2, верх = 3. Пусто: переключатели MAN (1 = с педалью тормоза, 2 и выше = вкл.). После изменения перезапустите OMSI.",
 "fs_retarder": "Ретардер",
 "busRt": "Ретардер",
+"busRtNone": "Нет ретардера",
 "busHw": "Запрос остановки",
 "busFd": "Передняя дверь",
 "busRd": "Задние двери",
@@ -3183,7 +3193,7 @@ const BUS_FNS = ["StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn"
 // what OMSI 2 buses (stock MAN scripts) do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
   "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
-  "WiperMist","AirHorn","FogFront","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderLevel"];
+  "WiperMist","AirHorn","FogFront","BusRetarderOff","BusRetarderBrake","BusRetarderOn"];
 function fnHidden(p){
   if (p === "beamng") return BNG_UNUSED.concat(["HighBeamToggle","GameInputPulse","GameInputHold"], BUS_FNS);
   if (p === "acevo") return CAR_UNUSED.concat(EVO_HIDDEN, BUS_FNS);
@@ -3307,7 +3317,7 @@ const SETTINGS = [
   {title:"sUpdates", custom:"updates"},
   {title:"sSupport", custom:"support"},
   {title:"sAcEvo", custom:"acevo"},
-  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["gears","wipers"]},{k:"OmsiSlideSwitch",t:"seg",opts:["gears","wipers"]}], hint:"omsiHint"},
+  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]},{k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]}], hint:"omsiHint"},
   {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1,adv:true}], hint:"bngHint"},
   {title:"sDevice", custom:"device", adv:true},
   {title:"sPlugin", custom:"plugin", adv:true},
@@ -3455,7 +3465,7 @@ function renderQuick(){
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
   if (truck && !omsiMode) items.push({k:"RightStalkRetarder",t:"toggle"});
-  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","wipers"]});   // the bus: what the right stalk and the slide switch do
+  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});   // the bus: what the right stalk and the slide switch do
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
   bindSettingInputs($("#quick"));
@@ -4067,7 +4077,12 @@ function onState(s){
     const b = s.bus || {};
     L("#lmpFogR", b.fr); L("#lmpFogF", b.ff);
     const B = (id, on, has) => { const e = $(id); e.hidden = !has; e.classList.toggle("on", !!(tl.valid && on)); };
-    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb); B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
+    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb);
+    // retarder: shown when a stalk is set to it; "not on this bus" once the app found none
+    const rtUsed = cfg.OmsiRightStalk === "retarder" || cfg.OmsiSlideSwitch === "retarder";
+    B("#busRt", b.rtl > 0, rtUsed);
+    $("#busRt").classList.toggle("na", b.rtl === -2);
+    $("#busRt .rtv").textContent = b.rtl === -2 ? t("busRtNone") : b.rtl > 0 ? String(b.rtl) : ""; B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
   }
   $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
   const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
@@ -4179,7 +4194,7 @@ function startPreview(){
     onState({
       device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:busPrev ? "omsi" : "eut2",version:"1.6.0"},
       vehicle: busPrev ? {kind:"bus",brand:"",name:"",fogF:false,fogR:true,rain:false} : {kind:"truck",brand:"Scania",name:"S"},
-      bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,rt:1,rton:false,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
+      bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,rt:0,rtl:-2,rton:false,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
       pressed: pressed.slice(),
       tele:{valid:true,speed:22 + Math.sin(tick / 30) * 3,cruise:22.2,limit:22.2,factor:3.6,unit:"km/h",lb:pressed.includes(10),rb:pressed.includes(8),llb:pressed.includes(10) && blink,lrb:pressed.includes(8) && blink,
         hz:false,pb:pressed.includes(24),lp:!pressed.includes(1),lo:pressed.includes(3),hi:pressed.includes(4) || pressed.includes(6),wp:pressed.some(n => n >= 16 && n <= 18),bc:pressed.includes(12),en:true,gear:pressed.includes(23) ? -1 : pressed.includes(24) ? 0 : 6,retarder:0,paused:false},

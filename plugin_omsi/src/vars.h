@@ -35,8 +35,12 @@ static const char* const kVars[] = {
     "cp_taster_nebelschluss_target", // rear fog light switch 0 / 1
     "door_1", "door_3", "door_5", "door_6", "door_7",   // the other door leaves (buses name them door_0 .. door_n)
     "bremse_halte_sw",         // bus stop brake switch (Num -)
+    "cp_kneel_down_mode",      // kneeling down / up buttons (Irisbus, Citaro and other add-ons)
+    "cp_kneel_up_mode",
     "cp_retarder_sw_direkt",   // retarder without the brake pedal (MAN: stage 2)
     "antrieb_retarder",        // the retarder is braking
+    "cockpit_retarderhebel",   // retarder lever of some add-ons
+    "hebel_ratardera",
     "haltewunsch",             // stop requested by a passenger
     "haltewunschlampe",        // the "stop" lamp
     // set by OMSI itself for every bus: a passenger wants to get off at exit n / board at entry n; the bus script
@@ -64,7 +68,32 @@ static const char* const kTriggers[] = {
     "cp_kneeling_toggle",
     "bus_doorfront0", "bus_doorfront0_off", "bus_doorfront1", "bus_doorfront1_off", "bus_dooraft",
     "bus_doorfront5",
+    "bus_doorfront2",
+    "bus_doorfront2_off",
+    "bus_doorfront3",
+    "bus_doorfront3_off",
+    "bus_doorfront4",
+    "bus_doorfront4_off",
+    "cp_kneeldn",
+    "cp_kneeldn_off",
+    "cp_kneelup",
+    "cp_kneelup_off",
     "cp_retarder_toggle",
+    "cp_retarder_plus",
+    "cp_retarder_plus_off",
+    "cp_retarder_minus",
+    "cp_retarder_minus_off",
+    "280_cp_retarder_toggle",
+    "280_cp_retarder_direkt_toggle",
+    "retarder_aufschalten",
+    "retarder_abschalten",
+    "retarder_abschalten_off",
+    "retarder_wiecej",
+    "retarder_mniej",
+    "cp_kneel_down_toggle",
+    "cp_kneel_down_toggle_off",
+    "cp_kneel_up_toggle",
+    "cp_kneel_up_toggle_off",
     "cp_retarder_direkt_toggle",
     "cp_retarder_toggle",
 };

@@ -509,9 +509,8 @@ namespace OpenStalkBridge
                         if (cfg.AcEvoLayoutVersion < 1 && cfg.GameBindings.TryGetValue("acevo", out var evoList) && evoList != null)
                             ToAcEvoLayout(evoList);
                         cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng"); cfg.BindingsFor("omsi");   // create the game layouts, so the UI shows them
-                        // OMSI has no standard retarder control (keyboard.cfg): the retarder choice of the 1.6 tests is gone
-                        if (cfg.OmsiRightStalk != "gears" && cfg.OmsiRightStalk != "wipers") cfg.OmsiRightStalk = "wipers";
-                        if (cfg.OmsiSlideSwitch != "gears" && cfg.OmsiSlideSwitch != "wipers") cfg.OmsiSlideSwitch = "gears";
+                        if (cfg.OmsiRightStalk != "gears" && cfg.OmsiRightStalk != "wipers" && cfg.OmsiRightStalk != "retarder") cfg.OmsiRightStalk = "wipers";
+                        if (cfg.OmsiSlideSwitch != "gears" && cfg.OmsiSlideSwitch != "wipers" && cfg.OmsiSlideSwitch != "retarder") cfg.OmsiSlideSwitch = "gears";
                         // the OMSI layout changed a lot during the 1.6 tests: start those from the current default once
                         if (cfg.OmsiLayoutVersion < CurrentOmsiLayout)
                         {
