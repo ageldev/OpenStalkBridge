@@ -375,9 +375,18 @@ namespace OpenStalkBridge
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
         [Description("Control OMSI 2 / openOMSI buses (needs the OpenStalk plugin in OMSI 2\\plugins)")] public bool OmsiEnabled { get; set; } = true;
 
+        public const int CurrentOmsiLayout = 3;
+        /// <summary>Version of the OMSI layout in GameBindings (older ones are replaced by the default once).</summary>
+        [Browsable(false)]
+        public int OmsiLayoutVersion { get; set; }
+
         /// <summary>OMSI 2 right stalk: "wipers" (default; gears on the slide switch) or "gears" (as in ETS2/ATS).</summary>
         [Browsable(false)]
         public string OmsiRightStalk { get; set; } = "wipers";
+
+        /// <summary>openOMSI's folder (it loads plugins from its own plugins folder); found while it runs.</summary>
+        [Browsable(false)]
+        public string OpenOmsiPath { get; set; } = "";
 
         /// <summary>OMSI 2 folder chosen by hand (openOMSI or a copy outside Steam). Empty = find the Steam one.</summary>
         [Browsable(false)]
@@ -486,9 +495,15 @@ namespace OpenStalkBridge
                         if (cfg.AcEvoLayoutVersion < 1 && cfg.GameBindings.TryGetValue("acevo", out var evoList) && evoList != null)
                             ToAcEvoLayout(evoList);
                         cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng"); cfg.BindingsFor("omsi");   // create the game layouts, so the UI shows them
-                        // 1.6 test builds had the bus stop brake on the cruise stalk ON; it is the bus stop button now
-                        foreach (var ob in cfg.BindingsFor("omsi"))
-                            if (ob.Button == 25 && ob.Trigger == Trigger.Press && ob.Function == Fn.Door3) ob.Function = Fn.StopDoors;
+                        // the OMSI layout changed a lot during the 1.6 tests: start those from the current default once
+                        if (cfg.OmsiLayoutVersion < CurrentOmsiLayout)
+                        {
+                            cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
+                            var ol = DefaultBindingsFor("omsi");
+                            if (cfg.OmsiRightStalk == "gears") SetOmsiRightStalk(ol, false);
+                            cfg.GameBindings["omsi"] = ol;
+                            cfg.OmsiLayoutVersion = CurrentOmsiLayout;
+                        }
                         cfg.AcEvoLayoutVersion = 1;
                         // BeamNG layouts of 1.5 pre-releases: the cruise stalk was left empty, give it the cruise functions
                         if (cfg.BeamNgLayoutVersion < 1 && cfg.GameBindings.TryGetValue("beamng", out var bngList) && bngList != null)
@@ -520,6 +535,7 @@ namespace OpenStalkBridge
             }
             var fresh = new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
             fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng"); fresh.BindingsFor("omsi");
+            fresh.OmsiLayoutVersion = CurrentOmsiLayout;
             fresh.BeamNgLayoutVersion = 1;
             return fresh;
         }

@@ -859,7 +859,13 @@ namespace OpenStalkBridge
                 }
                 catch (Exception ex) { Log.Write("BeamNG mod could not be installed: " + ex.Message); }
             }
-            var om = GameLocator.CheckOmsi(_cfg.OmsiPath, OmsiCustomTriggers());
+            // openOMSI keeps its own plugins folder: remember where it is the first time it runs
+            if (_cfg.OmsiEnabled && string.IsNullOrEmpty(_cfg.OpenOmsiPath))
+            {
+                string? oo = GameLocator.OpenOmsiFolder();
+                if (oo != null) { _cfg.OpenOmsiPath = oo; SaveQuiet(); Log.Write("openOMSI found: " + oo + " (the plugin goes to its plugins folder too - restart openOMSI once)"); _omsiAutoFor = "-"; }
+            }
+            var om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers());
             // same as BeamNG: put the plugin in place by itself (OMSI keeps it locked while running, so try once)
             string omsiFor = string.Join(";", OmsiCustomTriggers());
             if (om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !GameLocator.OmsiRunning())
@@ -867,8 +873,8 @@ namespace OpenStalkBridge
                 _omsiAutoFor = omsiFor;
                 try
                 {
-                    string? omsiRoot = GameLocator.FindOmsi(_cfg.OmsiPath);
-                    if (omsiRoot != null) { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers())); om = GameLocator.CheckOmsi(_cfg.OmsiPath, OmsiCustomTriggers()); }
+                    foreach (string omsiRoot in GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath))
+                    { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers())); om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers()); }
                 }
                 catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); }
             }
@@ -891,18 +897,21 @@ namespace OpenStalkBridge
             {
                 try
                 {
-                    string? omsiRoot = game == "omsi" ? GameLocator.FindOmsi(_cfg.OmsiPath) : null;
-                    if (omsiRoot == null)
+                    var roots = game == "omsi" ? GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath) : new List<string>();
+                    if (roots.Count == 0)
                     {
                         // openOMSI or OMSI 2 outside Steam: let the user point at the game
                         using var dlg = new OpenFileDialog { Filter = "OMSI 2 / openOMSI|*.exe", Title = "Select Omsi.exe (or the openOMSI program)" };
                         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                        omsiRoot = Path.GetDirectoryName(dlg.FileName);
-                        if (string.IsNullOrEmpty(omsiRoot)) return;
-                        _cfg.OmsiPath = omsiRoot;
+                        string? picked = Path.GetDirectoryName(dlg.FileName);
+                        if (string.IsNullOrEmpty(picked)) return;
+                        if (Path.GetFileName(dlg.FileName).StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) _cfg.OpenOmsiPath = picked;
+                        else _cfg.OmsiPath = picked;
                         SaveQuiet();
+                        roots = GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath);
                     }
-                    Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers()));
+                    foreach (string omsiRoot in roots)
+                        Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers()));
                     RefreshGameStatus();
                     ToastKey("tOmsiInstalled", "ok", "OMSI plugin installed. In openOMSI, turn plugins on in Settings. Restart the game if it is running.");
                 }

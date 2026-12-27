@@ -196,6 +196,30 @@ namespace OpenStalkBridge
         private List<string> _stopKeys = new List<string>();
         private long _stopProbeAt, _stopProbeCheckAt;
         private long _stopReleaseUntil;  // waiting for the doors to shut, then release the stop brake
+        private int _rearCheckStep;
+        private long _rearCheckAt;
+
+        private void RearCheck(long now)
+        {
+            if (_rearCheckStep == 0 || now < _rearCheckAt) return;
+            if (_rearCheckStep > 3) { _rearCheckStep = 0; return; }
+            if (!HasDoorVars || DoorOpen(2, 7) || !_stopOpen) { _rearCheckStep = 0; return; }
+            // keys to try, in order: Num *, Num +, then Num - where it is not the stop brake
+            string? key = _rearCheckStep switch
+            {
+                1 => "bus_doorfront1",
+                2 => "bus_doorfront5",
+                3 => !Live("bremse_halte_sw") && !_needsStopBrake ? "bus_dooraft" : null,
+                _ => null,
+            };
+            if (key != null && _stopKeys.Contains(key)) { _rearCheckStep++; RearCheck(now); return; }   // already pressed: next one
+            if (key == null) { _rearCheckStep = 0; Log.Write("OMSI: bus stop - no door key opened a rear door"); return; }
+            Log.Write("OMSI: bus stop - rear doors still shut, trying " + key);
+            DoorKey(key, now);
+            if (!_stopKeys.Contains(key)) _stopKeys.Add(key);
+            _rearCheckStep++;
+            _rearCheckAt = now + 1800;
+        }
 
         private bool DoorOpen(int from, int to) { for (int i = from; i <= to; i++) if (Raw("door_" + i) > 0.1) return true; return false; }
         private bool LeafOpen(int i) => Raw("door_" + i) > 0.1;
@@ -299,6 +323,9 @@ namespace OpenStalkBridge
                 int step = 1;
                 foreach (string k in rear) DoorKey(k, at + 60 * step++);
                 if (!brakeFirst && !hasStopBrake && !_needsStopBrake && !_stopProbeDone && !DoorAftIsDoor) _stopProbeAt = at + 900;
+                // someone wants to get off: make sure a rear door really opens, trying the other door keys if not
+                _rearCheckStep = StopRequested || rear.Count > 0 ? 1 : 0;
+                _rearCheckAt = at + 1800;
                 _stopKeys = new List<string> { "bus_doorfront0" };
                 _stopKeys.AddRange(rear);
                 _stopOpen = true;
@@ -319,6 +346,7 @@ namespace OpenStalkBridge
                 int step = 0;
                 foreach (string k in keys) DoorKey(k, now + 60 * step++);
                 _stopOpen = false;
+                _rearCheckStep = 0;
                 if ((hasStopBrake && Raw("bremse_halte_sw") > 0.5) || (!hasStopBrake && _needsStopBrake)) _stopReleaseUntil = now + 10000;
                 Log.Write("OMSI: bus stop - closing " + string.Join(", ", keys));
             }
@@ -501,6 +529,7 @@ namespace OpenStalkBridge
             LearnDoors(now);
             if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
             StopProbe(now);
+            RearCheck(now);
             StopBrakeRelease(now);
             if (_blinkOffAt != 0 && now >= _blinkOffAt)
             {

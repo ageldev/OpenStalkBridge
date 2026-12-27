@@ -228,12 +228,61 @@ namespace OpenStalkBridge
             return string.Join("\r\n", lines).TrimEnd() + "\r\n";
         }
 
-        public static GameStatus CheckOmsi(string? chosen, IEnumerable<string> extraTriggers)
+        /// <summary>
+        /// Every place the plugin has to go: OMSI 2 (chosen or Steam) and openOMSI, which loads plugins from its own
+        /// folder (found while it runs, see OpenOmsiFolder).
+        /// </summary>
+        public static List<string> OmsiRoots(string? chosen, string? openOmsi)
         {
-            var st = new GameStatus();
-            string? root = FindOmsi(chosen);
-            if (root == null) return st;
-            st.Found = true;
+            var l = new List<string>();
+            string? o = FindOmsi(chosen);
+            if (o != null) l.Add(o);
+            if (!string.IsNullOrEmpty(openOmsi) && Directory.Exists(openOmsi)
+                && !l.Exists(x => string.Equals(Path.GetFullPath(x), Path.GetFullPath(openOmsi), StringComparison.OrdinalIgnoreCase)))
+                l.Add(openOmsi);
+            return l;
+        }
+
+        /// <summary>The folder of a running openOMSI, or null.</summary>
+        public static string? OpenOmsiFolder()
+        {
+            try
+            {
+                foreach (var p in Process.GetProcesses())
+                {
+                    try
+                    {
+                        if (p.ProcessName.StartsWith("openomsi", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string? exe = p.MainModule?.FileName;
+                            if (!string.IsNullOrEmpty(exe)) return Path.GetDirectoryName(exe);
+                        }
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>Plugin state over every OMSI folder: found if any, installed / current only if all are.</summary>
+        public static GameStatus CheckOmsi(string? chosen, string? openOmsi, IEnumerable<string> extraTriggers)
+        {
+            var roots = OmsiRoots(chosen, openOmsi);
+            var st = new GameStatus { Found = roots.Count > 0, Installed = roots.Count > 0, Current = roots.Count > 0 };
+            foreach (string r in roots)
+            {
+                var one = CheckOmsiAt(r, extraTriggers);
+                st.Installed &= one.Installed;
+                st.Current &= one.Current;
+            }
+            return st;
+        }
+
+        private static GameStatus CheckOmsiAt(string root, IEnumerable<string> extraTriggers)
+        {
+            var st = new GameStatus { Found = true };
             try
             {
                 string dll = Path.Combine(root, "plugins", OmsiDll);
