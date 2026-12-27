@@ -96,8 +96,8 @@ void Command(char* s)
         bool on = c[1] == '1';
         int i = TrigIndex(arg);
         if (i < 0) { Log("unknown trigger '%s'", arg); return; }
-        if (g_hold[i] == on) return;
-        g_hold[i] = on;
+        if ((g_hold[i] != 0) == on) return;
+        g_hold[i] = on ? 1 : 0;
         if (!on) {
             std::string off = std::string(arg) + "_off";
             int j = TrigIndex(off.c_str());
