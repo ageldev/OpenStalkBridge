@@ -375,7 +375,7 @@ namespace OpenStalkBridge
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
         [Description("Control OMSI 2 / openOMSI buses (needs the OpenStalk plugin in OMSI 2\\plugins)")] public bool OmsiEnabled { get; set; } = true;
 
-        public const int CurrentOmsiLayout = 3;
+        public const int CurrentOmsiLayout = 4;
         /// <summary>Version of the OMSI layout in GameBindings (older ones are replaced by the default once).</summary>
         [Browsable(false)]
         public int OmsiLayoutVersion { get; set; }
@@ -652,7 +652,7 @@ namespace OpenStalkBridge
         }
 
         /// <summary>
-        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = fog lights; cruise stalk = bus stop brake, front door, rear doors and horn. Right stalk pull = washer.
+        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = fog lights; cruise stalk = front door (ring), kneeling (up), requested doors (down), bus stop brake (pull). Right stalk pull = washer.
         /// wipers = true: wipers on the right stalk (off / interval / slow / fast), D / N / R / P on the wiper slide switch.
         /// wipers = false: D / N / R / P on the right stalk as in ETS2/ATS, wipers on the slide switch.
         /// </summary>
@@ -668,10 +668,10 @@ namespace OpenStalkBridge
             SetFn(11, Fn.None, "");
             SetFn(12, Fn.None, "");
             // many buses (older MANs) open the doors only with the bus stop brake on (OMSI's Num -)
-            SetFn(25, Fn.StopDoors, "Cruise stalk ON: bus stop - doors open (rear doors when requested) / close");
-            SetFn(26, Fn.Door1, "Cruise stalk SET / -: front door (Num /)");
-            SetFn(27, Fn.Door2, "Cruise stalk RES / +: rear doors (Num *)");
-            SetFn(28, Fn.Horn, "Cruise stalk pull: horn");
+            SetFn(25, Fn.Door1, "Cruise stalk ring: front door (Num /)");
+            SetFn(26, Fn.Kneeling, "Cruise stalk up: kneeling");
+            SetFn(27, Fn.StopDoors, "Cruise stalk down: the doors passengers asked for / close them");
+            SetFn(28, Fn.Door3, "Cruise stalk pull: bus stop brake (Num -)");
             SetOmsiRightStalk(list, wipers);
         }
 
