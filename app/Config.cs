@@ -351,7 +351,7 @@ namespace OpenStalkBridge
             {
                 GameBindings ??= new Dictionary<string, List<Binding>>();
                 var list = DefaultBindingsFor(profile);
-                if (profile == "omsi" && OmsiRightStalk != "wipers") SetOmsiRightStalk(list, OmsiRightStalk);
+                if (profile == "omsi") SetOmsiStalks(list, OmsiRightStalk, OmsiSlideSwitch);
                 
                 GameBindings[profile] = list;
             }
@@ -387,6 +387,10 @@ namespace OpenStalkBridge
         /// <summary>OMSI 2 right stalk: "wipers" (default; gears on the slide switch) or "gears" (as in ETS2/ATS).</summary>
         [Browsable(false)]
         public string OmsiRightStalk { get; set; } = "wipers";
+
+        /// <summary>OMSI 2 wiper slide switch: "wipers", "gears" (default) or "retarder".</summary>
+        [Browsable(false)]
+        public string OmsiSlideSwitch { get; set; } = "gears";
 
         /// <summary>
         /// Buses with a retarder lever in steps: the trigger names for one step up / down (empty: the MAN switches).
@@ -510,7 +514,7 @@ namespace OpenStalkBridge
                         {
                             cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
                             var ol = DefaultBindingsFor("omsi");
-                            if (cfg.OmsiRightStalk != "wipers") SetOmsiRightStalk(ol, cfg.OmsiRightStalk);
+                            SetOmsiStalks(ol, cfg.OmsiRightStalk, cfg.OmsiSlideSwitch);
                             cfg.GameBindings["omsi"] = ol;
                             cfg.OmsiLayoutVersion = CurrentOmsiLayout;
                         }
@@ -685,63 +689,53 @@ namespace OpenStalkBridge
             SetOmsiRightStalk(list, wipers);
         }
 
-        /// <summary>Right stalk / wiper slide switch of the OMSI layout: wipers on the stalk or gears on the stalk.</summary>
-        public static void SetOmsiRightStalk(List<Binding> list, bool wipers) => SetOmsiRightStalk(list, wipers ? "wipers" : "gears");
+        /// <summary>Right stalk / wiper slide switch of the OMSI layout (old two-way choice).</summary>
+        public static void SetOmsiRightStalk(List<Binding> list, bool wipers) => SetOmsiStalks(list, wipers ? "wipers" : "gears", wipers ? "gears" : "wipers");
 
-        /// <summary>"wipers", "gears" or "retarder" (retarder on the stalk, wipers on the slide switch, gears on the bus keys).</summary>
-        public static void SetOmsiRightStalk(List<Binding> list, string mode)
+        /// <summary>
+        /// The right stalk (positions 21-24, bottom 20) and the wiper slide switch (MIST 14, OFF..HI 15-18) of the OMSI
+        /// layout, each "wipers", "gears" or "retarder". Pulling the right stalk (19) is always the washer.
+        /// </summary>
+        public static void SetOmsiStalks(List<Binding> list, string stalk, string slide)
         {
-            bool wipers = mode != "gears";
             list.RemoveAll(b => b.Button >= 14 && b.Button <= 24 && b.Trigger != Trigger.Press);
-            void SetFn(int button, Fn f, string note)
+            void SetFn(int button, Fn f, string note, string param = "")
             {
                 bool found = false;
-                foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; b.Param = ""; found = true; }
-                if (!found) list.Add(new Binding { Button = button, Function = f, Note = note });
+                foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; b.Param = param; found = true; }
+                if (!found) list.Add(new Binding { Button = button, Function = f, Note = note, Param = param });
+            }
+            // extra = the spring position (stalk bottom / slide MIST), first = the four latched positions
+            void Group(string mode, int extra, int first, string name)
+            {
+                switch (mode)
+                {
+                    case "gears":
+                        SetFn(extra, Fn.ParkingBrakeToggle, name + ": parking brake on / off");
+                        SetFn(first, Fn.GearDrive, name + ": D");
+                        SetFn(first + 1, Fn.GearNeutral, name + ": N");
+                        SetFn(first + 2, Fn.GearReverse, name + ": R");
+                        SetFn(first + 3, Fn.GearPark, name + ": P (N + parking brake)");
+                        list.Add(new Binding { Button = first + 3, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
+                        break;
+                    case "retarder":
+                        SetFn(extra, Fn.None, "");
+                        for (int lv = 0; lv <= 3; lv++)
+                            SetFn(first + lv, Fn.BusRetarderLevel, lv == 0 ? name + ": retarder off" : $"{name}: retarder step {lv}",
+                                  lv.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        break;
+                    default:
+                        SetFn(extra, Fn.None, "");
+                        SetFn(first, Fn.WiperOff, name + ": wipers off");
+                        SetFn(first + 1, Fn.WiperInt, name + ": wipers interval");
+                        SetFn(first + 2, Fn.WiperLow, name + ": wipers slow");
+                        SetFn(first + 3, Fn.WiperHigh, name + ": wipers fast");
+                        break;
+                }
             }
             SetFn(19, Fn.Washer, "Right stalk pull: washer");
-            if (mode == "retarder")
-            {
-                SetFn(20, Fn.None, "");
-                for (int lv = 0; lv <= 3; lv++)
-                {
-                    SetFn(21 + lv, Fn.BusRetarderLevel, lv == 0 ? "Right stalk rest: retarder off" : $"Right stalk position {lv}: retarder step {lv}");
-                    foreach (var b in list) if (b.Button == 21 + lv && b.Trigger == Trigger.Press) b.Param = lv.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                }
-                SetFn(14, Fn.None, "");
-                SetFn(15, Fn.WiperOff, "Slide switch OFF: wipers off");
-                SetFn(16, Fn.WiperInt, "Slide switch INT: wipers interval");
-                SetFn(17, Fn.WiperLow, "Slide switch LO: wipers slow");
-                SetFn(18, Fn.WiperHigh, "Slide switch HI: wipers fast");
-            }
-            else if (wipers)
-            {
-                SetFn(20, Fn.None, "");
-                SetFn(21, Fn.WiperOff, "Right stalk rest: wipers off");
-                SetFn(22, Fn.WiperInt, "Right stalk one up: wipers interval");
-                SetFn(23, Fn.WiperLow, "Right stalk two up: wipers slow");
-                SetFn(24, Fn.WiperHigh, "Right stalk top: wipers fast");
-                SetFn(14, Fn.ParkingBrakeToggle, "Slide switch MIST: parking brake on / off");
-                SetFn(15, Fn.GearDrive, "Slide switch OFF: D");
-                SetFn(16, Fn.GearNeutral, "Slide switch INT: N");
-                SetFn(17, Fn.GearReverse, "Slide switch LO: R");
-                SetFn(18, Fn.GearPark, "Slide switch HI: P (N + parking brake)");
-                list.Add(new Binding { Button = 18, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
-            }
-            else
-            {
-                SetFn(20, Fn.ParkingBrakeToggle, "Right stalk bottom: parking brake on / off");
-                SetFn(21, Fn.GearDrive, "Right stalk rest: D");
-                SetFn(22, Fn.GearNeutral, "Right stalk one up: N");
-                SetFn(23, Fn.GearReverse, "Right stalk two up: R");
-                SetFn(24, Fn.GearPark, "Right stalk top: P (N + parking brake)");
-                list.Add(new Binding { Button = 24, Trigger = Trigger.Release, Function = Fn.ParkingBrakeOff, Note = "Leaving P: release parking brake" });
-                SetFn(14, Fn.None, "");
-                SetFn(15, Fn.WiperOff, "Slide switch OFF: wipers off");
-                SetFn(16, Fn.WiperInt, "Slide switch INT: wipers interval");
-                SetFn(17, Fn.WiperLow, "Slide switch LO: wipers slow");
-                SetFn(18, Fn.WiperHigh, "Slide switch HI: wipers fast");
-            }
+            Group(stalk, 20, 21, "Right stalk");
+            Group(slide, 14, 15, "Slide switch");
             list.Sort((x, y) => x.Button.CompareTo(y.Button));
         }
 
