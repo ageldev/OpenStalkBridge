@@ -34,6 +34,9 @@ static const char* const kVars[] = {
     "lights_blinker_r",
     "cp_taster_nebelschluss_target", // rear fog light switch 0 / 1
     "door_1", "door_3", "door_5", "door_6", "door_7",   // the other door leaves (buses name them door_0 .. door_n)
+    "bremse_halte_sw",         // bus stop brake switch (Num -)
+    "haltewunsch",             // stop requested by a passenger
+    "haltewunschlampe",        // the "stop" lamp
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",

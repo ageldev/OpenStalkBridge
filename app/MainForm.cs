@@ -579,7 +579,7 @@ namespace OpenStalkBridge
                              : new { connected = _pipe.Connected, game = _pipe.GameId, version = _pipe.PluginVersion },
                 vehicle = evo ? new { kind = "car", brand = "", name = _router.AcEvoCar, fogF = _router.AcEvoFrontFog, fogR = _router.AcEvoRearFog, rain = _router.AcEvoRainLight }
                         : bng ? new { kind = "car", brand = "", name = _router.BeamNgCar, fogF = true, fogR = false, rain = false }
-                        : omsi ? new { kind = "bus", brand = "", name = "", fogF = false, fogR = false, rain = false }
+                        : omsi ? new { kind = "bus", brand = "", name = "", fogF = _omsi.HasFrontFog, fogR = true, rain = false }
                               : new { kind = _pipe.VehicleKind, brand = _pipe.VehicleBrand, name = _pipe.VehicleName, fogF = false, fogR = false, rain = false },
                 pressed = _engine.ConfirmedButtons.OrderBy(x => x).ToArray(),
                 tele = new
@@ -594,6 +594,7 @@ namespace OpenStalkBridge
                     gear = t.Gear, gl = bng ? _router.BeamNgGear : "", man = bng && _router.BeamNgManual, gx = bng ? _router.BeamNgGearText : "", siren = bng && _router.BeamNgSiren, retarder = t.Retarder, paused = t.Paused,
                     wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash || _engine.FlashActive, fp = _engine.FlashPulled, ls = t.LightStage,
                 },
+                bus = omsi ? _omsi.BusState : null,
                 sl = new { on = _engine.SpeedLimitMode, status = _engine.SpeedLimitStatus, code = _engine.SpeedLimitCode,
                            limit = _engine.SpeedLimitValue, cruise = _engine.SpeedLimitCruise, unit = t.Unit },
                 log = logs,

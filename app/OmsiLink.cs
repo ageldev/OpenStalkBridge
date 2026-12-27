@@ -22,7 +22,8 @@ namespace OpenStalkBridge
         // bus functions without an ETS2-style game control (Fn.FogFront ... in the engine)
         public const string FogFrontInput = "omsi:fogfront", FogRearOnInput = "omsi:fogrear1", FogRearOffInput = "omsi:fogrear0",
                             Door1Input = "omsi:door1", Door2Input = "omsi:door2", Door3Input = "omsi:door3", Door4Input = "omsi:door4",
-                            KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer";
+                            KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer",
+                            FogCycleInput = "omsi:fogcycle", StopDoorsInput = "omsi:stopdoors";
 
         private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
@@ -108,6 +109,8 @@ namespace OpenStalkBridge
                     Send("V:cp_licht_nebelschw_sw=" + (V("cp_licht_nebelschw_sw") > 0.5 ? "0" : "1"));
                     Flip("cp_licht_nebelschw_sw");
                     return;
+                case FogCycleInput: FogCycle(); return;
+                case StopDoorsInput: StopDoors(); return;
                 case FogRearOnInput: RearFog(true); return;
                 case FogRearOffInput: RearFog(false); return;
                 // the door keys as in OMSI's keyboard settings; what each one does depends on the bus
@@ -159,6 +162,120 @@ namespace OpenStalkBridge
                 else Send("T:kw_standlicht_toggle");
             }
             Believe("cp_schluessel_rot", want == 2 ? 1 : want == 1 ? 0.5 : 0);
+        }
+
+        /// <summary>
+        /// The fog switch. Most OMSI buses have only a rear fog light: on / off. A bus that reports a front fog switch
+        /// (cp_licht_nebelschw_sw, seen on at least once) gets the usual order: front -> front + rear -> off.
+        /// </summary>
+        private void FogCycle()
+        {
+            bool front = V("cp_licht_nebelschw_sw") > 0.5, rear = V("cp_taster_nebelschluss_target") > 0.5;
+            if (!HasFrontFog) { RearFog(!rear); return; }
+            if (rear) { RearFog(false); if (front) Pulse(FogFrontInput); }
+            else if (front) RearFog(true);
+            else Pulse(FogFrontInput);
+        }
+
+        public bool HasFrontFog => Live("cp_licht_nebelschw_sw");
+
+        // ---------------------------------------------------------------- the bus stop, with one button
+        // Arriving: bus stop brake on (only on buses that have one, so Num - is never pressed where it is a door key),
+        // front door, and the rear doors when a passenger asked to get off. Leaving: close what is open, then release
+        // the stop brake once the doors are shut. Door leaves door_0/1 = front door (Num /), door_2 and up = rear (Num *).
+        private bool _stopOpen;          // what the button did last (for buses that report no doors)
+        private bool _needsStopBrake, _stopProbeDone, _stopRear;
+        private long _stopProbeAt, _stopProbeCheckAt;
+
+        private void OpenDoorsAt(long at, bool rear)
+        {
+            _later.Add((at, "T:bus_doorfront0"));
+            _later.Add((at + 120, "T:bus_doorfront0_off"));
+            if (rear) { _later.Add((at + 60, "T:bus_doorfront1")); _later.Add((at + 180, "T:bus_doorfront1_off")); }
+        }
+        private long _stopReleaseUntil;  // waiting for the doors to shut, then release the stop brake
+
+        private bool DoorOpen(int from, int to) { for (int i = from; i <= to; i++) if (Raw("door_" + i) > 0.1) return true; return false; }
+        private bool HasDoorVars { get { for (int i = 0; i < 8; i++) if (Live("door_" + i)) return true; return false; } }
+        private bool StopRequested => Raw("haltewunsch") > 0.5 || Raw("haltewunschlampe") > 0.5;
+
+        private void StopDoors()
+        {
+            long now = Environment.TickCount64;
+            bool doorVars = HasDoorVars;
+            bool frontOpen = DoorOpen(0, 1), rearOpen = DoorOpen(2, 7);
+            bool open = doorVars ? frontOpen || rearOpen : _stopOpen;
+            bool hasStopBrake = Live("bremse_halte_sw");
+            if (!open)
+            {
+                bool rear = StopRequested || !Live("haltewunsch") && !Live("haltewunschlampe");   // no stop request info: all doors
+                long at = now;
+                bool brakeFirst = hasStopBrake ? Raw("bremse_halte_sw") < 0.5 : _needsStopBrake;
+                if (brakeFirst) { Send("T:bus_dooraft"); at += 350; }
+                OpenDoorsAt(at, rear);
+                // a bus that keeps its doors shut without the stop brake (older MANs): found out on the first stop
+                if (!brakeFirst && !hasStopBrake && !_needsStopBrake && !_stopProbeDone) _stopProbeAt = at + 900;
+                _stopRear = rear;
+                _stopOpen = true;
+                _stopReleaseUntil = 0;
+                Log.Write("OMSI: bus stop - opening the front door" + (rear ? " and the rear doors" : "") + (StopRequested ? " (stop requested)" : ""));
+            }
+            else
+            {
+                if (!doorVars || frontOpen) Press("bus_doorfront0");
+                if (doorVars ? rearOpen : _stopRear) { _later.Add((now + 60, "T:bus_doorfront1")); _later.Add((now + 180, "T:bus_doorfront1_off")); }
+                _stopOpen = false;
+                if ((hasStopBrake && Raw("bremse_halte_sw") > 0.5) || (!hasStopBrake && _needsStopBrake)) _stopReleaseUntil = now + 10000;
+                Log.Write("OMSI: bus stop - closing the doors");
+            }
+        }
+
+        private void StopProbe(long now)
+        {
+            if (_stopProbeAt != 0 && now >= _stopProbeAt)
+            {
+                _stopProbeAt = 0;
+                if (DoorOpen(0, 7)) { _stopProbeDone = true; return; }          // the doors opened by themselves
+                Log.Write("OMSI: the doors did not open - trying with the bus stop brake (Num -)");
+                Send("T:bus_dooraft");
+                OpenDoorsAt(now + 350, _stopRear);
+                _stopProbeCheckAt = now + 1300;
+            }
+            if (_stopProbeCheckAt != 0 && now >= _stopProbeCheckAt)
+            {
+                _stopProbeCheckAt = 0;
+                _stopProbeDone = true;
+                if (DoorOpen(0, 7) || Raw("bremse_halte_sw") > 0.5) { _needsStopBrake = true; Log.Write("OMSI: this bus opens its doors only with the bus stop brake"); }
+                else { Send("T:bus_dooraft"); Log.Write("OMSI: doors still shut - this bus reports no doors, Num - undone"); }
+            }
+        }
+
+        private void StopBrakeRelease(long now)
+        {
+            if (_stopReleaseUntil == 0) return;
+            if (now > _stopReleaseUntil || (Live("bremse_halte_sw") && Raw("bremse_halte_sw") < 0.5)) { _stopReleaseUntil = 0; return; }
+            if (!DoorOpen(0, 7)) { _stopReleaseUntil = 0; Send("T:bus_dooraft"); }   // doors shut: stop brake off
+        }
+
+        /// <summary>What the dashboard shows for a bus: doors, kneeling, bus stop brake, fog lights.</summary>
+        public object BusState
+        {
+            get
+            {
+                bool Open(int from, int to) { for (int i = from; i <= to; i++) if (Raw("door_" + i) > 0.1) return true; return false; }
+                bool doors = false;
+                for (int i = 0; i < 8; i++) if (Live("door_" + i)) doors = true;
+                return new
+                {
+                    doors,                                   // the bus reports its doors
+                    fd = Open(0, 1), rd = Open(2, 7),        // front door / rear doors open
+                    kn = Raw("bremse_kneeling") > 0.5 || Raw("cp_kneeling_sw") > 0.5, hkn = Live("bremse_kneeling") || Live("cp_kneeling_sw"),
+                    sb = Raw("bremse_halte_sw") > 0.5, hsb = Live("bremse_halte_sw"),
+                    fr = V("cp_taster_nebelschluss_target") > 0.5,
+                    hw = StopRequested,
+                    ff = V("cp_licht_nebelschw_sw") > 0.5, hff = HasFrontFog,
+                };
+            }
         }
 
         /// <summary>Rear fog light with the standard toggle (OMSI's Ctrl+F).</summary>
@@ -279,6 +396,8 @@ namespace OpenStalkBridge
             for (int i = _later.Count - 1; i >= 0; i--)
                 if (now >= _later[i].At) { Send(_later[i].Cmd); _later.RemoveAt(i); }
             if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
+            StopProbe(now);
+            StopBrakeRelease(now);
             if (_blinkOffAt != 0 && now >= _blinkOffAt)
             {
                 _blinkOffAt = 0;
@@ -347,7 +466,8 @@ namespace OpenStalkBridge
             if (!c)
             {
                 _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-                _live.Clear(); _belief.Clear(); _gearBelief = 0;   // the next bus may use other variables
+                _live.Clear(); _belief.Clear(); _gearBelief = 0; _stopOpen = false; _stopReleaseUntil = 0;
+                _needsStopBrake = _stopProbeDone = false; _stopProbeAt = _stopProbeCheckAt = 0;   // the next bus may use other variables
             }
             Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
             ConnectionChanged?.Invoke(c);

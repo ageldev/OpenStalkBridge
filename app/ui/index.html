@@ -118,8 +118,20 @@ html.bng #lmpBc.on{color:#fff}
   55%{background:rgba(61,139,255,.3);border-color:rgba(61,139,255,.5);box-shadow:none}
   75%{background:#3d8bff;border-color:#3d8bff;box-shadow:0 0 22px rgba(61,139,255,.8)}}
 @media (prefers-reduced-motion:reduce){#lmpBc.on{animation:none}}
-.lamp[hidden],html:not(.car):not(.bng) #lmpFogF,html:not(.car) #lmpFogR,html:not(.car) #lmpRainLt,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
+.lamp[hidden],html:not(.car):not(.bng):not(.bus) #lmpFogF,html:not(.car):not(.bus) #lmpFogR,html:not(.car) #lmpRainLt,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
 .carbar{display:flex;gap:8px;margin-top:16px}
+/* OMSI 2: a bus has no cruise control, speed limiter, beacon, retarder or rain light - it has doors */
+.bus .cc,.bus #sign,.bus #lmpBc,.bus #lmpRainLt,.bus #gRet,.bus #slCard{display:none!important}
+.busbar{display:none;gap:8px;margin-top:12px}
+.bus .busbar{display:flex}
+.busbar .bpill{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--faint);transition:all .15s linear}
+.busbar .bpill[hidden]{display:none}
+.busbar .bpill span{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.busbar .bpill.on{color:var(--accent);border-color:var(--accent)}
+.busbar .bpill.on.amber{color:#ffb020;border-color:#ffb020}
+.busbar .bpill .dl,.busbar .bpill .dr{transition:transform .25s ease}
+.busbar .bpill.on .dl{transform:translateX(-3px) scaleX(.55);transform-origin:6px 0}
+.busbar .bpill.on .dr{transform:translateX(3px) scaleX(.55);transform-origin:20px 0}
 .carbar .cpill{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--panel-2,rgba(127,127,127,.08));border:1px solid var(--line)}
 .carbar .cpill span{color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .carbar .cpill b{font-size:20px;font-weight:700}
@@ -485,6 +497,13 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
             <div class="gear" id="gP">P</div><div class="gear" id="gR">R<sub></sub></div><div class="gear" id="gN">N</div><div class="gear" id="gD">D<sub></sub></div>
             <div class="gear ret" id="gRet"><span class="retl" data-t="retShort"></span><b id="retVal">0</b></div>
           </div>
+          <div class="busbar">
+            <div class="bpill" id="busFd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busFd"></span></div>
+            <div class="bpill" id="busRd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busRd"></span></div>
+            <div class="bpill amber" id="busSb"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="7"/><path d="M4.6 7.5a11 11 0 0 0 0 11M21.4 7.5a11 11 0 0 1 0 11"/><text x="13" y="16.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">H</text></svg><span data-t="busSb"></span></div>
+            <div class="bpill amber" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
+            <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
+          </div>
           <div class="carbar">
             <div class="cpill"><span data-t="carGear"></span><b id="carGear">N</b></div>
             <div class="cpill"><span data-t="carWipers"></span><b id="carWip">-</b></div>
@@ -701,13 +720,20 @@ const I18N = {
 "fn_Door4": "Door key Num +",
 "fn_Kneeling": "Kneeling",
 "fn_Washer": "Washer (hold)",
+"fn_FogCycle": "Fog lights (rear; front first if the bus has it)",
+"fn_StopDoors": "Bus stop: open doors (rear when requested) / close",
+"busHw": "Stop request",
+"busFd": "Front door",
+"busRd": "Rear doors",
+"busSb": "Stop brake",
+"busKn": "Kneeling",
 "s_OmsiRightStalk": "Right stalk",
 "s_OmsiRightStalk_d": "Wipers: off / interval / slow / fast on the stalk, D / N / R / P on the slide switch · Gears: D / N / R / P on the stalk as in ETS2/ATS, wipers on the slide switch. Pulling the stalk always works the washer.",
 "fs_wipers": "Wipers",
 "fs_gears": "Gears",
 "omsiWhy": "OMSI 2 buses do not have this",
 "busWhy": "Bus functions work only in OMSI 2",
-"omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = front fog lights, REAR ring = rear fog light, cruise stalk = bus stop brake (Num −, older MANs open the doors only with it on) / front door / rear doors / horn. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
+"omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = rear fog light, cruise stalk ON = bus stop (stop brake if the bus needs it, front door, rear doors when a passenger asked to get off; again = close), SET = front door, RES = rear doors, pull = horn. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
 "omsiInstall": "Install plugin",
 "omsiPick": "Choose game folder…",
 "tOmsiInstalled": "OMSI plugin installed. In openOMSI, turn plugins on in Settings. Restart the game if it is running.",
@@ -1110,13 +1136,20 @@ const I18N = {
 "fn_Door4": "Kapı tuşu Num +",
 "fn_Kneeling": "Diz çökme (kneeling)",
 "fn_Washer": "Cam suyu (basılı tut)",
+"fn_FogCycle": "Sis lambaları (arka; otobüste varsa önce ön)",
+"fn_StopDoors": "Durak: kapıları aç (istek varsa arka da) / kapat",
+"busHw": "Durak isteği",
+"busFd": "Ön kapı",
+"busRd": "Arka kapılar",
+"busSb": "Durak freni",
+"busKn": "Diz çökme",
 "s_OmsiRightStalk": "Sağ kol",
 "s_OmsiRightStalk_d": "Silecek: kolda kapalı / aralıklı / yavaş / hızlı, kaydırmalı düğmede D / N / R / P · Vites: kolda ETS2/ATS'deki gibi D / N / R / P, kaydırmalı düğmede silecekler. Kolu kendine çekince her zaman cam suyu.",
 "fs_wipers": "Silecek",
 "fs_gears": "Vites",
 "omsiWhy": "OMSI 2 otobüslerinde bu yok",
 "busWhy": "Otobüs fonksiyonları yalnızca OMSI 2'de çalışır",
-"omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = ön sis, REAR halkası = arka sis, cruise kolu = durak freni (Num −; eski MAN'lar kapıları ancak bu açıkken açar) / ön kapı / arka kapılar / korna. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
+"omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = arka sis, cruise kolu ON = durak (gerekiyorsa durak freni, ön kapı, inme isteği varsa arka kapılar; tekrar basınca kapatır), SET = ön kapı, RES = arka kapılar, çekince korna. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
 "omsiInstall": "Eklentiyi kur",
 "omsiPick": "Oyun klasörünü seç…",
 "tOmsiInstalled": "OMSI eklentisi kuruldu. openOMSI'de Ayarlar'dan eklentileri aç. Oyun açıksa yeniden başlat.",
@@ -1519,13 +1552,20 @@ const I18N = {
 "fn_Door4": "Türtaste Num +",
 "fn_Kneeling": "Kneeling",
 "fn_Washer": "Scheibenwaschanlage (halten)",
+"fn_FogCycle": "Nebelleuchten (hinten; vorne zuerst, wenn vorhanden)",
+"fn_StopDoors": "Haltestelle: Türen auf (hinten bei Haltewunsch) / zu",
+"busHw": "Haltewunsch",
+"busFd": "Vordertür",
+"busRd": "Hintere Türen",
+"busSb": "Haltestellenbremse",
+"busKn": "Kneeling",
 "s_OmsiRightStalk": "Rechter Hebel",
 "s_OmsiRightStalk_d": "Wischer: aus / Intervall / langsam / schnell am Hebel, D / N / R / P am Schiebeschalter · Gänge: D / N / R / P am Hebel wie in ETS2/ATS, Wischer am Schiebeschalter. Hebel ziehen = immer Waschanlage.",
 "fs_wipers": "Wischer",
 "fs_gears": "Gänge",
 "omsiWhy": "OMSI-2-Busse haben das nicht",
 "busWhy": "Busfunktionen gibt es nur in OMSI 2",
-"omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelscheinwerfer, REAR-Ring = Nebelschlussleuchte, Tempomathebel = Haltestellenbremse (Num −; ältere MANs öffnen die Türen nur damit) / Vordertür / hintere Türen / Hupe. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
+"omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelschlussleuchte, Tempomathebel ON = Haltestelle (Haltestellenbremse falls nötig, Vordertür, hintere Türen bei Haltewunsch; nochmal = schließen), SET = Vordertür, RES = hintere Türen, ziehen = Hupe. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
 "omsiInstall": "Plugin installieren",
 "omsiPick": "Spielordner wählen…",
 "tOmsiInstalled": "OMSI-Plugin installiert. In openOMSI die Plugins in den Einstellungen einschalten. Läuft das Spiel, neu starten.",
@@ -1928,13 +1968,20 @@ const I18N = {
 "fn_Door4": "车门键 Num +",
 "fn_Kneeling": "车身下沉（Kneeling）",
 "fn_Washer": "洗涤器（按住）",
+"fn_FogCycle": "雾灯（后雾灯；若巴士有前雾灯则先开前雾灯）",
+"fn_StopDoors": "停站：开门（有下车请求时含后门）/ 关门",
+"busHw": "下车请求",
+"busFd": "前门",
+"busRd": "后门",
+"busSb": "停站制动",
+"busKn": "车身下沉",
 "s_OmsiRightStalk": "右拨杆",
 "s_OmsiRightStalk_d": "雨刷：拨杆控制关 / 间歇 / 慢 / 快，滑动开关控制 D / N / R / P · 挡位：拨杆控制 D / N / R / P（同 ETS2/ATS），滑动开关控制雨刷。向后拉拨杆始终为洗涤器。",
 "fs_wipers": "雨刷",
 "fs_gears": "挡位",
 "omsiWhy": "OMSI 2 巴士没有此功能",
 "busWhy": "巴士功能仅在 OMSI 2 中有效",
-"omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 前雾灯，REAR 环 = 后雾灯，定速巡航拨杆 = 停站制动（Num −，较老的 MAN 只有开启它才能开门）/ 前门 / 后门 / 喇叭。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
+"omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 后雾灯，定速巡航拨杆 ON = 停站（需要时开停站制动、前门，有下车请求时开后门；再按一次关门），SET = 前门，RES = 后门，拉 = 喇叭。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
 "omsiInstall": "安装插件",
 "omsiPick": "选择游戏文件夹…",
 "tOmsiInstalled": "OMSI 插件已安装。在 openOMSI 中请在设置里开启插件。如果游戏正在运行，请重启。",
@@ -2337,13 +2384,20 @@ const I18N = {
 "fn_Door4": "Tecla de puerta Num +",
 "fn_Kneeling": "Arrodillamiento (kneeling)",
 "fn_Washer": "Lavaparabrisas (mantener)",
+"fn_FogCycle": "Antinieblas (trasero; primero el delantero si el autobús lo tiene)",
+"fn_StopDoors": "Parada: abrir puertas (traseras si hay solicitud) / cerrar",
+"busHw": "Solicitud de parada",
+"busFd": "Puerta delantera",
+"busRd": "Puertas traseras",
+"busSb": "Freno de parada",
+"busKn": "Arrodillamiento",
 "s_OmsiRightStalk": "Palanca derecha",
 "s_OmsiRightStalk_d": "Limpiaparabrisas: apagado / intermitente / lento / rápido en la palanca, D / N / R / P en el interruptor deslizante · Marchas: D / N / R / P en la palanca como en ETS2/ATS, limpiaparabrisas en el interruptor deslizante. Tirar de la palanca siempre acciona el lavaparabrisas.",
 "fs_wipers": "Limpiaparabrisas",
 "fs_gears": "Marchas",
 "omsiWhy": "Los autobuses de OMSI 2 no tienen esto",
 "busWhy": "Las funciones de autobús solo funcionan en OMSI 2",
-"omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antinieblas delanteros, anillo REAR = antiniebla trasero, palanca de crucero = freno de parada (Num −; los MAN antiguos solo abren las puertas con él puesto) / puerta delantera / puertas traseras / claxon. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
+"omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antiniebla trasero, palanca de crucero ON = parada (freno de parada si hace falta, puerta delantera, traseras si un pasajero pidió bajar; otra vez = cerrar), SET = puerta delantera, RES = puertas traseras, tirar = claxon. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
 "omsiInstall": "Instalar plugin",
 "omsiPick": "Elegir carpeta del juego…",
 "tOmsiInstalled": "Plugin de OMSI instalado. En openOMSI, activa los plugins en Ajustes. Reinicia el juego si está abierto.",
@@ -2746,13 +2800,20 @@ const I18N = {
 "fn_Door4": "Клавиша дверей Num +",
 "fn_Kneeling": "Книлинг",
 "fn_Washer": "Омыватель (удерживать)",
+"fn_FogCycle": "Противотуманные (задний; сначала передние, если есть)",
+"fn_StopDoors": "Остановка: открыть двери (задние по запросу) / закрыть",
+"busHw": "Запрос остановки",
+"busFd": "Передняя дверь",
+"busRd": "Задние двери",
+"busSb": "Остановочный тормоз",
+"busKn": "Книлинг",
 "s_OmsiRightStalk": "Правый переключатель",
 "s_OmsiRightStalk_d": "Дворники: выкл. / прерывистый / медленно / быстро на переключателе, D / N / R / P на ползунке · Передачи: D / N / R / P на переключателе как в ETS2/ATS, дворники на ползунке. Потянуть переключатель — всегда омыватель.",
 "fs_wipers": "Дворники",
 "fs_gears": "Передачи",
 "omsiWhy": "У автобусов OMSI 2 этого нет",
 "busWhy": "Функции автобуса работают только в OMSI 2",
-"omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins. В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = передние противотуманные, кольцо REAR = задний противотуманный, рычаг круиза = остановочный тормоз (Num −; старые MAN открывают двери только с ним) / передняя дверь / задние двери / сигнал. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
+"omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins. В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = задний противотуманный, рычаг круиза ON = остановка (остановочный тормоз при необходимости, передняя дверь, задние — если пассажир просил выйти; ещё раз = закрыть), SET = передняя дверь, RES = задние двери, потянуть = сигнал. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
 "omsiInstall": "Установить плагин",
 "omsiPick": "Выбрать папку игры…",
 "tOmsiInstalled": "Плагин OMSI установлен. В openOMSI включите плагины в настройках. Если игра запущена, перезапустите её.",
@@ -3036,7 +3097,7 @@ const FN_GROUP = {
   GearDrive:"gRight", GearNeutral:"gRight", GearReverse:"gRight", GearPark:"gRight", Horn:"gRight", AirHorn:"gRight", ParkingBrakeToggle:"gRight", ParkingBrakeOn:"gRight", ParkingBrakeOff:"gRight",
   RetarderUp:"gRetarder", RetarderDown:"gRetarder", RetarderOff:"gRetarder", RetarderLevel:"gRetarder",
   WiperMist:"gWipers", WiperOff:"gWipers", WiperInt:"gWipers", WiperLow:"gWipers", WiperHigh:"gWipers", HazardToggle:"gWipers", BeaconOn:"gWipers", BeaconOff:"gWipers", SirenToggle:"gWipers", RainLight:"gWipers",
-  FogFront:"gBus", FogRearOn:"gBus", FogRearOff:"gBus", Door1:"gBus", Door2:"gBus", Door3:"gBus", Door4:"gBus", Kneeling:"gBus", Washer:"gBus",
+  FogFront:"gBus", FogRearOn:"gBus", FogRearOff:"gBus", Door1:"gBus", Door2:"gBus", Door3:"gBus", Door4:"gBus", StopDoors:"gBus", FogCycle:"gBus", Kneeling:"gBus", Washer:"gBus",
   GameInputPulse:"gCustom", GameInputHold:"gCustom", KeyboardKey:"gCustom",
 };
 const FN_PARAM = {RetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHold:"pControl", KeyboardKey:"pKey"};
@@ -3045,11 +3106,11 @@ const TRIGGERS = ["Press","Tap","LongPress","DoubleTap","Release"];
 const fnLabel = (f) => t("fn_" + f);
 // what each game can do: the function list on the Mapping page only offers these (mirrors Engine.Resolve)
 // OMSI 2 bus functions (fog lights, doors, kneeling, washer): only in the OMSI layout
-const BUS_FNS = ["FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
+const BUS_FNS = ["StopDoors","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
 // what OMSI 2 buses (stock MAN scripts) do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
   "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
-  "WiperMist"];
+  "WiperMist","AirHorn","FogFront"];
 function fnHidden(p){
   if (p === "beamng") return BNG_UNUSED.concat(["HighBeamToggle","GameInputPulse","GameInputHold"], BUS_FNS);
   if (p === "acevo") return CAR_UNUSED.concat(EVO_HIDDEN, BUS_FNS);
@@ -3173,7 +3234,7 @@ const SETTINGS = [
   {title:"sUpdates", custom:"updates"},
   {title:"sSupport", custom:"support"},
   {title:"sAcEvo", custom:"acevo"},
-  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"}], hint:"omsiHint"},
+  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["wipers","gears"]}], hint:"omsiHint"},
   {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1,adv:true}], hint:"bngHint"},
   {title:"sDevice", custom:"device", adv:true},
   {title:"sPlugin", custom:"plugin", adv:true},
@@ -3318,7 +3379,8 @@ function renderQuick(){
   if (truck) items.push({k:"EuLightLayout",t:"toggle"});
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
-  if (truck) items.push({k:"RightStalkRetarder",t:"toggle"});
+  if (truck && !omsiMode) items.push({k:"RightStalkRetarder",t:"toggle"});
+  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["wipers","gears"]});   // the bus: wipers or gears, no retarder
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
   bindSettingInputs($("#quick"));
@@ -3498,8 +3560,8 @@ function omsiRightStalk(list, wipers){
   return list;
 }
 function omsiLayoutFrom(list){
-  [[7,"FogFront"],[11,"FogRearOff"],[12,"FogRearOn"],[25,"Door3"],[26,"Door1"],[27,"Door2"],[28,"Horn"]].forEach(([n, f]) => setFnIn(list, n, f));
-  return omsiRightStalk(list, true);
+  [[7,"FogCycle"],[11,"None"],[12,"None"],[25,"StopDoors"],[26,"Door1"],[27,"Door2"],[28,"Horn"]].forEach(([n, f]) => setFnIn(list, n, f));
+  return omsiRightStalk(list, cfg.OmsiRightStalk !== "gears");
 }
 // BeamNG layout from a truck layout (mirrors AppConfig.DefaultBindingsFor("beamng"))
 function bngLayoutFrom(list){
@@ -3821,6 +3883,7 @@ function onState(s){
   bngMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "beamng");
   omsiMode = !!(s.plugin && s.plugin.connected && s.plugin.game === "omsi");
   document.documentElement.classList.toggle("bng", bngMode);
+  document.documentElement.classList.toggle("bus", omsiMode);
   if (cfg && activeProfile() !== lastProfile) { lastProfile = activeProfile(); if (ensureRows()) save(); renderMapping(); renderMatrix(); }
   st = s;
   if (!cfg) return;  // config always arrives first; this only guards against a reordered message
@@ -3866,9 +3929,10 @@ function onState(s){
   bngMode = !!(s.plugin.connected && s.plugin.game === "beamng");
   omsiMode = !!(s.plugin.connected && s.plugin.game === "omsi");
   document.documentElement.classList.toggle("bng", bngMode);
+  document.documentElement.classList.toggle("bus", omsiMode);
   setCarMode(s.plugin.connected ? s.plugin.game === "acevo" : (carPreview || s.lastGame === "acevo"));
   // the quick options and the settings page show only what applies to the game in use
-  const gameMode = bngMode ? "bng" : carMode ? "car" : "truck";
+  const gameMode = omsiMode ? "bus" : bngMode ? "bng" : carMode ? "car" : "truck";
   if (gameMode !== shownGameMode) { shownGameMode = gameMode; renderQuick(); renderSettings(); }
   const veh = s.vehicle || {kind:"truck"};
   const vk = "veh_" + (carMode ? "car" : (veh.kind || "truck"));
@@ -3917,6 +3981,12 @@ function onState(s){
   }
   L("#lmpHaz", tl.hz && (tl.llb || tl.lrb));   // hazard switch light blinks with the indicators, like in the cab
   L("#lmpWip", tl.wp); L("#lmpPb", tl.pb); L("#lmpBc", tl.bc);
+  if (omsiMode) {   // OMSI 2: fog lamps, doors, bus stop brake and kneeling from the bus
+    const b = s.bus || {};
+    L("#lmpFogR", b.fr); L("#lmpFogF", b.ff);
+    const B = (id, on, has) => { const e = $(id); e.hidden = !has; e.classList.toggle("on", !!(tl.valid && on)); };
+    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb); B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
+  }
   $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
   const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
   const man = bngMode && !!tl.man;
@@ -4018,13 +4088,16 @@ function startPreview(){
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},
     Bindings:bindings, GameBindings:{beamng:bng}}, devices:[{vid:"346E",pid:"0024"},{vid:"346E",pid:"0002"}]});
   let tick = 0, pressed = [1], blink = false, sl = true;
+  const busPrev = /[?&]bus\b/.test(location.search);   // preview the OMSI 2 dashboard: index.html?bus
   $("#slToggle").onchange = () => { sl = !sl; };
   setInterval(() => {
     tick++;
     if (tick % 4 === 0) blink = !blink;
     if (tick % 20 === 0) { const pool = [1,2,3,4,6,7,8,10,12,13,14,16,19,20,22,23,24,25,26,27]; pressed = [pool[Math.floor(Math.random() * pool.length)]]; }
     onState({
-      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:"eut2",version:"1.5.1"}, vehicle:{kind:"truck",brand:"Scania",name:"S"},
+      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:busPrev ? "omsi" : "eut2",version:"1.6.0"},
+      vehicle: busPrev ? {kind:"bus",brand:"",name:"",fogF:false,fogR:true,rain:false} : {kind:"truck",brand:"Scania",name:"S"},
+      bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
       pressed: pressed.slice(),
       tele:{valid:true,speed:22 + Math.sin(tick / 30) * 3,cruise:22.2,limit:22.2,factor:3.6,unit:"km/h",lb:pressed.includes(10),rb:pressed.includes(8),llb:pressed.includes(10) && blink,lrb:pressed.includes(8) && blink,
         hz:false,pb:pressed.includes(24),lp:!pressed.includes(1),lo:pressed.includes(3),hi:pressed.includes(4) || pressed.includes(6),wp:pressed.some(n => n >= 16 && n <= 18),bc:pressed.includes(12),en:true,gear:pressed.includes(23) ? -1 : pressed.includes(24) ? 0 : 6,retarder:0,paused:false},

@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-36
+39
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -39,6 +39,9 @@ door_3
 door_5
 door_6
 door_7
+bremse_halte_sw
+haltewunsch
+haltewunschlampe
 
 [triggers]
 36

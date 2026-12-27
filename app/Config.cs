@@ -73,6 +73,8 @@ namespace OpenStalkBridge
         Kneeling,
         Washer,           // windscreen washer (held)
         Door4,            // OMSI door key Num +
+        FogCycle,         // OMSI fog switch: rear fog on / off (front -> front + rear -> off on buses with front fog)
+        StopDoors,        // OMSI bus stop: stop brake + front door (+ rear doors if a stop was requested); again: close, release
     }
 
     public enum Trigger
@@ -345,6 +347,7 @@ namespace OpenStalkBridge
             {
                 GameBindings ??= new Dictionary<string, List<Binding>>();
                 var list = DefaultBindingsFor(profile);
+                if (profile == "omsi" && OmsiRightStalk == "gears") SetOmsiRightStalk(list, false);
                 
                 GameBindings[profile] = list;
             }
@@ -630,8 +633,7 @@ namespace OpenStalkBridge
         }
 
         /// <summary>
-        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = front fog lights, REAR ring = rear
-        /// fog light; cruise stalk = bus stop brake, front door, rear doors and horn. Right stalk pull = washer.
+        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = fog lights; cruise stalk = bus stop brake, front door, rear doors and horn. Right stalk pull = washer.
         /// wipers = true: wipers on the right stalk (off / interval / slow / fast), D / N / R / P on the wiper slide switch.
         /// wipers = false: D / N / R / P on the right stalk as in ETS2/ATS, wipers on the slide switch.
         /// </summary>
@@ -643,11 +645,11 @@ namespace OpenStalkBridge
                 foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; b.Param = ""; found = true; }
                 if (!found) list.Add(new Binding { Button = button, Function = f, Note = note });
             }
-            SetFn(7, Fn.FogFront, "Fog switch: front fog lights on / off");
-            SetFn(11, Fn.FogRearOff, "REAR ring OFF: rear fog light off");
-            SetFn(12, Fn.FogRearOn, "REAR ring ON: rear fog light on");
+            SetFn(7, Fn.FogCycle, "Fog switch: rear fog light (front fog first on buses that have it)");
+            SetFn(11, Fn.None, "");
+            SetFn(12, Fn.None, "");
             // many buses (older MANs) open the doors only with the bus stop brake on (OMSI's Num -)
-            SetFn(25, Fn.Door3, "Cruise stalk ON: bus stop brake / door release (Num -)");
+            SetFn(25, Fn.StopDoors, "Cruise stalk ON: bus stop - doors open (rear doors when requested) / close");
             SetFn(26, Fn.Door1, "Cruise stalk SET / -: front door (Num /)");
             SetFn(27, Fn.Door2, "Cruise stalk RES / +: rear doors (Num *)");
             SetFn(28, Fn.Horn, "Cruise stalk pull: horn");
