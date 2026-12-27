@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-63
+65
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -40,6 +40,8 @@ door_5
 door_6
 door_7
 bremse_halte_sw
+cp_retarder_sw_direkt
+antrieb_retarder
 haltewunsch
 haltewunschlampe
 PAX_Exit0_Req
@@ -68,7 +70,7 @@ PAX_Exit7_Open
 PAX_Entry7_Req
 
 [triggers]
-36
+38
 blinker_left_set
 blinker_right_set
 blinker_off
@@ -104,4 +106,6 @@ bus_doorfront1
 bus_doorfront1_off
 bus_dooraft
 bus_doorfront5
+cp_retarder_toggle
+cp_retarder_direkt_toggle
 cp_retarder_toggle

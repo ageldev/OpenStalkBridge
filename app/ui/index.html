@@ -122,10 +122,11 @@ html.bng #lmpBc.on{color:#fff}
 .carbar{display:flex;gap:8px;margin-top:16px}
 /* OMSI 2: a bus has no cruise control, speed limiter, beacon, retarder or rain light - it has doors */
 .bus .cc,.bus #sign,.bus #lmpBc,.bus #lmpRainLt,.bus #gRet,.bus #slCard{display:none!important}
-.busbar{display:none;gap:8px;margin-top:12px}
+.busbar{display:none;gap:8px;margin-top:12px;flex-wrap:wrap;min-width:0}
 .bus .busbar{display:flex}
-.busbar .bpill{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--faint);transition:all .15s linear}
+.busbar .bpill{flex:1 1 130px;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--faint);transition:all .15s linear}
 .busbar .bpill[hidden]{display:none}
+.busbar .bpill .rtv{margin-left:auto;font-size:11px;letter-spacing:.06em}
 .busbar .bpill span{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
 .busbar .bpill.on{color:var(--accent);border-color:var(--accent)}
 .busbar .bpill.on.amber{color:#ffb020;border-color:#ffb020}
@@ -502,6 +503,7 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
             <div class="bpill" id="busRd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busRd"></span></div>
             <div class="bpill amber" id="busSb"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="7"/><path d="M4.6 7.5a11 11 0 0 0 0 11M21.4 7.5a11 11 0 0 1 0 11"/><text x="13" y="16.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">H</text></svg><span data-t="busSb"></span></div>
             <div class="bpill amber" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
+            <div class="bpill" id="busRt"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M8 13h10M13 8v10"/></svg><span data-t="busRt"></span><b class="rtv"></b></div>
             <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
           </div>
           <div class="carbar">
@@ -722,13 +724,18 @@ const I18N = {
 "fn_Washer": "Washer (hold)",
 "fn_FogCycle": "Fog lights (rear; front first if the bus has it)",
 "fn_StopDoors": "Requested doors: open the doors passengers asked for / close them",
+"fn_BusRetarderOff": "Retarder off",
+"fn_BusRetarderBrake": "Retarder with the brake pedal",
+"fn_BusRetarderOn": "Retarder on",
+"fs_retarder": "Retarder",
+"busRt": "Retarder",
 "busHw": "Stop request",
 "busFd": "Front door",
 "busRd": "Rear doors",
 "busSb": "Stop brake",
 "busKn": "Kneeling",
 "s_OmsiRightStalk": "Right stalk",
-"s_OmsiRightStalk_d": "Wipers: off / interval / slow / fast on the stalk, D / N / R / P on the slide switch · Gears: D / N / R / P on the stalk as in ETS2/ATS, wipers on the slide switch. Pulling the stalk always works the washer.",
+"s_OmsiRightStalk_d": "Wipers: off / interval / slow / fast on the stalk, D / N / R / P on the slide switch · Gears: D / N / R / P on the stalk as in ETS2/ATS, wipers on the slide switch · Retarder: off / with the brake pedal / on, wipers on the slide switch, gears on the bus keys. Pulling the stalk always works the washer.",
 "fs_wipers": "Wipers",
 "fs_gears": "Gears",
 "omsiWhy": "OMSI 2 buses do not have this",
@@ -1138,13 +1145,18 @@ const I18N = {
 "fn_Washer": "Cam suyu (basılı tut)",
 "fn_FogCycle": "Sis lambaları (arka; otobüste varsa önce ön)",
 "fn_StopDoors": "İstenen kapılar: yolcuların istediği kapıları aç / kapat",
+"fn_BusRetarderOff": "Retarder kapalı",
+"fn_BusRetarderBrake": "Retarder fren pedalıyla",
+"fn_BusRetarderOn": "Retarder açık",
+"fs_retarder": "Retarder",
+"busRt": "Retarder",
 "busHw": "Durak isteği",
 "busFd": "Ön kapı",
 "busRd": "Arka kapılar",
 "busSb": "Durak freni",
 "busKn": "Diz çökme",
 "s_OmsiRightStalk": "Sağ kol",
-"s_OmsiRightStalk_d": "Silecek: kolda kapalı / aralıklı / yavaş / hızlı, kaydırmalı düğmede D / N / R / P · Vites: kolda ETS2/ATS'deki gibi D / N / R / P, kaydırmalı düğmede silecekler. Kolu kendine çekince her zaman cam suyu.",
+"s_OmsiRightStalk_d": "Silecek: kolda kapalı / aralıklı / yavaş / hızlı, kaydırmalı düğmede D / N / R / P · Vites: kolda ETS2/ATS'deki gibi D / N / R / P, kaydırmalı düğmede silecekler · Retarder: kolda kapalı / fren pedalıyla / açık, kaydırmalı düğmede silecekler, vitesler otobüsün tuşlarında. Kolu kendine çekince her zaman cam suyu.",
 "fs_wipers": "Silecek",
 "fs_gears": "Vites",
 "omsiWhy": "OMSI 2 otobüslerinde bu yok",
@@ -1554,13 +1566,18 @@ const I18N = {
 "fn_Washer": "Scheibenwaschanlage (halten)",
 "fn_FogCycle": "Nebelleuchten (hinten; vorne zuerst, wenn vorhanden)",
 "fn_StopDoors": "Angeforderte Türen: öffnen, wo Fahrgäste aussteigen wollen / schließen",
+"fn_BusRetarderOff": "Retarder aus",
+"fn_BusRetarderBrake": "Retarder mit dem Bremspedal",
+"fn_BusRetarderOn": "Retarder an",
+"fs_retarder": "Retarder",
+"busRt": "Retarder",
 "busHw": "Haltewunsch",
 "busFd": "Vordertür",
 "busRd": "Hintere Türen",
 "busSb": "Haltestellenbremse",
 "busKn": "Kneeling",
 "s_OmsiRightStalk": "Rechter Hebel",
-"s_OmsiRightStalk_d": "Wischer: aus / Intervall / langsam / schnell am Hebel, D / N / R / P am Schiebeschalter · Gänge: D / N / R / P am Hebel wie in ETS2/ATS, Wischer am Schiebeschalter. Hebel ziehen = immer Waschanlage.",
+"s_OmsiRightStalk_d": "Wischer: aus / Intervall / langsam / schnell am Hebel, D / N / R / P am Schiebeschalter · Gänge: D / N / R / P am Hebel wie in ETS2/ATS, Wischer am Schiebeschalter · Retarder: aus / mit Bremspedal / an, Wischer am Schiebeschalter, Gänge über die Bustasten. Hebel ziehen = immer Waschanlage.",
 "fs_wipers": "Wischer",
 "fs_gears": "Gänge",
 "omsiWhy": "OMSI-2-Busse haben das nicht",
@@ -1970,13 +1987,18 @@ const I18N = {
 "fn_Washer": "洗涤器（按住）",
 "fn_FogCycle": "雾灯（后雾灯；若巴士有前雾灯则先开前雾灯）",
 "fn_StopDoors": "请求的车门：打开乘客请求的车门 / 关闭",
+"fn_BusRetarderOff": "缓速器关",
+"fn_BusRetarderBrake": "缓速器随制动踏板",
+"fn_BusRetarderOn": "缓速器开",
+"fs_retarder": "缓速器",
+"busRt": "缓速器",
 "busHw": "下车请求",
 "busFd": "前门",
 "busRd": "后门",
 "busSb": "停站制动",
 "busKn": "车身下沉",
 "s_OmsiRightStalk": "右拨杆",
-"s_OmsiRightStalk_d": "雨刷：拨杆控制关 / 间歇 / 慢 / 快，滑动开关控制 D / N / R / P · 挡位：拨杆控制 D / N / R / P（同 ETS2/ATS），滑动开关控制雨刷。向后拉拨杆始终为洗涤器。",
+"s_OmsiRightStalk_d": "雨刷：拨杆控制关 / 间歇 / 慢 / 快，滑动开关控制 D / N / R / P · 挡位：拨杆控制 D / N / R / P（同 ETS2/ATS），滑动开关控制雨刷 · 缓速器：拨杆控制关 / 随制动踏板 / 开，滑动开关控制雨刷，挡位用巴士按键。向后拉拨杆始终为洗涤器。",
 "fs_wipers": "雨刷",
 "fs_gears": "挡位",
 "omsiWhy": "OMSI 2 巴士没有此功能",
@@ -2386,13 +2408,18 @@ const I18N = {
 "fn_Washer": "Lavaparabrisas (mantener)",
 "fn_FogCycle": "Antinieblas (trasero; primero el delantero si el autobús lo tiene)",
 "fn_StopDoors": "Puertas solicitadas: abrir las que pidieron los pasajeros / cerrar",
+"fn_BusRetarderOff": "Retardador apagado",
+"fn_BusRetarderBrake": "Retardador con el pedal de freno",
+"fn_BusRetarderOn": "Retardador encendido",
+"fs_retarder": "Retardador",
+"busRt": "Retardador",
 "busHw": "Solicitud de parada",
 "busFd": "Puerta delantera",
 "busRd": "Puertas traseras",
 "busSb": "Freno de parada",
 "busKn": "Arrodillamiento",
 "s_OmsiRightStalk": "Palanca derecha",
-"s_OmsiRightStalk_d": "Limpiaparabrisas: apagado / intermitente / lento / rápido en la palanca, D / N / R / P en el interruptor deslizante · Marchas: D / N / R / P en la palanca como en ETS2/ATS, limpiaparabrisas en el interruptor deslizante. Tirar de la palanca siempre acciona el lavaparabrisas.",
+"s_OmsiRightStalk_d": "Limpiaparabrisas: apagado / intermitente / lento / rápido en la palanca, D / N / R / P en el interruptor deslizante · Marchas: D / N / R / P en la palanca como en ETS2/ATS, limpiaparabrisas en el interruptor · Retardador: apagado / con el pedal de freno / encendido, limpiaparabrisas en el interruptor, marchas con las teclas del autobús. Tirar de la palanca siempre acciona el lavaparabrisas.",
 "fs_wipers": "Limpiaparabrisas",
 "fs_gears": "Marchas",
 "omsiWhy": "Los autobuses de OMSI 2 no tienen esto",
@@ -2802,13 +2829,18 @@ const I18N = {
 "fn_Washer": "Омыватель (удерживать)",
 "fn_FogCycle": "Противотуманные (задний; сначала передние, если есть)",
 "fn_StopDoors": "Запрошенные двери: открыть, где просят выйти / закрыть",
+"fn_BusRetarderOff": "Ретардер выкл.",
+"fn_BusRetarderBrake": "Ретардер с педалью тормоза",
+"fn_BusRetarderOn": "Ретардер вкл.",
+"fs_retarder": "Ретардер",
+"busRt": "Ретардер",
 "busHw": "Запрос остановки",
 "busFd": "Передняя дверь",
 "busRd": "Задние двери",
 "busSb": "Остановочный тормоз",
 "busKn": "Книлинг",
 "s_OmsiRightStalk": "Правый переключатель",
-"s_OmsiRightStalk_d": "Дворники: выкл. / прерывистый / медленно / быстро на переключателе, D / N / R / P на ползунке · Передачи: D / N / R / P на переключателе как в ETS2/ATS, дворники на ползунке. Потянуть переключатель — всегда омыватель.",
+"s_OmsiRightStalk_d": "Дворники: выкл. / прерывистый / медленно / быстро на переключателе, D / N / R / P на ползунке · Передачи: D / N / R / P на переключателе как в ETS2/ATS, дворники на ползунке · Ретардер: выкл. / с педалью тормоза / вкл., дворники на ползунке, передачи клавишами автобуса. Потянуть переключатель — всегда омыватель.",
 "fs_wipers": "Дворники",
 "fs_gears": "Передачи",
 "omsiWhy": "У автобусов OMSI 2 этого нет",
@@ -3097,7 +3129,7 @@ const FN_GROUP = {
   GearDrive:"gRight", GearNeutral:"gRight", GearReverse:"gRight", GearPark:"gRight", Horn:"gRight", AirHorn:"gRight", ParkingBrakeToggle:"gRight", ParkingBrakeOn:"gRight", ParkingBrakeOff:"gRight",
   RetarderUp:"gRetarder", RetarderDown:"gRetarder", RetarderOff:"gRetarder", RetarderLevel:"gRetarder",
   WiperMist:"gWipers", WiperOff:"gWipers", WiperInt:"gWipers", WiperLow:"gWipers", WiperHigh:"gWipers", HazardToggle:"gWipers", BeaconOn:"gWipers", BeaconOff:"gWipers", SirenToggle:"gWipers", RainLight:"gWipers",
-  FogFront:"gBus", FogRearOn:"gBus", FogRearOff:"gBus", Door1:"gBus", Door2:"gBus", Door3:"gBus", Door4:"gBus", StopDoors:"gBus", FogCycle:"gBus", Kneeling:"gBus", Washer:"gBus",
+  FogFront:"gBus", FogRearOn:"gBus", FogRearOff:"gBus", Door1:"gBus", Door2:"gBus", Door3:"gBus", Door4:"gBus", StopDoors:"gBus", BusRetarderOff:"gBus", BusRetarderBrake:"gBus", BusRetarderOn:"gBus", FogCycle:"gBus", Kneeling:"gBus", Washer:"gBus",
   GameInputPulse:"gCustom", GameInputHold:"gCustom", KeyboardKey:"gCustom",
 };
 const FN_PARAM = {RetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHold:"pControl", KeyboardKey:"pKey"};
@@ -3106,7 +3138,7 @@ const TRIGGERS = ["Press","Tap","LongPress","DoubleTap","Release"];
 const fnLabel = (f) => t("fn_" + f);
 // what each game can do: the function list on the Mapping page only offers these (mirrors Engine.Resolve)
 // OMSI 2 bus functions (fog lights, doors, kneeling, washer): only in the OMSI layout
-const BUS_FNS = ["StopDoors","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
+const BUS_FNS = ["StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
 // what OMSI 2 buses (stock MAN scripts) do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
   "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
@@ -3234,7 +3266,7 @@ const SETTINGS = [
   {title:"sUpdates", custom:"updates"},
   {title:"sSupport", custom:"support"},
   {title:"sAcEvo", custom:"acevo"},
-  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["wipers","gears"]}], hint:"omsiHint"},
+  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["wipers","gears","retarder"]}], hint:"omsiHint"},
   {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1,adv:true}], hint:"bngHint"},
   {title:"sDevice", custom:"device", adv:true},
   {title:"sPlugin", custom:"plugin", adv:true},
@@ -3344,7 +3376,7 @@ function settingHtml(it){
 }
 const LAYOUT_KEYS = ["EuLightLayout", "RightStalkRetarder", "RetarderTopIsOff", "FlashStyle"];
 function layoutChanged(k){
-  if (k === "OmsiRightStalk") { omsiRightStalk(profBinds("omsi"), cfg.OmsiRightStalk !== "gears"); renderMapping(); return; }
+  if (k === "OmsiRightStalk") { omsiRightStalk(profBinds("omsi"), cfg.OmsiRightStalk || "wipers"); renderMapping(); return; }
   if (LAYOUT_KEYS.includes(k)) { renderMapping(); lastPressedKey = "-"; }
 }
 function bindSettingInputs(root){
@@ -3380,7 +3412,7 @@ function renderQuick(){
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
   if (truck && !omsiMode) items.push({k:"RightStalkRetarder",t:"toggle"});
-  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["wipers","gears"]});   // the bus: wipers or gears, no retarder
+  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["wipers","gears","retarder"]});   // the bus: wipers or gears, no retarder
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
   bindSettingInputs($("#quick"));
@@ -3548,20 +3580,25 @@ function setFnIn(list, n, f){
   const b = list.find(x => x.Button === n && x.Trigger === "Press");
   if (b) { b.Function = f; b.Note = ""; b.Param = ""; } else list.push({Button:n,Trigger:"Press",Function:f,Param:"",Note:""});
 }
-function omsiRightStalk(list, wipers){
+// mode: "wipers" (wipers on the stalk, gears on the slide switch), "gears" (as in ETS2/ATS), "retarder" (retarder on the
+// stalk, wipers on the slide switch, gears on the bus keys)
+function omsiRightStalk(list, mode){
+  if (mode === true) mode = "wipers"; else if (mode === false) mode = "gears";
   for (let i = list.length - 1; i >= 0; i--) if (list[i].Button >= 14 && list[i].Button <= 24 && list[i].Trigger !== "Press") list.splice(i, 1);
   setFnIn(list, 19, "Washer");
-  const stalk = wipers ? ["None","WiperOff","WiperInt","WiperLow","WiperHigh"] : ["ParkingBrakeToggle","GearDrive","GearNeutral","GearReverse","GearPark"];
-  const slide = wipers ? ["ParkingBrakeToggle","GearDrive","GearNeutral","GearReverse","GearPark"] : ["None","WiperOff","WiperInt","WiperLow","WiperHigh"];
+  const W = ["WiperOff","WiperInt","WiperLow","WiperHigh"], G = ["GearDrive","GearNeutral","GearReverse","GearPark"];
+  const stalk = mode === "retarder" ? ["None","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderOn"]
+              : mode === "gears" ? ["ParkingBrakeToggle"].concat(G) : ["None"].concat(W);
+  const slide = mode === "wipers" ? ["ParkingBrakeToggle"].concat(G) : ["None"].concat(W);
   stalk.forEach((f, i) => setFnIn(list, 20 + i, f));
   slide.forEach((f, i) => setFnIn(list, 14 + i, f));
-  list.push({Button: wipers ? 18 : 24, Trigger:"Release", Function:"ParkingBrakeOff", Param:"", Note:""});
+  if (mode !== "retarder") list.push({Button: mode === "wipers" ? 18 : 24, Trigger:"Release", Function:"ParkingBrakeOff", Param:"", Note:""});
   list.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
   return list;
 }
 function omsiLayoutFrom(list){
   [[7,"FogCycle"],[11,"None"],[12,"None"],[25,"Door1"],[26,"Kneeling"],[27,"StopDoors"],[28,"Door3"]].forEach(([n, f]) => setFnIn(list, n, f));
-  return omsiRightStalk(list, cfg.OmsiRightStalk !== "gears");
+  return omsiRightStalk(list, cfg.OmsiRightStalk || "wipers");
 }
 // BeamNG layout from a truck layout (mirrors AppConfig.DefaultBindingsFor("beamng"))
 function bngLayoutFrom(list){
@@ -3985,7 +4022,10 @@ function onState(s){
     const b = s.bus || {};
     L("#lmpFogR", b.fr); L("#lmpFogF", b.ff);
     const B = (id, on, has) => { const e = $(id); e.hidden = !has; e.classList.toggle("on", !!(tl.valid && on)); };
-    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb); B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
+    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb);
+    B("#busRt", b.rt > 0, b.rt > 0 || cfg.OmsiRightStalk === "retarder");
+    $("#busRt .rtv").textContent = b.rt === 2 ? "ON" : b.rt === 1 ? "BRAKE" : "";
+    $("#busRt").classList.toggle("amber", !!b.rton); B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
   }
   $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
   const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
@@ -4097,7 +4137,7 @@ function startPreview(){
     onState({
       device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:busPrev ? "omsi" : "eut2",version:"1.6.0"},
       vehicle: busPrev ? {kind:"bus",brand:"",name:"",fogF:false,fogR:true,rain:false} : {kind:"truck",brand:"Scania",name:"S"},
-      bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
+      bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,rt:1,rton:false,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
       pressed: pressed.slice(),
       tele:{valid:true,speed:22 + Math.sin(tick / 30) * 3,cruise:22.2,limit:22.2,factor:3.6,unit:"km/h",lb:pressed.includes(10),rb:pressed.includes(8),llb:pressed.includes(10) && blink,lrb:pressed.includes(8) && blink,
         hz:false,pb:pressed.includes(24),lp:!pressed.includes(1),lo:pressed.includes(3),hi:pressed.includes(4) || pressed.includes(6),wp:pressed.some(n => n >= 16 && n <= 18),bc:pressed.includes(12),en:true,gear:pressed.includes(23) ? -1 : pressed.includes(24) ? 0 : 6,retarder:0,paused:false},

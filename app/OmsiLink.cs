@@ -23,7 +23,8 @@ namespace OpenStalkBridge
         public const string FogFrontInput = "omsi:fogfront", FogRearOnInput = "omsi:fogrear1", FogRearOffInput = "omsi:fogrear0",
                             Door1Input = "omsi:door1", Door2Input = "omsi:door2", Door3Input = "omsi:door3", Door4Input = "omsi:door4",
                             KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer",
-                            FogCycleInput = "omsi:fogcycle", StopDoorsInput = "omsi:stopdoors";
+                            FogCycleInput = "omsi:fogcycle", StopDoorsInput = "omsi:stopdoors",
+                            Retarder0Input = "omsi:retarder0", Retarder1Input = "omsi:retarder1", Retarder2Input = "omsi:retarder2";
 
         private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
@@ -111,6 +112,10 @@ namespace OpenStalkBridge
                     return;
                 case FogCycleInput: FogCycle(); return;
                 case StopDoorsInput: StopDoors(); return;
+                // retarder: 0 off, 1 with the brake pedal (cp_retarder_sw), 2 on its own (cp_retarder_sw_direkt)
+                case Retarder0Input: Retarder(false, false); return;
+                case Retarder1Input: Retarder(true, false); return;
+                case Retarder2Input: Retarder(true, true); return;
                 case FogRearOnInput: RearFog(true); return;
                 case FogRearOffInput: RearFog(false); return;
                 // the door keys as in OMSI's keyboard settings; what each one does depends on the bus
@@ -417,9 +422,17 @@ namespace OpenStalkBridge
                     sb = StopBrakeOn, hsb = StopBrakeLive,
                     fr = V("cp_taster_nebelschluss_target") > 0.5,
                     hw = StopRequested,
+                    rt = V("cp_retarder_sw_direkt") > 0.5 ? 2 : V("cp_retarder_sw") > 0.5 ? 1 : 0, rton = Raw("antrieb_retarder") > 0.5,
                     ff = V("cp_licht_nebelschw_sw") > 0.5, hff = HasFrontFog,
                 };
             }
+        }
+
+        /// <summary>Retarder switches of the MAN scripts (a toggle each, so the app keeps track of them).</summary>
+        private void Retarder(bool withBrake, bool direct)
+        {
+            if ((V("cp_retarder_sw") > 0.5) != withBrake) { Send("T:cp_retarder_toggle"); Believe("cp_retarder_sw", withBrake ? 1 : 0); }
+            if ((V("cp_retarder_sw_direkt") > 0.5) != direct) { Send("T:cp_retarder_direkt_toggle"); Believe("cp_retarder_sw_direkt", direct ? 1 : 0); }
         }
 
         /// <summary>Rear fog light with the standard toggle (OMSI's Ctrl+F).</summary>

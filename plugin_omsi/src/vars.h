@@ -35,6 +35,8 @@ static const char* const kVars[] = {
     "cp_taster_nebelschluss_target", // rear fog light switch 0 / 1
     "door_1", "door_3", "door_5", "door_6", "door_7",   // the other door leaves (buses name them door_0 .. door_n)
     "bremse_halte_sw",         // bus stop brake switch (Num -)
+    "cp_retarder_sw_direkt",   // retarder without the brake pedal (MAN: stage 2)
+    "antrieb_retarder",        // the retarder is braking
     "haltewunsch",             // stop requested by a passenger
     "haltewunschlampe",        // the "stop" lamp
     // set by OMSI itself for every bus: a passenger wants to get off at exit n / board at entry n; the bus script
@@ -62,6 +64,8 @@ static const char* const kTriggers[] = {
     "cp_kneeling_toggle",
     "bus_doorfront0", "bus_doorfront0_off", "bus_doorfront1", "bus_doorfront1_off", "bus_dooraft",
     "bus_doorfront5",
+    "cp_retarder_toggle",
+    "cp_retarder_direkt_toggle",
     "cp_retarder_toggle",
 };
 constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);

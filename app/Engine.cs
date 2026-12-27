@@ -421,6 +421,9 @@ namespace OpenStalkBridge
                 case Fn.Door1: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door1Input); break;
                 case Fn.Door2: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door2Input); break;
                 case Fn.Door3: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door3Input); break;
+                case Fn.BusRetarderOff: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Retarder0Input); break;
+                case Fn.BusRetarderBrake: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Retarder1Input); break;
+                case Fn.BusRetarderOn: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Retarder2Input); break;
                 case Fn.StopDoors: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.StopDoorsInput); break;
                 case Fn.FogCycle: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogCycleInput); break;
                 case Fn.Door4: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.Door4Input); break;

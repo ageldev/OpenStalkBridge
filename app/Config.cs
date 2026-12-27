@@ -75,6 +75,9 @@ namespace OpenStalkBridge
         Door4,            // OMSI door key Num +
         FogCycle,         // OMSI fog switch: rear fog on / off (front -> front + rear -> off on buses with front fog)
         StopDoors,        // OMSI bus stop: stop brake + front door (+ rear doors if a stop was requested); again: close, release
+        BusRetarderOff,   // OMSI retarder off
+        BusRetarderBrake, // OMSI retarder with the brake pedal
+        BusRetarderOn,    // OMSI retarder on its own (MAN: "direct", stage 2)
     }
 
     public enum Trigger
@@ -347,7 +350,7 @@ namespace OpenStalkBridge
             {
                 GameBindings ??= new Dictionary<string, List<Binding>>();
                 var list = DefaultBindingsFor(profile);
-                if (profile == "omsi" && OmsiRightStalk == "gears") SetOmsiRightStalk(list, false);
+                if (profile == "omsi" && OmsiRightStalk != "wipers") SetOmsiRightStalk(list, OmsiRightStalk);
                 
                 GameBindings[profile] = list;
             }
@@ -500,7 +503,7 @@ namespace OpenStalkBridge
                         {
                             cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
                             var ol = DefaultBindingsFor("omsi");
-                            if (cfg.OmsiRightStalk == "gears") SetOmsiRightStalk(ol, false);
+                            if (cfg.OmsiRightStalk != "wipers") SetOmsiRightStalk(ol, cfg.OmsiRightStalk);
                             cfg.GameBindings["omsi"] = ol;
                             cfg.OmsiLayoutVersion = CurrentOmsiLayout;
                         }
@@ -676,8 +679,12 @@ namespace OpenStalkBridge
         }
 
         /// <summary>Right stalk / wiper slide switch of the OMSI layout: wipers on the stalk or gears on the stalk.</summary>
-        public static void SetOmsiRightStalk(List<Binding> list, bool wipers)
+        public static void SetOmsiRightStalk(List<Binding> list, bool wipers) => SetOmsiRightStalk(list, wipers ? "wipers" : "gears");
+
+        /// <summary>"wipers", "gears" or "retarder" (retarder on the stalk, wipers on the slide switch, gears on the bus keys).</summary>
+        public static void SetOmsiRightStalk(List<Binding> list, string mode)
         {
+            bool wipers = mode != "gears";
             list.RemoveAll(b => b.Button >= 14 && b.Button <= 24 && b.Trigger != Trigger.Press);
             void SetFn(int button, Fn f, string note)
             {
@@ -686,7 +693,20 @@ namespace OpenStalkBridge
                 if (!found) list.Add(new Binding { Button = button, Function = f, Note = note });
             }
             SetFn(19, Fn.Washer, "Right stalk pull: washer");
-            if (wipers)
+            if (mode == "retarder")
+            {
+                SetFn(20, Fn.None, "");
+                SetFn(21, Fn.BusRetarderOff, "Right stalk rest: retarder off");
+                SetFn(22, Fn.BusRetarderBrake, "Right stalk one up: retarder with the brake pedal");
+                SetFn(23, Fn.BusRetarderOn, "Right stalk two up: retarder on");
+                SetFn(24, Fn.BusRetarderOn, "Right stalk top: retarder on");
+                SetFn(14, Fn.None, "");
+                SetFn(15, Fn.WiperOff, "Slide switch OFF: wipers off");
+                SetFn(16, Fn.WiperInt, "Slide switch INT: wipers interval");
+                SetFn(17, Fn.WiperLow, "Slide switch LO: wipers slow");
+                SetFn(18, Fn.WiperHigh, "Slide switch HI: wipers fast");
+            }
+            else if (wipers)
             {
                 SetFn(20, Fn.None, "");
                 SetFn(21, Fn.WiperOff, "Right stalk rest: wipers off");
