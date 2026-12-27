@@ -842,6 +842,9 @@ namespace OpenStalkBridge
             foreach (var b in _cfg.BindingsFor("omsi"))
                 if ((b.Function == Fn.GameInputPulse || b.Function == Fn.GameInputHold) && !string.IsNullOrWhiteSpace(b.Param))
                     list.Add(b.Param.Trim());
+            // the stepped retarder lever of some buses (Settings)
+            if (!string.IsNullOrWhiteSpace(_cfg.OmsiRetarderUp)) list.Add(_cfg.OmsiRetarderUp.Trim());
+            if (!string.IsNullOrWhiteSpace(_cfg.OmsiRetarderDown)) list.Add(_cfg.OmsiRetarderDown.Trim());
             return list;
         }
 

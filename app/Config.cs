@@ -78,6 +78,7 @@ namespace OpenStalkBridge
         BusRetarderOff,   // OMSI retarder off
         BusRetarderBrake, // OMSI retarder with the brake pedal
         BusRetarderOn,    // OMSI retarder on its own (MAN: "direct", stage 2)
+        BusRetarderLevel, // OMSI retarder lever position (Param = 0 .. 4)
     }
 
     public enum Trigger
@@ -386,6 +387,12 @@ namespace OpenStalkBridge
         /// <summary>OMSI 2 right stalk: "wipers" (default; gears on the slide switch) or "gears" (as in ETS2/ATS).</summary>
         [Browsable(false)]
         public string OmsiRightStalk { get; set; } = "wipers";
+
+        /// <summary>
+        /// Buses with a retarder lever in steps: the trigger names for one step up / down (empty: the MAN switches).
+        /// </summary>
+        [Description("OMSI 2: retarder lever one step up (trigger name of the bus)")] public string OmsiRetarderUp { get; set; } = "";
+        [Description("OMSI 2: retarder lever one step down (trigger name of the bus)")] public string OmsiRetarderDown { get; set; } = "";
 
         /// <summary>openOMSI's folder (it loads plugins from its own plugins folder); found while it runs.</summary>
         [Browsable(false)]
@@ -696,10 +703,11 @@ namespace OpenStalkBridge
             if (mode == "retarder")
             {
                 SetFn(20, Fn.None, "");
-                SetFn(21, Fn.BusRetarderOff, "Right stalk rest: retarder off");
-                SetFn(22, Fn.BusRetarderBrake, "Right stalk one up: retarder with the brake pedal");
-                SetFn(23, Fn.BusRetarderOn, "Right stalk two up: retarder on");
-                SetFn(24, Fn.BusRetarderOn, "Right stalk top: retarder on");
+                for (int lv = 0; lv <= 3; lv++)
+                {
+                    SetFn(21 + lv, Fn.BusRetarderLevel, lv == 0 ? "Right stalk rest: retarder off" : $"Right stalk position {lv}: retarder step {lv}");
+                    foreach (var b in list) if (b.Button == 21 + lv && b.Trigger == Trigger.Press) b.Param = lv.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
                 SetFn(14, Fn.None, "");
                 SetFn(15, Fn.WiperOff, "Slide switch OFF: wipers off");
                 SetFn(16, Fn.WiperInt, "Slide switch INT: wipers interval");

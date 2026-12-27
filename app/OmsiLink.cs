@@ -24,7 +24,8 @@ namespace OpenStalkBridge
                             Door1Input = "omsi:door1", Door2Input = "omsi:door2", Door3Input = "omsi:door3", Door4Input = "omsi:door4",
                             KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer",
                             FogCycleInput = "omsi:fogcycle", StopDoorsInput = "omsi:stopdoors",
-                            Retarder0Input = "omsi:retarder0", Retarder1Input = "omsi:retarder1", Retarder2Input = "omsi:retarder2";
+                            Retarder0Input = "omsi:retarder0", Retarder1Input = "omsi:retarder1", Retarder2Input = "omsi:retarder2",
+                            RetarderLevelPrefix = "omsi:retlevel:";
 
         private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
@@ -125,6 +126,12 @@ namespace OpenStalkBridge
                 case Door4Input: DoorKey("bus_doorfront5", Environment.TickCount64); return;   // Num +
                 case KneelingInput: Send("T:cp_kneeling_toggle"); return;
                 case WasherInput: Send("H:cp_wischer_wascher_button:1"); _later.Add((Environment.TickCount64 + 600, "H:cp_wischer_wascher_button:0")); return;
+            }
+            if (input.StartsWith(RetarderLevelPrefix, StringComparison.Ordinal))
+            {
+                if (int.TryParse(input.Substring(RetarderLevelPrefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out int rl))
+                    RetarderLevel(Math.Max(0, Math.Min(5, rl)));
+                return;
             }
             var n = _cfg().Names;
             if (input == n.LightOff) LightKey(0);
@@ -423,9 +430,39 @@ namespace OpenStalkBridge
                     fr = V("cp_taster_nebelschluss_target") > 0.5,
                     hw = StopRequested,
                     rt = V("cp_retarder_sw_direkt") > 0.5 ? 2 : V("cp_retarder_sw") > 0.5 ? 1 : 0, rton = Raw("antrieb_retarder") > 0.5,
+                    rtl = IsTriggerName((_cfg().OmsiRetarderUp ?? "").Trim()) ? _rtLevel : -1,
                     ff = V("cp_licht_nebelschw_sw") > 0.5, hff = HasFrontFog,
                 };
             }
+        }
+
+        private int _rtLevel;   // the lever step the app last set (buses with a stepped lever)
+
+        /// <summary>
+        /// Retarder lever position. Buses with a stepped lever: the trigger names from Settings, pressed as often as the
+        /// steps differ (from off, one press more down first, so the lever is sure to start at 0). Otherwise the MAN switches:
+        /// 0 off, 1 with the brake pedal, 2 and up on its own.
+        /// </summary>
+        private void RetarderLevel(int lvl)
+        {
+            var c = _cfg();
+            string up = (c.OmsiRetarderUp ?? "").Trim(), dn = (c.OmsiRetarderDown ?? "").Trim();
+            if (IsTriggerName(up) && IsTriggerName(dn))
+            {
+                int diff = lvl - _rtLevel;
+                if (lvl == 0) diff = -(_rtLevel + 1);   // to 0: one extra step down, the lever stops there anyway
+                long at = Environment.TickCount64;
+                for (int i = 0; i < Math.Abs(diff); i++)
+                {
+                    string t = diff > 0 ? up : dn;
+                    _later.Add((at, "T:" + t)); _later.Add((at + 60, "T:" + t + "_off"));
+                    at += 130;
+                }
+                _rtLevel = lvl;
+                Believe("cp_retarder_level", lvl);
+                return;
+            }
+            Retarder(lvl >= 1, lvl >= 2);
         }
 
         /// <summary>Retarder switches of the MAN scripts (a toggle each, so the app keeps track of them).</summary>
@@ -631,7 +668,7 @@ namespace OpenStalkBridge
             if (!c)
             {
                 _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-                _live.Clear(); _belief.Clear(); _gearBelief = 0; _stopOpen = false; _stopReleaseUntil = 0;
+                _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _stopOpen = false; _stopReleaseUntil = 0;
                 _needsStopBrake = _stopProbeDone = false; _stopProbeAt = _stopProbeCheckAt = 0;
                 _keyLeaves.Clear(); _exitLeaves.Clear(); _keyWatch.Clear(); Array.Clear(_exitWasOpen, 0, 8); _stopKeys.Clear();   // the next bus may use other variables
             }
