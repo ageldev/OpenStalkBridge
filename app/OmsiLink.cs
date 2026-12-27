@@ -21,7 +21,7 @@ namespace OpenStalkBridge
 
         // bus functions without an ETS2-style game control (Fn.FogFront ... in the engine)
         public const string FogFrontInput = "omsi:fogfront", FogRearOnInput = "omsi:fogrear1", FogRearOffInput = "omsi:fogrear0",
-                            Door1Input = "omsi:door1", Door2Input = "omsi:door2", Door3Input = "omsi:door3",
+                            Door1Input = "omsi:door1", Door2Input = "omsi:door2", Door3Input = "omsi:door3", Door4Input = "omsi:door4",
                             KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer";
 
         private readonly Func<AppConfig> _cfg;
@@ -110,9 +110,11 @@ namespace OpenStalkBridge
                     return;
                 case FogRearOnInput: RearFog(true); return;
                 case FogRearOffInput: RearFog(false); return;
-                case Door1Input: Press("bus_doorfront0"); return;
-                case Door2Input: Press("bus_doorfront1"); return;
-                case Door3Input: RearDoors(); return;
+                // the door keys as in OMSI's keyboard settings; what each one does depends on the bus
+                case Door1Input: Press("bus_doorfront0"); return;   // Num /  front door
+                case Door2Input: Press("bus_doorfront1"); return;   // Num *  rear door(s)
+                case Door3Input: Send("T:bus_dooraft"); return;     // Num -  bus stop brake / door release (on many buses)
+                case Door4Input: Send("T:bus_doorfront5"); return;  // Num +
                 case KneelingInput: Send("T:cp_kneeling_toggle"); return;
                 case WasherInput: Send("H:cp_wischer_wascher_button:1"); _later.Add((Environment.TickCount64 + 600, "H:cp_wischer_wascher_button:0")); return;
             }
@@ -132,81 +134,6 @@ namespace OpenStalkBridge
                      && int.TryParse(input.Substring(n.WipersLevelPrefix.Length), out int lvl))
                 SetWipers(Math.Max(0, Math.Min(3, lvl)));
             else if (IsTriggerName(input)) Press(input);   // "Game control" in the OMSI layout: a trigger name of the user's bus
-        }
-
-        // ---------------------------------------------------------------- rear doors
-        // Buses wire their doors differently: on a two-door bus the rear door may be bus_doorfront1 (OMSI's Num *) or
-        // bus_dooraft (Num -), on a three-door bus it is both, and bus_doorfront1 can also be the second leaf of the front
-        // door. So the app watches which door leaves (door_0 .. door_7) move after each key, and from then on the rear
-        // door command uses only the keys that move rear leaves (door_2 and up) - and only those that are not already
-        // where they should be, so all rear doors open together and close together.
-        private static readonly string[] RearTriggers = { "bus_dooraft", "bus_doorfront1" };
-        private readonly Dictionary<string, List<int>> _doorMap = new Dictionary<string, List<int>>(StringComparer.Ordinal);
-        private readonly List<(string Trigger, long Until, double[] Before, bool[] Busy)> _doorWatch = new List<(string, long, double[], bool[])>();
-        private readonly double[] _doorPrev = new double[8];   // door leaves in the packet before the last one
-
-        private double[] DoorSnapshot()
-        {
-            var d = new double[8];
-            for (int i = 0; i < 8; i++) d[i] = Raw("door_" + i);
-            return d;
-        }
-
-        private void PressDoor(string trigger)
-        {
-            if (trigger == "bus_dooraft") Send("T:bus_dooraft"); else Press(trigger);
-            if (_doorMap.ContainsKey(trigger)) return;
-            // leaves already moving (another key) do not count for this one
-            var now = DoorSnapshot();
-            var busy = new bool[8];
-            for (int i = 0; i < 8; i++) busy[i] = Math.Abs(now[i] - _doorPrev[i]) > 0.001;
-            _doorWatch.Add((trigger, Environment.TickCount64 + 1500, now, busy));
-        }
-
-        private void WatchDoors(long now)
-        {
-            for (int k = _doorWatch.Count - 1; k >= 0; k--)
-            {
-                var w = _doorWatch[k];
-                var moved = new List<int>();
-                for (int i = 0; i < 8; i++) if (!w.Busy[i] && Math.Abs(Raw("door_" + i) - w.Before[i]) > 0.05) moved.Add(i);
-                if (moved.Count > 0 || now >= w.Until)
-                {
-                    bool doorVars = false;
-                    for (int i = 0; i < 8; i++) if (Live("door_" + i)) doorVars = true;
-                    // nothing moved and the bus reports no door leaves at all: cannot tell, keep trying this key
-                    if (moved.Count > 0 || doorVars)
-                    {
-                        _doorMap[w.Trigger] = moved;
-                        Log.Write($"OMSI: {w.Trigger} moves door leaves [{string.Join(",", moved)}]");
-                    }
-                    _doorWatch.RemoveAt(k);
-                }
-            }
-        }
-
-        private void RearDoors()
-        {
-            bool anyDoorVar = false;
-            for (int i = 0; i < 8; i++) if (Live("door_" + i)) anyDoorVar = true;
-            // the rear leaves known so far: open if any is open -> close them, else open them
-            bool anyOpen = false;
-            foreach (var kv in _doorMap) foreach (int i in kv.Value) if (i >= 2 && Raw("door_" + i) > 0.1) anyOpen = true;
-            if (!anyOpen) for (int i = 2; i < 8; i++) if (Raw("door_" + i) > 0.1) anyOpen = true;
-            foreach (string t in RearTriggers)
-            {
-                if (_doorMap.TryGetValue(t, out var leaves))
-                {
-                    if (leaves.Count == 0 || leaves.Exists(i => i < 2)) continue;   // does nothing here, or a front leaf
-                    bool open = leaves.Exists(i => Raw("door_" + i) > 0.1);
-                    if (open == anyOpen) PressDoor(t);                            // only those not yet where they should be
-                }
-                else if (t == "bus_dooraft" || !anyDoorVar || anyOpen == false)
-                {
-                    // not learnt yet: try it (bus_doorfront1 only when opening, so a front leaf would at worst open)
-                    PressDoor(t);
-                }
-            }
         }
 
         /// <summary>A name the user typed for "Game control": letters, digits, _ - . (no command characters).</summary>
@@ -352,7 +279,6 @@ namespace OpenStalkBridge
             for (int i = _later.Count - 1; i >= 0; i--)
                 if (now >= _later[i].At) { Send(_later[i].Cmd); _later.RemoveAt(i); }
             if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
-            if (_doorWatch.Count > 0) WatchDoors(now);
             if (_blinkOffAt != 0 && now >= _blinkOffAt)
             {
                 _blinkOffAt = 0;
@@ -372,7 +298,6 @@ namespace OpenStalkBridge
         private void Parse(string msg, long now)
         {
             if (!msg.StartsWith("OSBO1", StringComparison.Ordinal)) return;
-            for (int d = 0; d < 8; d++) _doorPrev[d] = Raw("door_" + d);
             foreach (var part in msg.Split(';'))
             {
                 int i = part.IndexOf('=');
@@ -422,7 +347,7 @@ namespace OpenStalkBridge
             if (!c)
             {
                 _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-                _live.Clear(); _belief.Clear(); _gearBelief = 0; _doorMap.Clear(); _doorWatch.Clear();   // the next bus may use other variables
+                _live.Clear(); _belief.Clear(); _gearBelief = 0;   // the next bus may use other variables
             }
             Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
             ConnectionChanged?.Invoke(c);

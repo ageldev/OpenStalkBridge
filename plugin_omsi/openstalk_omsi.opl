@@ -41,7 +41,7 @@ door_6
 door_7
 
 [triggers]
-35
+36
 blinker_left_set
 blinker_right_set
 blinker_off
@@ -76,4 +76,5 @@ bus_doorfront0_off
 bus_doorfront1
 bus_doorfront1_off
 bus_dooraft
+bus_doorfront5
 cp_retarder_toggle

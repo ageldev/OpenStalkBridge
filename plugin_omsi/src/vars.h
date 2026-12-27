@@ -48,6 +48,7 @@ static const char* const kTriggers[] = {
     "parking_brake_set", "parking_brake_release", "parking_brake_toggle",
     "cp_kneeling_toggle",
     "bus_doorfront0", "bus_doorfront0_off", "bus_doorfront1", "bus_doorfront1_off", "bus_dooraft",
+    "bus_doorfront5",
     "cp_retarder_toggle",
 };
 constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);

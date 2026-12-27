@@ -67,11 +67,12 @@ namespace OpenStalkBridge
         FogFront,         // front fog lights on / off
         FogRearOn,
         FogRearOff,
-        Door1,            // front door
-        Door2,            // front door, second leaf (or middle door on some buses)
-        Door3,            // rear door
+        Door1,            // OMSI door key Num / (front door)
+        Door2,            // OMSI door key Num * (rear doors)
+        Door3,            // OMSI door key Num - (bus stop brake / door release on many buses)
         Kneeling,
         Washer,           // windscreen washer (held)
+        Door4,            // OMSI door key Num +
     }
 
     public enum Trigger
@@ -630,7 +631,7 @@ namespace OpenStalkBridge
 
         /// <summary>
         /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = front fog lights, REAR ring = rear
-        /// fog light; cruise stalk = doors, kneeling and horn. Right stalk pull = washer.
+        /// fog light; cruise stalk = bus stop brake, front door, rear doors and horn. Right stalk pull = washer.
         /// wipers = true: wipers on the right stalk (off / interval / slow / fast), D / N / R / P on the wiper slide switch.
         /// wipers = false: D / N / R / P on the right stalk as in ETS2/ATS, wipers on the slide switch.
         /// </summary>
@@ -645,9 +646,10 @@ namespace OpenStalkBridge
             SetFn(7, Fn.FogFront, "Fog switch: front fog lights on / off");
             SetFn(11, Fn.FogRearOff, "REAR ring OFF: rear fog light off");
             SetFn(12, Fn.FogRearOn, "REAR ring ON: rear fog light on");
-            SetFn(25, Fn.Door1, "Cruise stalk ON: front door");
-            SetFn(26, Fn.Door3, "Cruise stalk SET / -: rear door");
-            SetFn(27, Fn.Kneeling, "Cruise stalk RES / +: kneeling");
+            // many buses (older MANs) open the doors only with the bus stop brake on (OMSI's Num -)
+            SetFn(25, Fn.Door3, "Cruise stalk ON: bus stop brake / door release (Num -)");
+            SetFn(26, Fn.Door1, "Cruise stalk SET / -: front door (Num /)");
+            SetFn(27, Fn.Door2, "Cruise stalk RES / +: rear doors (Num *)");
             SetFn(28, Fn.Horn, "Cruise stalk pull: horn");
             SetOmsiRightStalk(list, wipers);
         }
