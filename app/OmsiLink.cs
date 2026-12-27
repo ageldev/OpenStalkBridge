@@ -200,7 +200,11 @@ namespace OpenStalkBridge
         private static readonly string[] DoorKeys = { "bus_doorfront0", "bus_doorfront1", "bus_dooraft", "bus_doorfront5" };
         private readonly Dictionary<string, HashSet<int>> _keyLeaves = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
         private readonly Dictionary<int, HashSet<int>> _exitLeaves = new Dictionary<int, HashSet<int>>();
-        private readonly List<(string Key, long Until, double[] Before, bool[] Busy)> _keyWatch = new List<(string, long, double[], bool[])>();
+        private readonly List<(string Key, long Until, double[] Before, bool[] Busy, bool[] ExitsBefore, bool BrakeBefore, bool UndoIfBrake)> _keyWatch
+            = new List<(string, long, double[], bool[], bool[], bool, bool)>();
+        // which exits (PAX_Exit<n>_Open) each door key opens or closes - works on every bus, whatever its door leaves are called
+        private readonly Dictionary<string, HashSet<int>> _keyExits = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+        private bool _doorAftIsBrake;    // Num - toggled the bus stop brake and moved no door
         private readonly double[] _doorPrev = new double[8];
         private readonly bool[] _exitWasOpen = new bool[8];
         private bool _stopOpen;          // what the button did last (for buses that report no doors)
@@ -217,20 +221,21 @@ namespace OpenStalkBridge
             if (_rearCheckStep > 3) { _rearCheckStep = 0; return; }
             if (!HasDoorVars || !RequestedDoorStillShut() || !_stopOpen) { _rearCheckStep = 0; return; }
             // keys to try, in order: Num *, Num +, then Num - where it is not the stop brake
+            // keys to try, in order: Num *, Num - (a door on many buses with independent doors), Num +
             string? key = _rearCheckStep switch
             {
                 1 => "bus_doorfront1",
-                2 => "bus_doorfront5",
-                3 => !StopBrakeLive && !_needsStopBrake ? "bus_dooraft" : null,
+                2 => !_doorAftIsBrake && !_needsStopBrake ? "bus_dooraft" : "bus_doorfront5",
+                3 => !_doorAftIsBrake && !_needsStopBrake ? "bus_doorfront5" : null,
                 _ => null,
             };
             if (key != null && _stopKeys.Contains(key)) { _rearCheckStep++; RearCheck(now); return; }   // already pressed: next one
             if (key == null) { _rearCheckStep = 0; Log.Write("OMSI: bus stop - no other door key opened the requested door"); return; }
             Log.Write("OMSI: bus stop - a requested door is still shut, trying " + key);
-            DoorKey(key, now);
+            DoorKey(key, now, undoIfBrake: key == "bus_dooraft");
             if (!_stopKeys.Contains(key)) _stopKeys.Add(key);
             _rearCheckStep++;
-            _rearCheckAt = now + 1800;
+            _rearCheckAt = now + 3800;
         }
 
         private bool DoorOpen(int from, int to) { for (int i = from; i <= to; i++) if (Raw("door_" + i) > 0.1) return true; return false; }
@@ -245,22 +250,27 @@ namespace OpenStalkBridge
         }
         public bool StopRequested => RequestedExits().Count > 0 || Raw("haltewunsch") > 0.5 || Raw("haltewunschlampe") > 0.5;
         /// <summary>The stop brake key (Num -) is a door key on this bus (it moved door leaves).</summary>
-        private bool DoorAftIsDoor => _keyLeaves.TryGetValue("bus_dooraft", out var l) && l.Count > 0;
+        private bool DoorAftIsDoor => (_keyLeaves.TryGetValue("bus_dooraft", out var l) && l.Count > 0)
+                                      || (_keyExits.TryGetValue("bus_dooraft", out var e) && e.Count > 0);
 
         /// <summary>Presses a door key and watches which door leaves it moves.</summary>
-        private void DoorKey(string key, long at)
+        private void DoorKey(string key, long at, bool undoIfBrake = false)
         {
             if (key == "bus_doorfront0" || key == "bus_doorfront1") { _later.Add((at, "T:" + key)); _later.Add((at + 120, "T:" + key + "_off")); }
             else _later.Add((at, "T:" + key));
-            _later.Add((at, "W:" + key));   // start watching when it is sent (handled in Poll)
+            _later.Add((at, (undoIfBrake ? "U:" : "W:") + key));   // start watching when it is sent (handled in Poll)
         }
 
-        private void WatchKey(string key)
+        private bool ExitOpen(int n) => Raw("PAX_Exit" + n + "_Open") > 0.5;
+
+        private void WatchKey(string key, bool undoIfBrake = false)
         {
             var now = new double[8];
             var busy = new bool[8];
-            for (int i = 0; i < 8; i++) { now[i] = Raw("door_" + i); busy[i] = Math.Abs(now[i] - _doorPrev[i]) > 0.001; }
-            _keyWatch.Add((key, Environment.TickCount64 + 1500, now, busy));
+            var exits = new bool[8];
+            for (int i = 0; i < 8; i++) { now[i] = Raw("door_" + i); busy[i] = Math.Abs(now[i] - _doorPrev[i]) > 0.001; exits[i] = ExitOpen(i); }
+            // doors take a few seconds before the bus counts an exit as open
+            _keyWatch.Add((key, Environment.TickCount64 + 3500, now, busy, exits, StopBrakeOn, undoIfBrake));
         }
 
         private void LearnDoors(long now)
@@ -275,6 +285,21 @@ namespace OpenStalkBridge
                 {
                     if (!_keyLeaves.TryGetValue(w.Key, out var set)) _keyLeaves[w.Key] = set = new HashSet<int>();
                     if (!set.SetEquals(moved) && !set.IsSupersetOf(moved)) { set.UnionWith(moved); Log.Write($"OMSI: {w.Key} moves door leaves [{string.Join(",", set)}]"); }
+                }
+                var exitsChanged = new HashSet<int>();
+                for (int n = 0; n < 8; n++) if (ExitOpen(n) != w.ExitsBefore[n]) exitsChanged.Add(n);
+                if (exitsChanged.Count > 0)
+                {
+                    if (!_keyExits.TryGetValue(w.Key, out var ex)) _keyExits[w.Key] = ex = new HashSet<int>();
+                    if (!ex.IsSupersetOf(exitsChanged)) { ex.UnionWith(exitsChanged); Log.Write($"OMSI: {w.Key} opens exits [{string.Join(",", ex)}]"); }
+                    if (w.Key == "bus_dooraft") _doorAftIsBrake = false;
+                }
+                else if (w.Key == "bus_dooraft" && moved.Count == 0 && StopBrakeOn != w.BrakeBefore)
+                {
+                    // Num - is the bus stop brake here, not a door
+                    _doorAftIsBrake = true;
+                    Log.Write("OMSI: Num - is the bus stop brake on this bus");
+                    if (w.UndoIfBrake) Send("T:bus_dooraft");
                 }
                 _keyWatch.RemoveAt(k);
             }
@@ -303,6 +328,10 @@ namespace OpenStalkBridge
             bool unknown = false;
             foreach (int n in exits)
             {
+                // a key seen opening this exit
+                string? direct = null;
+                foreach (string key in DoorKeys) if (key != "bus_doorfront0" && _keyExits.TryGetValue(key, out var ke) && ke.Contains(n)) { direct = key; break; }
+                if (direct != null) { if (!keys.Contains(direct)) keys.Add(direct); continue; }
                 if (!_exitLeaves.TryGetValue(n, out var leaves)) { unknown = true; continue; }
                 bool found = false;
                 foreach (string key in DoorKeys)
@@ -337,14 +366,15 @@ namespace OpenStalkBridge
                 List<string> rear = exits.Count > 0 ? RearKeysFor(exits) : new List<string> { "bus_doorfront1" };   // nobody asked: all rear doors
                 long at = now;
                 bool brakeFirst = !DoorAftIsDoor && (hasStopBrake ? !StopBrakeOn : _needsStopBrake);
-                if (brakeFirst) { Send("T:bus_dooraft"); at += 350; _brakeByUs = true; }
+                if (_doorAftIsBrake && hasStopBrake && !StopBrakeOn) brakeFirst = true;
+                if (brakeFirst) { DoorKey("bus_dooraft", now); at += 350; _brakeByUs = true; }   // watched: shows if Num - is the brake
                 int step = 0;
                 foreach (string k in rear) DoorKey(k, at + 60 * step++);
                 if (!brakeFirst && !hasStopBrake && !_needsStopBrake && !_stopProbeDone && !DoorAftIsDoor) _stopProbeAt = at + 900;
                 // make sure every requested door really opens, trying the other door keys if not
                 _stopExits = exits;
                 _rearCheckStep = 1;
-                _rearCheckAt = at + 1800;
+                _rearCheckAt = at + 3800;
                 _stopKeys = new List<string>(rear);
                 _stopOpen = true;
                 _stopReleaseUntil = 0;
@@ -592,7 +622,9 @@ namespace OpenStalkBridge
                 {
                     string cmd = _later[i].Cmd;
                     _later.RemoveAt(i);
-                    if (cmd.StartsWith("W:", StringComparison.Ordinal)) WatchKey(cmd.Substring(2)); else Send(cmd);
+                    if (cmd.StartsWith("W:", StringComparison.Ordinal)) WatchKey(cmd.Substring(2));
+                    else if (cmd.StartsWith("U:", StringComparison.Ordinal)) WatchKey(cmd.Substring(2), true);
+                    else Send(cmd);
                 }
             LearnDoors(now);
             if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
@@ -670,7 +702,7 @@ namespace OpenStalkBridge
                 _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
                 _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _stopOpen = false; _stopReleaseUntil = 0;
                 _needsStopBrake = _stopProbeDone = false; _stopProbeAt = _stopProbeCheckAt = 0;
-                _keyLeaves.Clear(); _exitLeaves.Clear(); _keyWatch.Clear(); Array.Clear(_exitWasOpen, 0, 8); _stopKeys.Clear();   // the next bus may use other variables
+                _keyLeaves.Clear(); _exitLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; Array.Clear(_exitWasOpen, 0, 8); _stopKeys.Clear();   // the next bus may use other variables
             }
             Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
             ConnectionChanged?.Invoke(c);

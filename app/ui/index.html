@@ -503,7 +503,6 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
             <div class="bpill" id="busRd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busRd"></span></div>
             <div class="bpill amber" id="busSb"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="7"/><path d="M4.6 7.5a11 11 0 0 0 0 11M21.4 7.5a11 11 0 0 1 0 11"/><text x="13" y="16.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">H</text></svg><span data-t="busSb"></span></div>
             <div class="bpill amber" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
-            <div class="bpill" id="busRt"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M8 13h10M13 8v10"/></svg><span data-t="busRt"></span><b class="rtv"></b></div>
             <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
           </div>
           <div class="carbar">
@@ -3184,7 +3183,7 @@ const BUS_FNS = ["StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn"
 // what OMSI 2 buses (stock MAN scripts) do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
   "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
-  "WiperMist","AirHorn","FogFront"];
+  "WiperMist","AirHorn","FogFront","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderLevel"];
 function fnHidden(p){
   if (p === "beamng") return BNG_UNUSED.concat(["HighBeamToggle","GameInputPulse","GameInputHold"], BUS_FNS);
   if (p === "acevo") return CAR_UNUSED.concat(EVO_HIDDEN, BUS_FNS);
@@ -3308,7 +3307,7 @@ const SETTINGS = [
   {title:"sUpdates", custom:"updates"},
   {title:"sSupport", custom:"support"},
   {title:"sAcEvo", custom:"acevo"},
-  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]},{k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]}], hint:"omsiHint"},
+  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["gears","wipers"]},{k:"OmsiSlideSwitch",t:"seg",opts:["gears","wipers"]}], hint:"omsiHint"},
   {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1,adv:true}], hint:"bngHint"},
   {title:"sDevice", custom:"device", adv:true},
   {title:"sPlugin", custom:"plugin", adv:true},
@@ -3456,7 +3455,7 @@ function renderQuick(){
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
   if (truck && !omsiMode) items.push({k:"RightStalkRetarder",t:"toggle"});
-  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});   // the bus: what the right stalk and the slide switch do
+  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","wipers"]});   // the bus: what the right stalk and the slide switch do
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
   bindSettingInputs($("#quick"));
@@ -4068,10 +4067,7 @@ function onState(s){
     const b = s.bus || {};
     L("#lmpFogR", b.fr); L("#lmpFogF", b.ff);
     const B = (id, on, has) => { const e = $(id); e.hidden = !has; e.classList.toggle("on", !!(tl.valid && on)); };
-    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb);
-    B("#busRt", b.rt > 0 || b.rtl > 0, b.rt > 0 || b.rtl > 0 || cfg.OmsiRightStalk === "retarder");
-    $("#busRt .rtv").textContent = b.rtl >= 0 ? (b.rtl > 0 ? String(b.rtl) : "") : b.rt === 2 ? "ON" : b.rt === 1 ? "BRAKE" : "";
-    $("#busRt").classList.toggle("amber", !!b.rton); B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
+    B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb); B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
   }
   $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
   const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
