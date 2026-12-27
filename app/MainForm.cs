@@ -855,8 +855,8 @@ namespace OpenStalkBridge
                 _omsiAutoTried = true;
                 try
                 {
-                    string? root = GameLocator.FindOmsi(_cfg.OmsiPath);
-                    if (root != null) { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(root)); om = GameLocator.CheckOmsi(_cfg.OmsiPath); }
+                    string? omsiRoot = GameLocator.FindOmsi(_cfg.OmsiPath);
+                    if (omsiRoot != null) { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot)); om = GameLocator.CheckOmsi(_cfg.OmsiPath); }
                 }
                 catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); }
             }
@@ -879,18 +879,18 @@ namespace OpenStalkBridge
             {
                 try
                 {
-                    string? root = game == "omsi" ? GameLocator.FindOmsi(_cfg.OmsiPath) : null;
-                    if (root == null)
+                    string? omsiRoot = game == "omsi" ? GameLocator.FindOmsi(_cfg.OmsiPath) : null;
+                    if (omsiRoot == null)
                     {
                         // openOMSI or OMSI 2 outside Steam: let the user point at the game
                         using var dlg = new OpenFileDialog { Filter = "OMSI 2 / openOMSI|*.exe", Title = "Select Omsi.exe (or the openOMSI program)" };
                         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                        root = Path.GetDirectoryName(dlg.FileName);
-                        if (string.IsNullOrEmpty(root)) return;
-                        _cfg.OmsiPath = root;
+                        omsiRoot = Path.GetDirectoryName(dlg.FileName);
+                        if (string.IsNullOrEmpty(omsiRoot)) return;
+                        _cfg.OmsiPath = omsiRoot;
                         SaveQuiet();
                     }
-                    Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(root));
+                    Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot));
                     RefreshGameStatus();
                     ToastKey("tOmsiInstalled", "ok", "OMSI plugin installed. In openOMSI, turn plugins on in Settings. Restart the game if it is running.");
                 }
