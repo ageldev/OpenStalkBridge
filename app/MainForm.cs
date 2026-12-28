@@ -222,6 +222,54 @@ namespace OpenStalkBridge
             return AcEvoText.TryGetValue(lang, out var t) ? t : AcEvoText["en"];
         }
 
+        // ---- openOMSI starts without plugins after a new installation (see OpenOmsi.cs) ----
+        private static readonly Dictionary<string, string> OpenOmsiText = new Dictionary<string, string>
+        {
+            ["en"] = "openOMSI is running with its plugins switched off, so the stalk can't work. Click here to fix it.",
+            ["tr"] = "openOMSI eklentileri kapalı çalışıyor, bu yüzden kol çalışmaz. Düzeltmek için buraya tıkla.",
+            ["de"] = "openOMSI läuft mit abgeschalteten Plugins, der Hebel funktioniert so nicht. Zum Beheben hier klicken.",
+            ["zh"] = "openOMSI 正在禁用插件的状态下运行，拨杆无法工作。点击此处解决。",
+            ["es"] = "openOMSI se está ejecutando con los plugins desactivados y la palanca no puede funcionar. Haz clic aquí para arreglarlo.",
+            ["ru"] = "openOMSI работает с отключёнными плагинами, поэтому подрулевой переключатель не действует. Нажмите здесь, чтобы исправить.",
+            ["ko"] = "openOMSI가 플러그인이 꺼진 상태로 실행 중이라 스톡이 작동하지 않습니다. 여기를 눌러 해결하세요.",
+        };
+        private bool _ooWarned;
+        private string OpenOmsiFolder => !string.IsNullOrEmpty(_cfg.OpenOmsiPath) && Directory.Exists(_cfg.OpenOmsiPath) ? _cfg.OpenOmsiPath : GameLocator.OpenOmsiDefaultFolder;
+
+        /// <summary>Once per openOMSI session, also while the window is in the tray.</summary>
+        private void OpenOmsiWatch()
+        {
+            if (!_cfg.OmsiEnabled || _omsi.Connected) return;
+            if (!OpenOmsi.Check(OpenOmsiFolder).PluginsOff) { _ooWarned = false; return; }
+            if (GameLocator.OpenOmsiFolder() == null) { _ooWarned = false; return; }
+            if (_ooWarned) return;
+            _ooWarned = true;
+            Log.Write("openOMSI is running, but its plugins are switched off (openOMSI: Settings, General, Online, Disable plugins)");
+            string lang = string.IsNullOrEmpty(_cfg.Language) ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : _cfg.Language;
+            Balloon(OpenOmsiText.TryGetValue(lang, out var t) ? t : OpenOmsiText["en"]);
+        }
+
+        private void AllowOpenOmsiPlugins()
+        {
+            if (GameLocator.OpenOmsiFolder() != null)
+            {
+                ToastKey("tOoRunning", "err", "Close openOMSI and its launcher first, then click again.");
+                return;
+            }
+            try
+            {
+                OpenOmsi.AllowPlugins(OpenOmsiFolder);
+                Log.Write("openOMSI: plugins switched on in its settings");
+                RefreshGameStatus();
+                ToastKey("tOoDone", "ok", "Done - openOMSI will load plugins from the next start.");
+            }
+            catch (Exception ex)
+            {
+                Log.Write("openOMSI settings could not be changed: " + ex.Message);
+                ToastKey("tOoFail", "err", "Could not change openOMSI's settings: " + ex.Message, new { msg = ex.Message });
+            }
+        }
+
         private void Balloon(string text)
         {
             try { _tray.ShowBalloonTip(6000, "OpenStalk Bridge", text, ToolTipIcon.Info); } catch { }
@@ -580,6 +628,7 @@ namespace OpenStalkBridge
             }
 
             if (_uiCount % 25 == 0) AcEvoWatch();
+            if (_uiCount % 60 == 30) OpenOmsiWatch();
 
             var logs = new List<string>();
             while (logs.Count < 200 && Log.Pending.TryDequeue(out string? line)) logs.Add(line);
@@ -713,6 +762,9 @@ namespace OpenStalkBridge
                         break;
                     case "install":
                         Install(root.GetProperty("game").GetString() ?? "");
+                        break;
+                    case "openOmsiPlugins":
+                        AllowOpenOmsiPlugins();
                         break;
                     case "acevoKeysCheck":
                     {
@@ -918,6 +970,7 @@ namespace OpenStalkBridge
                 beamngRunning = _cfg.BeamNgEnabled && GameLocator.BeamNgRunning(),
                 beamngMods = GameLocator.BeamNgModsFolder() ?? "",
                 omsi = om,
+                openomsi = _cfg.OmsiEnabled ? OpenOmsi.Check(OpenOmsiFolder) : new OpenOmsi.State(),
                 omsiRunning = _cfg.OmsiEnabled && GameLocator.OmsiRunning(),
                 omsiFolder = GameLocator.FindOmsi(_cfg.OmsiPath) ?? "",
             };
@@ -945,7 +998,7 @@ namespace OpenStalkBridge
                     foreach (string omsiRoot in roots)
                         Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers()));
                     RefreshGameStatus();
-                    ToastKey("tOmsiInstalled", "ok", "OMSI plugin installed. In openOMSI, turn plugins on in Settings. Restart the game if it is running.");
+                    ToastKey("tOmsiInstalled", "ok", "OMSI plugin installed. Restart the game if it is running.");
                 }
                 catch (IOException ex) { ToastKey("tCopyFail", "err", "Could not copy the plugin (is the game running?) " + ex.Message, new { msg = ex.Message }); }
                 catch (Exception ex) { Toast(ex.Message, "err"); }
