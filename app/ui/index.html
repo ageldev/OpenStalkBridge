@@ -4038,7 +4038,7 @@ function renderSettings(){
       <div class="setting"><div class="txt"><div class="t">${esc(t("theme"))}</div><div class="d">${esc(t("themeD"))}</div></div>
         <div class="seg" id="themeSeg">${["dark","light","system"].map(th => `<button data-th="${th}" class="${(cfg.Theme || "dark") === th ? "on" : ""}">${esc(t("th_" + th))}</button>`).join("")}</div></div>
       <div class="setting"><div class="txt"><div class="t">${esc(t("language"))}</div><div class="d">${esc(t("languageD"))}</div></div>
-        <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"],["ko","한국어"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+        <select class="field" id="langSeg" style="width:160px">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"],["ko","한국어"]].map(([c, n]) => `<option value="${c}"${LANG === c ? " selected" : ""}>${n}</option>`).join("")}</select></div>`;
     else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
       <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
     else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"})
@@ -4080,7 +4080,7 @@ function renderSettings(){
   on("#pid", "onchange", e => { cfg.DevicePid = e.target.value.trim(); save(); });
   $$("[data-inst]").forEach(b => b.onclick = () => send({cmd:"install", game:b.dataset.inst}));
   $$("#themeSeg button").forEach(b => b.onclick = () => { cfg.Theme = b.dataset.th; applyTheme(); renderSettings(); save(); });
-  $$("#langSeg button").forEach(b => b.onclick = () => setLanguage(b.dataset.lang));
+  { const ls = $("#langSeg"); if (ls) ls.onchange = e => setLanguage(e.target.value); }   // 7 languages: a list fits narrow windows
   $$("[data-name]").forEach(inp => inp.oninput = () => { cfg.Names[inp.dataset.name] = inp.value.trim(); save(); });
   $$("[data-acevo]").forEach(inp => inp.oninput = () => { cfg.AcEvo = cfg.AcEvo || {}; cfg.AcEvo[inp.dataset.acevo] = inp.value.trim(); save(); });
   const bg = $("#bngGuide");
