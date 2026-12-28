@@ -423,7 +423,9 @@ namespace OpenStalkBridge
         // There is no standard retarder control, but the add-on buses use a handful of names. The first time the lever
         // is moved on a bus, the app tries each kind until a retarder variable answers, then keeps that kind; if none
         // answers, the bus has no retarder the app can reach (the dashboard says so) and the lever does nothing there.
-        private static readonly string[] RetarderKinds = { "step", "man", "280", "pl", "auf" };
+        // man = MAN switches (brake-pedal switch + direct switch); mand = only the direct switch answers (MANs without the
+        // brake-pedal retarder switch, e.g. the stock NL / NG: then every step means the direct retarder)
+        private static readonly string[] RetarderKinds = { "step", "man", "mand", "280", "pl", "auf" };
         private static readonly string[] RetarderVars = { "cp_retarder_sw", "cp_retarder_sw_direkt", "cockpit_retarderhebel", "hebel_ratardera", "antrieb_retarder" };
         private string? _rtKind;          // null = not known yet, "none" = this bus has none
         private int _rtProbe = -1, _rtWant;
@@ -438,28 +440,50 @@ namespace OpenStalkBridge
             if (_rtKind != null) { ApplyRetarder(_rtKind, lvl); return; }
             if (lvl == 0 || _rtProbe >= 0) return;   // nothing to find out with the lever at off
             _rtProbe = 0;
+            // a freshly loaded bus still sets its switches (the MAN script turns cp_retarder_sw on at start): wait for that
+            long settle = _connectedAt + 6000 - Environment.TickCount64;
+            if (settle > 0) { _rtProbeAt = Environment.TickCount64 + settle; _rtProbeStartPending = true; return; }
             ProbeRetarder();
         }
 
         private void ProbeRetarder()
         {
             for (int i = 0; i < RetarderVars.Length; i++) _rtBefore[i] = Raw(RetarderVars[i]);
-            ApplyRetarder(RetarderKinds[_rtProbe], _rtWant);
+            string kind = RetarderKinds[_rtProbe];
+            // each try sends one kind of control only, so the answer shows which one this bus has
+            if (kind == "man") { Send("T:cp_retarder_toggle"); Believe("cp_retarder_sw", 1); }
+            else if (kind == "mand") { Send("T:cp_retarder_direkt_toggle"); Believe("cp_retarder_sw_direkt", 1); }
+            else ApplyRetarder(kind, _rtWant);
             _rtProbeAt = Environment.TickCount64 + 900;
         }
+
+        private bool _rtProbeStartPending;
+        private long _connectedAt;
 
         private void RetarderProbeStep(long now)
         {
             if (_rtProbe < 0 || now < _rtProbeAt) return;
-            bool answered = false;
-            for (int i = 0; i < RetarderVars.Length; i++) if (Math.Abs(Raw(RetarderVars[i]) - _rtBefore[i]) > 0.01) answered = true;
+            if (_rtProbeStartPending) { _rtProbeStartPending = false; ProbeRetarder(); return; }
+            // the answer has to come from the control just tried, not from any retarder variable
+            string kind = RetarderKinds[_rtProbe];
+            bool Changed(int i) => Math.Abs(Raw(RetarderVars[i]) - _rtBefore[i]) > 0.01;
+            bool answered = kind switch
+            {
+                "step" => (Raw("cp_retarder_sw") - _rtBefore[0] > 0.5 && _rtWant > 0) || Changed(2) || Changed(3),
+                "man" => Changed(0),
+                "mand" => Changed(1),
+                _ => Changed(0) || Changed(1) || Changed(2) || Changed(3),
+            };
             if (answered)
             {
                 _rtKind = RetarderKinds[_rtProbe];
                 _rtProbe = -1;
                 Log.Write("OMSI: retarder found (" + _rtKind + ")");
+                if (_rtKind == "man" || _rtKind == "mand") ApplyRetarder(_rtKind, _rtWant);   // now the right step
                 return;
             }
+            // no answer: the try changed nothing, forget what the app assumed it did
+            _belief.Remove("cp_retarder_sw"); _belief.Remove("cp_retarder_sw_direkt"); _belief.Remove("280sw"); _belief.Remove("280dk");
             _rtProbe++;
             if (_rtProbe >= RetarderKinds.Length) { _rtProbe = -1; _rtKind = "none"; Log.Write("OMSI: this bus has no retarder the app can control"); return; }
             ProbeRetarder();
@@ -471,10 +495,12 @@ namespace OpenStalkBridge
             {
                 case "step": Steps("cp_retarder_plus", "cp_retarder_minus", lvl, Live("cp_retarder_sw") ? (int)Math.Round(Raw("cp_retarder_sw")) : _rtLevel); break;
                 case "pl": Steps("retarder_wiecej", "retarder_mniej", lvl, _rtLevel); break;
-                case "man": Retarder(lvl >= 1, lvl >= 2); break;
+                // switch retarders (no steps): the first position already turns it fully on
+                case "man": Retarder(lvl >= 1, lvl >= 1); break;
+                case "mand": Retarder(false, lvl >= 1); break;
                 case "280":
                     if ((V("280sw") > 0.5) != (lvl >= 1)) { Send("T:280_cp_retarder_toggle"); Believe("280sw", lvl >= 1 ? 1 : 0); }
-                    if ((V("280dk") > 0.5) != (lvl >= 2)) { Send("T:280_cp_retarder_direkt_toggle"); Believe("280dk", lvl >= 2 ? 1 : 0); }
+                    if ((V("280dk") > 0.5) != (lvl >= 1)) { Send("T:280_cp_retarder_direkt_toggle"); Believe("280dk", lvl >= 1 ? 1 : 0); }
                     break;
                 case "auf": Send(lvl > 0 ? "T:retarder_aufschalten" : "T:retarder_abschalten"); break;
             }
@@ -727,10 +753,11 @@ namespace OpenStalkBridge
         {
             if (c == _connected) return;
             _connected = c;
+            if (c) _connectedAt = Environment.TickCount64;
             if (!c)
             {
                 _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-                _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _frontFog = 0; _frontFogCheckAt = 0; _stopOpen = false; _stopReleaseUntil = 0;
+                _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _frontFog = 0; _frontFogCheckAt = 0; _stopOpen = false; _stopReleaseUntil = 0;
                 _keyLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; _stopKeys.Clear();   // the next bus may use other variables
             }
             Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
