@@ -83,6 +83,7 @@ namespace OpenStalkBridge
         BusCruiseOff,     // OMSI cruise control off
         BusCruisePlus,    // OMSI cruise control faster (held)
         BusCruiseMinus,   // OMSI cruise control slower (held)
+        BusLimiterToggle, // OMSI speed limiter on / off (buses that have one)
     }
 
     public enum Trigger
@@ -723,6 +724,7 @@ namespace OpenStalkBridge
                 SetFn(26, Fn.BusCruisePlus, "Cruise stalk up: faster (hold)");
                 SetFn(27, Fn.BusCruiseMinus, "Cruise stalk down: slower (hold)");
                 SetFn(28, Fn.BusCruiseOff, "Cruise stalk pull: cruise control off");
+                list.Add(new Binding { Button = 28, Trigger = Trigger.DoubleTap, Function = Fn.BusLimiterToggle, Note = "Cruise stalk pull twice: speed limiter on / off" });
             }
             else
             {

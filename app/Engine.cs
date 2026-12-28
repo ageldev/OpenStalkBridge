@@ -452,6 +452,7 @@ namespace OpenStalkBridge
                 case Fn.Kneeling: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.KneelingInput); break;
                 case Fn.BusCruiseOn: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.CruiseOnInput); break;
                 case Fn.BusCruiseOff: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.CruiseOffInput); break;
+                case Fn.BusLimiterToggle: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.LimiterInput); break;
                 case Fn.BusCruisePlus:
                     if (_t.GameId != "omsi") break;
                     if (momentary) { if (down) _game.Pulse(OmsiLink.CruisePlusInput); } else Hold(OmsiLink.CruisePlusInput, down);

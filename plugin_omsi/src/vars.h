@@ -57,6 +57,12 @@ static const char* const kVars[] = {
     "PAX_Exit7_Req", "PAX_Exit7_Open", "PAX_Entry7_Req",
     "cruisecontrol_active",    // cruise control on (Iveco Crossway by Kescrole)
     "cockpit_tempomat_ein",    // cruise control on (Mercedes Citaro C2)
+    "cruisecontrol_target",    // cruise speed km/h (Crossway)
+    "speedlimiter_active",     // speed limiter on (Crossway)
+    "cockpit_tempomat_set",    // cruise speed km/h (Citaro C2)
+    "cockpit_limiter_ein",     // speed limiter on (Citaro C2)
+    "cockpit_limiter_set",     // speed limiter km/h (Citaro C2)
+    "cockpit_limittempo_standby", // Citaro C2: after "off" the first lever push only wakes the system up
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",
@@ -113,6 +119,9 @@ static const char* const kTriggers[] = {
     "tempomat_abschalten_off",
     "Lenkrad_Tempomat",
     "Lenkrad_Off",
+    "Lenkrad_Limiter",
+    "limiter_toggle",
+    "limiter_toggle_off",
 };
 constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);
 constexpr int kTrigCount = sizeof(kTriggers) / sizeof(kTriggers[0]);
