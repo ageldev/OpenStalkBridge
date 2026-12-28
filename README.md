@@ -169,7 +169,7 @@ BeamNG.drive gets its own small mod, so OpenStalk Bridge does not press any keys
 
 ![OpenStalk Bridge in OMSI 2: requested door, stop brake, kneeling and the red stop request](docs/media/omsi.gif)
 
-OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk works the bus you are driving: it presses the bus's own switches through OMSI's trigger system and reads the bus's state back. Works in **OMSI 2 (Steam)** and **openOMSI**.
+OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk works the bus you are driving: it presses the bus's own switches through OMSI's trigger system and reads the bus's state back. Works in **OMSI 2 (Steam)** and **openOMSI**; openOMSI is recommended.
 
 * Turn signals cancel when the stalk returns to the middle, also when a bus cancels its signal by itself; a short tap gives the 3-blink comfort signal
 * Light ring off / parking / low beam, high beam and headlight flash, as on the bus's light switch
@@ -177,6 +177,17 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 * **Fog switch:** first flick front fog (if the bus has it), second flick front + rear, third flick off
 * **Right stalk and slide switch:** each can be the **wipers** (push up = faster, pull = washer), the **gear selector** (D / N / R) or the **retarder** lever. Default: right stalk = wipers, slide switch = gears. A retarder the bus doesn't have is shown as *No retarder*
 * **Bus dashboard:** front / rear doors, stop brake, kneeling, fog lamps, the gear (also manual gearboxes) and a red stop request lamp worded like the one in real buses – *STOP REQUESTED*, *DURACAK*, *WAGEN HÄLT* …
+
+**The cruise stalk in OMSI 2**
+
+| Stalk position | Function | What it does |
+|---|---|---|
+| ON (ring) | Front door | Opens / closes the front door. |
+| SET / – (down) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, never the front door. The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). If the bus needs the stop brake for its doors (older MANs), it is applied first. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
+| Pull | Stop brake | Stop brake on / off. |
+| RES / + (up) | Kneeling | Lowers / raises the bus. On buses with separate down / up buttons (e.g. Irisbus) the button is held as long as the bus needs. |
+
+The dashboard shows the stop request in red as soon as a passenger presses the button, and the doors, the stop brake and the kneeling while they move.
 
 **Setup:** the plugin is installed by itself when the app finds OMSI 2 and the game is closed (Steam library, and openOMSI's own `Plugins` folder). If OMSI 2 is somewhere else, click **Choose game folder…** on the Dashboard card or in Settings → OMSI 2. Remove any stalk bindings in OMSI's controls.
 
@@ -323,7 +334,7 @@ BeamNG.drive için küçük bir mod var; uygulama orada tuşa basmaz, mod sinyal
 
 ![OMSI 2'de OpenStalk Bridge: istenen kapı, durak freni, diz çökme ve kırmızı DURACAK lambası](docs/media/omsi.gif)
 
-OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sürdüğün otobüsün kendi düğmelerine OMSI'nin tetik sistemiyle basar ve otobüsün durumunu geri okur. **OMSI 2 (Steam)** ve **openOMSI** ile çalışır.
+OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sürdüğün otobüsün kendi düğmelerine OMSI'nin tetik sistemiyle basar ve otobüsün durumunu geri okur. **OMSI 2 (Steam)** ve **openOMSI** ile çalışır; openOMSI önerilir.
 
 * Sinyal kol ortaya dönünce söner, otobüs sinyali kendisi kapatsa bile kolla uyumlu kalır. Kısa dokunuş 3 kez yanıp söner
 * Far halkası kapalı / park / kısa far; uzun far ve selektör otobüsün far anahtarındaki gibi
@@ -331,6 +342,17 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 * **Sis anahtarı:** ilk basış ön sis (otobüste varsa), ikinci basış ön + arka, üçüncü basış hepsi kapalı
 * **Sağ kol ve kaydırmalı anahtar:** her biri **silecek** (yukarı itince hızlanır, çekince su), **vites** (D / N / R) ya da **retarder** kolu olabilir. Varsayılan: sağ kol = silecek, kaydırmalı anahtar = vites. Otobüste retarder yoksa *Retarder yok* yazar
 * **Otobüs paneli:** ön / arka kapılar, durak freni, diz çökme, sis lambaları, vites (manuel şanzımanlarda da) ve gerçek otobüslerdeki gibi kırmızı **DURACAK** lambası
+
+**OMSI 2'de cruise kolu**
+
+| Kol konumu | İşlev | Ne yapar |
+|---|---|---|
+| ON (halka) | Ön kapı | Ön kapıyı açar / kapatır. |
+| SET / – (aşağı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı asla. Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüs kapılar için durak freni istiyorsa (eski MAN'lar) önce durak frenini çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
+| Çekmek | Durak freni | Durak freni aç / kapa. |
+| RES / + (yukarı) | Diz çökme | Otobüsü alçaltır / kaldırır. Ayrı indir / kaldır düğmesi olan otobüslerde (ör. Irisbus) düğme otobüsün gerektirdiği süre basılı tutulur. |
+
+Panel, yolcu düğmeye bastığı anda durak isteğini kırmızıyla gösterir; kapıları, durak frenini ve diz çökmeyi de hareket ederken gösterir.
 
 **Kurulum:** uygulama OMSI 2'yi bulunca ve oyun kapalıyken eklentiyi kendisi kurar (Steam kütüphanesi ve openOMSI'nin kendi `Plugins` klasörü). OMSI 2 başka bir yerdeyse Panel'deki kartta ya da Ayarlar → OMSI 2'de **Oyun klasörünü seç…**'e bas. OMSI'nin kontrol ayarlarında kola ait atamaları sil.
 
@@ -476,7 +498,7 @@ Für BeamNG.drive gibt es einen kleinen Mod; die App drückt dort keine Tasten, 
 
 ![OpenStalk Bridge in OMSI 2: angeforderte Tür, Haltestellenbremse, Kneeling und die rote Haltewunsch-Anzeige](docs/media/omsi.gif)
 
-OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der Hebel betätigt die Schalter des Busses über das Trigger-System von OMSI und liest den Zustand des Busses zurück. Läuft mit **OMSI 2 (Steam)** und **openOMSI**.
+OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der Hebel betätigt die Schalter des Busses über das Trigger-System von OMSI und liest den Zustand des Busses zurück. Läuft mit **OMSI 2 (Steam)** und **openOMSI**; openOMSI wird empfohlen.
 
 * Blinker stellen sich in der Mitte zurück, auch wenn ein Bus selbst zurückstellt; kurzes Antippen = 3-mal blinken
 * Lichtring aus / Standlicht / Abblendlicht, Fernlicht und Lichthupe wie am Lichtschalter des Busses
@@ -484,6 +506,17 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 * **Nebelschalter:** erstes Schalten Nebelscheinwerfer (wenn vorhanden), zweites vorne + Nebelschlussleuchte, drittes aus
 * **Rechter Hebel und Schiebeschalter:** jeweils **Scheibenwischer** (nach oben = schneller, Ziehen = Waschen), **Wählhebel** (D / N / R) oder **Retarder**. Standard: rechter Hebel = Wischer, Schiebeschalter = Gänge. Hat der Bus keinen Retarder, steht dort *Kein Retarder*
 * **Bus-Übersicht:** Vorder- / Hintertüren, Haltestellenbremse, Kneeling, Nebellampen, Gang (auch Schaltgetriebe) und eine rote Haltewunsch-Anzeige wie im echten Bus: **WAGEN HÄLT**
+
+**Der Tempomathebel in OMSI 2**
+
+| Hebelstellung | Funktion | Was passiert |
+|---|---|---|
+| ON (Ring) | Vordertür | Öffnet / schließt die Vordertür. |
+| SET / – (nach unten) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nie die Vordertür. Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Braucht der Bus für die Türen die Haltestellenbremse (ältere MAN), wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
+| Ziehen | Haltestellenbremse | Haltestellenbremse ein / aus. |
+| RES / + (nach oben) | Kneeling | Senkt / hebt den Bus. Bei Bussen mit getrennten Ab- / Auf-Tasten (z. B. Irisbus) wird die Taste so lange gehalten, wie der Bus es braucht. |
+
+Die Übersicht zeigt den Haltewunsch rot an, sobald ein Fahrgast drückt, und Türen, Haltestellenbremse und Kneeling, während sie sich bewegen.
 
 **Einrichtung:** das Plugin wird von selbst installiert, sobald die App OMSI 2 findet und das Spiel geschlossen ist (Steam-Bibliothek und der eigene `Plugins`-Ordner von openOMSI). Liegt OMSI 2 woanders, auf der Karte in der Übersicht oder unter Einstellungen → OMSI 2 **Spielordner wählen…** klicken. Hebel-Belegungen in der Steuerung von OMSI entfernen.
 
@@ -691,7 +724,7 @@ BeamNG.drive 使用一个小模组；应用在其中不模拟按键，而是由�
 
 ![OpenStalk Bridge 在 OMSI 2 中：按请求开门、停站制动、侧倾和红色停车请求灯](docs/media/omsi.gif)
 
-OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 OMSI 的触发器系统操作你所驾驶巴士自己的开关，并读回巴士状态。支持 **OMSI 2（Steam）** 和 **openOMSI**。
+OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 OMSI 的触发器系统操作你所驾驶巴士自己的开关，并读回巴士状态。支持 **OMSI 2（Steam）** 和 **openOMSI**，推荐使用 openOMSI。
 
 * 拨杆回中时转向灯熄灭，巴士自行回位时也保持同步；轻拨一下闪烁 3 次
 * 灯光旋钮 关 / 示廓灯 / 近光，远光和闪光与巴士的灯光开关一致
@@ -699,6 +732,17 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 * **雾灯开关：** 第一次前雾灯（如有），第二次前 + 后雾灯，第三次全部关闭
 * **右拨杆和滑动开关：** 各自可作为 **雨刮**（向上推加速，拉 = 喷水）、**挡位**（D / N / R）或 **缓速器** 手柄。默认：右拨杆 = 雨刮，滑动开关 = 挡位。巴士没有缓速器时显示 *无缓速器*
 * **巴士面板：** 前 / 后门、停站制动、侧倾、雾灯、挡位（手动变速箱也支持），以及像真实公交车那样的红色 **有人下车** 提示
+
+**OMSI 2 中的巡航拨杆**
+
+| 拨杆位置 | 功能 | 作用 |
+|---|---|---|
+| ON（旋钮） | 前门 | 打开 / 关闭前门。 |
+| SET / –（向下） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，从不打开前门。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士开门需要停站制动（较老的 MAN），会先拉上停站制动。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
+| 向后拉 | 停站制动 | 停站制动 开 / 关。 |
+| RES / +（向上） | 侧倾 | 降低 / 升高车身。对于降低 / 升高按钮分开的巴士（如 Irisbus），按钮会按住巴士需要的时间。 |
+
+乘客一按停车按钮，面板就会以红色显示停车请求，车门、停站制动和侧倾在动作时也会显示。
 
 **设置：** 应用找到 OMSI 2 且游戏未运行时会自动安装插件（Steam 库以及 openOMSI 自己的 `Plugins` 文件夹）。如果 OMSI 2 在其他位置，请在主页卡片或 设置 → OMSI 2 中点击 **选择游戏文件夹…**。请删除 OMSI 控制设置中拨杆的绑定。
 
