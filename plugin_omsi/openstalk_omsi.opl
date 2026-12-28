@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-98
+100
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -49,30 +49,25 @@ haltewunsch
 haltewunschlampe
 PAX_Exit0_Req
 PAX_Exit0_Open
-PAX_Entry0_Req
 PAX_Exit1_Req
 PAX_Exit1_Open
-PAX_Entry1_Req
+PAX_Entry0_Open
+PAX_Entry1_Open
 PAX_Exit2_Req
 PAX_Exit2_Open
-PAX_Entry2_Req
 PAX_Exit3_Req
 PAX_Exit3_Open
-PAX_Entry3_Req
 PAX_Exit4_Req
 PAX_Exit4_Open
-PAX_Entry4_Req
 PAX_Exit5_Req
 PAX_Exit5_Open
-PAX_Entry5_Req
 PAX_Exit6_Req
 PAX_Exit6_Open
-PAX_Entry6_Req
-PAX_Entry7_Req
 vdv_lichtschalter_rot_mode
 light_mode
 lightswitch_mode
 exteriorLightSwitchState
+cp_drehschalter_mode
 MMC_DashLightSwitch_rot_mode
 cp_cps_rot
 cp_cps_trans
@@ -92,6 +87,12 @@ cp_frontfogs_switch
 C2_CP_Lichtdrehschalter_y_pos
 lights_sw_nebel
 cp_licht_nebelschluss_sw
+cp_drehschalter_Nebelschein
+Nebelscheinwerfer_req
+cp_drehschalter_Nebelschl
+cp_tuerfreigabe_sw_anim
+door0
+door2
 cp_brakevalve_licht
 C2_Bremse_Haltestellenbremse_sw
 C2_CP_Kneeling
@@ -101,6 +102,7 @@ kneel_allowed
 kneel_mode
 BusKneeling
 VDV_kneeling_man
+cockpit_gangD
 
 [triggers]
 85

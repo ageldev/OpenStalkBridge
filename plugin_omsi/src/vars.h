@@ -49,20 +49,20 @@ static const char* const kVars[] = {
     "hebel_ratardera",
     "haltewunsch",             // stop requested by a passenger
     "haltewunschlampe",        // the "stop" lamp
-    // set by OMSI itself for every bus: a passenger wants to get off at exit n / board at entry n; the bus script
-    // reports which exits are open. These tell which doors a stop needs.
-    "PAX_Exit0_Req", "PAX_Exit0_Open", "PAX_Entry0_Req",
-    "PAX_Exit1_Req", "PAX_Exit1_Open", "PAX_Entry1_Req",
-    "PAX_Exit2_Req", "PAX_Exit2_Open", "PAX_Entry2_Req",
-    "PAX_Exit3_Req", "PAX_Exit3_Open", "PAX_Entry3_Req",
-    "PAX_Exit4_Req", "PAX_Exit4_Open", "PAX_Entry4_Req",
-    "PAX_Exit5_Req", "PAX_Exit5_Open", "PAX_Entry5_Req",
-    "PAX_Exit6_Req", "PAX_Exit6_Open", "PAX_Entry6_Req",
-    "PAX_Entry7_Req",
+    // set by OMSI itself for every bus: a passenger wants to get off at exit n; the bus script
+    // reports which exits and entries are open. These tell which doors a stop needs.
+    "PAX_Exit0_Req", "PAX_Exit0_Open",
+    "PAX_Exit1_Req", "PAX_Exit1_Open", "PAX_Entry0_Open", "PAX_Entry1_Open",
+    "PAX_Exit2_Req", "PAX_Exit2_Open",
+    "PAX_Exit3_Req", "PAX_Exit3_Open",
+    "PAX_Exit4_Req", "PAX_Exit4_Open",
+    "PAX_Exit5_Req", "PAX_Exit5_Open",
+    "PAX_Exit6_Req", "PAX_Exit6_Open",
     // Other names for the same switches, from a scan of more than 1,000 bus scripts (OMSI only asks for the ones a bus has,
     // so the app knows which kind of bus it is; see the tables in app/OmsiLink.cs).
     // light switch
     "vdv_lichtschalter_rot_mode", "light_mode", "lightswitch_mode", "exteriorLightSwitchState",
+    "cp_drehschalter_mode",    // Lion's City (door-3 / NLC scripts): 0 off, 1 automatic, 2 parking, 3 low beam, 4 / 5 pulled for fog lights
     "MMC_DashLightSwitch_rot_mode", "cp_cps_rot", "cp_cps_trans", "C2_CP_Lichtdrehschalter_pos",
     "lights_sw_fern_blink", "cockpit_fernlichthebel", "lichthupe", "lightswitch_pull_mode", "C2_CP_Blinkerhebel_licht_pos",
     // wipers
@@ -70,9 +70,12 @@ static const char* const kVars[] = {
     "C2_CP_Scheibenwischerstufe_pos",
     // fog lights
     "cp_nebel_targeton", "cp_frontfogs_switch", "C2_CP_Lichtdrehschalter_y_pos", "lights_sw_nebel", "cp_licht_nebelschluss_sw",
-    // bus stop brake, kneeling
+    "cp_drehschalter_Nebelschein", "Nebelscheinwerfer_req", "cp_drehschalter_Nebelschl",   // Lion's City
+    // bus stop brake, door release, kneeling
+    "cp_tuerfreigabe_sw_anim", "door0", "door2",   // Lion's City
     "cp_brakevalve_licht", "C2_Bremse_Haltestellenbremse_sw",
     "C2_CP_Kneeling", "cp_kneeling_targeton", "kneeling", "kneel_allowed", "kneel_mode", "BusKneeling", "VDV_kneeling_man",
+    "cockpit_gangD",           // D is lit (Lion's City)
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",
