@@ -53,7 +53,6 @@ namespace OpenStalkBridge
         // headlight flash (strobe; "once" is kept for old configs)
         private long? _flashOnceOffAt;
         private bool _flasherActive, _flasherOn;
-        private int _flasherLeft;   // triple flash: on / off steps still to go (0 = runs while held)
         private long _flasherNext;
         private bool _flashSetByUs;
 
@@ -347,12 +346,12 @@ namespace OpenStalkBridge
                     if (down) FlashOnce(now);
                     break;
                 case Fn.HeadlightFlashTriple:
-                    // AC EVO: three quick flashes per pull, whatever the stalk does after (race style)
-                    if (down && _flasherLeft == 0 && _t.GameId == "acevo") { _flasherActive = true; _flasherOn = false; _flasherNext = now; _flasherLeft = 6; }
+                    // AC EVO: the game's own "Flashing Lights" key flashes race style by itself
+                    if (down && _t.GameId == "acevo") _game.Pulse(AcEvoLink.FlashLightsInput);
                     break;
                 case Fn.HeadlightFlasher:
                     if (momentary) { if (down) FlashOnce(now); }
-                    else if (down) { _flasherActive = true; _flasherOn = false; _flasherNext = now; _flasherLeft = 0; }
+                    else if (down) { _flasherActive = true; _flasherOn = false; _flasherNext = now; }
                     else StopFlasher();
                     break;
 
@@ -564,8 +563,7 @@ namespace OpenStalkBridge
             {
                 _flasherOn = !_flasherOn;
                 SetFlash(_flasherOn);
-                _flasherNext = now + Math.Max(80, _flasherLeft > 0 ? Math.Min(_cfg.FlasherMs, 160) : _cfg.FlasherMs);
-                if (_flasherLeft > 0 && --_flasherLeft == 0) { _flasherActive = false; _flasherOn = false; SetFlash(false); }
+                _flasherNext = now + Math.Max(80, _cfg.FlasherMs);
             }
 
             // signal released without returning to the centre position: the stalk is latched, keep the signal on
@@ -1028,7 +1026,6 @@ namespace OpenStalkBridge
 
         private void StopFlasher()
         {
-            if (_flasherLeft > 0) return;   // a triple flash runs to its end
             _flasherActive = false;
             _flasherOn = false;
             if (!_flashOnceOffAt.HasValue) SetFlash(false);
@@ -1083,7 +1080,6 @@ namespace OpenStalkBridge
             _syncAt = null;
             _flashOnceOffAt = null;
             _flasherActive = _flasherOn = false;
-            _flasherLeft = 0;
             _flashSetByUs = false;
             _flashButtons.Clear();
         }

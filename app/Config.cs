@@ -84,7 +84,7 @@ namespace OpenStalkBridge
         BusCruisePlus,    // OMSI cruise control faster (held)
         BusCruiseMinus,   // OMSI cruise control slower (held)
         BusLimiterToggle, // OMSI speed limiter on / off (buses that have one)
-        HeadlightFlashTriple, // three quick flashes per pull (race style, AC EVO)
+        HeadlightFlashTriple, // AC EVO: the game's "Flashing Lights" (race-style flashes)
     }
 
     public enum Trigger
@@ -399,7 +399,7 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public int AcEvoKeyGapMs { get; set; } = 30;
 
-        /// <summary>AC EVO: every pull of the headlight flash gives three quick flashes (race style).</summary>
+        /// <summary>AC EVO: the headlight flash uses the game's own "Flashing Lights" key, which flashes race style.</summary>
         [Browsable(false)]
         public bool AcEvoFlashTriple { get; set; }
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;

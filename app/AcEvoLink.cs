@@ -47,6 +47,8 @@ namespace OpenStalkBridge
 
         /// <summary>Pseudo control name for the rear rain light (only AC EVO has it).</summary>
         public const string RainLightInput = "acevo.rainlight";
+        /// <summary>The game's own "Flashing Lights" key: in AC EVO it gives the race-style flashes by itself.</summary>
+        public const string FlashLightsInput = "acevo.flashlights";
 
         private readonly Func<AppConfig> _cfg;
         private MemoryMappedFile? _mmf;
@@ -141,6 +143,12 @@ namespace OpenStalkBridge
             count = Math.Max(1, Math.Min(10, count));
 
             if (input == RainLightInput) RainSet(!_rainOn);
+            else if (input == FlashLightsInput)
+            {
+                if (string.IsNullOrEmpty(k.Flash)) { WarnOnce(input, "AC EVO: no key for Flashing Lights - click Set up keys on the Dashboard"); return; }
+                _flashWant = false; _flashFix = 2;   // the game flashes on its own for a moment: nothing to watch
+                Tap(k.Flash);
+            }
             else if (k.HasLightStages && input == n.Flash)
             {
                 FlashStage(true);
