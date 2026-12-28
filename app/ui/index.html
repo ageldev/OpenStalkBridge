@@ -764,7 +764,7 @@ const I18N = {
 "s_BeamNgEnabled": "Control BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "Control OMSI 2 / openOMSI buses",
-"s_OmsiEnabled_d": "Works with the stock MAN buses and buses that use the same script names (most DLCs and add-ons).",
+"s_OmsiEnabled_d": "Works with most OMSI 2 buses: the game's own, DLCs and add-ons.",
 "gBus": "Bus (OMSI 2)",
 "fn_FogFront": "Front fog lights on/off",
 "fn_FogRearOn": "Rear fog light on",
@@ -1206,7 +1206,7 @@ const I18N = {
 "s_BeamNgEnabled": "BeamNG.drive'ı kontrol et",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "OMSI 2 / openOMSI otobüslerini kontrol et",
-"s_OmsiEnabled_d": "Oyunun kendi MAN otobüsleriyle ve aynı script adlarını kullanan otobüslerle (çoğu DLC ve mod) çalışır.",
+"s_OmsiEnabled_d": "OMSI 2 otobüslerinin çoğuyla çalışır: oyunun kendi otobüsleri, DLC'ler ve modlar.",
 "gBus": "Otobüs (OMSI 2)",
 "fn_FogFront": "Ön sis farları aç/kapat",
 "fn_FogRearOn": "Arka sis lambası açık",
@@ -1648,7 +1648,7 @@ const I18N = {
 "s_BeamNgEnabled": "BeamNG.drive steuern",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "OMSI 2 / openOMSI-Busse steuern",
-"s_OmsiEnabled_d": "Funktioniert mit den MAN-Bussen des Spiels und Bussen mit denselben Script-Namen (die meisten DLCs und Add-ons).",
+"s_OmsiEnabled_d": "Funktioniert mit den meisten OMSI-2-Bussen: denen des Spiels, DLCs und Add-ons.",
 "gBus": "Bus (OMSI 2)",
 "fn_FogFront": "Nebelscheinwerfer an/aus",
 "fn_FogRearOn": "Nebelschlussleuchte an",
@@ -2090,7 +2090,7 @@ const I18N = {
 "s_BeamNgEnabled": "控制 BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "控制 OMSI 2 / openOMSI 巴士",
-"s_OmsiEnabled_d": "适用于游戏自带的 MAN 巴士，以及使用相同脚本名称的巴士（大多数 DLC 和模组）。",
+"s_OmsiEnabled_d": "适用于大多数 OMSI 2 巴士：游戏自带的、DLC 和模组。",
 "gBus": "巴士（OMSI 2）",
 "fn_FogFront": "前雾灯开/关",
 "fn_FogRearOn": "后雾灯开",
@@ -2532,7 +2532,7 @@ const I18N = {
 "s_BeamNgEnabled": "Controlar BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "Controlar autobuses de OMSI 2 / openOMSI",
-"s_OmsiEnabled_d": "Funciona con los autobuses MAN del juego y con autobuses que usan los mismos nombres de script (la mayoría de DLC y mods).",
+"s_OmsiEnabled_d": "Funciona con la mayoría de autobuses de OMSI 2: los del juego, DLC y mods.",
 "gBus": "Autobús (OMSI 2)",
 "fn_FogFront": "Antinieblas delanteros sí/no",
 "fn_FogRearOn": "Antiniebla trasero encendido",
@@ -2974,7 +2974,7 @@ const I18N = {
 "s_BeamNgEnabled": "Управлять BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "Управлять автобусами OMSI 2 / openOMSI",
-"s_OmsiEnabled_d": "Работает со штатными автобусами MAN и автобусами с теми же именами в скриптах (большинство DLC и модов).",
+"s_OmsiEnabled_d": "Работает с большинством автобусов OMSI 2: штатными, из DLC и модами.",
 "gBus": "Автобус (OMSI 2)",
 "fn_FogFront": "Передние противотуманные вкл./выкл.",
 "fn_FogRearOn": "Задний противотуманный вкл.",
@@ -3416,7 +3416,7 @@ const I18N = {
 "s_BeamNgEnabled": "BeamNG.drive 제어",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "OMSI 2 / openOMSI 버스 제어",
-"s_OmsiEnabled_d": "기본 MAN 버스와 같은 스크립트 이름을 쓰는 버스(대부분의 DLC와 모드)에서 작동합니다.",
+"s_OmsiEnabled_d": "대부분의 OMSI 2 버스에서 작동합니다: 기본 버스, DLC, 모드.",
 "gBus": "버스 (OMSI 2)",
 "fn_FogFront": "전방 안개등 켜기/끄기",
 "fn_FogRearOn": "후방 안개등 켜기",
@@ -3760,7 +3760,7 @@ const fnLabel = (f) => t("fn_" + f);
 // what each game can do: the function list on the Mapping page only offers these (mirrors Engine.Resolve)
 // OMSI 2 bus functions (fog lights, doors, kneeling, washer): only in the OMSI layout
 const BUS_FNS = ["BusCruiseOn","BusCruiseOff","BusCruisePlus","BusCruiseMinus","BusLimiterToggle","StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderLevel","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
-// what OMSI 2 buses (stock MAN scripts) do not have
+// what OMSI 2 buses do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
   "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
   "WiperMist","AirHorn","FogFront","BusRetarderOff","BusRetarderBrake","BusRetarderOn"];
