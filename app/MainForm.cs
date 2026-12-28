@@ -673,6 +673,12 @@ namespace OpenStalkBridge
                             OpenUrl(string.IsNullOrEmpty(url) ? _update.PageUrl : url);
                         }
                         break;
+                    case "openIssue":
+                        OpenUrl("https://github.com/ageldev/OpenStalkBridge/issues/new/choose");
+                        break;
+                    case "openDiscussion":
+                        OpenUrl("https://github.com/ageldev/OpenStalkBridge/discussions");
+                        break;
                     case "openReleaseNotes":
                         OpenUrl(_update?.PageUrl ?? UpdateChecker.ReleasesPage);
                         break;
