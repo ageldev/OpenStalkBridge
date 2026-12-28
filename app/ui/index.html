@@ -468,6 +468,8 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
 .switch input:checked+span{background:var(--g-accent)}
 /* a row with many lamps (bus: both fog lamps) shrinks the lamps instead of wrapping the last one */
 .lamps{flex-wrap:nowrap}.lamps .lamp{flex:0 1 42px;min-width:30px}
+/* Help & logs: easy to find */
+.card.hl{border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent-glow),0 6px 22px var(--accent-glow)}.card.hl .card-h h2{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -605,7 +607,7 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
     <!-- ================= LOG ================= -->
     <section class="page" id="page-log">
       <div class="page-head"><div><h1 data-t="logTitle"></h1><p data-t="logSub"></p></div><div class="grow"></div>
-        <div class="toolbar"><button class="btn" id="btnClearLog" data-t="clear"></button><button class="btn" id="btnLogFolder" data-t="openFolder"></button></div></div>
+        <div class="toolbar"><button class="btn" id="btnClearLog" data-t="clear"></button><button class="btn" id="btnLogFolder" data-t="openFolder"></button><button class="btn primary" id="btnLogExport" data-t="logExport"></button></div></div>
       <div class="console" id="console"></div>
     </section>
   </main>
@@ -793,6 +795,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "The small wiper slide switch (OFF / INT / LO / HI).",
 "fs_wipers": "Wipers",
 "fs_gears": "Gears",
+"supHelp": "Something not working?",
+"supHelpD": "Bugs go to GitHub Issues (attach the exported logs), questions and ideas to Discussions.",
+"supBug": "Report a bug",
+"supIdea": "Ask / suggest",
 "numLockOn": "NumLock was off, so OpenStalk turned it on: AC EVO's keys are on the number pad.",
 "s_OmsiCruiseStalk": "Cruise stalk",
 "s_OmsiCruiseStalk_d": "Cruise control works only on buses that have one (e.g. Mercedes Citaro C2, Iveco Crossway by Kescrole). Ring = on at the current speed (Crossway: above 30 km/h), up / down held = faster / slower, pull = off, pull twice = speed limiter. Doors: the ring is the front door, down opens the doors passengers asked for, pull = stop brake, up = kneeling.",
@@ -1231,6 +1237,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "Küçük silecek kaydırma düğmesi (OFF / INT / LO / HI).",
 "fs_wipers": "Silecek",
 "fs_gears": "Vites",
+"supHelp": "Bir şey çalışmıyor mu?",
+"supHelpD": "Hatalar GitHub Issues'a (dışa aktarılan log'ları ekle), sorular ve fikirler Discussions'a.",
+"supBug": "Hata bildir",
+"supIdea": "Soru / öneri",
 "numLockOn": "NumLock kapalıydı, OpenStalk açtı: AC EVO'nun tuşları sayı tuş takımında.",
 "s_OmsiCruiseStalk": "Cruise kolu",
 "s_OmsiCruiseStalk_d": "Hız sabitleyici yalnızca hız sabitleyicisi olan otobüslerde çalışır (ör. Mercedes Citaro C2, Kescrole'un Iveco Crossway'i). Halka = o anki hızda aç (Crossway: 30 km/s üstü), yukarı / aşağı basılı = hızlan / yavaşla, çekmek = kapat, iki kez çekmek = hız sınırlayıcı. Kapılar: halka ön kapı, aşağı yolcunun istediği kapıları açar, çekmek durak freni, yukarı diz çökme.",
@@ -1669,6 +1679,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "Der kleine Wischer-Schiebeschalter (OFF / INT / LO / HI).",
 "fs_wipers": "Wischer",
 "fs_gears": "Gänge",
+"supHelp": "Funktioniert etwas nicht?",
+"supHelpD": "Fehler gehören in die GitHub Issues (exportierte Logs anhängen), Fragen und Ideen in die Discussions.",
+"supBug": "Fehler melden",
+"supIdea": "Frage / Idee",
 "numLockOn": "NumLock war aus, OpenStalk hat es eingeschaltet: die AC-EVO-Tasten liegen auf dem Ziffernblock.",
 "s_OmsiCruiseStalk": "Tempomathebel",
 "s_OmsiCruiseStalk_d": "Der Tempomat funktioniert nur bei Bussen, die einen haben (z. B. Mercedes Citaro C2, Iveco Crossway von Kescrole). Ring = ein bei der aktuellen Geschwindigkeit (Crossway: ab 30 km/h), nach oben / unten halten = schneller / langsamer, Ziehen = aus, zweimal Ziehen = Begrenzer. Türen: Ring = Vordertür, nach unten öffnet die angeforderten Türen, Ziehen = Haltestellenbremse, nach oben = Kneeling.",
@@ -2107,6 +2121,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "雨刷小滑动开关（OFF / INT / LO / HI）。",
 "fs_wipers": "雨刷",
 "fs_gears": "挡位",
+"supHelp": "遇到问题？",
+"supHelpD": "错误请提交到 GitHub Issues（附上导出的日志），问题和建议请发到 Discussions。",
+"supBug": "报告错误",
+"supIdea": "提问 / 建议",
 "numLockOn": "NumLock 处于关闭状态，OpenStalk 已将其打开：AC EVO 的按键都在数字小键盘上。",
 "s_OmsiCruiseStalk": "巡航拨杆",
 "s_OmsiCruiseStalk_d": "定速巡航仅适用于带有定速巡航的巴士（如 Mercedes Citaro C2、Kescrole 的 Iveco Crossway）。旋钮 = 以当前速度开启（Crossway：30 km/h 以上），向上 / 向下按住 = 加速 / 减速，向后拉 = 关闭，拉两次 = 限速器。车门：旋钮 = 前门，向下打开乘客请求的车门，向后拉 = 停站制动，向上 = 侧倾。",
@@ -2545,6 +2563,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "El pequeño interruptor deslizante de los limpiaparabrisas (OFF / INT / LO / HI).",
 "fs_wipers": "Limpiaparabrisas",
 "fs_gears": "Marchas",
+"supHelp": "¿Algo no funciona?",
+"supHelpD": "Los errores van a GitHub Issues (adjunta los logs exportados), las preguntas e ideas a Discussions.",
+"supBug": "Informar de un error",
+"supIdea": "Preguntar / sugerir",
 "numLockOn": "NumLock estaba desactivado y OpenStalk lo activó: las teclas de AC EVO están en el teclado numérico.",
 "s_OmsiCruiseStalk": "Palanca de crucero",
 "s_OmsiCruiseStalk_d": "El control de crucero solo funciona en autobuses que lo tienen (p. ej. Mercedes Citaro C2, Iveco Crossway de Kescrole). Anillo = activar a la velocidad actual (Crossway: por encima de 30 km/h), arriba / abajo mantenido = más rápido / más lento, tirar = desactivar, tirar dos veces = limitador. Puertas: el anillo es la puerta delantera, abajo abre las puertas solicitadas, tirar = freno de parada, arriba = kneeling.",
@@ -2983,6 +3005,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "Маленький ползунок дворников (OFF / INT / LO / HI).",
 "fs_wipers": "Дворники",
 "fs_gears": "Передачи",
+"supHelp": "Что-то не работает?",
+"supHelpD": "Ошибки — в GitHub Issues (приложите экспортированные логи), вопросы и идеи — в Discussions.",
+"supBug": "Сообщить об ошибке",
+"supIdea": "Вопрос / идея",
 "numLockOn": "NumLock был выключен, OpenStalk включил его: клавиши AC EVO находятся на цифровой клавиатуре.",
 "s_OmsiCruiseStalk": "Переключатель круиза",
 "s_OmsiCruiseStalk_d": "Круиз-контроль работает только на автобусах, где он есть (например, Mercedes Citaro C2, Iveco Crossway от Kescrole). Кольцо = вкл. на текущей скорости (Crossway: выше 30 км/ч), вверх / вниз удерживать = быстрее / медленнее, на себя = выкл., дважды на себя = ограничитель. Двери: кольцо — передняя дверь, вниз открывает двери с запросом остановки, на себя — остановочный тормоз, вверх — книлинг.",
@@ -3421,6 +3447,10 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "작은 와이퍼 슬라이드 스위치(OFF / INT / LO / HI).",
 "fs_wipers": "와이퍼",
 "fs_gears": "기어",
+"supHelp": "문제가 있나요?",
+"supHelpD": "버그는 GitHub Issues에(내보낸 로그 첨부), 질문과 아이디어는 Discussions에 올려 주세요.",
+"supBug": "버그 신고",
+"supIdea": "질문 / 제안",
 "numLockOn": "NumLock이 꺼져 있어 OpenStalk가 켰습니다. AC EVO 키는 숫자 키패드에 있습니다.",
 "s_OmsiCruiseStalk": "크루즈 스톡",
 "s_OmsiCruiseStalk_d": "크루즈 컨트롤은 크루즈 컨트롤이 있는 버스에서만 작동합니다(예: Mercedes Citaro C2, Kescrole의 Iveco Crossway). 링 = 현재 속도로 켜기(Crossway: 30 km/h 이상), 위 / 아래 누르고 있기 = 빠르게 / 느리게, 당기기 = 끄기, 두 번 당기기 = 속도 제한기. 문: 링 = 앞문, 아래로 = 승객이 요청한 문 열기, 당기기 = 정류장 브레이크, 위로 = 닐링.",
@@ -4046,9 +4076,11 @@ function renderSettings(){
       <div class="row-inline" style="margin-top:10px"><button class="btn sm" id="acGuide">${esc(t("acShowGuide"))}</button></div>`;
     else if (sec.custom === "support") body = `
       <div class="setting"><div class="txt"><div class="t">${esc(t("logExport"))}</div><div class="d">${esc(t("logExportD"))}</div></div>
-        <button class="btn ghost sm" id="logExport">${esc(t("logExportBtn"))}</button></div>
+        <button class="btn primary sm" id="logExport">${esc(t("logExportBtn"))}</button></div>
       <div class="setting"><div class="txt"><div class="t">${esc(t("logFolder"))}</div></div>
-        <button class="btn sm" id="logFolder">${esc(t("logFolderBtn"))}</button></div>`;
+        <button class="btn sm" id="logFolder">${esc(t("logFolderBtn"))}</button></div>
+      <div class="setting"><div class="txt"><div class="t">${esc(t("supHelp"))}</div><div class="d">${esc(t("supHelpD"))}</div></div>
+        <div class="row-inline" style="flex-wrap:nowrap"><button class="btn primary sm" id="supBug">${esc(t("supBug"))}</button><button class="btn sm" id="supIdea">${esc(t("supIdea"))}</button></div></div>`;
     else if (sec.custom === "acevoKeys") body = settingHtml({k:"AcEvoComfortDurationMs",t:"range",u:"ms",min:1500,max:4500,step:50}) + `
       <div class="hint" style="margin:6px 0 10px">${esc(t("acevoHint"))}</div>
       <div class="names">${ACEVO_KEYS.map(([k, label]) => `<label>${esc(label)}<input class="field" data-acevo="${k}" value="${esc(cfg.AcEvo?.[k] ?? "")}" placeholder="—"></label>`).join("")}</div>
@@ -4059,7 +4091,7 @@ function renderSettings(){
     // weight ~ card height, used to balance the two columns
     const w = sec.items ? sec.items.length + 1.2 + (sec.hint ? 0.6 : 0)
             : ({device:4.2, plugin:2.6, theme:3.2, updates:2.6, names:6, acevo:4.5, support:2.6, acevoKeys:6}[sec.custom] || 3);
-    return {html:`<div class="card${sec.span ? " span2" : ""}"><div class="card-h"><h2>${esc(t(sec.title))}</h2></div>${body}</div>`, w, span:!!sec.span};
+    return {html:`<div class="card${sec.span ? " span2" : ""}${sec.custom === "support" ? " hl" : ""}"><div class="card-h"><h2>${esc(t(sec.title))}</h2></div>${body}</div>`, w, span:!!sec.span};
   });
   // masonry: put each card into the shorter column, full-width cards below
   const cols = [[], []], h = [0, 0];
@@ -4071,6 +4103,9 @@ function renderSettings(){
   bindSettingInputs(root);
   $$("[data-stab]", root).forEach(b => b.onclick = () => { setTab = b.dataset.stab; renderSettings(); });
   const lx = $("#logExport"); if (lx) lx.onclick = () => send({cmd:"exportLogs"});
+  const lx2 = $("#btnLogExport"); if (lx2) lx2.onclick = () => send({cmd:"exportLogs"});
+  const sb = $("#supBug"); if (sb) sb.onclick = () => send({cmd:"openIssue"});
+  const si = $("#supIdea"); if (si) si.onclick = () => send({cmd:"openDiscussion"});
   const lf = $("#logFolder"); if (lf) lf.onclick = () => send({cmd:"openLogFolder"});
   // the cards differ per tab: bind only what is there
   const on = (id, ev, fn) => { const el = $(id); if (el) el[ev] = fn; };
