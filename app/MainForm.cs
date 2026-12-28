@@ -174,6 +174,15 @@ namespace OpenStalkBridge
             ["zh"] = new[] { "打开 OpenStalk Bridge", "退出", "OpenStalk Bridge 仍在托盘中运行。右键单击图标即可退出。",
                              "界面需要 Microsoft Edge WebView2 Runtime。Windows 11 已自带；其他系统请从以下地址安装：",
                              "新版本 {0} 已发布。点击此处查看更新内容。" },
+            ["es"] = new[] { "Abrir OpenStalk Bridge", "Salir", "OpenStalk Bridge sigue funcionando en la bandeja. Haz clic derecho en el icono para salir.",
+                             "La interfaz necesita Microsoft Edge WebView2 Runtime. Viene con Windows 11; en otros sistemas instálalo desde:",
+                             "La versión {0} está disponible. Haz clic aquí para ver las novedades." },
+            ["ru"] = new[] { "Открыть OpenStalk Bridge", "Выход", "OpenStalk Bridge продолжает работать в трее. Чтобы выйти, щёлкните значок правой кнопкой.",
+                             "Интерфейсу нужен Microsoft Edge WebView2 Runtime. В Windows 11 он уже есть, на других системах установите его отсюда:",
+                             "Доступна версия {0}. Нажмите, чтобы посмотреть, что нового." },
+            ["ko"] = new[] { "OpenStalk Bridge 열기", "종료", "OpenStalk Bridge가 트레이에서 계속 실행됩니다. 종료하려면 아이콘을 마우스 오른쪽 버튼으로 클릭하세요.",
+                             "인터페이스에 Microsoft Edge WebView2 Runtime이 필요합니다. Windows 11에는 기본 포함되어 있으며, 다른 시스템에서는 다음에서 설치하세요:",
+                             "버전 {0}을(를) 사용할 수 있습니다. 새로운 기능을 보려면 여기를 클릭하세요." },
         };
 
         // AC EVO notices: keys missing (close the game), keys set, game runs as administrator
@@ -197,6 +206,9 @@ namespace OpenStalkBridge
             ["ru"] = new[] { "AC EVO: у {0} команд ещё нет клавиши. Закройте игру, и OpenStalk Bridge назначит их сам.",
                              "AC EVO: назначено клавиш: {0}. Запускайте игру.",
                              "AC EVO запущена от имени администратора, поэтому Windows блокирует клавиши OpenStalk Bridge. Откройте OpenStalk Bridge и нажмите «Перезапустить от имени администратора»." },
+            ["ko"] = new[] { "AC EVO: 컨트롤 {0}개에 아직 키가 없습니다. 게임을 닫으면 OpenStalk Bridge가 직접 설정합니다.",
+                             "AC EVO: 키 {0}개를 설정했습니다. 게임을 시작하고 주행하세요.",
+                             "AC EVO가 관리자 권한으로 실행 중이라 Windows가 OpenStalk Bridge의 키를 막습니다. OpenStalk Bridge를 열고 \"관리자 권한으로 다시 시작\"을 누르세요." },
         };
 
         private string[] AcEvoStrings()
@@ -489,6 +501,14 @@ namespace OpenStalkBridge
                 }
                 Add(Path.Combine(dir, "openstalk.log"), "openstalk.log");
                 Add(AppConfig.FilePath, "config.json");
+                // OMSI 2 / openOMSI: the plugin writes its own log next to the dll
+                try
+                {
+                    int n = 0;
+                    foreach (string omsiRoot in GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath))
+                        Add(Path.Combine(omsiRoot, "plugins", "openstalk_omsi.log"), n++ == 0 ? "openstalk_omsi.log" : $"openstalk_omsi_{n}.log");
+                }
+                catch { }
                 var info = zip.CreateEntry("info.txt");
                 using (var w = new StreamWriter(info.Open()))
                 {

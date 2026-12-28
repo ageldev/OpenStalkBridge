@@ -1,0 +1,59 @@
+﻿OpenStalk Bridge - 라이선스 및 이용 약관
+
+설치하기 전에 읽어 주세요.
+
+1. 라이선스
+OpenStalk Bridge는 GNU 일반 공중 사용 허가서 버전 3 이상(GPL-3.0-or-later)으로
+배포되는 무료 오픈 소스 소프트웨어입니다. 요약하면:
+- 어떤 목적으로든 무료로 사용할 수 있습니다.
+- 코드를 살펴보고, 수정하고, 공유할 수 있습니다.
+- 수정한 버전을 공유하려면 같은 라이선스로 소스 코드와 함께 공개하고
+  원래의 저작권 표시를 유지해야 합니다.
+라이선스 전문은 COPYING.txt로 설치되며 https://www.gnu.org/licenses/gpl-3.0.html
+에서도 볼 수 있습니다. 법적 효력은 영어 원문에 있습니다. 소스 코드는
+https://github.com/ageldev/OpenStalkBridge 에 있습니다. 공식 버전은 이 페이지에서만
+배포됩니다.
+
+2. 이 소프트웨어가 PC에서 하는 일
+- Windows(HID)를 통해 MOZA 멀티 펑션 스톡을 읽습니다.
+- 게임의 플러그인이나 모드를 설치하면(대시보드에서, 또는 게임을 찾았을 때
+  자동으로) 그 게임에 작은 파일을 복사합니다:
+  Euro Truck Simulator 2 / American Truck Simulator: openstalk_plugin.dll과
+  openstalk_inputs.txt를 bin\win_x64\plugins에(게임 시작 시 SDK 플러그인 확인
+  창이 뜹니다), BeamNG.drive: mods 폴더에 작은 모드, OMSI 2와 openOMSI:
+  openstalk_omsi.dll과 openstalk_omsi.opl을 plugins 폴더에.
+- Assetto Corsa EVO에서는 게임이 맨 앞 창일 때 키 입력을 보내고, 요청하면
+  게임의 컨트롤 파일에 빠진 키를 씁니다(백업이 남습니다).
+- Windows 시작 프로그램에 자신을 추가할 수 있습니다(직접 켠 경우에만).
+- 설정은 %APPDATA%\OpenStalkBridge에, 로그 파일은 %LOCALAPPDATA%\OpenStalkBridge에
+  저장합니다.
+- 사용자에 관한 어떤 데이터도 수집, 전송, 공유하지 않습니다. 인터넷은 업데이트
+  확인에만 사용합니다. GitHub에 새 버전이 있는지 묻습니다(설정에서 끌 수 있음).
+  사용자 동의 없이 아무것도 다운로드하거나 설치하지 않습니다.
+
+3. 제휴 관계 없음
+OpenStalk Bridge는 독립적인 커뮤니티 프로젝트입니다. MOZA Racing, SCS Software,
+Kunos Simulazioni, BeamNG, MR Software 또는 다른 어떤 회사도 이 프로그램을 만들거나
+보증하거나 지원하지 않습니다. 모든 제품 이름과 상표는 각 소유자의 것입니다.
+
+4. 사용에 따른 책임
+이 소프트웨어는 사용자를 대신해 게임에 입력을 보냅니다. 멀티플레이에서 주행하기
+전에 예상대로 작동하는지 확인하세요. 작성자는 어떠한 손해, 데이터 손실, 이용 정지
+또는 기타 결과에 대해서도 책임지지 않습니다.
+
+---------------------------------------------------------------------------
+OpenStalk Bridge
+Copyright (C) 2026 OpenStalk Bridge contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.

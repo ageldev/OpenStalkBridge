@@ -247,7 +247,15 @@ namespace OpenStalkBridge
         // ---- retarder ----
         [Category("2. Cruise"), DisplayName("Right stalk as retarder lever"),
          Description("The four latched right-stalk positions select retarder stages instead of D/N/R/P.")]
-        public bool RightStalkRetarder { get; set; } = false;
+        public bool RightStalkRetarder { get; set; } = false;   // 1.5 setting, read once into TruckRightStalk
+
+        /// <summary>ETS2/ATS: what the right stalk's four positions do - "gears" (D N R P), "retarder" (stages) or "wipers".</summary>
+        [Browsable(false)]
+        public string TruckRightStalk { get; set; } = "gears";
+
+        /// <summary>ETS2/ATS: what the wiper slide switch (OFF INT LO HI) does - "wipers", "gears" or "retarder".</summary>
+        [Browsable(false)]
+        public string TruckSlideSwitch { get; set; } = "wipers";
 
         [Category("2. Cruise"), DisplayName("Retarder: top position = off"),
          Description("On: top position (P) = off, then R, N, D = stages 1, 2, 3 downwards. Off: bottom (D) = off, stages upwards.")]
@@ -497,6 +505,10 @@ namespace OpenStalkBridge
                             cfg.AcEvoKeysVersion = 2;
                         }
                         cfg.Names.FixKnownWrongNames();
+                        // 1.5: "right stalk as retarder lever" is now the retarder choice of the right stalk
+                        if (cfg.RightStalkRetarder) { cfg.TruckRightStalk = "retarder"; cfg.RightStalkRetarder = false; }
+                        if (cfg.TruckRightStalk != "gears" && cfg.TruckRightStalk != "retarder" && cfg.TruckRightStalk != "wipers") cfg.TruckRightStalk = "gears";
+                        if (cfg.TruckSlideSwitch != "gears" && cfg.TruckSlideSwitch != "retarder" && cfg.TruckSlideSwitch != "wipers") cfg.TruckSlideSwitch = "wipers";
                         cfg.Bindings ??= new List<Binding>();
                         cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
                         // AC EVO layouts made by 1.5 pre-releases still hold truck functions

@@ -218,6 +218,9 @@ namespace OpenStalkBridge
             RearFog(true);
         }
 
+        /// <summary>The bus reports the gear the gearbox is in (antrieb_getr_gang).</summary>
+        public bool GearKnown => Live("antrieb_getr_gang");
+
         public bool HasFrontFog => _frontFog == 1 || Live("cp_licht_nebelschw_sw") || Live("FrontFogLight");
 
         // ---------------------------------------------------------------- the bus stop, with one button
@@ -415,6 +418,7 @@ namespace OpenStalkBridge
                     rt = V("cp_retarder_sw_direkt") > 0.5 ? 2 : V("cp_retarder_sw") > 0.5 ? 1 : 0, rton = Raw("antrieb_retarder") > 0.5,
                     rtl = _rtKind == "none" ? -2 : _rtKind == null ? -1 : _rtLevel,   // -2: no retarder on this bus, -1: not known yet
                     ff = FrontFogOn, hff = HasFrontFog,
+                    gn = GearKnown,                          // the gear number is real (else only D / N / R)
                 };
             }
         }
@@ -725,9 +729,15 @@ namespace OpenStalkBridge
             bool hz = V("lights_sw_warnblinker") > 0.5;
             double key = V("cp_schluessel_rot");
             bool wOn = V("cp_wischer_einaus_sw") > 0.5, wIv = V("cp_wischer_intervall_sw") > 0.5, wFast = V("cp_wischer_schnell_sw") > 0.5;
-            // gear button lamps: 0.7 = lit (selected), 1 = being pressed
-            int gear = !(Live("cockpit_gangR") || Live("cockpit_gang3") || Live("cockpit_gangN")) ? _gearBelief
-                     : Raw("cockpit_gangR") > 0.5 ? -1 : (Raw("cockpit_gang2") > 0.5 || Raw("cockpit_gang3") > 0.5) ? 1 : 0;
+            // selector: the gear button lamps (0.7 = lit, 1 = being pressed), else what the app last pressed;
+            // the gear number from antrieb_getr_gang (most buses, manual ones too) when the bus reports it
+            bool lamps = Live("cockpit_gangR") || Live("cockpit_gang3") || Live("cockpit_gangN");
+            int sel = !lamps ? _gearBelief
+                    : Raw("cockpit_gangR") > 0.5 ? -1 : (Raw("cockpit_gang2") > 0.5 || Raw("cockpit_gang3") > 0.5) ? 1 : 0;
+            int actual = (int)Math.Round(Raw("antrieb_getr_gang"));
+            int gear = !GearKnown ? sel
+                     : lamps || _gearBelief != 0 ? (sel > 0 ? Math.Max(1, actual) : sel)   // automatic: D + the gear it is in
+                     : actual;                                                            // manual: the gear itself
             _tele = new TeleSnapshot
             {
                 Valid = true,

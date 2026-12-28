@@ -1,0 +1,65 @@
+﻿OpenStalk Bridge - Лицензия и условия использования
+
+Пожалуйста, прочитайте перед установкой.
+
+1. Лицензия
+OpenStalk Bridge - свободное программное обеспечение с открытым исходным кодом
+под лицензией GNU General Public License версии 3 или более поздней
+(GPL-3.0-or-later). Кратко:
+- Вы можете бесплатно использовать её для любых целей.
+- Вы можете изучать, изменять и распространять её.
+- Если вы распространяете изменённую версию, вы должны выпустить её под той же
+  лицензией вместе с исходным кодом и сохранить исходные уведомления об авторских
+  правах.
+Полный текст лицензии устанавливается как COPYING.txt и доступен по адресу
+https://www.gnu.org/licenses/gpl-3.0.html. Юридическую силу имеет текст на
+английском языке. Исходный код: https://github.com/ageldev/OpenStalkBridge.
+Официальные версии публикуются только на этой странице.
+
+2. Что эта программа делает на вашем компьютере
+- Читает ваш многофункциональный переключатель MOZA через Windows (HID).
+- Когда вы устанавливаете плагин или мод для игры (на панели или автоматически,
+  когда программа находит игру), она копирует в игру небольшие файлы:
+  Euro Truck Simulator 2 / American Truck Simulator: openstalk_plugin.dll и
+  openstalk_inputs.txt в bin\win_x64\plugins (при запуске игра просит
+  подтвердить SDK-плагины); BeamNG.drive: небольшой мод в папку mods;
+  OMSI 2 и openOMSI: openstalk_omsi.dll и openstalk_omsi.opl в папку plugins.
+- Для Assetto Corsa EVO она отправляет нажатия клавиш в игру, пока та на
+  переднем плане, а по вашему запросу записывает недостающие клавиши в файл
+  управления игры (резервная копия сохраняется).
+- Может добавить себя в автозагрузку Windows (только если вы это включите).
+- Хранит настройки в %APPDATA%\OpenStalkBridge, а журнал - в
+  %LOCALAPPDATA%\OpenStalkBridge.
+- Не собирает, не отправляет и не передаёт никаких данных о вас. Интернет
+  используется только для проверки обновлений: программа спрашивает GitHub,
+  есть ли новая версия (это можно выключить в настройках). Ничего не
+  скачивается и не устанавливается без вас.
+
+3. Отсутствие связи с производителями
+OpenStalk Bridge - независимый проект сообщества. Он не создан, не одобрен и не
+поддерживается MOZA Racing, SCS Software, Kunos Simulazioni, BeamNG,
+MR Software или любой другой компанией. Все названия продуктов и товарные знаки
+принадлежат их владельцам.
+
+4. Используйте на свой риск
+Программа отправляет в игру действия от вашего имени. Перед игрой в
+многопользовательском режиме убедитесь, что она работает так, как вы ожидаете.
+Авторы не несут ответственности за ущерб, потерю данных, блокировки или иные
+последствия.
+
+---------------------------------------------------------------------------
+OpenStalk Bridge
+Copyright (C) 2026 OpenStalk Bridge contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.

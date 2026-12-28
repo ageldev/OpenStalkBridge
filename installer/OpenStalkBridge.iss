@@ -1,15 +1,18 @@
 ﻿; OpenStalk Bridge - Inno Setup 6 script
-; Built by build.ps1:  ISCC.exe /DMyAppVersion=1.2.0 installer\OpenStalkBridge.iss
+; Built by build.ps1:  ISCC.exe /DMyAppVersion=1.6.0 installer\OpenStalkBridge.iss
 ; Expects the published app in ..\dist (OpenStalkBridge.exe + plugin\).
 
 #define MyAppName "OpenStalk Bridge"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.2.0"
+  #define MyAppVersion "1.6.0"
 #endif
 #define MyAppExe "OpenStalkBridge.exe"
 ; Chinese messages: from Inno Setup itself, or downloaded next to this script by the build
 #define ChineseIsl FileExists(AddBackslash(SourcePath) + "ChineseSimplified.isl") ? AddBackslash(SourcePath) + "ChineseSimplified.isl" : (FileExists(AddBackslash(CompilerPath) + "Languages\ChineseSimplified.isl") ? "compiler:Languages\ChineseSimplified.isl" : "")
 #define HaveChinese ChineseIsl != ""
+; Korean messages: in Inno Setup 6.3+, else downloaded next to this script by the build
+#define KoreanIsl FileExists(AddBackslash(SourcePath) + "Korean.isl") ? AddBackslash(SourcePath) + "Korean.isl" : (FileExists(AddBackslash(CompilerPath) + "Languages\Korean.isl") ? "compiler:Languages\Korean.isl" : "")
+#define HaveKorean KoreanIsl != ""
 
 [Setup]
 AppId={{8C6E2B57-4C1D-4E8B-9A35-0B5F5E2C9A11}
@@ -41,8 +44,13 @@ LicenseFile=license.txt
 Name: "en"; MessagesFile: "compiler:Default.isl"; LicenseFile: "license.txt"
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"; LicenseFile: "license_tr.txt"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"; LicenseFile: "license_de.txt"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; LicenseFile: "license_es.txt"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"; LicenseFile: "license_ru.txt"
 #if HaveChinese
 Name: "zh"; MessagesFile: "{#ChineseIsl}"; LicenseFile: "license_zh.txt"
+#endif
+#if HaveKorean
+Name: "ko"; MessagesFile: "{#KoreanIsl}"; LicenseFile: "license_ko.txt"
 #endif
 
 [CustomMessages]
@@ -55,6 +63,17 @@ tr.TaskDesktop=Masaüstü kısayolu oluştur
 de.GroupStartup=Windows:
 de.TaskAutostart=OpenStalk Bridge mit Windows starten (versteckt im Infobereich)
 de.TaskDesktop=Desktop-Verknüpfung erstellen
+es.GroupStartup=Windows:
+es.TaskAutostart=Iniciar OpenStalk Bridge con Windows (oculto en la bandeja)
+es.TaskDesktop=Crear un acceso directo en el escritorio
+ru.GroupStartup=Windows:
+ru.TaskAutostart=Запускать OpenStalk Bridge вместе с Windows (скрыто в трее)
+ru.TaskDesktop=Создать ярлык на рабочем столе
+#if HaveKorean
+ko.GroupStartup=Windows:
+ko.TaskAutostart=Windows 시작 시 OpenStalk Bridge 실행 (트레이에 숨김)
+ko.TaskDesktop=바탕 화면 바로 가기 만들기
+#endif
 #if HaveChinese
 zh.GroupStartup=Windows:
 zh.TaskAutostart=开机时启动 OpenStalk Bridge（隐藏在托盘中）
@@ -74,6 +93,9 @@ Source: "license.txt"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignorev
 Source: "license_tr.txt"; DestDir: "{app}"; DestName: "LICENSE.tr.txt"; Flags: ignoreversion
 Source: "license_de.txt"; DestDir: "{app}"; DestName: "LICENSE.de.txt"; Flags: ignoreversion
 Source: "license_zh.txt"; DestDir: "{app}"; DestName: "LICENSE.zh.txt"; Flags: ignoreversion
+Source: "license_es.txt"; DestDir: "{app}"; DestName: "LICENSE.es.txt"; Flags: ignoreversion
+Source: "license_ru.txt"; DestDir: "{app}"; DestName: "LICENSE.ru.txt"; Flags: ignoreversion
+Source: "license_ko.txt"; DestDir: "{app}"; DestName: "LICENSE.ko.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"

@@ -15,19 +15,29 @@ https://github.com/ageldev/OpenStalkBridge. Official releases are published only
 
 2. What this software does on your PC
 - It reads your MOZA multi-function stalk through Windows (HID).
-- When you choose "Install plugin", it copies openstalk_plugin.dll and
-  openstalk_inputs.txt into the bin\win_x64\plugins folder of Euro Truck
-  Simulator 2 / American Truck Simulator. The game asks you to confirm SDK
-  plugins when it starts.
+- When you install a game's plugin or mod (on the Dashboard, or by itself when
+  it finds the game), it copies small files into that game:
+  Euro Truck Simulator 2 / American Truck Simulator: openstalk_plugin.dll and
+  openstalk_inputs.txt into bin\win_x64\plugins (the game asks you to confirm
+  SDK plugins when it starts); BeamNG.drive: a small mod into its mods folder;
+  OMSI 2 and openOMSI: openstalk_omsi.dll and openstalk_omsi.opl into their
+  plugins folder.
+- For Assetto Corsa EVO it sends key presses to the game while it is the window
+  in front, and when you ask it to, writes the missing keys into the game's
+  controls file (a backup is kept).
 - It can add itself to Windows start-up (only if you enable it).
 - It stores its settings in %APPDATA%\OpenStalkBridge and a log file in
   %LOCALAPPDATA%\OpenStalkBridge.
-- It does not collect, send or share any data. It does not use the internet.
+- It does not collect, send or share any data about you. The only internet
+  access is the update check: it asks GitHub whether a newer version exists
+  (you can turn this off in Settings). Nothing is downloaded or installed
+  without you.
 
 3. No affiliation
 OpenStalk Bridge is an independent community project. It is not made,
-endorsed or supported by MOZA Racing, SCS Software or any other company.
-All product names and trademarks belong to their respective owners.
+endorsed or supported by MOZA Racing, SCS Software, Kunos Simulazioni, BeamNG,
+MR Software or any other company. All product names and trademarks belong to
+their respective owners.
 
 4. Use at your own risk
 The software sends inputs to the game on your behalf. Check that it behaves

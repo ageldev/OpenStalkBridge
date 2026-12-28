@@ -18,19 +18,28 @@ bu sayfada yayınlanır.
 
 2. Bu yazılım bilgisayarınızda ne yapar
 - MOZA çok fonksiyonlu stalk'ınızı Windows (HID) üzerinden okur.
-- "Plugini kur" dediğinizde openstalk_plugin.dll ve openstalk_inputs.txt
-  dosyalarını Euro Truck Simulator 2 / American Truck Simulator oyununun
-  bin\win_x64\plugins klasörüne kopyalar. Oyun açılırken SDK pluginlerini
-  onaylamanızı ister.
+- Bir oyunun eklentisini ya da modunu kurduğunuzda (Panel'den veya oyunu
+  bulduğunda kendiliğinden) o oyuna küçük dosyalar kopyalar:
+  Euro Truck Simulator 2 / American Truck Simulator: openstalk_plugin.dll ve
+  openstalk_inputs.txt dosyalarını bin\win_x64\plugins klasörüne (oyun açılırken
+  SDK eklentilerini onaylamanızı ister); BeamNG.drive: mods klasörüne küçük bir
+  mod; OMSI 2 ve openOMSI: openstalk_omsi.dll ve openstalk_omsi.opl dosyalarını
+  plugins klasörüne.
+- Assetto Corsa EVO için, oyun öndeki pencereyken oyuna tuş basışları gönderir;
+  siz isterseniz eksik tuşları oyunun kontrol dosyasına yazar (yedek tutulur).
 - İsterseniz kendini Windows başlangıcına ekler (yalnızca siz açarsanız).
 - Ayarlarını %APPDATA%\OpenStalkBridge, kayıt dosyasını
   %LOCALAPPDATA%\OpenStalkBridge klasöründe tutar.
-- Hiçbir veri toplamaz, göndermez veya paylaşmaz. İnternet kullanmaz.
+- Sizinle ilgili hiçbir veri toplamaz, göndermez veya paylaşmaz. İnterneti
+  yalnızca güncelleme kontrolü için kullanır: GitHub'a yeni bir sürüm olup
+  olmadığını sorar (Ayarlar'dan kapatabilirsiniz). Siz istemeden hiçbir şey
+  indirilmez veya kurulmaz.
 
 3. Bağlantı yoktur
-OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing, SCS Software
-veya başka bir şirket tarafından yapılmamış, onaylanmamış ve desteklenmemektedir.
-Tüm ürün adları ve markalar sahiplerine aittir.
+OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing, SCS Software,
+Kunos Simulazioni, BeamNG, MR Software veya başka bir şirket tarafından
+yapılmamış, onaylanmamış ve desteklenmemektedir. Tüm ürün adları ve markalar
+sahiplerine aittir.
 
 4. Kullanım sorumluluğu size aittir
 Yazılım sizin adınıza oyuna giriş gönderir. Çok oyunculu modda sürmeden önce

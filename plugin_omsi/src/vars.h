@@ -41,6 +41,7 @@ static const char* const kVars[] = {
     "antrieb_retarder",        // the retarder is braking
     "cockpit_retarderhebel",   // retarder lever of some add-ons
     "FrontFogLight",           // front fog lights of some add-ons (taster_frontfoglight)
+    "antrieb_getr_gang",       // the gear the gearbox is in (automatic and manual buses)
     "hebel_ratardera",
     "haltewunsch",             // stop requested by a passenger
     "haltewunschlampe",        // the "stop" lamp

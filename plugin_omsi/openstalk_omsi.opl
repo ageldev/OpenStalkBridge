@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-70
+71
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -46,6 +46,7 @@ cp_retarder_sw_direkt
 antrieb_retarder
 cockpit_retarderhebel
 FrontFogLight
+antrieb_getr_gang
 hebel_ratardera
 haltewunsch
 haltewunschlampe

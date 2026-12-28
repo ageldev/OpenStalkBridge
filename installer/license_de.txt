@@ -15,27 +15,36 @@ https://www.gnu.org/licenses/gpl-3.0.html verfügbar. Rechtlich verbindlich ist
 der englische Text. Der Quellcode ist unter https://github.com/ageldev/OpenStalkBridge verfügbar. Offizielle
 Versionen werden nur dort veröffentlicht.
 
-2. Was diese Software auf Ihrem PC macht
+2. Was diese Software auf Ihrem PC tut
 - Sie liest Ihren MOZA-Multifunktionshebel über Windows (HID).
-- Wenn Sie "Plugin installieren" wählen, kopiert sie openstalk_plugin.dll und
-  openstalk_inputs.txt in den Ordner bin\win_x64\plugins von Euro Truck
-  Simulator 2 / American Truck Simulator. Das Spiel fragt beim Start nach einer
-  Bestätigung für SDK-Plugins.
-- Sie kann sich in den Windows-Autostart eintragen (nur wenn Sie das aktivieren).
-- Einstellungen liegen in %APPDATA%\OpenStalkBridge, die Protokolldatei in
-  %LOCALAPPDATA%\OpenStalkBridge.
-- Sie sammelt, sendet und teilt keine Daten. Sie nutzt kein Internet.
+- Wenn Sie das Plugin oder Mod eines Spiels installieren (im Dashboard, oder
+  von selbst, wenn sie das Spiel findet), kopiert sie kleine Dateien in dieses
+  Spiel: Euro Truck Simulator 2 / American Truck Simulator: openstalk_plugin.dll
+  und openstalk_inputs.txt nach bin\win_x64\plugins (das Spiel fragt beim Start
+  nach einer Bestätigung für SDK-Plugins); BeamNG.drive: ein kleines Mod in den
+  mods-Ordner; OMSI 2 und openOMSI: openstalk_omsi.dll und openstalk_omsi.opl in
+  den plugins-Ordner.
+- Für Assetto Corsa EVO sendet sie Tastendrücke an das Spiel, solange es das
+  Fenster im Vordergrund ist, und schreibt auf Wunsch fehlende Tasten in die
+  Steuerungsdatei des Spiels (eine Sicherung bleibt erhalten).
+- Sie kann sich in den Windows-Autostart eintragen (nur wenn Sie das einschalten).
+- Ihre Einstellungen liegen in %APPDATA%\OpenStalkBridge, eine Protokolldatei
+  in %LOCALAPPDATA%\OpenStalkBridge.
+- Sie sammelt, sendet und teilt keine Daten über Sie. Das Internet nutzt sie nur
+  für die Update-Prüfung: Sie fragt bei GitHub, ob es eine neuere Version gibt
+  (in den Einstellungen abschaltbar). Ohne Sie wird nichts heruntergeladen oder
+  installiert.
 
 3. Keine Verbindung zu Herstellern
-OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von
-MOZA Racing, SCS Software oder einem anderen Unternehmen hergestellt,
-unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren
-jeweiligen Eigentümern.
+OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA
+Racing, SCS Software, Kunos Simulazioni, BeamNG, MR Software oder einem anderen
+Unternehmen hergestellt, unterstützt oder empfohlen. Alle Produktnamen und Marken
+gehören ihren jeweiligen Eigentümern.
 
 4. Nutzung auf eigene Gefahr
 Die Software sendet in Ihrem Namen Eingaben an das Spiel. Prüfen Sie vor dem
-Fahren im Mehrspielermodus, ob alles wie erwartet funktioniert. Die Autoren
-haften nicht für Schäden, Datenverlust, Sperren oder andere Folgen.
+Fahren im Mehrspielermodus, ob sie wie erwartet funktioniert. Die Autoren haften
+nicht für Schäden, Datenverlust, Sperren oder andere Folgen.
 
 ---------------------------------------------------------------------------
 OpenStalk Bridge

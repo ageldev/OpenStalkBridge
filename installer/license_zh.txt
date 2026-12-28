@@ -14,18 +14,24 @@ https://www.gnu.org/licenses/gpl-3.0.html 查看。具有法律效力的是英�
 源代码位于 https://github.com/ageldev/OpenStalkBridge。官方版本仅在该页面发布。
 
 2. 本软件会在您的电脑上做什么
-- 通过 Windows (HID) 读取您的 MOZA 多功能拨杆。
-- 当您选择"安装插件"时，会把 openstalk_plugin.dll 和
-  openstalk_inputs.txt 复制到 Euro Truck Simulator 2 / American Truck
-  Simulator 的 bin\win_x64\plugins 文件夹。游戏启动时会请您确认 SDK 插件。
+- 通过 Windows（HID）读取您的 MOZA 多功能拨杆。
+- 当您安装某个游戏的插件或模组时（在仪表盘中，或在找到游戏时自动进行），
+  会向该游戏复制几个小文件：Euro Truck Simulator 2 / American Truck Simulator：
+  将 openstalk_plugin.dll 和 openstalk_inputs.txt 复制到 bin\win_x64\plugins
+  （游戏启动时会请您确认 SDK 插件）；BeamNG.drive：在 mods 文件夹中放入一个小模组；
+  OMSI 2 和 openOMSI：将 openstalk_omsi.dll 和 openstalk_omsi.opl 复制到 plugins 文件夹。
+- 对于 Assetto Corsa EVO，在游戏为前台窗口时向游戏发送按键；在您要求时，
+  会把缺少的按键写入游戏的控制文件（会保留备份）。
 - 可将自身加入 Windows 开机启动（仅在您开启时）。
 - 设置保存在 %APPDATA%\OpenStalkBridge，日志文件保存在
   %LOCALAPPDATA%\OpenStalkBridge。
-- 不收集、不发送、不共享任何数据，也不使用互联网。
+- 不收集、不发送、不共享任何关于您的数据。仅在检查更新时使用互联网：向 GitHub
+  查询是否有新版本（可在设置中关闭）。未经您同意，不会下载或安装任何内容。
 
 3. 与厂商无关
-OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing、SCS Software
-或任何其他公司制作、认可或支持。所有产品名称和商标均归其各自所有者所有。
+OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing、SCS Software、
+Kunos Simulazioni、BeamNG、MR Software 或任何其他公司制作、认可或支持。
+所有产品名称和商标均归其各自所有者所有。
 
 4. 风险自负
 本软件会代表您向游戏发送输入。在多人模式中驾驶前，请先确认其工作符合预期。

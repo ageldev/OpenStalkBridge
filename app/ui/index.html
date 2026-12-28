@@ -133,6 +133,9 @@ html.bng #lmpBc.on{color:#fff}
 .busbar .bpill span{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
 .busbar .bpill.on{color:var(--accent);border-color:var(--accent)}
 .busbar .bpill.on.amber{color:#ffb020;border-color:#ffb020}
+/* the stop request in red, as on the display of a real bus */
+.busbar #busHw.on{color:#ff3b30;border-color:#ff3b30;background:rgba(255,59,48,.1)}
+.busbar #busHw.on span{font-weight:800;letter-spacing:.06em}
 .busbar .bpill .dl,.busbar .bpill .dr{transition:transform .25s ease}
 .busbar .bpill.on .dl{transform:translateX(-3px) scaleX(.55);transform-origin:6px 0}
 .busbar .bpill.on .dr{transform:translateX(3px) scaleX(.55);transform-origin:20px 0}
@@ -421,6 +424,50 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
 .settabs button{position:relative;border:0;background:transparent;font-size:19px;color:var(--text);cursor:pointer;padding:0}
 .settabs button.on{color:var(--accent)}
 .settabs button.on::after{content:"";position:absolute;left:50%;bottom:-9px;width:26px;height:4px;margin-left:-13px;border-radius:4px;background:var(--accent)}
+
+/* =====================================================================================
+   1.6: Pit House gradients - panels lighter at the top, raised buttons and boxes, the accent as a warm gradient
+   ===================================================================================== */
+[data-theme="dark"]{
+  --g-panel:linear-gradient(180deg,#333 0%,#2a2a2a 38%,#252525 100%);
+  --g-raise:linear-gradient(180deg,#474747 0%,#3a3a3a 100%);
+  --g-raise-hi:linear-gradient(180deg,#505050 0%,#424242 100%);
+  --g-sunk:linear-gradient(180deg,#1a1a1a 0%,#222 100%);
+  --g-accent:linear-gradient(180deg,#ff9346 0%,#f26d21 55%,#e05a12 100%);
+  --g-accent-soft:linear-gradient(180deg,rgba(255,147,70,.22) 0%,rgba(242,109,33,.10) 100%);
+  --g-bg:radial-gradient(1200px 600px at 70% -10%,#151515 0%,#000 60%);
+  --edge:inset 0 1px 0 rgba(255,255,255,.06);
+}
+[data-theme="light"]{
+  --g-panel:linear-gradient(180deg,#fff 0%,#fbfbfc 60%,#f6f7f9 100%);
+  --g-raise:linear-gradient(180deg,#fafbfc 0%,#eceef1 100%);
+  --g-raise-hi:linear-gradient(180deg,#fff 0%,#f1f3f6 100%);
+  --g-sunk:linear-gradient(180deg,#eef0f3 0%,#f5f6f8 100%);
+  --g-accent:linear-gradient(180deg,#5aa2ff 0%,#2b7ff7 55%,#1f6be0 100%);
+  --g-accent-soft:linear-gradient(180deg,rgba(90,162,255,.16) 0%,rgba(43,127,247,.07) 100%);
+  --g-bg:radial-gradient(1200px 600px at 70% -10%,#fff 0%,#f3f4f6 60%);
+  --edge:inset 0 1px 0 rgba(255,255,255,.9);
+}
+body{background:var(--g-bg) fixed,var(--bg)}
+.card,.page-head,.settabs,.side,.setup{background:var(--g-panel);box-shadow:var(--edge),var(--shadow)}
+.btn{background:var(--g-raise);box-shadow:var(--edge)}
+.btn:hover{background:var(--g-raise-hi)}
+.btn.primary,.nav.active{background:var(--g-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 12px var(--accent-glow)}
+.btn.ghost{background:transparent;box-shadow:none}
+.seg button{background:var(--g-raise);box-shadow:var(--edge)}
+.seg button.on{background:var(--g-accent-soft);box-shadow:none}
+.field,select.field,.chip input,.range .v{background-color:transparent;background-image:var(--g-sunk)}
+select.field{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%),var(--g-sunk);background-position:calc(100% - 17px) 15px,calc(100% - 12px) 15px,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat}
+input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) var(--p,50%),var(--panel-3) var(--p,50%))}
+[data-theme="light"] input[type=range]{background:linear-gradient(to right,#5aa2ff 0,var(--accent) var(--p,50%),var(--panel-3) var(--p,50%))}
+.lamp,.gear,.busbar .bpill,.sg,.cell{background-image:var(--g-raise);box-shadow:var(--edge)}
+.cell.down{background-image:var(--g-accent)}
+.lamp.on,.busbar .bpill.on{background-image:none}
+.gear.on{background-image:var(--g-accent-soft)}
+.switch span{background:var(--g-sunk)}
+.switch input:checked+span{background:var(--g-accent)}
+/* a row with many lamps (bus: both fog lamps) shrinks the lamps instead of wrapping the last one */
+.lamps{flex-wrap:nowrap}.lamps .lamp{flex:0 1 42px;min-width:30px}
 </style>
 </head>
 <body>
@@ -446,7 +493,7 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
     </div>
     <span class="preview-badge" id="previewBadge" style="display:none">PREVIEW</span>
     <select class="field lang-sel" id="langSel" title="Language">
-      <option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option><option value="zh">中文</option>
+      <option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option><option value="zh">中文</option><option value="ko">한국어</option>
     </select>
     <button class="icon-btn" id="themeBtn"></button>
   </header>
@@ -505,7 +552,7 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:0;border-r
             <div class="bpill" id="busFd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busFd"></span></div>
             <div class="bpill" id="busRd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busRd"></span></div>
             <div class="bpill amber" id="busSb"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="7"/><path d="M4.6 7.5a11 11 0 0 0 0 11M21.4 7.5a11 11 0 0 1 0 11"/><text x="13" y="16.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">H</text></svg><span data-t="busSb"></span></div>
-            <div class="bpill amber" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
+            <div class="bpill" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
             <div class="bpill" id="busRt"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M8 13h10M13 8v10"/></svg><span data-t="busRt"></span><b class="rtv"></b></div>
             <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
           </div>
@@ -582,7 +629,7 @@ const I18N = {
 "dashTitle": "Dashboard",
 "setupTitle": "Install the game plugin",
 "setupTitleDone": "Almost there: start the game",
-"setupText": "OpenStalk Bridge talks to ETS2 and ATS through a small plugin. Close the game, then click Install for every game you play. It only takes a second.",
+"setupText": "OpenStalk Bridge talks to ETS2, ATS, BeamNG.drive and OMSI 2 through a small plugin or mod (AC EVO needs none). Close the game, then click Install for every game you play. It only takes a second.",
 "setupTextDone": "The plugin is installed. Start the game and this card will disappear once it connects.",
 "setupStep2": "<b>After installing:</b> start the game and click <b>OK</b> on the “Advanced SDK features” message.",
 "gNotFound": "Not found",
@@ -598,7 +645,7 @@ const I18N = {
 "cruise": "Cruise",
 "off": "OFF",
 "paused": "PAUSED",
-"teleOff": "Start ETS2 / ATS or AC EVO to see live data.",
+"teleOff": "Start any supported game (ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2) to see live data.",
 "retShort": "RET",
 "quick": "Quick settings",
 "slTitle": "Speed-limit cruise",
@@ -714,7 +761,7 @@ const I18N = {
 "s_BeamNgEnabled": "Control BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "Control OMSI 2 / openOMSI buses",
-"s_OmsiEnabled_d": "Works with the stock MAN buses and buses that use the same script names.",
+"s_OmsiEnabled_d": "Works with the stock MAN buses and buses that use the same script names (most DLCs and add-ons).",
 "gBus": "Bus (OMSI 2)",
 "fn_FogFront": "Front fog lights on/off",
 "fn_FogRearOn": "Rear fog light on",
@@ -731,14 +778,10 @@ const I18N = {
 "fn_BusRetarderBrake": "Retarder with the brake pedal",
 "fn_BusRetarderOn": "Retarder on",
 "fn_BusRetarderLevel": "Retarder lever step",
-"sOmsiAdv": "OMSI 2 – retarder lever",
-"s_OmsiRetarderUp": "One step up",
-"s_OmsiRetarderDown": "One step down",
-"omsiRtHint": "For buses whose retarder lever has steps: the bus's trigger names for one step up and one step down (from its script, e.g. the cockpit .osc file). The right stalk then moves the lever to its step: rest = off, one up = 1, two up = 2, top = 3. Empty: the MAN switches (1 = with the brake pedal, 2 and up = on). Restart OMSI after changing.",
 "fs_retarder": "Retarder",
 "busRt": "Retarder",
 "busRtNone": "No retarder",
-"busHw": "Stop request",
+"busHw": "STOP REQUESTED",
 "busFd": "Front door",
 "busRd": "Rear doors",
 "busSb": "Stop brake",
@@ -751,7 +794,7 @@ const I18N = {
 "fs_gears": "Gears",
 "omsiWhy": "OMSI 2 buses do not have this",
 "busWhy": "Bus functions work only in OMSI 2",
-"omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = rear fog light, cruise stalk: ring = front door, up = kneeling, down = the doors passengers asked for (again = close), pull = bus stop brake. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
+"omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins (and openOMSI's Plugins folder) by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = rear fog light, cruise stalk: ring = front door, up = kneeling, down = the doors passengers asked for (again = close), pull = bus stop brake. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
 "omsiInstall": "Install plugin",
 "omsiPick": "Choose game folder…",
 "tOmsiInstalled": "OMSI plugin installed. In openOMSI, turn plugins on in Settings. Restart the game if it is running.",
@@ -847,10 +890,12 @@ const I18N = {
 "s_DoubleTapMs": "Double tap window",
 "s_DoubleTapMs_d": "Maximum gap between the two presses",
 "gestureHint": "Choose Tap, Long press or Double tap in the Trigger column of a mapping row. A button with a double-tap row waits this long before its tap function runs.",
-"s_RightStalkRetarder": "Right stalk as retarder lever",
-"s_RightStalkRetarder_d": "The four latched right-stalk positions select retarder stages instead of D / N / R / P",
 "s_RetarderTopIsOff": "Top position = retarder off",
 "s_RetarderTopIsOff_d": "On: top (P) = off, then R, N, D = stages 1, 2, 3. Off: bottom (D) = off, stages upwards.",
+"s_TruckRightStalk": "Right stalk",
+"s_TruckRightStalk_d": "What the four latched positions of the right stalk do.",
+"s_TruckSlideSwitch": "Slide switch",
+"s_TruckSlideSwitch_d": "What the small wiper slide switch (OFF / INT / LO / HI) does.",
 "retarderHint": "Single retarder functions (+ / - / off / stage) are also available in the mapping list. The plugin reports the current stage; the bridge steps until it matches.",
 "s_CruiseStep": "Cruise step",
 "s_CruiseStep_d": "Must match the in-game setting (km/h in ETS2, mph in ATS)",
@@ -1011,7 +1056,7 @@ const I18N = {
 "dashTitle": "Panel",
 "setupTitle": "Oyun eklentisini kur",
 "setupTitleDone": "Az kaldı: oyunu başlat",
-"setupText": "OpenStalk Bridge, ETS2 ve ATS ile küçük bir eklenti üzerinden konuşur. Oyunu kapat ve oynadığın her oyun için Kur’a bas. Bir saniye sürer.",
+"setupText": "OpenStalk Bridge; ETS2, ATS, BeamNG.drive ve OMSI 2 ile küçük bir eklenti ya da mod üzerinden konuşur (AC EVO'da gerekmez). Oyunu kapat ve oynadığın her oyun için Kur'a bas. Bir saniye sürer.",
 "setupTextDone": "Eklenti kurulu. Oyunu başlat, oyun bağlanınca bu kart kendiliğinden kaybolur.",
 "setupStep2": "<b>Kurduktan sonra:</b> oyunu aç ve “Gelişmiş SDK özellikleri” uyarısında <b>OK</b>’a bas.",
 "gNotFound": "Bulunamadı",
@@ -1027,7 +1072,7 @@ const I18N = {
 "cruise": "Hız sabitleyici",
 "off": "KAPALI",
 "paused": "DURAKLATILDI",
-"teleOff": "Canlı verileri görmek için ETS2 / ATS ya da AC EVO'yu başlat.",
+"teleOff": "Canlı verileri görmek için desteklenen bir oyunu başlat (ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2).",
 "retShort": "RET",
 "quick": "Hızlı ayarlar",
 "slTitle": "Hız limitine göre cruise",
@@ -1143,7 +1188,7 @@ const I18N = {
 "s_BeamNgEnabled": "BeamNG.drive'ı kontrol et",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "OMSI 2 / openOMSI otobüslerini kontrol et",
-"s_OmsiEnabled_d": "Oyunun kendi MAN otobüsleriyle ve aynı script adlarını kullanan otobüslerle çalışır.",
+"s_OmsiEnabled_d": "Oyunun kendi MAN otobüsleriyle ve aynı script adlarını kullanan otobüslerle (çoğu DLC ve mod) çalışır.",
 "gBus": "Otobüs (OMSI 2)",
 "fn_FogFront": "Ön sis farları aç/kapat",
 "fn_FogRearOn": "Arka sis lambası açık",
@@ -1160,14 +1205,10 @@ const I18N = {
 "fn_BusRetarderBrake": "Retarder fren pedalıyla",
 "fn_BusRetarderOn": "Retarder açık",
 "fn_BusRetarderLevel": "Retarder kolu kademesi",
-"sOmsiAdv": "OMSI 2 – retarder kolu",
-"s_OmsiRetarderUp": "Bir kademe yukarı",
-"s_OmsiRetarderDown": "Bir kademe aşağı",
-"omsiRtHint": "Retarder kolu kademeli olan otobüsler için: otobüsün bir kademe yukarı ve bir kademe aşağı trigger adları (script'inden, ör. kokpit .osc dosyası). Sağ kol kolu kendi kademesine getirir: orta = kapalı, bir yukarı = 1, iki yukarı = 2, en üst = 3. Boş bırakılırsa MAN anahtarları (1 = fren pedalıyla, 2 ve üstü = açık). Değiştirdikten sonra OMSI'yi yeniden başlat.",
 "fs_retarder": "Retarder",
 "busRt": "Retarder",
 "busRtNone": "Retarder yok",
-"busHw": "Durak isteği",
+"busHw": "DURACAK",
 "busFd": "Ön kapı",
 "busRd": "Arka kapılar",
 "busSb": "Durak freni",
@@ -1180,7 +1221,7 @@ const I18N = {
 "fs_gears": "Vites",
 "omsiWhy": "OMSI 2 otobüslerinde bu yok",
 "busWhy": "Otobüs fonksiyonları yalnızca OMSI 2'de çalışır",
-"omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = arka sis, cruise kolu: halka = ön kapı, yukarı = diz çökme, aşağı = yolcuların istediği kapılar (tekrar = kapat), çekince = durak freni. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
+"omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins (ve openOMSI'nin Plugins) klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = arka sis, cruise kolu: halka = ön kapı, yukarı = diz çökme, aşağı = yolcuların istediği kapılar (tekrar = kapat), çekince = durak freni. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
 "omsiInstall": "Eklentiyi kur",
 "omsiPick": "Oyun klasörünü seç…",
 "tOmsiInstalled": "OMSI eklentisi kuruldu. openOMSI'de Ayarlar'dan eklentileri aç. Oyun açıksa yeniden başlat.",
@@ -1276,10 +1317,12 @@ const I18N = {
 "s_DoubleTapMs": "Çift dokunma aralığı",
 "s_DoubleTapMs_d": "İki basış arasındaki en uzun süre",
 "gestureHint": "Atama satırının Tetikleme sütununda Dokun, Uzun bas ya da Çift dokun seç. Çift dokunma satırı olan bir buton, dokunma fonksiyonunu çalıştırmadan önce bu süre kadar bekler.",
-"s_RightStalkRetarder": "Sağ kol retarder kolu olsun",
-"s_RightStalkRetarder_d": "Sağ kolun dört sabit konumu D / N / R / P yerine retarder kademelerini seçer",
 "s_RetarderTopIsOff": "En üst konum = retarder kapalı",
 "s_RetarderTopIsOff_d": "Açık: üst (P) = kapalı, sonra R, N, D = 1, 2, 3. kademe. Kapalı: alt (D) = kapalı, kademeler yukarı doğru.",
+"s_TruckRightStalk": "Sağ kol",
+"s_TruckRightStalk_d": "Sağ kolun dört sabit konumu ne yapsın.",
+"s_TruckSlideSwitch": "Kaydırmalı düğme",
+"s_TruckSlideSwitch_d": "Küçük silecek kaydırma düğmesi (OFF / INT / LO / HI) ne yapsın.",
 "retarderHint": "Tekli retarder fonksiyonları (+ / - / kapalı / kademe) atama listesinde de var. Plugin mevcut kademeyi bildirir, köprü hedefe ulaşana kadar kademe değiştirir.",
 "s_CruiseStep": "Cruise adımı",
 "s_CruiseStep_d": "Oyun ayarıyla aynı olmalı (ETS2'de km/s, ATS'de mph)",
@@ -1440,7 +1483,7 @@ const I18N = {
 "dashTitle": "Übersicht",
 "setupTitle": "Spiel-Plugin installieren",
 "setupTitleDone": "Fast geschafft: Spiel starten",
-"setupText": "OpenStalk Bridge spricht über ein kleines Plugin mit ETS2 und ATS. Schließen Sie das Spiel und klicken Sie für jedes Spiel, das Sie spielen, auf Installieren. Das dauert nur eine Sekunde.",
+"setupText": "OpenStalk Bridge spricht über ein kleines Plugin oder Mod mit ETS2, ATS, BeamNG.drive und OMSI 2 (AC EVO braucht keins). Das Spiel schließen und für jedes gespielte Spiel auf Installieren klicken. Das dauert nur eine Sekunde.",
 "setupTextDone": "Das Plugin ist installiert. Starten Sie das Spiel – diese Karte verschwindet, sobald es verbunden ist.",
 "setupStep2": "<b>Danach:</b> Spiel starten und die Meldung „Advanced SDK features“ mit <b>OK</b> bestätigen.",
 "gNotFound": "Nicht gefunden",
@@ -1456,7 +1499,7 @@ const I18N = {
 "cruise": "Tempomat",
 "off": "AUS",
 "paused": "PAUSIERT",
-"teleOff": "Starte ETS2 / ATS oder AC EVO, um Live-Daten zu sehen.",
+"teleOff": "Ein unterstütztes Spiel starten (ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2), um Live-Daten zu sehen.",
 "retShort": "RET",
 "quick": "Schnelleinstellungen",
 "slTitle": "Tempomat nach Tempolimit",
@@ -1572,7 +1615,7 @@ const I18N = {
 "s_BeamNgEnabled": "BeamNG.drive steuern",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "OMSI 2 / openOMSI-Busse steuern",
-"s_OmsiEnabled_d": "Funktioniert mit den MAN-Bussen des Spiels und Bussen mit denselben Script-Namen.",
+"s_OmsiEnabled_d": "Funktioniert mit den MAN-Bussen des Spiels und Bussen mit denselben Script-Namen (die meisten DLCs und Add-ons).",
 "gBus": "Bus (OMSI 2)",
 "fn_FogFront": "Nebelscheinwerfer an/aus",
 "fn_FogRearOn": "Nebelschlussleuchte an",
@@ -1589,14 +1632,10 @@ const I18N = {
 "fn_BusRetarderBrake": "Retarder mit dem Bremspedal",
 "fn_BusRetarderOn": "Retarder an",
 "fn_BusRetarderLevel": "Retarderhebel-Stufe",
-"sOmsiAdv": "OMSI 2 – Retarderhebel",
-"s_OmsiRetarderUp": "Eine Stufe hoch",
-"s_OmsiRetarderDown": "Eine Stufe runter",
-"omsiRtHint": "Für Busse mit gestuftem Retarderhebel: die Trigger-Namen des Busses für eine Stufe hoch und runter (aus seinem Script, z. B. der Cockpit-.osc-Datei). Der rechte Hebel stellt dann die Stufe ein: Ruhe = aus, eins hoch = 1, zwei hoch = 2, oben = 3. Leer: die MAN-Schalter (1 = mit Bremspedal, ab 2 = an). Danach OMSI neu starten.",
 "fs_retarder": "Retarder",
 "busRt": "Retarder",
 "busRtNone": "Kein Retarder",
-"busHw": "Haltewunsch",
+"busHw": "WAGEN HÄLT",
 "busFd": "Vordertür",
 "busRd": "Hintere Türen",
 "busSb": "Haltestellenbremse",
@@ -1609,7 +1648,7 @@ const I18N = {
 "fs_gears": "Gänge",
 "omsiWhy": "OMSI-2-Busse haben das nicht",
 "busWhy": "Busfunktionen gibt es nur in OMSI 2",
-"omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelschlussleuchte, Tempomathebel: Ring = Vordertür, hoch = Kneeling, runter = angeforderte Türen (nochmal = schließen), ziehen = Haltestellenbremse. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
+"omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins (und den Plugins-Ordner von openOMSI) ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelschlussleuchte, Tempomathebel: Ring = Vordertür, hoch = Kneeling, runter = angeforderte Türen (nochmal = schließen), ziehen = Haltestellenbremse. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
 "omsiInstall": "Plugin installieren",
 "omsiPick": "Spielordner wählen…",
 "tOmsiInstalled": "OMSI-Plugin installiert. In openOMSI die Plugins in den Einstellungen einschalten. Läuft das Spiel, neu starten.",
@@ -1705,10 +1744,12 @@ const I18N = {
 "s_DoubleTapMs": "Doppeltipp-Fenster",
 "s_DoubleTapMs_d": "Maximaler Abstand zwischen den beiden Drücken",
 "gestureHint": "Wähle Tippen, Lang drücken oder Doppeltippen in der Spalte Auslöser einer Belegungszeile. Eine Taste mit Doppeltipp-Zeile wartet so lange, bevor ihre Tipp-Funktion ausgeführt wird.",
-"s_RightStalkRetarder": "Rechter Hebel als Retarderhebel",
-"s_RightStalkRetarder_d": "Die vier Raststellungen des rechten Hebels wählen Retarderstufen statt D / N / R / P",
 "s_RetarderTopIsOff": "Oberste Position = Retarder aus",
 "s_RetarderTopIsOff_d": "An: oben (P) = aus, dann R, N, D = Stufe 1, 2, 3. Aus: unten (D) = aus, Stufen nach oben.",
+"s_TruckRightStalk": "Rechter Hebel",
+"s_TruckRightStalk_d": "Was die vier Raststellungen des rechten Hebels tun.",
+"s_TruckSlideSwitch": "Schiebeschalter",
+"s_TruckSlideSwitch_d": "Was der kleine Wischer-Schiebeschalter (OFF / INT / LO / HI) tut.",
 "retarderHint": "Einzelne Retarder-Funktionen (+ / - / aus / Stufe) gibt es auch in der Belegungsliste. Das Plugin meldet die aktuelle Stufe; die Bridge schaltet, bis sie passt.",
 "s_CruiseStep": "Tempomat-Schrittweite",
 "s_CruiseStep_d": "Muss der Spieleinstellung entsprechen (km/h in ETS2, mph in ATS)",
@@ -1869,7 +1910,7 @@ const I18N = {
 "dashTitle": "仪表板",
 "setupTitle": "安装游戏插件",
 "setupTitleDone": "即将完成：启动游戏",
-"setupText": "OpenStalk Bridge 通过一个小插件与 ETS2 和 ATS 通信。请先关闭游戏，然后为你玩的每个游戏点击“安装”，只需一秒钟。",
+"setupText": "OpenStalk Bridge 通过一个小插件或模组与 ETS2、ATS、BeamNG.drive 和 OMSI 2 通信（AC EVO 无需安装）。请先关闭游戏，然后为你玩的每个游戏点击“安装”，只需一秒钟。",
 "setupTextDone": "插件已安装。启动游戏，连接成功后此卡片会自动消失。",
 "setupStep2": "<b>安装后：</b>启动游戏，并在“Advanced SDK features”提示中点击 <b>OK</b>。",
 "gNotFound": "未找到",
@@ -1885,7 +1926,7 @@ const I18N = {
 "cruise": "定速巡航",
 "off": "关",
 "paused": "已暂停",
-"teleOff": "启动 ETS2 / ATS 或 AC EVO 以查看实时数据。",
+"teleOff": "启动任一支持的游戏（ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2）以查看实时数据。",
 "retShort": "缓速",
 "quick": "快捷设置",
 "slTitle": "按限速巡航",
@@ -2001,7 +2042,7 @@ const I18N = {
 "s_BeamNgEnabled": "控制 BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "控制 OMSI 2 / openOMSI 巴士",
-"s_OmsiEnabled_d": "适用于游戏自带的 MAN 巴士，以及使用相同脚本名称的巴士。",
+"s_OmsiEnabled_d": "适用于游戏自带的 MAN 巴士，以及使用相同脚本名称的巴士（大多数 DLC 和模组）。",
 "gBus": "巴士（OMSI 2）",
 "fn_FogFront": "前雾灯开/关",
 "fn_FogRearOn": "后雾灯开",
@@ -2018,14 +2059,10 @@ const I18N = {
 "fn_BusRetarderBrake": "缓速器随制动踏板",
 "fn_BusRetarderOn": "缓速器开",
 "fn_BusRetarderLevel": "缓速器手柄挡位",
-"sOmsiAdv": "OMSI 2 – 缓速器手柄",
-"s_OmsiRetarderUp": "升一挡",
-"s_OmsiRetarderDown": "降一挡",
-"omsiRtHint": "适用于缓速器手柄分挡的巴士：填写该巴士升一挡和降一挡的 trigger 名称（见其脚本，例如驾驶舱 .osc 文件）。右拨杆会把手柄拨到对应挡位：中位 = 关，上一格 = 1，上两格 = 2，最上 = 3。留空：使用 MAN 开关（1 = 随制动踏板，2 及以上 = 开）。修改后请重启 OMSI。",
 "fs_retarder": "缓速器",
 "busRt": "缓速器",
 "busRtNone": "无缓速器",
-"busHw": "下车请求",
+"busHw": "有人下车",
 "busFd": "前门",
 "busRd": "后门",
 "busSb": "停站制动",
@@ -2038,7 +2075,7 @@ const I18N = {
 "fs_gears": "挡位",
 "omsiWhy": "OMSI 2 巴士没有此功能",
 "busWhy": "巴士功能仅在 OMSI 2 中有效",
-"omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 后雾灯，定速巡航拨杆：旋钮 = 前门，向上 = 车身下沉，向下 = 乘客请求的车门（再按 = 关门），拉 = 停站制动。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
+"omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins（以及 openOMSI 的 Plugins 文件夹）。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 后雾灯，定速巡航拨杆：旋钮 = 前门，向上 = 车身下沉，向下 = 乘客请求的车门（再按 = 关门），拉 = 停站制动。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
 "omsiInstall": "安装插件",
 "omsiPick": "选择游戏文件夹…",
 "tOmsiInstalled": "OMSI 插件已安装。在 openOMSI 中请在设置里开启插件。如果游戏正在运行，请重启。",
@@ -2134,10 +2171,12 @@ const I18N = {
 "s_DoubleTapMs": "双击间隔",
 "s_DoubleTapMs_d": "两次按下之间的最长间隔",
 "gestureHint": "在映射行的“触发方式”列中选择短按、长按或双击。带有双击行的按键会等待这段时间，再执行短按功能。",
-"s_RightStalkRetarder": "右拨杆作为缓速器手柄",
-"s_RightStalkRetarder_d": "右拨杆的四个锁定位置选择缓速器挡位，而不是 D / N / R / P",
 "s_RetarderTopIsOff": "最上位置 = 缓速器关闭",
 "s_RetarderTopIsOff_d": "开：最上 (P) = 关，然后 R、N、D = 1、2、3 挡。关：最下 (D) = 关，向上为各挡位。",
+"s_TruckRightStalk": "右拨杆",
+"s_TruckRightStalk_d": "右拨杆四个锁定位置的功能。",
+"s_TruckSlideSwitch": "滑动开关",
+"s_TruckSlideSwitch_d": "雨刷小滑动开关（OFF / INT / LO / HI）的功能。",
 "retarderHint": "映射列表中也有单独的缓速器功能（+ / - / 关 / 挡位）。插件会报告当前挡位，桥接程序会逐级调整直到一致。",
 "s_CruiseStep": "巡航步进",
 "s_CruiseStep_d": "必须与游戏设置一致（ETS2 为 km/h，ATS 为 mph）",
@@ -2298,7 +2337,7 @@ const I18N = {
 "dashTitle": "Panel",
 "setupTitle": "Instala el plugin del juego",
 "setupTitleDone": "Casi listo: inicia el juego",
-"setupText": "OpenStalk Bridge se comunica con ETS2 y ATS mediante un pequeño plugin. Cierra el juego y pulsa Instalar en cada juego que uses. Solo tarda un segundo.",
+"setupText": "OpenStalk Bridge se comunica con ETS2, ATS, BeamNG.drive y OMSI 2 mediante un pequeño plugin o mod (AC EVO no lo necesita). Cierra el juego y pulsa Instalar en cada juego que uses. Solo tarda un segundo.",
 "setupTextDone": "El plugin está instalado. Inicia el juego y esta tarjeta desaparecerá cuando se conecte.",
 "setupStep2": "<b>Después de instalar:</b> inicia el juego y pulsa <b>OK</b> en el mensaje “Advanced SDK features”.",
 "gNotFound": "No encontrado",
@@ -2314,7 +2353,7 @@ const I18N = {
 "cruise": "Crucero",
 "off": "APAGADO",
 "paused": "PAUSA",
-"teleOff": "Inicia ETS2 / ATS o AC EVO para ver los datos en directo.",
+"teleOff": "Inicia cualquier juego compatible (ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2) para ver los datos en directo.",
 "retShort": "RET",
 "quick": "Ajustes rápidos",
 "slTitle": "Crucero según el límite",
@@ -2430,7 +2469,7 @@ const I18N = {
 "s_BeamNgEnabled": "Controlar BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "Controlar autobuses de OMSI 2 / openOMSI",
-"s_OmsiEnabled_d": "Funciona con los autobuses MAN del juego y con autobuses que usan los mismos nombres de script.",
+"s_OmsiEnabled_d": "Funciona con los autobuses MAN del juego y con autobuses que usan los mismos nombres de script (la mayoría de DLC y mods).",
 "gBus": "Autobús (OMSI 2)",
 "fn_FogFront": "Antinieblas delanteros sí/no",
 "fn_FogRearOn": "Antiniebla trasero encendido",
@@ -2447,14 +2486,10 @@ const I18N = {
 "fn_BusRetarderBrake": "Retardador con el pedal de freno",
 "fn_BusRetarderOn": "Retardador encendido",
 "fn_BusRetarderLevel": "Paso de la palanca del retardador",
-"sOmsiAdv": "OMSI 2 – palanca del retardador",
-"s_OmsiRetarderUp": "Un paso arriba",
-"s_OmsiRetarderDown": "Un paso abajo",
-"omsiRtHint": "Para autobuses con palanca de retardador por pasos: los nombres de trigger del autobús para subir y bajar un paso (de su script, p. ej. el archivo .osc de la cabina). La palanca derecha la lleva a su paso: reposo = apagado, uno arriba = 1, dos arriba = 2, arriba del todo = 3. Vacío: los interruptores del MAN (1 = con el pedal de freno, 2 o más = encendido). Reinicia OMSI tras cambiarlo.",
 "fs_retarder": "Retardador",
 "busRt": "Retardador",
 "busRtNone": "Sin retardador",
-"busHw": "Solicitud de parada",
+"busHw": "PARADA SOLICITADA",
 "busFd": "Puerta delantera",
 "busRd": "Puertas traseras",
 "busSb": "Freno de parada",
@@ -2467,7 +2502,7 @@ const I18N = {
 "fs_gears": "Marchas",
 "omsiWhy": "Los autobuses de OMSI 2 no tienen esto",
 "busWhy": "Las funciones de autobús solo funcionan en OMSI 2",
-"omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antiniebla trasero, palanca de crucero: anillo = puerta delantera, arriba = arrodillamiento, abajo = puertas solicitadas (otra vez = cerrar), tirar = freno de parada. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
+"omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins (y en la carpeta Plugins de openOMSI) por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antiniebla trasero, palanca de crucero: anillo = puerta delantera, arriba = arrodillamiento, abajo = puertas solicitadas (otra vez = cerrar), tirar = freno de parada. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
 "omsiInstall": "Instalar plugin",
 "omsiPick": "Elegir carpeta del juego…",
 "tOmsiInstalled": "Plugin de OMSI instalado. En openOMSI, activa los plugins en Ajustes. Reinicia el juego si está abierto.",
@@ -2563,10 +2598,12 @@ const I18N = {
 "s_DoubleTapMs": "Ventana de doble toque",
 "s_DoubleTapMs_d": "Separación máxima entre las dos pulsaciones",
 "gestureHint": "Elige Toque, Pulsación larga o Doble toque en la columna Activación de una fila. Un botón con una fila de doble toque espera este tiempo antes de ejecutar su función de toque.",
-"s_RightStalkRetarder": "Palanca derecha como mando del retardador",
-"s_RightStalkRetarder_d": "Las cuatro posiciones fijas de la palanca derecha eligen niveles del retardador en vez de D / N / R / P",
 "s_RetarderTopIsOff": "Posición superior = retardador apagado",
 "s_RetarderTopIsOff_d": "Sí: arriba (P) = apagado, luego R, N, D = niveles 1, 2, 3. No: abajo (D) = apagado, niveles hacia arriba.",
+"s_TruckRightStalk": "Palanca derecha",
+"s_TruckRightStalk_d": "Qué hacen las cuatro posiciones fijas de la palanca derecha.",
+"s_TruckSlideSwitch": "Interruptor deslizante",
+"s_TruckSlideSwitch_d": "Qué hace el pequeño interruptor deslizante de los limpiaparabrisas (OFF / INT / LO / HI).",
 "retarderHint": "Las funciones sueltas del retardador (+ / - / apagado / nivel) también están en la lista de asignación. El plugin informa del nivel actual; el puente avanza hasta que coincide.",
 "s_CruiseStep": "Paso del crucero",
 "s_CruiseStep_d": "Debe coincidir con el ajuste del juego (km/h en ETS2, mph en ATS)",
@@ -2727,7 +2764,7 @@ const I18N = {
 "dashTitle": "Панель",
 "setupTitle": "Установите плагин для игры",
 "setupTitleDone": "Почти готово: запустите игру",
-"setupText": "OpenStalk Bridge связывается с ETS2 и ATS через небольшой плагин. Закройте игру и нажмите «Установить» для каждой игры, в которую вы играете. Это займёт секунду.",
+"setupText": "OpenStalk Bridge связывается с ETS2, ATS, BeamNG.drive и OMSI 2 через небольшой плагин или мод (для AC EVO он не нужен). Закройте игру и нажмите «Установить» для каждой игры, в которую играете. Это займёт секунду.",
 "setupTextDone": "Плагин установлен. Запустите игру — эта карточка исчезнет после подключения.",
 "setupStep2": "<b>После установки:</b> запустите игру и нажмите <b>OK</b> в сообщении «Advanced SDK features».",
 "gNotFound": "Не найдено",
@@ -2743,7 +2780,7 @@ const I18N = {
 "cruise": "Круиз",
 "off": "ВЫКЛ",
 "paused": "ПАУЗА",
-"teleOff": "Запустите ETS2 / ATS или AC EVO, чтобы увидеть данные.",
+"teleOff": "Запустите любую поддерживаемую игру (ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2), чтобы увидеть данные.",
 "retShort": "РЕТ",
 "quick": "Быстрые настройки",
 "slTitle": "Круиз по ограничению скорости",
@@ -2859,7 +2896,7 @@ const I18N = {
 "s_BeamNgEnabled": "Управлять BeamNG.drive",
 "sOmsi": "OMSI 2",
 "s_OmsiEnabled": "Управлять автобусами OMSI 2 / openOMSI",
-"s_OmsiEnabled_d": "Работает со штатными автобусами MAN и автобусами с теми же именами в скриптах.",
+"s_OmsiEnabled_d": "Работает со штатными автобусами MAN и автобусами с теми же именами в скриптах (большинство DLC и модов).",
 "gBus": "Автобус (OMSI 2)",
 "fn_FogFront": "Передние противотуманные вкл./выкл.",
 "fn_FogRearOn": "Задний противотуманный вкл.",
@@ -2876,14 +2913,10 @@ const I18N = {
 "fn_BusRetarderBrake": "Ретардер с педалью тормоза",
 "fn_BusRetarderOn": "Ретардер вкл.",
 "fn_BusRetarderLevel": "Ступень рычага ретардера",
-"sOmsiAdv": "OMSI 2 – рычаг ретардера",
-"s_OmsiRetarderUp": "На ступень вверх",
-"s_OmsiRetarderDown": "На ступень вниз",
-"omsiRtHint": "Для автобусов со ступенчатым рычагом ретардера: имена триггеров автобуса для шага вверх и вниз (из его скрипта, например .osc кабины). Правый переключатель ставит рычаг на свою ступень: покой = выкл., одна вверх = 1, две вверх = 2, верх = 3. Пусто: переключатели MAN (1 = с педалью тормоза, 2 и выше = вкл.). После изменения перезапустите OMSI.",
 "fs_retarder": "Ретардер",
 "busRt": "Ретардер",
 "busRtNone": "Нет ретардера",
-"busHw": "Запрос остановки",
+"busHw": "ОСТАНОВКА",
 "busFd": "Передняя дверь",
 "busRd": "Задние двери",
 "busSb": "Остановочный тормоз",
@@ -2896,7 +2929,7 @@ const I18N = {
 "fs_gears": "Передачи",
 "omsiWhy": "У автобусов OMSI 2 этого нет",
 "busWhy": "Функции автобуса работают только в OMSI 2",
-"omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins. В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = задний противотуманный, рычаг круиза: кольцо = передняя дверь, вверх = книлинг, вниз = запрошенные двери (ещё раз = закрыть), потянуть = остановочный тормоз. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
+"omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins (и в папку Plugins у openOMSI). В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = задний противотуманный, рычаг круиза: кольцо = передняя дверь, вверх = книлинг, вниз = запрошенные двери (ещё раз = закрыть), потянуть = остановочный тормоз. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
 "omsiInstall": "Установить плагин",
 "omsiPick": "Выбрать папку игры…",
 "tOmsiInstalled": "Плагин OMSI установлен. В openOMSI включите плагины в настройках. Если игра запущена, перезапустите её.",
@@ -2992,10 +3025,12 @@ const I18N = {
 "s_DoubleTapMs": "Окно двойного касания",
 "s_DoubleTapMs_d": "Наибольшая пауза между двумя нажатиями",
 "gestureHint": "Выберите «Касание», «Долгое нажатие» или «Двойное касание» в столбце «Срабатывание» строки назначения. Кнопка со строкой двойного касания ждёт столько перед функцией касания.",
-"s_RightStalkRetarder": "Правый переключатель как рычаг ретардера",
-"s_RightStalkRetarder_d": "Четыре фиксированных положения правого переключателя выбирают ступени ретардера вместо D / N / R / P",
 "s_RetarderTopIsOff": "Верхнее положение = ретардер выкл.",
 "s_RetarderTopIsOff_d": "Вкл.: верх (P) = выкл., затем R, N, D = ступени 1, 2, 3. Выкл.: низ (D) = выкл., ступени вверх.",
+"s_TruckRightStalk": "Правый переключатель",
+"s_TruckRightStalk_d": "Что делают четыре фиксированных положения правого переключателя.",
+"s_TruckSlideSwitch": "Ползунок",
+"s_TruckSlideSwitch_d": "Что делает маленький ползунок дворников (OFF / INT / LO / HI).",
 "retarderHint": "Отдельные функции ретардера (+ / - / выкл. / ступень) также есть в списке назначений. Плагин сообщает текущую ступень; мост переключает, пока она не совпадёт.",
 "s_CruiseStep": "Шаг круиза",
 "s_CruiseStep_d": "Должен совпадать с настройкой в игре (км/ч в ETS2, миль/ч в ATS)",
@@ -3138,6 +3173,433 @@ const I18N = {
 "freeRowEvo": "Назначьте в управлении AC EVO или выберите клавишу.",
 "freeBannerEts": "Положения, отмеченные как свободные, OpenStalk не использует. Назначьте их в управлении игры или выберите в списке функцию или «Клавиша».",
 "freeRowEts": "Назначьте в управлении игры или выберите функцию или клавишу."
+},
+"ko": {
+"stalk": "스톡",
+"game": "게임",
+"connected": "연결됨",
+"waiting": "대기 중",
+"notConnected": "연결 안 됨",
+"navDash": "대시보드",
+"navMap": "매핑",
+"navSet": "설정",
+"navLog": "로그",
+"releaseAllT": "모든 입력 해제",
+"releaseAllD": "안전 기능: 눌린 상태로 남은 가상 입력을 모두 해제합니다",
+"release": "해제",
+"tReleased": "모든 가상 입력을 해제했습니다",
+"dashTitle": "대시보드",
+"setupTitle": "게임 플러그인 설치",
+"setupTitleDone": "거의 다 됐습니다: 게임을 시작하세요",
+"setupText": "OpenStalk Bridge는 작은 플러그인이나 모드를 통해 ETS2, ATS, BeamNG.drive, OMSI 2와 통신합니다(AC EVO는 필요 없음). 게임을 닫은 뒤 플레이하는 게임마다 설치를 누르세요. 1초면 끝납니다.",
+"setupTextDone": "플러그인이 설치되었습니다. 게임을 시작하면 연결되는 대로 이 카드가 사라집니다.",
+"setupStep2": "<b>설치 후:</b> 게임을 시작하고 “Advanced SDK features” 메시지에서 <b>OK</b>를 누르세요.",
+"gNotFound": "찾을 수 없음",
+"gNotInstalled": "플러그인 미설치",
+"gUpdate": "업데이트 있음",
+"gInstalled": "설치됨",
+"btnInstall": "설치",
+"btnUpdate": "업데이트",
+"btnReinstall": "다시 설치",
+"dashSub": "실시간 스톡 입력과 차량 상태",
+"stalkButtons": "스톡 버튼",
+"truck": "트럭",
+"cruise": "크루즈",
+"off": "꺼짐",
+"paused": "일시 정지",
+"teleOff": "지원되는 게임(ETS2, ATS, AC EVO, BeamNG.drive, OMSI 2)을 시작하면 실시간 데이터가 표시됩니다.",
+"retShort": "RET",
+"quick": "빠른 설정",
+"slTitle": "제한 속도 크루즈",
+"slHint": "크루즈 컨트롤을 내비게이션 제한 속도(설정의 오프셋 포함)에 맞춥니다. 게임 옵션에서 크루즈 단계를 5로 설정해야 합니다. 여기서 또는 매핑된 스톡 버튼으로 켜고 끌 수 있습니다.",
+"mapTitle": "매핑",
+"mapSub": "스톡의 아무 위치나 누르면 해당 행이 강조됩니다. 그 위치에 기능을 고르세요.",
+"add": "추가",
+"clearAll": "기본값으로 재설정",
+"clearConfirm": "모든 매핑을 기본 MOZA 스톡 배열로 바꿀까요?",
+"colButton": "버튼",
+"colFunction": "기능",
+"colTrigger": "트리거",
+"colParam": "매개변수",
+"colNote": "메모",
+"triggerHelp": "누름 = 즉시 · 탭 = 짧게 누름 · 길게 누름 = 길게 누름 시간보다 오래 누름 · 더블 탭 = 빠르게 두 번 누름 · 놓음 = 위치를 벗어날 때. 추가로 버튼에 두 번째 기능을 줄 수 있습니다(예: 누름 = 경적, 길게 누름 = 에어 혼).",
+"setTitle": "설정",
+"setSub": "변경 사항은 자동으로 저장됩니다",
+"logTitle": "로그",
+"logSub": "브리지와 플러그인 메시지",
+"clear": "지우기",
+"openFolder": "로그 폴더 열기",
+"lampL": "왼쪽 방향 지시등",
+"lampR": "오른쪽 방향 지시등",
+"lampPark": "차폭등",
+"lampLow": "하향등",
+"lampHigh": "상향등",
+"lampHaz": "비상등",
+"lampWip": "와이퍼",
+"lampPb": "주차 브레이크",
+"themeToggle": "다크 / 라이트",
+"gLeft": "왼쪽 스톡",
+"gLight": "라이트 스위치",
+"gCruise": "크루즈",
+"gRight": "오른쪽 스톡",
+"gRetarder": "리타더",
+"gWipers": "와이퍼 및 비상등",
+"gCustom": "사용자 지정",
+"gGeneral": "일반",
+"pluginOld": "플러그인 업데이트",
+"pluginOldHint": "게임에 있는 플러그인이 앱(v{v})보다 오래되었습니다. 게임을 닫고 대시보드에서 업데이트를 누르세요.",
+"effInUse": "현재:",
+"effNotUsed": "사용 안 함",
+"fn_None": "- 없음 -",
+"fn_IndicatorLeft": "왼쪽 방향 지시등",
+"fn_IndicatorRight": "오른쪽 방향 지시등",
+"fn_IndicatorOff": "방향 지시등 끄기",
+"fn_HighBeamToggle": "상향등 켜기/끄기",
+"fn_HeadlightFlash": "패싱",
+"fn_SpeedLimitCruiseToggle": "제한 속도 크루즈 켜기/끄기",
+"fn_LightsOff": "라이트 끄기",
+"fn_LightsParking": "차폭등",
+"fn_LightsLow": "하향등",
+"fn_CruiseToggle": "크루즈 켜기/끄기",
+"fn_CruiseResume": "크루즈 재개",
+"fn_CruiseUp": "크루즈 + (반복)",
+"fn_CruiseDown": "크루즈 - (반복)",
+"fn_GearDrive": "기어 D",
+"fn_GearNeutral": "기어 N",
+"fn_GearReverse": "기어 R",
+"fn_GearPark": "기어 P (N + 주차 브레이크)",
+"fn_Horn": "경적 (누르고 있기)",
+"fn_AirHorn": "에어 혼 (누르고 있기)",
+"fn_ParkingBrakeToggle": "주차 브레이크 켜기/끄기",
+"fn_RetarderUp": "리타더 +",
+"fn_RetarderDown": "리타더 -",
+"fn_RetarderOff": "리타더 끄기",
+"fn_RetarderLevel": "리타더 단계",
+"fn_WiperMist": "와이퍼 MIST (한 번 닦기)",
+"fn_WiperOff": "와이퍼 OFF",
+"fn_WiperInt": "와이퍼 INT",
+"fn_WiperLow": "와이퍼 LO",
+"fn_WiperHigh": "와이퍼 HI",
+"fn_HazardToggle": "비상등 켜기/끄기",
+"fn_GameInputPulse": "게임 컨트롤 (탭)",
+"fn_GameInputHold": "게임 컨트롤 (누르고 있기)",
+"fn_KeyboardKey": "키보드 키",
+"pLevel": "단계, 예: 2",
+"pControl": "컨트롤 이름, 예: beacon",
+"pKey": "키, 예: F5",
+"leftStalk": "왼쪽 스톡",
+"rightStalk": "오른쪽 스톡",
+"cruiseStalk": "크루즈 스톡",
+"otherButtons": "기타 버튼",
+"notMapped": "매핑 안 됨",
+"movePrompt": "스톡을 움직여 보세요. 눌린 위치가 여기에 표시됩니다.",
+"sStalk": "스톡 동작",
+"sGestures": "길게 누름 및 더블 탭",
+"sRetarder": "리타더",
+"sCruise": "크루즈 컨트롤",
+"sWipers": "와이퍼 및 입력",
+"sDevice": "장치",
+"sPlugin": "게임 플러그인",
+"sAppearance": "화면",
+"sUpdates": "업데이트",
+"s_CheckForUpdates": "자동으로 업데이트 확인",
+"s_CheckForUpdates_d": "시작할 때와 6시간마다 GitHub에서 새 버전을 확인합니다. 사용자 동의 없이 아무것도 다운로드하거나 설치하지 않습니다.",
+"updCheckNow": "지금 확인",
+"updChecking": "확인 중…",
+"updLatest": "최신 버전(v{v})을 사용 중입니다.",
+"updError": "GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+"updAvail": "버전 {v}을(를) 사용할 수 있습니다.",
+"updTitle": "업데이트 있음: v{v}",
+"updTextSetup": "현재 v{cur}입니다. 설치 프로그램을 받아 실행하세요. 앱이 그 자리에서 업데이트되고 설정은 유지됩니다.",
+"updTextZip": "현재 v{cur}입니다. 새 zip을 받아 이전 폴더를 바꾸세요. 설정은 따로 저장되므로 유지됩니다.",
+"updDownload": "다운로드",
+"updNotes": "새로운 기능",
+"updSkip": "이 버전 건너뛰기",
+"updLater": "나중에",
+"updVerTip": "업데이트 있음: v{v}",
+"sNames": "게임 컨트롤 이름",
+"sAcEvo": "Assetto Corsa EVO",
+"sBeamNg": "BeamNG.drive",
+"s_BeamNgEnabled": "BeamNG.drive 제어",
+"sOmsi": "OMSI 2",
+"s_OmsiEnabled": "OMSI 2 / openOMSI 버스 제어",
+"s_OmsiEnabled_d": "기본 MAN 버스와 같은 스크립트 이름을 쓰는 버스(대부분의 DLC와 모드)에서 작동합니다.",
+"gBus": "버스 (OMSI 2)",
+"fn_FogFront": "전방 안개등 켜기/끄기",
+"fn_FogRearOn": "후방 안개등 켜기",
+"fn_FogRearOff": "후방 안개등 끄기",
+"fn_Door1": "문 키 Num / (앞문)",
+"fn_Door2": "문 키 Num * (뒷문)",
+"fn_Door3": "문 키 Num − (정류장 브레이크 / 문 해제)",
+"fn_Door4": "문 키 Num +",
+"fn_Kneeling": "닐링 (차체 낮추기)",
+"fn_Washer": "워셔 (누르고 있기)",
+"fn_FogCycle": "안개등 (전방 → 후방 → 끄기)",
+"fn_StopDoors": "요청된 문: 승객이 요청한 문 열기 / 닫기",
+"fn_BusRetarderOff": "리타더 끄기",
+"fn_BusRetarderBrake": "브레이크 페달과 함께 리타더",
+"fn_BusRetarderOn": "리타더 켜기",
+"fn_BusRetarderLevel": "리타더 레버 단계",
+"fs_retarder": "리타더",
+"busRt": "리타더",
+"busRtNone": "리타더 없음",
+"busHw": "정차합니다",
+"busFd": "앞문",
+"busRd": "뒷문",
+"busSb": "정류장 브레이크",
+"busKn": "닐링",
+"s_OmsiRightStalk": "오른쪽 스톡",
+"s_OmsiRightStalk_d": "오른쪽 스톡의 네 위치. 몸 쪽으로 당기면 항상 워셔입니다.",
+"s_OmsiSlideSwitch": "슬라이드 스위치",
+"s_OmsiSlideSwitch_d": "작은 와이퍼 슬라이드 스위치(OFF / INT / LO / HI).",
+"fs_wipers": "와이퍼",
+"fs_gears": "기어",
+"omsiWhy": "OMSI 2 버스에는 없는 기능입니다",
+"busWhy": "버스 기능은 OMSI 2에서만 작동합니다",
+"omsiHint": "OpenStalk Bridge가 플러그인을 OMSI 2\\plugins(및 openOMSI의 Plugins 폴더)에 직접 넣습니다. openOMSI에서는 설정에서 플러그인을 켜세요. OMSI 2는 매핑 페이지에 자체 배열이 있습니다: 안개등 스위치 = 안개등, 크루즈 스톡: 링 = 앞문, 위 = 닐링, 아래 = 승객이 요청한 문(다시 = 닫기), 당기기 = 정류장 브레이크. 다른 버스: “게임 컨트롤”을 고르고 버스의 트리거 이름을 입력하세요(그 후 OMSI 재시작).",
+"omsiInstall": "플러그인 설치",
+"omsiPick": "게임 폴더 선택…",
+"tOmsiInstalled": "OMSI 플러그인을 설치했습니다. openOMSI에서는 설정에서 플러그인을 켜세요. 게임이 실행 중이면 다시 시작하세요.",
+"s_BeamNgComfortByYear": "3회 점멸 신호는 최신 차량에서만",
+"s_BeamNgComfortByYear_d": "현실적으로: 아래 연도보다 오래된 차에는 3회 점멸 차선 변경 신호가 없어, 탭하면 그냥 방향 지시등이 켜집니다. 오래된 차에서도 3회 점멸을 쓰려면 끄세요.",
+"q_BeamNgComfortByYear_d": "켜짐: {year}년 이전 차량에는 3회 점멸 신호가 없고, 탭하면 그냥 방향 지시등이 켜집니다. 오래된 차에서도 쓰려면 끄세요(연도는 설정 › BeamNG에 있습니다).",
+"s_BeamNgComfortFromYear": "3회 점멸 신호가 처음 나온 연식",
+"s_BeamNgComfortFromYear_d": "이 기능은 1990년대 후반에 등장해 2005~2010년쯤 흔해졌습니다",
+"bngHint": "OpenStalk Bridge가 작은 모드를 BeamNG의 mods 폴더에 직접 넣습니다. BeamNG에서 키를 지정할 필요가 없습니다.",
+"s_AcEvoEnabled": "Assetto Corsa EVO 제어",
+"lampFogF": "전방 안개등",
+"lampFogR": "후방 안개등",
+"lampRainLt": "레인 라이트",
+"carHigh": "상향등",
+"centrePos": "방향 지시등: 중앙",
+"s_AcEvoComfortDurationMs": "AC EVO의 컴포트 신호 시간",
+"s_AcEvoComfortDurationMs_d": "AC EVO는 ETS2보다 느리게 점멸합니다. 3번보다 적게 깜빡이면 늘리고, 4번 깜빡이면 줄이세요.",
+"teleOffCar": "AC EVO를 시작하고 주행하면 실시간 데이터가 표시됩니다.",
+"carGear": "기어",
+"carWipers": "와이퍼",
+"carStage": "{n}단계",
+"lampRain": "레인 라이트",
+"fn_RainLight": "안개등 / 레인 라이트",
+"acevoWhy": "AC EVO",
+"bngWhy": "BeamNG",
+"bngPark": "기어 P",
+"fogLights": "안개등",
+"truckWhy": "ETS2 / ATS",
+"acSetupTitle": "Assetto Corsa EVO: 최초 설정",
+"acSetupText": "OpenStalk가 AC EVO에서 차량의 라이트, 방향 지시등, 와이퍼를 조작합니다. 게임을 한 번만 설정하세요:",
+"acStep1": "AC EVO <b>Assists</b>에서 <b>Automatic Headlights</b>와 <b>Automatic Wipers</b>를 끄세요.",
+"acStep2": "AC EVO <b>Controls</b>에서 아래 컨트롤에 지정된 스톡을 지우세요. 그런 다음 게임을 닫고 OpenStalk가 키를 설정하게 하세요:",
+"acKeysApply": "AC EVO에 키 설정",
+"gModNotInstalled": "모드 미설치",
+"gamesTitle": "게임 설정",
+"gamesTitleOk": "내 게임",
+"gamesText": "OpenStalk Bridge는 이 게임들에서 작동합니다. 플레이하는 게임마다 단계를 진행하세요. 없는 게임은 무시해도 됩니다.",
+"acChipKeys": "키 없음",
+"acBtnKeys": "키 설정",
+"acChipOk": "키 설정됨",
+"acChipStart": "게임을 한 번 시작하세요",
+"gGuide": "가이드",
+"acKeysPending": "AC EVO가 실행 중입니다. 게임을 닫으면 바로 키가 설정됩니다.",
+"acKeysPendingSt": "AC EVO를 닫으면 설정됩니다",
+"adminTitle": "AC EVO가 관리자 권한으로 실행 중",
+"adminText": "Windows는 일반 프로그램이 관리자 권한으로 실행 중인 게임에 키를 보내는 것을 막기 때문에, 스톡으로 라이트, 방향 지시등, 와이퍼를 조작할 수 없습니다. OpenStalk Bridge를 관리자 권한으로 다시 시작하거나, AC EVO를 일반 권한으로 시작하세요(Steam과 게임이 관리자 권한으로 실행되도록 설정되어 있으면 안 됩니다).",
+"adminBtn": "관리자 권한으로 다시 시작",
+"acKeysApplyD": "게임 컨트롤에 빠진 키를 씁니다. 게임이 닫혀 있어야 하며 백업이 남습니다.",
+"acKeysAllSet": "게임에 모든 키가 설정되어 있습니다.",
+"acKeysMissing": "게임에 키 없음: {list}",
+"acKeysNoFile": "AC EVO의 컨트롤 파일을 찾을 수 없습니다. 게임을 한 번 시작한 뒤 다시 시도하세요.",
+"acKeysRunning": "먼저 AC EVO를 닫고 다시 시도하세요.",
+"acKeysDone": "AC EVO에 키 {n}개를 설정했습니다.",
+"acKeysErr": "AC EVO의 컨트롤 파일을 바꿀 수 없습니다. 로그를 확인하세요.",
+"s_AcEvoWiperControl": "와이퍼",
+"s_AcEvoWiperControl_d": "오른쪽 스톡: 당기면 한 번 닦기, 위로 올리면 더 빠르게 · 슬라이드 스위치: ETS2/ATS처럼 와이퍼 스위치",
+"fs_stalk": "오른쪽 스톡",
+"fs_switch": "슬라이드 스위치",
+"acStep3": "차에 타서 주행하세요. 이제 스톡이 조작합니다.",
+"acLive": "✓ AC EVO 연결됨",
+"acWaiting": "AC EVO 대기 중…",
+"acSetupFoot": "키는 설정 → Assetto Corsa EVO에서 바꿀 수 있습니다.",
+"acDone": "완료",
+"acShowGuide": "설정 가이드 보기",
+"s_AcEvoEnabled_d": "AC EVO를 주행하는 동안 OpenStalk가 차량의 라이트, 방향 지시등, 와이퍼 상태를 읽어 스톡과 맞춥니다.",
+"acevoHint": "OpenStalk가 AC EVO에 보내는 키입니다. 일반 탭의 \"AC EVO에 키 설정\"이 이 키들을 게임에 씁니다. 여기서 키를 바꾼 뒤 다시 누르세요.",
+"acevoKeysHint": "키 이름: NumPad0–9, Decimal, Divide, Multiply, F1–F12, A–Z … 경적을 휠에 두려면 비워 두세요. 키는 AC EVO가 맨 앞 창일 때만 보냅니다.",
+"veh_car": "자동차",
+"s_EuLightLayout": "상향등 / 패싱 바꾸기",
+"s_EuLightLayout_d": "밀기와 당기기를 바꿉니다: 밀기 = 패싱, 당기기 = 상향등 켜기 / 끄기",
+"stab_basic": "일반",
+"stab_adv": "고급",
+"sSupport": "도움말 및 로그",
+"logExport": "로그 내보내기",
+"logExportD": "로그와 설정을 zip 하나로 저장합니다. 버그 신고에 첨부하세요.",
+"logExportBtn": "내보내기…",
+"logExported": "로그를 내보냈습니다.",
+"logExportFail": "로그를 내보낼 수 없습니다. 로그를 확인하세요.",
+"logFolder": "로그 폴더",
+"logFolderBtn": "열기",
+"s_ComfortIndicator": "3회 점멸 컴포트 방향 지시등",
+"s_ComfortIndicator_d": "짧게 탭하면 방향 지시등이 약 세 번 깜빡입니다",
+"s_ComfortTapMaxMs": "탭 기준 시간",
+"s_ComfortTapMaxMs_d": "이보다 짧게 놓으면 탭으로 인식합니다",
+"s_ComfortDurationMs": "컴포트 지속 시간",
+"s_ComfortDurationMs_d": "탭 후 방향 지시등이 켜져 있는 시간",
+"s_SyncOnConnect": "연결 시 스톡 위치 적용",
+"s_SyncOnConnect_d": "게임이 연결되면 라이트 스위치, 와이퍼 스위치, 기어 레버, 방향 지시등 위치를 적용합니다",
+"s_ReleaseParkingBrakeOnDrive": "D / R에서 주차 브레이크 해제",
+"s_ReleaseParkingBrakeOnDrive_d": "D나 R을 선택하면 주차 브레이크가 풀립니다",
+"s_LongPressMs": "길게 누름 시간",
+"s_LongPressMs_d": "길게 누름으로 인식되는 최소 시간",
+"s_DoubleTapMs": "더블 탭 간격",
+"s_DoubleTapMs_d": "두 번 누름 사이의 최대 간격",
+"gestureHint": "매핑 행의 트리거 열에서 탭, 길게 누름, 더블 탭을 고르세요. 더블 탭 행이 있는 버튼은 탭 기능을 실행하기 전에 이 시간만큼 기다립니다.",
+"s_RetarderTopIsOff": "맨 위 위치 = 리타더 끄기",
+"s_RetarderTopIsOff_d": "켜짐: 위(P) = 끄기, 그다음 R, N, D = 1, 2, 3단계. 꺼짐: 아래(D) = 끄기, 위로 갈수록 단계 증가.",
+"s_TruckRightStalk": "오른쪽 스톡",
+"s_TruckRightStalk_d": "오른쪽 스톡의 네 고정 위치가 할 일.",
+"s_TruckSlideSwitch": "슬라이드 스위치",
+"s_TruckSlideSwitch_d": "작은 와이퍼 슬라이드 스위치(OFF / INT / LO / HI)가 할 일.",
+"retarderHint": "리타더 개별 기능(+ / - / 끄기 / 단계)도 매핑 목록에 있습니다. 플러그인이 현재 단계를 알려 주고, 브리지가 맞을 때까지 단계를 조정합니다.",
+"s_CruiseStep": "크루즈 단계",
+"s_CruiseStep_d": "게임 내 설정과 같아야 합니다(ETS2는 km/h, ATS는 mph)",
+"s_SpeedLimitOffsetSteps": "제한 속도 오프셋",
+"s_SpeedLimitOffsetSteps_d": "목표 = 제한 속도 + 오프셋 × 단계",
+"s_SpeedLimitIntervalMs": "조정 간격",
+"s_SpeedLimitIntervalMs_d": "크루즈 단계 사이의 시간",
+"s_ManualCruisePausesAuto": "수동 +/-로 제한 속도 모드 일시 정지",
+"s_ManualCruisePausesAuto_d": "제한 속도가 바뀌면 다시 시작합니다",
+"s_CruiseRepeatDelayMs": "누르고 있을 때 반복 지연",
+"s_CruiseRepeatMs": "누르고 있을 때 반복 속도",
+"s_MistDurationMs": "MIST 닦기 시간",
+"s_MistDurationMs_d": "MIST는 이 시간 동안 LO로 작동한 뒤 꺼집니다",
+"s_DebounceMs": "스위치 디바운스",
+"s_DebounceMs_d": "스위치가 이 시간 동안 안정되어야 합니다",
+"u_ms": "ms",
+"u_steps": "단계",
+"controller": "컨트롤러",
+"controllerD": "MOZA 스톡은 VID 346E / PID 0024입니다",
+"selected": "선택됨",
+"noDevices": "게임 컨트롤러를 찾을 수 없습니다",
+"refresh": "새로 고침",
+"use": "사용",
+"hidHide": "HidHide를 쓰나요? OpenStalkBridge.exe를 애플리케이션 목록에 추가하세요.",
+"tUsing": "VID {vid} / PID {pid} 사용 중",
+"installEts2": "ETS2에 설치",
+"installAts": "ATS에 설치",
+"chooseFolder": "게임 폴더 선택...",
+"pluginHint": "플러그인을 bin\\win_x64\\plugins에 복사합니다. 그 후 게임을 다시 시작하고 SDK 메시지를 확인하세요. 입력이 두 번 들어가지 않도록 Pit House에서 \"Adaptive to ETS2/ATS\"를 끄세요.",
+"theme": "테마",
+"themeD": "다크, 라이트 또는 Windows 설정 따르기",
+"th_dark": "다크",
+"th_light": "라이트",
+"th_system": "시스템",
+"language": "언어",
+"languageD": "인터페이스 언어",
+"n_LeftBlinker": "왼쪽 방향 지시등",
+"n_RightBlinker": "오른쪽 방향 지시등",
+"n_Light": "라이트 모드",
+"n_HighBeam": "상향등",
+"n_Flash": "패싱",
+"n_Hazard": "비상등",
+"n_Horn": "경적",
+"n_AirHorn": "에어 혼",
+"n_Wipers": "와이퍼",
+"n_WipersBack": "와이퍼 뒤로",
+"n_Cruise": "크루즈 켜기/끄기",
+"n_CruiseInc": "크루즈 +",
+"n_CruiseDec": "크루즈 -",
+"n_CruiseResume": "크루즈 재개",
+"n_ParkingBrake": "주차 브레이크",
+"n_GearUp": "기어 올리기",
+"n_GearDown": "기어 내리기",
+"n_Neutral": "중립 (선택 사항)",
+"n_RetarderUp": "리타더 +",
+"n_RetarderDown": "리타더 -",
+"namesHint": "플러그인에 보내는 게임 컨트롤 이름입니다. 각 이름은 플러그인 DLL 옆의 openstalk_inputs.txt에도 있어야 합니다. 올리기/내리기로 변속하려면 \"중립\"을 비워 두세요.",
+"tr_Press": "누름",
+"tr_Tap": "탭",
+"tr_LongPress": "길게 누름",
+"tr_DoubleTap": "더블 탭",
+"tr_Release": "놓음",
+"notePh": "메모",
+"remove": "삭제",
+"addNote": "두 번째 기능 - 버튼 번호를 입력하세요",
+"sl_off": "꺼짐",
+"slb_off": "꺼짐",
+"slb_on": "켜짐",
+"slb_active": "작동 중",
+"slb_waitCruise": "대기 중",
+"slb_noLimit": "대기 중",
+"slb_paused": "일시 정지",
+"slb_stopped": "중지됨",
+"slLimit": "제한",
+"slCruise": "크루즈",
+"sl_on": "켜짐",
+"sl_waitCruise": "크루즈 컨트롤 대기 중",
+"sl_noLimit": "제한 속도 정보 없음",
+"sl_paused": "제한 속도가 바뀔 때까지 일시 정지(수동 조작)",
+"sl_stopped": "중지됨 - 게임이 더 이상의 단계를 거부했습니다(속도 제한기?)",
+"sl_active": "작동 중: 제한 {limit} {unit}, 크루즈 {cruise} {unit}",
+"tNotFound": "Steam 라이브러리에서 {game}을(를) 찾을 수 없습니다. '게임 폴더 선택...'을 사용하세요",
+"tInstalled": "{game}에 플러그인을 설치했습니다. 게임을 다시 시작하고 SDK 메시지를 확인하세요.",
+"tDenied": "접근이 거부되었습니다. 게임을 닫거나 OpenStalk Bridge를 한 번 관리자 권한으로 실행하세요.",
+"tCopyFail": "플러그인을 복사할 수 없습니다(게임이 실행 중인가요?) {msg}",
+"fn_HeadlightFlashOnce": "패싱 (한 번)",
+"fn_HeadlightFlasher": "스트로브 (누르는 동안 / 스위치 켜짐)",
+"s_FlashStyle": "패싱 동작",
+"s_FlashStyle_d": "누르는 동안: 놓을 때까지 상향등이 켜져 있음 · 스트로브: 누르는 동안 깜빡임",
+"fs_hold": "누르는 동안",
+"fs_once": "한 번 깜빡임",
+"fs_flasher": "스트로브",
+"s_FlashOnceMs": "한 번 깜빡임 길이",
+"s_FlashOnceMs_d": "기존 패싱 한 번의 길이",
+"s_FlasherMs": "스트로브 리듬",
+"s_FlasherMs_d": "스트로브 한 번의 켜짐 / 꺼짐 시간",
+"fn_CruiseOn": "크루즈 ON",
+"fn_CruiseOff": "크루즈 OFF",
+"fn_CruiseSetMinus": "크루즈 SET / - (꺼짐: 속도 설정, 켜짐: 느리게)",
+"fn_CruiseResPlus": "크루즈 RES / + (꺼짐: 재개, 켜짐: 빠르게)",
+"fn_ParkingBrakeOn": "주차 브레이크 걸기 (풀려 있을 때)",
+"fn_ParkingBrakeOff": "주차 브레이크 풀기 (걸려 있을 때)",
+"fn_BeaconOn": "경광등 켜기",
+"fn_BeaconOff": "경광등 끄기",
+"lampBc": "경광등",
+"n_Beacon": "경광등",
+"saved": "저장됨",
+"tShifter": "게임 변속기가 H-시프터로 설정되어 있습니다. 옵션 → 컨트롤에서 자동으로 바꾸세요. 그렇지 않으면 기어 레버(P / R / N / D)가 작동하지 않습니다.",
+"tRejected": "게임이 다음 컨트롤을 모르므로 작동하지 않습니다: {list}. 게임을 업데이트하거나 설정 → 게임 컨트롤 이름에서 이름을 고치세요.",
+"tMissing": "openstalk_inputs.txt에 없어서 작동하지 않습니다: {list}",
+"veh_truck": "트럭",
+"veh_bus": "버스",
+"veh_coach": "고속버스",
+"sWindows": "Windows",
+"s_StartWithWindows": "Windows와 함께 시작",
+"s_StartWithWindows_d": "로그인하면 트레이에서 실행되어, 게임을 시작하기 전에 준비됩니다",
+"s_StartMinimized": "트레이에 숨긴 채로 시작",
+"s_StartMinimized_d": "Windows와 함께 시작할 때 창을 열지 않습니다",
+"s_CloseToTray": "닫기 버튼으로 트레이에 숨기기",
+"s_CloseToTray_d": "브리지는 계속 실행됩니다. 종료하려면 트레이 메뉴의 종료를 쓰세요",
+"fn_SirenToggle": "사이렌 켜기/끄기 (BeamNG)",
+"bngSetupTitle": "BeamNG.drive: 최초 설정",
+"bngSetupText": "OpenStalk가 작은 모드를 통해 BeamNG에서 차량의 방향 지시등, 라이트, 안개등, 기어 레버를 조작합니다.",
+"bngModOk": "BeamNG의 mods 폴더에 모드가 설치됨",
+"bngModMissing": "OpenStalk 모드를 BeamNG의 mods 폴더에 넣으세요:",
+"bngInstall": "BeamNG 모드 설치",
+"bngStep2": "전에 BeamNG <b>Controls</b>에서 스톡을 지정했다면 그 지정을 지우세요.",
+"bngStep3": "차에 타세요. 모드를 설치할 때 BeamNG가 이미 실행 중이었다면 한 번 다시 시작하세요.",
+"bngLive": "✓ BeamNG 연결됨",
+"bngWaiting": "BeamNG 대기 중…",
+"bngSetupFoot": "BeamNG는 매핑 페이지에 자체 스톡 배열이 있습니다.",
+"tBngNotFound": "BeamNG.drive를 찾을 수 없습니다. 한 번 실행한 뒤 다시 시도하세요.",
+"tBngInstalled": "BeamNG 모드를 설치했습니다. BeamNG가 실행 중이면 한 번 다시 시작하세요.",
+"profFor": "배열 대상",
+"profHint": "게임마다 자체 스톡 배열이 있습니다. ● = 지금 연결된 게임.",
+"freeBadge": "비어 있음",
+"freeBannerBng": "비어 있음으로 표시된 위치는 BeamNG에서 OpenStalk가 쓰지 않습니다. BeamNG의 Controls에서 지정하거나(스톡은 “MOZA Multi-function Stalk”로 표시됨), 목록에서 “키보드 키”를 골라 키를 보내세요.",
+"freeBannerEvo": "비어 있음으로 표시된 위치는 AC EVO에서 OpenStalk가 쓰지 않습니다. AC EVO의 컨트롤에서 지정하거나, 목록에서 “키보드 키”를 골라 키를 보내세요.",
+"freeRowBng": "BeamNG의 Controls에서 “button{n}”으로 지정하거나 키보드 키를 고르세요.",
+"freeRowEvo": "AC EVO의 컨트롤에서 지정하거나 키보드 키를 고르세요.",
+"freeBannerEts": "비어 있음으로 표시된 위치는 OpenStalk가 쓰지 않습니다. 게임 컨트롤에서 지정하거나, 목록에서 기능이나 “키보드 키”를 고르세요.",
+"freeRowEts": "게임 컨트롤에서 지정하거나 기능 또는 키보드 키를 고르세요."
 }
 };
 </script>
@@ -3280,6 +3742,8 @@ function onAcKeys(m){
 const SETTINGS = [
   {title:"sStalk", items:[
     {k:"EuLightLayout",t:"toggle",truck:true},
+    {k:"TruckRightStalk",t:"seg",opts:["gears","retarder","wipers"],truck:true,ets:true},
+    {k:"TruckSlideSwitch",t:"seg",opts:["gears","retarder","wipers"],truck:true,ets:true},
     {k:"FlashStyle",t:"seg",opts:["hold","flasher"]},
     {k:"FlasherMs",t:"range",u:"ms",min:100,max:600,step:10,adv:true},
     {k:"ComfortIndicator",t:"toggle"},
@@ -3293,7 +3757,6 @@ const SETTINGS = [
     {k:"DoubleTapMs",t:"range",u:"ms",min:150,max:700,step:10},
   ], hint:"gestureHint"},
   {title:"sRetarder", truck:true, adv:true, items:[
-    {k:"RightStalkRetarder",t:"toggle"},
     {k:"RetarderTopIsOff",t:"toggle"},
   ], hint:"retarderHint"},
   {title:"sCruise", items:[
@@ -3426,7 +3889,7 @@ function settingHtml(it){
   const d = it.d ? t(it.d, it.args) : t("s_" + it.k + "_d");
   return `<div class="setting"><div class="txt"><div class="t">${esc(t("s_" + it.k))}</div>${d && d !== "s_" + it.k + "_d" ? `<div class="d">${esc(d)}</div>` : ""}</div>${ctl}</div>`;
 }
-const LAYOUT_KEYS = ["EuLightLayout", "RightStalkRetarder", "RetarderTopIsOff", "FlashStyle"];
+const LAYOUT_KEYS = ["EuLightLayout", "TruckRightStalk", "TruckSlideSwitch", "RetarderTopIsOff", "FlashStyle"];
 function layoutChanged(k){
   if (k === "OmsiRightStalk" || k === "OmsiSlideSwitch") { omsiStalks(profBinds("omsi"), cfg.OmsiRightStalk, cfg.OmsiSlideSwitch); renderMapping(); return; }
   if (LAYOUT_KEYS.includes(k)) { renderMapping(); lastPressedKey = "-"; }
@@ -3464,7 +3927,7 @@ function renderQuick(){
   if (truck) items.push({k:"EuLightLayout",t:"toggle"});
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
-  if (truck && !omsiMode) items.push({k:"RightStalkRetarder",t:"toggle"});
+  if (truck && !omsiMode) items.push({k:"TruckRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"TruckSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});
   if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});   // the bus: what the right stalk and the slide switch do
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
@@ -3477,7 +3940,7 @@ function renderSettings(){
   // AC EVO and BeamNG: the high beam comes from the light ring and there is no retarder, so the truck-only options are hidden
   const carGame = carMode || bngMode, adv = setTab === "adv";
   const cards = SETTINGS.filter(sec => !(sec.truck && carGame) && (sec.items ? true : !!sec.adv === adv)).map(sec0 => {
-    const sec = sec0.items ? Object.assign({}, sec0, {items: sec0.items.filter(it => !(it.truck && carGame) && !!(it.adv || sec0.adv) === adv)}) : sec0;
+    const sec = sec0.items ? Object.assign({}, sec0, {items: sec0.items.filter(it => !(it.truck && carGame) && !(it.ets && omsiMode) && !!(it.adv || sec0.adv) === adv)}) : sec0;
     if (sec.items && !sec.items.length) return null;
     let body = "";
     if (sec.items) body = sec.items.map(settingHtml).join("") + (sec.hint && (!adv || sec0.adv) ? `<div class="hint">${esc(t(sec.hint))}</div>` : "")
@@ -3496,7 +3959,7 @@ function renderSettings(){
       <div class="setting"><div class="txt"><div class="t">${esc(t("theme"))}</div><div class="d">${esc(t("themeD"))}</div></div>
         <div class="seg" id="themeSeg">${["dark","light","system"].map(th => `<button data-th="${th}" class="${(cfg.Theme || "dark") === th ? "on" : ""}">${esc(t("th_" + th))}</button>`).join("")}</div></div>
       <div class="setting"><div class="txt"><div class="t">${esc(t("language"))}</div><div class="d">${esc(t("languageD"))}</div></div>
-        <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
+        <div class="seg" id="langSeg">${[["en","English"],["tr","Türkçe"],["de","Deutsch"],["es","Español"],["ru","Русский"],["zh","中文"],["ko","한국어"]].map(([c, n]) => `<button data-lang="${c}" class="${LANG === c ? "on" : ""}">${n}</button>`).join("")}</div></div>`;
     else if (sec.custom === "updates") body = settingHtml({k:"CheckForUpdates",t:"toggle"}) + `
       <div class="updrow"><span class="st" id="updStatus"></span><button class="btn sm" id="updCheck">${esc(t("updCheckNow"))}</button></div>`;
     else if (sec.custom === "acevo") body = settingHtml({k:"AcEvoEnabled",t:"toggle"})
@@ -3731,13 +4194,20 @@ function effective(b){
   }
   if (fn === "HeadlightFlash" && cfg.FlashStyle === "flasher") { fn = "HeadlightFlasher"; why = why || "s_FlashStyle"; }
   if (carMode && fn === "HighBeamToggle") return {label: t("effNotUsed"), why: "acevoWhy"};
-  if (cfg.RightStalkRetarder && !carMode) {
-    const idx = {GearPark:0, GearReverse:1, GearNeutral:2, GearDrive:3}[fn];
-    if (idx !== undefined) {
-      const lvl = cfg.RetarderTopIsOff ? idx : 3 - idx;
-      return {label: lvl === 0 ? fnLabel("RetarderOff") : fnLabel("RetarderLevel") + " " + lvl, why: "s_RightStalkRetarder"};
-    }
-    if (fn === "ParkingBrakeOff") return {label: t("effNotUsed"), why: "s_RightStalkRetarder"};
+  if (!carMode && !bngMode && !omsiMode) {
+    // ETS2/ATS: the right stalk (gear functions) and the slide switch (wiper functions) do what Settings says
+    const stalk = cfg.TruckRightStalk || "gears", slide = cfg.TruckSlideSwitch || "wipers";
+    const gp = {GearDrive:0, GearNeutral:1, GearReverse:2, GearPark:3}[fn], wp = {WiperOff:0, WiperInt:1, WiperLow:2, WiperHigh:3}[fn];
+    const modeFn = (mode, p, rightStalk) => {
+      if (mode === "gears") return fnLabel(["GearDrive","GearNeutral","GearReverse","GearPark"][p]);
+      if (mode === "wipers") return fnLabel(["WiperOff","WiperInt","WiperLow","WiperHigh"][p]);
+      const lvl = rightStalk && cfg.RetarderTopIsOff ? 3 - p : p;
+      return lvl === 0 ? fnLabel("RetarderOff") : fnLabel("RetarderLevel") + " " + lvl;
+    };
+    if (gp !== undefined && stalk !== "gears") return {label: modeFn(stalk, gp, true), why: "s_TruckRightStalk"};
+    if (wp !== undefined && slide !== "wipers") return {label: modeFn(slide, wp, false), why: "s_TruckSlideSwitch"};
+    if (fn === "WiperMist" && slide !== "wipers") return {label: t("effNotUsed"), why: "s_TruckSlideSwitch"};
+    if (fn === "ParkingBrakeOff" && stalk !== "gears") return {label: t("effNotUsed"), why: "s_TruckRightStalk"};
   }
   return fn === b.Function ? null : {label: fnLabel(fn), why};
 }
@@ -4094,7 +4564,9 @@ function onState(s){
   ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));
   if (sel !== gearSel) { gearSel = sel; placeGearInd(); }
   // BeamNG sends the lever position only (P R N D), no gear number
-  $("#gD sub").textContent = g > 0 && !bngMode ? g : ""; $("#gR sub").textContent = g < 0 && !bngMode ? -g : "";
+  // the gear number only where the game reports it (BeamNG: lever only; OMSI: buses that report their gearbox)
+  const gNum = !bngMode && (!omsiMode || !!(s.bus && s.bus.gn));
+  $("#gD sub").textContent = g > 0 && gNum ? g : ""; $("#gR sub").textContent = g < 0 && gNum ? -g : "";
   const rt = tl.valid ? (tl.retarder | 0) : 0;
   $("#retVal").textContent = rt; $("#gRet").classList.toggle("on", rt > 0);
 
@@ -4177,7 +4649,7 @@ function startPreview(){
     .filter(b => !(b.Button === 24 && b.Trigger === "Release"));
   bng.push({Button:19,Trigger:"DoubleTap",Function:"SirenToggle",Param:"",Note:""});
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
-    LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,RightStalkRetarder:false,RetarderTopIsOff:true,
+    LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,TruckRightStalk:"gears",TruckSlideSwitch:"wipers",RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
     DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",OmsiEnabled:true,OmsiRightStalk:"wipers",OmsiSlideSwitch:"gears",OmsiPath:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"",LightDown:"",WiperUp:"",WiperDown:"",Horn:"",LightStage1:"NumPad1",LightStage2:"NumPad3",LightStage3:"NumPad6",WiperStage1:"NumPad0",WiperStage2:"NumPad4",WiperStage3:"",WiperStage4:"Decimal",WiperStage5:"Divide"},AcEvoWiperControl:"stalk",
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",

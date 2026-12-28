@@ -1,10 +1,10 @@
 # OpenStalk Bridge
 
-Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** and **BeamNG.drive** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder and more.
+Use the **MOZA Multi-function Stalk** in **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO**, **BeamNG.drive** and **OMSI 2** like the real thing: turn signals that cancel themselves, a light switch that matches the game, wipers, gear selector, cruise control, retarder, bus doors and more.
 
 OpenStalk Bridge is free, open source and unofficial. It runs quietly in the system tray and is ready before you start the game.
 
-**English** · [Türkçe](#türkçe) · [Deutsch](#deutsch) · [Español](#español) · [Русский](#русский) · [中文](#中文)
+**English** · [Türkçe](#türkçe) · [Deutsch](#deutsch) · [Español](#español) · [Русский](#русский) · [中文](#中文) · [한국어](#한국어)
 
 ![OpenStalk Bridge dashboard: turn signals, lights, gear and speed-limit cruise live](docs/media/dashboard.gif)
 
@@ -21,6 +21,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Stalk and vehicle stay in sync (game state is checked) | ✅ | ✅ | ❌ |
 | **Assetto Corsa EVO** (signals, lights, wipers, rain light) | ✅ | – | ❌ out of sync |
 | **BeamNG.drive** (signals, lights, fog lights, P / R / N / D, cruise) | ✅ | – | ❌ out of sync |
+| **OMSI 2** (signals, lights, wipers, gears, doors, kneeling, stop brake, retarder) | ✅ | – | ❌ out of sync |
 | Ready-made layout for all stalk positions | ✅ | ✅ | ❌ |
 | **Change any position to any function** | ✅ | ❌ fixed layout | ⚠️ in-game only, no logic |
 | **Several functions per position** (tap, long press, double tap, release) | ✅ | ❌ | ❌ |
@@ -29,9 +30,9 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Gear selector P / R / N / D with parking brake | ✅ | ✅ | ❌ |
 | Cruise ON / OFF / SET– / RES+ | ✅ | ✅ | ⚠️ |
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
-| **Retarder** (functions or whole right stalk as retarder lever) | ✅ | ❌ | ⚠️ |
+| **Right stalk and slide switch: you choose** gears, wipers or retarder lever | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
-| Interface languages | **EN · TR · DE · ES · RU · 中文** | – | – |
+| Interface languages | **EN · TR · DE · ES · RU · 中文 · 한국어** | – | – |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the vehicle easily get out of step. ⚠️ = partly possible.
@@ -43,7 +44,7 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 * Download **OpenStalkBridge-Setup.exe** from the [Releases](../../releases) page.
 * Windows 10 or 11 (64-bit). The interface uses Microsoft Edge WebView2, which is built into Windows 11.
 * MOZA Multi-function Stalk, connected over USB.
-* Euro Truck Simulator 2 and/or American Truck Simulator (Steam or standalone).
+* At least one of: Euro Truck Simulator 2, American Truck Simulator (Steam or standalone), Assetto Corsa EVO, BeamNG.drive, OMSI 2 (Steam, or openOMSI).
 * Optional: [HidHide](https://github.com/nefarius/HidHide), see below.
 
 The installer is not code-signed. Windows SmartScreen may show "Windows protected your PC": click **More info → Run anyway**.
@@ -58,21 +59,21 @@ The installer is not code-signed. Windows SmartScreen may show "Windows protecte
 * **Gear selector P / R / N / D** – each latched lever position is a gear, held like a real selector, so the gearbox cannot jump back to N. P selects neutral and applies the parking brake; leaving P releases it. The spring position at the bottom toggles the parking brake.
 * **Exact positions in one step** – lights, gear, wipers and retarder use the game's direct controls (e.g. *low beam*, *wipers position 2*, *retarder stage 3*) instead of cycling through modes, so nothing gets out of step.
 * **Cruise control** – ON, OFF, SET/– and RES/+ work like on a real truck. **Speed-limit cruise** follows the navigation speed limit, with an optional offset.
-* **Retarder** – single functions, or turn the right stalk into a retarder lever with one switch.
+* **Right stalk and slide switch, your choice** – the right stalk's four lever positions and the wiper slide switch can each be the **gear selector**, the **wipers** or a **retarder lever** (Settings → General). Default: lever = gears, slide switch = wipers.
 * **Wipers** MIST / OFF / INT / LO / HI, **hazard lights** and **beacon** on the rear ring.
-* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance. Shows the vehicle's name and whether it is a truck, a city bus, a coach (e.g. Scania Touring, Volvo 9700) or a car (the Ford and Dodge cars in ATS).
+* **Live dashboard** – speed, cruise, speed limit, lamps, gear and retarder at a glance. Shows the vehicle's name and whether it is a truck, a city bus, a coach (e.g. Scania Touring, Volvo 9700) or a car (the Ford and Dodge cars in ATS). In OMSI 2 it shows the doors, stop brake, kneeling and the passengers' stop request.
 * **Safety first** – every held input is released if the stalk is unplugged, the game closes or the app stops.
-* **Guided setup** – a large card on the Dashboard installs the game plugin in one click and tells you when the plugin in the game is outdated.
+* **Guided setup** – a card on the Dashboard lists the games it finds and sets each one up in one click (plugin, mod or keys), and tells you when the plugin in a game is outdated.
 * **Checks your game settings** – warns in red if the game does not know a control name, or if the transmission is set to H-shifter (P / R / N / D needs *Automatic*).
 * **Tray app** – starts with Windows if you want, close button hides to the tray.
 * **Update notifications** – tells you when a new version is out, with a direct download link. Nothing is installed without your click, and you can turn it off.
-* **Languages** – English, Türkçe, Deutsch, Español, Русский, 中文. Dark and light theme.
+* **Languages** – English, Türkçe, Deutsch, Español, Русский, 中文, 한국어. Dark and light theme.
 
 ## What it does – and what it doesn't
 
-OpenStalk Bridge reads the stalk's buttons through Windows and hands them to the game through the game's **official plugin interface**, the same way other telemetry and input tools do. The game sees a virtual controller called *OpenStalk Bridge*.
+OpenStalk Bridge reads the stalk's buttons through Windows and hands them to the game the way each game allows: the **official plugin interface** in ETS2 / ATS (the game sees a virtual controller called *OpenStalk Bridge*) and OMSI 2, a small **mod** in BeamNG.drive, and **key presses** in Assetto Corsa EVO, which has no input interface for add-ons.
 
-It does **not** change game files, inject into the game's memory, simulate key presses (unless you choose a keyboard key yourself), collect data or use the internet.
+It does **not** inject into a game's memory or collect data. Game files are only touched where you set the game up: the plugin or mod files it copies, and in AC EVO the missing keys it writes into the controls file when you click *Set up keys* (a backup is kept). The only internet access is the update check, which you can turn off.
 
 ## MOZA Pit House and HidHide
 
@@ -81,15 +82,15 @@ It does **not** change game files, inject into the game's memory, simulate key p
 
 ## Installation
 
-1. Close ETS2 / ATS.
+1. Close your games.
 2. Run **OpenStalkBridge-Setup.exe**, choose your language and accept the license.
 3. Optional: check **Start with Windows** and **Desktop shortcut**.
-4. Open OpenStalk Bridge → **Settings → Game plugin → Install for ETS2** (and/or ATS).
-5. Start the game and confirm the message about **SDK plugins / advanced features**.
+4. Open OpenStalk Bridge. The **Dashboard** lists the games it found: click **Install** (ETS2, ATS, BeamNG.drive, OMSI 2) or **Set up keys** (AC EVO). If a game is not found, use **Choose game folder…**.
+5. ETS2 / ATS: start the game and confirm the message about **SDK plugins / advanced features**.
 6. In the game options set **cruise control step to 5** (needed for speed-limit cruise) and use an **automatic transmission** (needed for P / R / N / D).
 7. The top bar of OpenStalk Bridge should show **Stalk: connected** and **Game: connected**.
 
-**Updating:** close the game, run the new Setup over the old version, then press **Install for ETS2 / ATS** once more.
+**Updating:** close the game, run the new Setup over the old version, then press **Update** on the Dashboard card (BeamNG and OMSI 2 are updated by themselves when the game is not running).
 
 ## Default controls
 
@@ -105,10 +106,10 @@ It does **not** change game files, inject into the game's memory, simulate key p
 ### Right stalk
 | Stalk position | Function |
 |---|---|
-| Lever positions from top: P / R / N / D | Gear selector (P = neutral + parking brake) |
+| Lever positions from top: P / R / N / D | Gear selector (P = neutral + parking brake) – or wipers / retarder, see Settings → General |
 | Lowest position (spring) | Parking brake on / off |
 | Washer button | Horn |
-| Wiper slider MIST / OFF / INT / LO / HI | Front wipers |
+| Wiper slider MIST / OFF / INT / LO / HI | Front wipers – or gears / retarder, see Settings → General |
 | REAR ring OFF / ON | Beacon off / on |
 | Rear washer slider | Hazard lights |
 
@@ -164,22 +165,40 @@ BeamNG.drive gets its own small mod, so OpenStalk Bridge does not press any keys
 
 ![BeamNG.drive setup: the app installs its mod by itself](docs/media/setup_bng.gif)
 
+## OMSI 2
+
+![OpenStalk Bridge in OMSI 2: requested door, stop brake, kneeling and the red stop request](docs/media/omsi.gif)
+
+OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk works the bus you are driving: it presses the bus's own switches through OMSI's trigger system and reads the bus's state back. Works in **OMSI 2 (Steam)** and **openOMSI**.
+
+* Turn signals cancel when the stalk returns to the middle, also when a bus cancels its signal by itself; a short tap gives the 3-blink comfort signal
+* Light ring off / parking / low beam, high beam and headlight flash, as on the bus's light switch
+* **Cruise stalk = door stalk:** the ring opens / closes the **front door**, push down opens **only the doors where a passenger pressed the stop button** (and closes them again), pull = stop brake, push up = **kneeling**
+* **Fog switch:** first flick front fog (if the bus has it), second flick front + rear, third flick off
+* **Right stalk and slide switch:** each can be the **wipers** (push up = faster, pull = washer), the **gear selector** (D / N / R) or the **retarder** lever. Default: right stalk = wipers, slide switch = gears. A retarder the bus doesn't have is shown as *No retarder*
+* **Bus dashboard:** front / rear doors, stop brake, kneeling, fog lamps, the gear (also manual gearboxes) and a red stop request lamp worded like the one in real buses – *STOP REQUESTED*, *DURACAK*, *WAGEN HÄLT* …
+
+**Setup:** the plugin is installed by itself when the app finds OMSI 2 and the game is closed (Steam library, and openOMSI's own `Plugins` folder). If OMSI 2 is somewhere else, click **Choose game folder…** on the Dashboard card or in Settings → OMSI 2. Remove any stalk bindings in OMSI's controls.
+
+**Built from the buses themselves.** OMSI has no common list of controls: every bus defines its own triggers in its scripts. To find the names that work across the fleet, more than **1,000 script files** were scanned – the scripts of about 30 add-on buses and every DLC up to 2023 (about 990 `.osc` files) – and each trigger was counted. The plugin uses the common names (for example 51 scripts name the rear fog switch the same way, 46 the retarder switch) and tries the less common ones when a bus doesn't react. The **requested-door** feature reads the passengers' stop requests per exit (`PAX_Exit…_Req`), so the stalk opens exactly the door the passenger asked for, on stock buses and most add-ons.
+
 ## Troubleshooting
 
-* **"Game: not connected"** – install the plugin again (Settings → Game plugin) with the game closed, then confirm the SDK message when the game starts.
+* **"Game: not connected"** – install the plugin again (Dashboard card or Settings) with the game closed, then confirm the SDK message when the game starts (ETS2 / ATS).
+* **OMSI 2 does nothing** – check that `openstalk_omsi.dll` and `openstalk_omsi.opl` are in the game's `plugins` folder (openOMSI: `%LOCALAPPDATA%\Programs\openOMSI\Plugins`). The plugin writes `openstalk_omsi.log` next to them.
 * **"Stalk: waiting"** – move the stalk once. If you use HidHide, add `OpenStalkBridge.exe` to its application list.
 * **A function does nothing** – a red message names the game control that is missing; also check the **Log** page.
 * **Double inputs** – turn off "Adaptive to ETS2/ATS" in Pit House and remove the stalk's bindings in the game.
 
 ## Uninstall
 
-Windows Settings → Apps → **OpenStalk Bridge** → Uninstall. To remove the game plugin as well, delete `openstalk_plugin.dll` and `openstalk_inputs.txt` from `<game folder>\bin\win_x64\plugins`.
+Windows Settings → Apps → **OpenStalk Bridge** → Uninstall. To remove the game parts as well: ETS2 / ATS `openstalk_plugin.dll` and `openstalk_inputs.txt` in `<game folder>\bin\win_x64\plugins`; BeamNG `OpenStalkBridge_BeamNG.zip` in its `mods` folder; OMSI 2 `openstalk_omsi.dll` / `.opl` in its `plugins` folder.
 
 ## Support
 
 Open an [issue](../../issues) and attach the log file (**Log → Open log folder**, `openstalk.log`), your game and version, and what you pressed.
 
-OpenStalk Bridge is an independent community project. It is not made, endorsed or supported by MOZA Racing or SCS Software. All product names and trademarks belong to their owners. Licensed under the [GNU GPL v3.0](LICENSE): you may use, change and share it freely, but changed versions must stay open source under the same license.
+OpenStalk Bridge is an independent community project. It is not made, endorsed or supported by MOZA Racing, SCS Software, Kunos Simulazioni, BeamNG or MR Software. All product names and trademarks belong to their owners. Licensed under the [GNU GPL v3.0](LICENSE): you may use, change and share it freely, but changed versions must stay open source under the same license.
 
 **Official releases are published only on this repository's [Releases](../../releases) page.** If you find OpenStalk Bridge somewhere else, it may be modified.
 
@@ -187,7 +206,7 @@ OpenStalk Bridge is an independent community project. It is not made, endorsed o
 
 ## Türkçe
 
-**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** ve **BeamNG.drive**'da gerçek bir araçtaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder ve daha fazlası hazır gelir.
+**MOZA Multi-function Stalk**'u **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO**, **BeamNG.drive** ve **OMSI 2**'de gerçek bir araçtaki gibi kullanmanı sağlar. Sinyaller kendiliğinden söner, far anahtarı oyunla hep aynı konumda kalır. Silecek, vites kolu, hız sabitleyici, retarder, otobüs kapıları ve daha fazlası hazır gelir.
 
 OpenStalk Bridge ücretsiz ve açık kaynaklıdır, resmi bir MOZA uygulaması değildir. Arka planda, saatin yanındaki simgede sessizce çalışır. Oyunu açtığında zaten hazır olur.
 
@@ -198,7 +217,7 @@ Diğer seçeneklerle farkını görmek için yukarıdaki **How it compares** tab
 * **OpenStalkBridge-Setup.exe**'yi [Releases](../../releases) sayfasından indir.
 * Windows 10 ya da 11 (64 bit). Arayüz için Microsoft Edge WebView2 gerekir. Windows 11'de zaten yüklü gelir.
 * USB'ye takılı bir MOZA Multi-function Stalk.
-* Euro Truck Simulator 2 ve/veya American Truck Simulator (Steam ya da Steam dışı sürüm, fark etmez).
+* Şu oyunlardan en az biri: Euro Truck Simulator 2, American Truck Simulator (Steam ya da Steam dışı), Assetto Corsa EVO, BeamNG.drive, OMSI 2 (Steam ya da openOMSI).
 * İstersen [HidHide](https://github.com/nefarius/HidHide) (ayrıntısı aşağıda).
 
 Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı korudu" uyarısı çıkarabilir. **Ek bilgi → Yine de çalıştır** demen yeterli.
@@ -213,21 +232,21 @@ Kurulum dosyası imzalı değil. Windows SmartScreen "Windows bilgisayarınızı
 * **P / R / N / D vites kolu.** Kolun her kilitli konumu bir vites. Uygulama vitesi gerçek bir vites kolu gibi basılı tutar, şanzıman kendi kendine N'ye dönmez. P'ye alınca vites boşa düşer ve el freni çekilir, P'den çıkınca el freni iner. En alttaki yaylı konum el frenini çeker ya da indirir.
 * **Tek hamlede doğru konum.** Far, vites, silecek ve retarder için oyunun doğrudan kontrolleri kullanılır (örneğin *kısa far*, *silecek 2. kademe*, *retarder 3. kademe*). Modlar arasında tek tek dolaşılmadığı için kol ile oyun hiç kopmaz.
 * **Hız sabitleyici.** ON, OFF, SET/– ve RES/+ gerçek tırdaki gibi çalışır. **Hız limitine göre cruise** açıksa hız sabitleyici navigasyondaki hız sınırını takip eder. İstersen sınırın biraz üstünde ya da altında gidecek şekilde ayarlayabilirsin.
-* **Retarder.** Tek tek tuşlara atayabilir ya da tek bir ayarla sağ kolu komple retarder koluna çevirebilirsin.
+* **Sağ kol ve kaydırmalı anahtar senin seçimin.** Sağ kolun dört konumu da silecek kaydırmalı anahtarı da ayrı ayrı **vites kolu**, **silecek** ya da **retarder kolu** olabilir (Ayarlar → Genel). Varsayılan: kol = vites, kaydırmalı anahtar = silecek.
 * **Silecekler** (MIST / OFF / INT / LO / HI), **dörtlüler** ve arka halkada **tepe lambası**.
-* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Aracın adını gösterir; tır mı, şehir otobüsü mü, şehirlerarası otobüs mü (ör. Scania Touring, Volvo 9700) yoksa araba mı (ATS'deki Ford ve Dodge'lar) kullandığını da kendisi anlar.
+* **Canlı panel.** Hız, hız sabitleyici, hız sınırı, lambalar, vites ve retarder tek ekranda. Aracın adını gösterir; tır mı, şehir otobüsü mü, şehirlerarası otobüs mü (ör. Scania Touring, Volvo 9700) yoksa araba mı (ATS'deki Ford ve Dodge'lar) kullandığını da kendisi anlar. OMSI 2'de kapıları, durak frenini, diz çökmeyi ve yolcunun durak isteğini gösterir.
 * **Güvenli.** Kol çıkarılırsa, oyun kapanırsa ya da uygulama durursa basılı kalan her şeyi bırakır. Korna çalar halde kalmaz, selektör yanık kalmaz.
-* **Kolay kurulum.** Panel'deki büyük kart oyun eklentisini tek tıkla kurar, oyundaki eklenti eskiyse de haber verir.
+* **Kolay kurulum.** Panel'deki kart bulduğu oyunları listeler ve her birini tek tıkla kurar (eklenti, mod ya da tuşlar). Oyundaki eklenti eskiyse de haber verir.
 * **Oyun ayarlarını kontrol eder.** Oyun bir kontrol adını tanımazsa ya da şanzıman H-shifter'da kalmışsa (P / R / N / D için *Otomatik* gerekir) kırmızı uyarı verir.
 * **Arka planda çalışır.** İstersen Windows'la birlikte açılır. Pencereyi kapatınca uygulama kapanmaz, saatin yanına küçülür.
 * **Güncelleme bildirimi.** Yeni sürüm çıkınca haber verir, tek tıkla indirirsin. Sen tıklamadan hiçbir şey kurulmaz, istersen kapatabilirsin.
-* **Dil ve tema.** Türkçe, English, Deutsch, Español, Русский, 中文. Koyu ve açık tema.
+* **Dil ve tema.** Türkçe, English, Deutsch, Español, Русский, 中文, 한국어. Koyu ve açık tema.
 
 ### Ne yapar, ne yapmaz?
 
-OpenStalk Bridge kolun butonlarını Windows üzerinden okur ve oyunun **resmi eklenti arayüzü** üzerinden oyuna aktarır. Telemetri ve direksiyon araçlarının çoğu da aynı yolu kullanır. Oyun bunu *OpenStalk Bridge* adında sanal bir kontrolcü olarak görür.
+OpenStalk Bridge kolun butonlarını Windows üzerinden okur ve her oyuna o oyunun izin verdiği yoldan aktarır: ETS2 / ATS ve OMSI 2'de oyunun **resmi eklenti arayüzü** (ETS2 / ATS bunu *OpenStalk Bridge* adında sanal bir kontrolcü olarak görür), BeamNG.drive'da küçük bir **mod**, eklentiler için giriş arayüzü olmayan Assetto Corsa EVO'da ise **tuş basışları**.
 
-Oyun dosyalarına **dokunmaz**, oyunun belleğine müdahale etmez, veri toplamaz, internete bağlanmaz. Klavye tuşuna basma taklidi de yapmaz. Bunu yalnızca bir konuma kendin klavye tuşu atarsan yapar.
+Oyunun belleğine müdahale etmez, veri toplamaz. Oyun dosyalarına yalnızca kurulumda dokunur: kopyaladığı eklenti ya da mod dosyaları, bir de AC EVO'da *Tuşları ata*'ya bastığında kontrol dosyasına eklediği eksik tuşlar (yedeği alınır). İnterneti yalnızca güncelleme kontrolü için kullanır, onu da kapatabilirsin.
 
 ### MOZA Pit House ve HidHide
 
@@ -236,15 +255,15 @@ Oyun dosyalarına **dokunmaz**, oyunun belleğine müdahale etmez, veri toplamaz
 
 ### Kurulum
 
-1. ETS2 / ATS açıksa kapat.
+1. Oyunların açıksa kapat.
 2. **OpenStalkBridge-Setup.exe**'yi çalıştır, dilini seç ve lisans sözleşmesini kabul et.
 3. İstersen **Windows açılınca başlat** ve **Masaüstü kısayolu** kutularını işaretle.
-4. OpenStalk Bridge'i aç, **Ayarlar → Oyun plugini → ETS2'ye kur**'a bas (ATS de oynuyorsan onu da kur).
-5. Oyunu aç. Açılışta çıkan **SDK eklentileri / gelişmiş özellikler** uyarısını onayla.
+4. OpenStalk Bridge'i aç. **Panel** bulduğu oyunları listeler: **Kur**'a (ETS2, ATS, BeamNG.drive, OMSI 2) ya da **Tuşları ata**'ya (AC EVO) bas. Bulamadığı oyun için **Oyun klasörünü seç…**.
+5. ETS2 / ATS: oyunu aç, açılışta çıkan **SDK eklentileri / gelişmiş özellikler** uyarısını onayla.
 6. Oyunun ayarlarında **hız sabitleyici adımını 5** yap (hız limitine göre cruise bunu ister) ve **otomatik şanzımana** geç (P / R / N / D bunu ister).
 7. OpenStalk Bridge'in üst çubuğunda **Stalk: bağlı** ve **Oyun: bağlı** yazıyorsa her şey hazır.
 
-**Güncelleme:** Oyunu kapat, yeni Setup'ı eskisinin üzerine kur, sonra **ETS2'ye kur / ATS'ye kur**'a bir kez daha bas.
+**Güncelleme:** Oyunu kapat, yeni Setup'ı eskisinin üzerine kur, sonra Panel'deki kartta **Güncelle**'ye bas (BeamNG ve OMSI 2, oyun kapalıyken kendiliğinden güncellenir).
 
 ### Varsayılan atamalar
 
@@ -300,6 +319,23 @@ BeamNG.drive için küçük bir mod var; uygulama orada tuşa basmaz, mod sinyal
 
 **Kurulum:** bir şey kopyalaman gerekmez. OpenStalk Bridge modunu BeamNG'nin `mods` klasörüne kendisi koyar, BeamNG ilk açıldığında panelde kısa bir kurulum gösterir (BeamNG zaten açıksa bir kez yeniden başlat). BeamNG'de tuş ataması gerekmez; daha önce kolu orada atadıysan o atamaları kaldır. BeamNG'nin Atamalar sayfasında **kendi kol düzeni** var, her konuma istediğin işlevi atayabilirsin.
 
+### OMSI 2
+
+![OMSI 2'de OpenStalk Bridge: istenen kapı, durak freni, diz çökme ve kırmızı DURACAK lambası](docs/media/omsi.gif)
+
+OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sürdüğün otobüsün kendi düğmelerine OMSI'nin tetik sistemiyle basar ve otobüsün durumunu geri okur. **OMSI 2 (Steam)** ve **openOMSI** ile çalışır.
+
+* Sinyal kol ortaya dönünce söner, otobüs sinyali kendisi kapatsa bile kolla uyumlu kalır. Kısa dokunuş 3 kez yanıp söner
+* Far halkası kapalı / park / kısa far; uzun far ve selektör otobüsün far anahtarındaki gibi
+* **Cruise kolu = kapı kolu:** halka **ön kapıyı** açar / kapatır, aşağı itmek **yalnızca yolcunun düğmeye bastığı kapıları** açar (ve tekrar kapatır), çekmek durak freni, yukarı itmek **diz çökme (kneeling)**
+* **Sis anahtarı:** ilk basış ön sis (otobüste varsa), ikinci basış ön + arka, üçüncü basış hepsi kapalı
+* **Sağ kol ve kaydırmalı anahtar:** her biri **silecek** (yukarı itince hızlanır, çekince su), **vites** (D / N / R) ya da **retarder** kolu olabilir. Varsayılan: sağ kol = silecek, kaydırmalı anahtar = vites. Otobüste retarder yoksa *Retarder yok* yazar
+* **Otobüs paneli:** ön / arka kapılar, durak freni, diz çökme, sis lambaları, vites (manuel şanzımanlarda da) ve gerçek otobüslerdeki gibi kırmızı **DURACAK** lambası
+
+**Kurulum:** uygulama OMSI 2'yi bulunca ve oyun kapalıyken eklentiyi kendisi kurar (Steam kütüphanesi ve openOMSI'nin kendi `Plugins` klasörü). OMSI 2 başka bir yerdeyse Panel'deki kartta ya da Ayarlar → OMSI 2'de **Oyun klasörünü seç…**'e bas. OMSI'nin kontrol ayarlarında kola ait atamaları sil.
+
+**Otobüslerin kendisinden çıkarıldı.** OMSI'de ortak bir kontrol listesi yok, her otobüs tetiklerini kendi scriptlerinde tanımlıyor. Bütün filoda çalışan adları bulmak için **1.000'den fazla script dosyası** tarandı (30 kadar eklenti otobüsün scriptleri ve 2023'e kadarki bütün DLC'ler, yaklaşık 990 `.osc` dosyası) ve her tetik sayıldı. Eklenti yaygın adları kullanır (ör. 51 script arka sis düğmesine, 46 script retarder düğmesine aynı adı veriyor), otobüs tepki vermezse daha az yaygın olanları dener. **İstenen kapı** özelliği yolcuların çıkış başına durak isteklerini (`PAX_Exit…_Req`) okur; böylece kol, orijinal otobüslerde ve çoğu eklentide tam olarak yolcunun istediği kapıyı açar.
+
 ### Sorun mu var?
 
 * **"Oyun: bağlı değil"** yazıyor: Oyun kapalıyken eklentiyi tekrar kur (Ayarlar → Oyun plugini). Oyun açılınca SDK uyarısını onaylamayı unutma.
@@ -315,7 +351,7 @@ Windows Ayarları → Uygulamalar → **OpenStalk Bridge** → Kaldır. Oyun ekl
 
 Bir [issue](../../issues) aç. Kayıt dosyasını (**Kayıt → Kayıt klasörünü aç**, `openstalk.log`) ekle, hangi oyunu ve sürümü oynadığını, neye bastığını ve ne olduğunu yaz.
 
-OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Software ile bir bağlantısı yoktur, onlar tarafından yapılmamış veya onaylanmamıştır. Bütün ürün adları ve markalar sahiplerine aittir. [GNU GPL v3.0](LICENSE) lisansıyla dağıtılır: istediğin gibi kullanabilir, değiştirebilir ve paylaşabilirsin, ama değiştirilmiş sürümler de aynı lisansla açık kaynak olmak zorunda.
+OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing, SCS Software, Kunos Simulazioni, BeamNG ya da MR Software ile bir bağlantısı yoktur, onlar tarafından yapılmamış veya onaylanmamıştır. Bütün ürün adları ve markalar sahiplerine aittir. [GNU GPL v3.0](LICENSE) lisansıyla dağıtılır: istediğin gibi kullanabilir, değiştirebilir ve paylaşabilirsin, ama değiştirilmiş sürümler de aynı lisansla açık kaynak olmak zorunda.
 
 **Resmi sürümler yalnızca bu reponun [Releases](../../releases) sayfasında yayınlanır.** OpenStalk Bridge'i başka bir yerde görürsen değiştirilmiş olabilir.
 
@@ -323,7 +359,7 @@ OpenStalk Bridge bağımsız bir topluluk projesidir. MOZA Racing ya da SCS Soft
 
 ## Deutsch
 
-Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** und **BeamNG.drive** wie im echten Fahrzeug: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
+Nutze den **MOZA-Multifunktionshebel** in **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO**, **BeamNG.drive** und **OMSI 2** wie im echten Fahrzeug: Blinker, die sich selbst zurückstellen, ein Lichtschalter passend zum Spiel, Scheibenwischer, Wählhebel, Tempomat, Retarder und mehr.
 
 OpenStalk Bridge ist kostenlos, quelloffen und inoffiziell. Es läuft unauffällig im Infobereich und ist bereit, bevor du das Spiel startest.
 
@@ -334,7 +370,7 @@ Einen Vergleich mit anderen Lösungen zeigt die Tabelle **How it compares** oben
 * **OpenStalkBridge-Setup.exe** auf der Seite [Releases](../../releases) herunterladen.
 * Windows 10 oder 11 (64 Bit). Die Oberfläche nutzt Microsoft Edge WebView2, das in Windows 11 enthalten ist.
 * MOZA-Multifunktionshebel, per USB angeschlossen.
-* Euro Truck Simulator 2 und/oder American Truck Simulator (Steam oder eigenständig).
+* Mindestens eines davon: Euro Truck Simulator 2, American Truck Simulator (Steam oder eigenständig), Assetto Corsa EVO, BeamNG.drive, OMSI 2 (Steam oder openOMSI).
 * Optional: [HidHide](https://github.com/nefarius/HidHide), siehe unten.
 
 Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt eventuell "Der Computer wurde durch Windows geschützt": **Weitere Informationen → Trotzdem ausführen** wählen.
@@ -349,21 +385,21 @@ Das Installationsprogramm ist nicht digital signiert. Windows SmartScreen zeigt 
 * **Wählhebel P / R / N / D** – jede Raststellung ist eine Fahrstufe und wird wie bei einem echten Wählhebel gehalten, das Getriebe springt nicht auf N zurück. P schaltet auf Neutral und zieht die Feststellbremse an; beim Verlassen von P wird sie gelöst. Die federnde unterste Stellung schaltet die Feststellbremse an / aus.
 * **Genaue Stellung in einem Schritt** – Licht, Fahrstufe, Scheibenwischer und Retarder nutzen die direkten Steuerungen des Spiels (z. B. *Abblendlicht*, *Wischer Stufe 2*, *Retarder Stufe 3*) statt durch Modi zu schalten, so geraten Hebel und Spiel nie auseinander.
 * **Tempomat** – ON, OFF, SET/– und RES/+ funktionieren wie im echten Lkw. Der **Tempolimit-Tempomat** folgt dem Tempolimit der Navigation, optional mit Versatz.
-* **Retarder** – einzelne Funktionen, oder mit einem Schalter den ganzen rechten Hebel zum Retarderhebel machen.
+* **Rechter Hebel und Schiebeschalter nach Wahl** – die vier Raststellungen des rechten Hebels und der Wischer-Schiebeschalter können jeweils **Wählhebel**, **Scheibenwischer** oder **Retarderhebel** sein (Einstellungen → Allgemein). Standard: Hebel = Gänge, Schiebeschalter = Wischer.
 * **Scheibenwischer** MIST / OFF / INT / LO / HI, **Warnblinker** und **Rundumleuchte** am hinteren Ring.
 * **Live-Übersicht** – Geschwindigkeit, Tempomat, Tempolimit, Leuchten, Gang und Retarder auf einen Blick. Zeigt den Namen des Fahrzeugs und erkennt Lkw, Stadtbus, Reisebus (z. B. Scania Touring, Volvo 9700) oder Auto (die Ford- und Dodge-Autos in ATS).
 * **Sicherheit zuerst** – alle gehaltenen Eingaben werden gelöst, wenn der Hebel abgesteckt wird, das Spiel schließt oder die App stoppt.
-* **Geführte Einrichtung** – eine große Karte in der Übersicht installiert das Spiel-Plugin mit einem Klick und meldet, wenn das Plugin im Spiel veraltet ist.
+* **Geführte Einrichtung** – eine Karte in der Übersicht listet die gefundenen Spiele und richtet jedes mit einem Klick ein (Plugin, Mod oder Tasten), und meldet, wenn das Plugin in einem Spiel veraltet ist.
 * **Prüft Ihre Spieleinstellungen** – warnt rot, wenn das Spiel einen Steuerungsnamen nicht kennt oder das Getriebe auf H-Schaltung steht (P / R / N / D braucht *Automatik*).
 * **Infobereich-App** – startet auf Wunsch mit Windows, die Schließen-Taste minimiert in den Infobereich.
 * **Update-Hinweis** – meldet neue Versionen mit direktem Download-Link. Ohne Ihren Klick wird nichts installiert, und der Hinweis lässt sich abschalten.
-* **Sprachen** – English, Türkçe, Deutsch, Español, Русский, 中文. Dunkles und helles Design.
+* **Sprachen** – English, Türkçe, Deutsch, Español, Русский, 中文, 한국어. Dunkles und helles Design.
 
 ### Was es macht – und was nicht
 
-OpenStalk Bridge liest die Tasten des Hebels über Windows und übergibt sie über die **offizielle Plugin-Schnittstelle** des Spiels, wie andere Telemetrie- und Eingabe-Tools auch. Das Spiel sieht einen virtuellen Controller namens *OpenStalk Bridge*.
+OpenStalk Bridge liest die Tasten des Hebels über Windows und übergibt sie so, wie es jedes Spiel erlaubt: über die **offizielle Plugin-Schnittstelle** in ETS2 / ATS (das Spiel sieht einen virtuellen Controller namens *OpenStalk Bridge*) und OMSI 2, über einen kleinen **Mod** in BeamNG.drive und über **Tastendrücke** in Assetto Corsa EVO, das keine Eingabe-Schnittstelle für Add-ons hat.
 
-Es verändert **keine** Spieldateien, greift nicht in den Speicher des Spiels ein, simuliert keine Tastendrücke (außer du wählst selbst eine Tastaturtaste), sammelt keine Daten und nutzt kein Internet.
+Es greift nicht in den Speicher eines Spiels ein und sammelt keine Daten. Spieldateien werden nur bei der Einrichtung berührt: die kopierten Plugin- oder Mod-Dateien und in AC EVO die fehlenden Tasten, die es bei *Tasten belegen* in die Steuerungsdatei schreibt (mit Sicherung). Das Internet nutzt es nur für die abschaltbare Update-Prüfung.
 
 ### MOZA Pit House und HidHide
 
@@ -372,15 +408,15 @@ Es verändert **keine** Spieldateien, greift nicht in den Speicher des Spiels ei
 
 ### Installation
 
-1. ETS2 / ATS schließen.
+1. Spiele schließen.
 2. **OpenStalkBridge-Setup.exe** ausführen, Sprache wählen und die Lizenz akzeptieren.
 3. Optional: **Mit Windows starten** und **Desktop-Verknüpfung** ankreuzen.
-4. OpenStalk Bridge öffnen → **Einstellungen → Spiel-Plugin → Für ETS2 installieren** (und/oder ATS).
-5. Spiel starten und den Hinweis zu **SDK-Plugins / erweiterten Funktionen** bestätigen.
+4. OpenStalk Bridge öffnen. Die **Übersicht** listet die gefundenen Spiele: **Installieren** (ETS2, ATS, BeamNG.drive, OMSI 2) oder **Tasten belegen** (AC EVO) klicken. Wird ein Spiel nicht gefunden: **Spielordner wählen…**.
+5. ETS2 / ATS: Spiel starten und den Hinweis zu **SDK-Plugins / erweiterten Funktionen** bestätigen.
 6. In den Spieloptionen die **Tempomat-Schrittweite auf 5** stellen (für den Tempolimit-Tempomat) und ein **Automatikgetriebe** nutzen (für P / R / N / D).
 7. Die obere Leiste von OpenStalk Bridge zeigt **Hebel: verbunden** und **Spiel: verbunden**.
 
-**Aktualisieren:** Spiel schließen, das neue Setup über die alte Version installieren und danach **Für ETS2 / ATS installieren** noch einmal drücken.
+**Aktualisieren:** Spiel schließen, das neue Setup über die alte Version installieren und danach auf der Karte in der Übersicht **Aktualisieren** drücken (BeamNG und OMSI 2 werden bei geschlossenem Spiel von selbst aktualisiert).
 
 ### Standardbelegung
 
@@ -436,6 +472,23 @@ Für BeamNG.drive gibt es einen kleinen Mod; die App drückt dort keine Tasten, 
 
 **Einrichtung:** nichts zu kopieren. OpenStalk Bridge legt seinen Mod selbst in den `mods`-Ordner von BeamNG und zeigt beim ersten Start von BeamNG eine kurze Einrichtung auf der Übersicht (lief BeamNG schon, einmal neu starten). Keine Tastenbelegung in BeamNG nötig; falls du den Hebel dort belegt hast, diese Belegungen entfernen. BeamNG hat auf der Seite Belegung **eine eigene Hebelbelegung**, jede Stellung lässt sich frei belegen.
 
+### OMSI 2
+
+![OpenStalk Bridge in OMSI 2: angeforderte Tür, Haltestellenbremse, Kneeling und die rote Haltewunsch-Anzeige](docs/media/omsi.gif)
+
+OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der Hebel betätigt die Schalter des Busses über das Trigger-System von OMSI und liest den Zustand des Busses zurück. Läuft mit **OMSI 2 (Steam)** und **openOMSI**.
+
+* Blinker stellen sich in der Mitte zurück, auch wenn ein Bus selbst zurückstellt; kurzes Antippen = 3-mal blinken
+* Lichtring aus / Standlicht / Abblendlicht, Fernlicht und Lichthupe wie am Lichtschalter des Busses
+* **Tempomathebel = Türhebel:** der Ring öffnet / schließt die **Vordertür**, nach unten öffnet **nur die Türen, an denen ein Fahrgast gedrückt hat** (und schließt sie wieder), Ziehen = Haltestellenbremse, nach oben = **Kneeling**
+* **Nebelschalter:** erstes Schalten Nebelscheinwerfer (wenn vorhanden), zweites vorne + Nebelschlussleuchte, drittes aus
+* **Rechter Hebel und Schiebeschalter:** jeweils **Scheibenwischer** (nach oben = schneller, Ziehen = Waschen), **Wählhebel** (D / N / R) oder **Retarder**. Standard: rechter Hebel = Wischer, Schiebeschalter = Gänge. Hat der Bus keinen Retarder, steht dort *Kein Retarder*
+* **Bus-Übersicht:** Vorder- / Hintertüren, Haltestellenbremse, Kneeling, Nebellampen, Gang (auch Schaltgetriebe) und eine rote Haltewunsch-Anzeige wie im echten Bus: **WAGEN HÄLT**
+
+**Einrichtung:** das Plugin wird von selbst installiert, sobald die App OMSI 2 findet und das Spiel geschlossen ist (Steam-Bibliothek und der eigene `Plugins`-Ordner von openOMSI). Liegt OMSI 2 woanders, auf der Karte in der Übersicht oder unter Einstellungen → OMSI 2 **Spielordner wählen…** klicken. Hebel-Belegungen in der Steuerung von OMSI entfernen.
+
+**Aus den Bussen selbst erarbeitet.** OMSI hat keine gemeinsame Liste von Steuerbefehlen: jeder Bus legt seine Trigger in seinen Skripten fest. Um die Namen zu finden, die in der ganzen Flotte funktionieren, wurden **über 1.000 Skriptdateien** durchsucht – die Skripte von rund 30 Add-on-Bussen und alle DLCs bis 2023 (etwa 990 `.osc`-Dateien) – und jeder Trigger gezählt. Das Plugin nutzt die verbreiteten Namen (z. B. nennen 51 Skripte den Nebelschlussleuchten-Schalter gleich, 46 den Retarder-Schalter) und probiert die selteneren, wenn ein Bus nicht reagiert. Die **angeforderte Tür** liest die Haltewünsche der Fahrgäste pro Ausstieg (`PAX_Exit…_Req`), so öffnet der Hebel genau die Tür, an der gedrückt wurde – bei den Standardbussen und den meisten Add-ons.
+
 ### Fehlerbehebung
 
 * **"Spiel: nicht verbunden"** – Plugin bei geschlossenem Spiel erneut installieren (Einstellungen → Spiel-Plugin) und beim Spielstart den SDK-Hinweis bestätigen.
@@ -451,7 +504,7 @@ Windows-Einstellungen → Apps → **OpenStalk Bridge** → Deinstallieren. Um a
 
 Ein [Issue](../../issues) eröffnen und die Protokolldatei (**Protokoll → Protokollordner öffnen**, `openstalk.log`), Spiel und Version sowie die gedrückte Position angeben.
 
-OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA Racing oder SCS Software hergestellt, unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren Eigentümern. Lizenz: [GNU GPL v3.0](LICENSE). Sie dürfen die Software frei nutzen, verändern und weitergeben, veränderte Versionen müssen aber unter derselben Lizenz Open Source bleiben.
+OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA Racing, SCS Software, Kunos Simulazioni, BeamNG oder MR Software hergestellt, unterstützt oder empfohlen. Alle Produktnamen und Marken gehören ihren Eigentümern. Lizenz: [GNU GPL v3.0](LICENSE). Sie dürfen die Software frei nutzen, verändern und weitergeben, veränderte Versionen müssen aber unter derselben Lizenz Open Source bleiben.
 
 **Offizielle Versionen erscheinen nur auf der [Releases](../../releases)-Seite dieses Repositorys.** Wenn Sie OpenStalk Bridge woanders finden, ist es möglicherweise verändert.
 
@@ -459,7 +512,7 @@ OpenStalk Bridge ist ein unabhängiges Community-Projekt. Es wird nicht von MOZA
 
 ## Español
 
-Usa la **MOZA Multi-function Stalk** en **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** y **BeamNG.drive** como una palanca de verdad: intermitentes que se apagan solos, un mando de luces que siempre coincide con el juego, limpiaparabrisas, selector de marchas, control de crucero, retardador y más.
+Usa la **MOZA Multi-function Stalk** en **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO**, **BeamNG.drive** y **OMSI 2** como una palanca de verdad: intermitentes que se apagan solos, un mando de luces que siempre coincide con el juego, limpiaparabrisas, selector de marchas, control de crucero, retardador y más.
 
 OpenStalk Bridge es gratis, de código abierto y no oficial. Funciona en segundo plano desde la bandeja del sistema. Toda la app está en español. 🌐 **[Página web en español](https://ageldev.github.io/OpenStalkBridge/es/)**
 
@@ -474,21 +527,23 @@ OpenStalk Bridge es gratis, de código abierto y no oficial. Funciona en segundo
 
 * **Intermitentes como una palanca real** – fijada, sigue encendido hasta volver al centro; un toque corto da el intermitente de confort de 3 destellos.
 * **Las luces siempre coinciden** – mando de luces, luz larga y ráfaga con los controles directos del juego.
-* **Selector P / R / N / D**, **control de crucero** (también según el límite de velocidad), **limpias**, **retardador**, **emergencia** y **rotativo**.
+* **Selector P / R / N / D**, **control de crucero** (también según el límite de velocidad), **limpias**, **retardador**, **emergencia** y **rotativo**. La palanca derecha y el interruptor deslizante pueden ser marchas, limpias o retardador.
+* **Idiomas:** English, Türkçe, Deutsch, Español, Русский, 中文, 한국어.
 * **Cada posición se puede reasignar** – pulsar, toque, pulsación larga, doble toque y soltar.
 * **Panel en directo** – muestra el nombre del vehículo y si es un camión, un autobús, un autocar o un coche.
 
-### Assetto Corsa EVO y BeamNG.drive
+### Assetto Corsa EVO, BeamNG.drive y OMSI 2
 
 * **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*, y en **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia. **OpenStalk asigna sus teclas en AC EVO por sí solo:** pulsa **Asignar teclas** en el Panel con el juego cerrado (si está abierto, se hace al cerrarlo). Todas en el teclado numérico (NumLock activado). El anillo de luces = apagadas / cortas / largas.
 * **BeamNG.drive:** la app coloca su mod en la carpeta `mods` de BeamNG por sí sola (si BeamNG ya estaba abierto, reinícialo una vez). No hace falta asignar teclas. Derecha = **P / R / N / D**. La palanca de crucero maneja el **control de crucero** de BeamNG en pasos de **5 km/h**. En coches manuales el panel muestra la marcha. BeamNG tiene su propio esquema de palanca en la página Asignación.
+* **OMSI 2 (Steam y openOMSI):** la app instala su pequeño plugin sola. La palanca de crucero es la palanca de puertas: el anillo = puerta delantera, abajo = **solo las puertas donde un pasajero pidió parada**, tirar = freno de parada, arriba = kneeling. El interruptor de niebla: antiniebla delantero → delantero + trasero → apagado. La palanca derecha y el interruptor deslizante pueden ser limpias, marchas o retardador. El panel muestra puertas, freno de parada y en rojo **PARADA SOLICITADA**. Para dar con los nombres de mando comunes se analizaron más de 1.000 archivos de script de autobuses (unos 30 add-ons y todos los DLC hasta 2023).
 
 ¿Problemas o ideas? Abre un [issue](https://github.com/ageldev/OpenStalkBridge/issues) o escribe en [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
 
 ---
 ## Русский
 
-Используйте **MOZA Multi-function Stalk** в **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO** и **BeamNG.drive** как настоящий подрулевой переключатель: поворотники выключаются сами, переключатель света всегда совпадает с игрой, есть дворники, селектор передач, круиз-контроль, ретардер и многое другое.
+Используйте **MOZA Multi-function Stalk** в **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO**, **BeamNG.drive** и **OMSI 2** как настоящий подрулевой переключатель: поворотники выключаются сами, переключатель света всегда совпадает с игрой, есть дворники, селектор передач, круиз-контроль, ретардер и многое другое.
 
 OpenStalk Bridge бесплатен, с открытым кодом и неофициальный. Работает в фоне из системного трея. Всё приложение переведено на русский. 🌐 **[Сайт на русском](https://ageldev.github.io/OpenStalkBridge/ru/)**
 
@@ -503,21 +558,23 @@ OpenStalk Bridge бесплатен, с открытым кодом и неоф�
 
 * **Поворотники как у настоящего переключателя** – зафиксирован = горит до возврата в центр; короткое касание даёт комфортный сигнал на 3 мигания.
 * **Свет всегда совпадает** – переключатель света, дальний свет и мигание фарами через прямые команды игры.
-* **Селектор P / R / N / D**, **круиз-контроль** (в том числе по ограничению скорости), **дворники**, **ретардер**, **аварийка** и **маячок**.
+* **Селектор P / R / N / D**, **круиз-контроль** (в том числе по ограничению скорости), **дворники**, **ретардер**, **аварийка** и **маячок**. Правый переключатель и ползунок дворников можно сделать передачами, дворниками или ретардером.
+* **Языки:** English, Türkçe, Deutsch, Español, Русский, 中文, 한국어.
 * **Любое положение настраивается** – нажатие, касание, долгое нажатие, двойное касание и отпускание.
 * **Живая панель** – показывает название машины и тип: грузовик, автобус, междугородний автобус или легковой автомобиль.
 
-### Assetto Corsa EVO и BeamNG.drive
+### Assetto Corsa EVO, BeamNG.drive и OMSI 2
 
 * **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*, а в **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря. **Клавиши OpenStalk назначает в AC EVO сам:** нажмите **Назначить клавиши** на панели, когда игра закрыта (если игра открыта, это произойдёт при её закрытии). Все клавиши на цифровом блоке (NumLock включён). Кольцо света = выкл. / ближний / дальний.
 * **BeamNG.drive:** приложение само кладёт мод в папку `mods` BeamNG (если BeamNG уже запущен, перезапустите его один раз). Назначать клавиши не нужно. Правый переключатель = **P / R / N / D**. Подрулевой переключатель круиза управляет **круиз-контролем** BeamNG с шагом **5 км/ч**. У машин с механикой на панели номер передачи. У BeamNG своя раскладка на странице «Назначения».
+* **OMSI 2 (Steam и openOMSI):** приложение само ставит свой небольшой плагин. Подрулевой переключатель круиза = переключатель дверей: кольцо = передняя дверь, вниз = **только двери, у которых пассажир нажал кнопку остановки**, на себя = остановочный тормоз, вверх = книлинг. Переключатель противотуманок: передние → передние + задние → выкл. Правый переключатель и ползунок могут быть дворниками, передачами или ретардером. Панель показывает двери, остановочный тормоз и красную надпись **ОСТАНОВКА**. Чтобы найти общие названия команд, было проанализировано более 1000 файлов скриптов автобусов (около 30 модов и все DLC до 2023 года).
 
 Проблемы или идеи? Откройте [issue](https://github.com/ageldev/OpenStalkBridge/issues) или напишите в [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
 
 ---
 ## 中文
 
-让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2**、**美国卡车模拟**、**Assetto Corsa EVO** 和 **BeamNG.drive** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
+让 **MOZA 多功能拨杆** 在 **欧洲卡车模拟 2**、**美国卡车模拟**、**Assetto Corsa EVO**、**BeamNG.drive** 和 **OMSI 2** 中像真车一样使用：会自动回位的转向灯、与游戏同步的灯光开关、雨刮、挡位选择、定速巡航、缓速器等等。
 
 OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行，在你启动游戏之前就已准备就绪。
 
@@ -528,7 +585,7 @@ OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行
 * 在 [Releases](../../releases) 页面下载 **OpenStalkBridge-Setup.exe**。
 * Windows 10 或 11（64 位）。界面使用 Microsoft Edge WebView2，Windows 11 已自带。
 * 通过 USB 连接的 MOZA 多功能拨杆。
-* 欧洲卡车模拟 2 和/或美国卡车模拟（Steam 版或独立版）。
+* 至少其中一款：欧洲卡车模拟 2、美国卡车模拟（Steam 版或独立版）、Assetto Corsa EVO、BeamNG.drive、OMSI 2（Steam 版或 openOMSI）。
 * 可选：[HidHide](https://github.com/nefarius/HidHide)，见下文。
 
 安装程序没有数字签名。Windows SmartScreen 可能显示"Windows 已保护你的电脑"：请点击 **更多信息 → 仍要运行**。
@@ -543,7 +600,7 @@ OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行
 * **P / R / N / D 挡位** – 每个锁定位置对应一个挡位，并像真实挡杆一样保持，变速箱不会自己跳回 N。P 挂空挡并拉起驻车制动，离开 P 时自动松开。最下方的弹簧位置用于开 / 关驻车制动。
 * **一步到位** – 灯光、挡位、雨刮和缓速器使用游戏的直接控制项（例如 *近光灯*、*雨刮 2 挡*、*缓速器 3 级*），不再逐个循环切换，拨杆与游戏不会错位。
 * **定速巡航** – ON、OFF、SET/– 和 RES/+ 与真车一样工作。**按限速巡航** 跟随导航限速，可设偏移。
-* **缓速器** – 单独功能，或一键把整个右拨杆变成缓速器手柄。
+* **右拨杆和滑动开关由你决定** – 右拨杆的四个挡位和雨刮滑动开关都可以分别作为 **挡位选择**、**雨刮** 或 **缓速器手柄**（设置 → 常规）。默认：拨杆 = 挡位，滑动开关 = 雨刮。
 * **雨刮** MIST / OFF / INT / LO / HI、**危险警示灯**，以及后环上的 **警示灯（爆闪灯）**。
 * **实时仪表板** – 速度、巡航、限速、灯光、挡位和缓速器一目了然；显示车辆名称，并识别卡车、公交车、大巴（如 Scania Touring、Volvo 9700）或轿车（ATS 中的 Ford 和 Dodge 车型）。
 * **安全第一** – 拔下拨杆、关闭游戏或程序停止时，所有按住的输入都会被释放。
@@ -551,13 +608,13 @@ OpenStalk Bridge 免费、开源且非官方。它在系统托盘中静默运行
 * **检查游戏设置** – 游戏不认识某个控制名称，或变速箱设为 H 档时（P / R / N / D 需要 *自动*），会以红色提示。
 * **托盘程序** – 可随 Windows 启动，关闭按钮会最小化到托盘。
 * **更新提醒** – 有新版本时提示并提供下载链接。未经你点击不会安装任何内容，也可以关闭此功能。
-* **语言** – English、Türkçe、Deutsch、Español、Русский、中文。深色与浅色主题。
+* **语言** – English、Türkçe、Deutsch、Español、Русский、中文、한국어。深色与浅色主题。
 
 ### 它做什么，不做什么
 
-OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方插件接口** 传给游戏，与其他遥测和输入工具的方式相同。游戏会看到一个名为 *OpenStalk Bridge* 的虚拟控制器。
+OpenStalk Bridge 通过 Windows 读取拨杆按键，并按每款游戏允许的方式传给游戏：ETS2 / ATS 和 OMSI 2 使用游戏的 **官方插件接口**（ETS2 / ATS 会看到一个名为 *OpenStalk Bridge* 的虚拟控制器），BeamNG.drive 使用一个小 **模组**，没有插件输入接口的 Assetto Corsa EVO 则使用 **键盘按键**。
 
-它 **不会** 修改游戏文件、不注入游戏内存、不模拟键盘按键（除非你自己选择了键盘按键）、不收集数据，也不使用互联网。
+它不注入游戏内存，也不收集数据。只有在设置游戏时才会改动游戏文件：复制插件或模组文件，以及在 AC EVO 中点击“设置按键”时把缺少的按键写入控制文件（会保留备份）。唯一的联网行为是可关闭的更新检查。
 
 ### MOZA Pit House 与 HidHide
 
@@ -566,15 +623,15 @@ OpenStalk Bridge 通过 Windows 读取拨杆按键，并通过游戏的 **官方
 
 ### 安装
 
-1. 关闭 ETS2 / ATS。
+1. 关闭游戏。
 2. 运行 **OpenStalkBridge-Setup.exe**，选择语言并接受许可协议。
 3. 可选：勾选 **开机时启动** 和 **创建桌面快捷方式**。
-4. 打开 OpenStalk Bridge → **设置 → 游戏插件 → 安装到 ETS2**（和/或 ATS）。
-5. 启动游戏，确认关于 **SDK 插件 / 高级功能** 的提示。
+4. 打开 OpenStalk Bridge。**主页** 会列出找到的游戏：点击 **安装**（ETS2、ATS、BeamNG.drive、OMSI 2）或 **设置按键**（AC EVO）。找不到的游戏请用 **选择游戏文件夹…**。
+5. ETS2 / ATS：启动游戏，确认关于 **SDK 插件 / 高级功能** 的提示。
 6. 在游戏选项中把 **巡航步进设为 5**（按限速巡航需要），并使用 **自动变速箱**（P / R / N / D 需要）。
 7. OpenStalk Bridge 顶部栏应显示 **拨杆：已连接** 和 **游戏：已连接**。
 
-**更新：** 关闭游戏，在旧版本上运行新的安装程序，然后再按一次 **安装到 ETS2 / ATS**。
+**更新：** 关闭游戏，在旧版本上运行新的安装程序，然后在主页卡片上点击 **更新**（游戏关闭时，BeamNG 和 OMSI 2 会自动更新）。
 
 ### 默认按键
 
@@ -630,6 +687,23 @@ BeamNG.drive 使用一个小模组；应用在其中不模拟按键，而是由�
 
 **设置：** 无需复制任何文件。OpenStalk Bridge 会自动把模组放入 BeamNG 的 `mods` 文件夹，并在 BeamNG 首次运行时在主页显示简短设置（如果 BeamNG 已在运行，请重启一次）。无需在 BeamNG 中绑定按键；如果之前在其中绑定过拨杆，请删除这些绑定。BeamNG 在“按键映射”页面有**独立的拨杆映射**，每个位置都可分配任意功能。
 
+### OMSI 2
+
+![OpenStalk Bridge 在 OMSI 2 中：按请求开门、停站制动、侧倾和红色停车请求灯](docs/media/omsi.gif)
+
+OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 OMSI 的触发器系统操作你所驾驶巴士自己的开关，并读回巴士状态。支持 **OMSI 2（Steam）** 和 **openOMSI**。
+
+* 拨杆回中时转向灯熄灭，巴士自行回位时也保持同步；轻拨一下闪烁 3 次
+* 灯光旋钮 关 / 示廓灯 / 近光，远光和闪光与巴士的灯光开关一致
+* **巡航拨杆 = 车门拨杆：** 旋钮开 / 关 **前门**，向下 **只打开有乘客按了停车按钮的车门**（再按一次关闭），向后拉 = 停站制动，向上 = **侧倾（kneeling）**
+* **雾灯开关：** 第一次前雾灯（如有），第二次前 + 后雾灯，第三次全部关闭
+* **右拨杆和滑动开关：** 各自可作为 **雨刮**（向上推加速，拉 = 喷水）、**挡位**（D / N / R）或 **缓速器** 手柄。默认：右拨杆 = 雨刮，滑动开关 = 挡位。巴士没有缓速器时显示 *无缓速器*
+* **巴士面板：** 前 / 后门、停站制动、侧倾、雾灯、挡位（手动变速箱也支持），以及像真实公交车那样的红色 **有人下车** 提示
+
+**设置：** 应用找到 OMSI 2 且游戏未运行时会自动安装插件（Steam 库以及 openOMSI 自己的 `Plugins` 文件夹）。如果 OMSI 2 在其他位置，请在主页卡片或 设置 → OMSI 2 中点击 **选择游戏文件夹…**。请删除 OMSI 控制设置中拨杆的绑定。
+
+**从巴士本身整理而来。** OMSI 没有统一的控制列表，每辆巴士都在自己的脚本中定义触发器。为了找到整个车队通用的名称，我们扫描了 **1000 多个脚本文件**（约 30 辆扩展巴士的脚本和 2023 年之前的全部 DLC，约 990 个 `.osc` 文件）并统计了每个触发器。插件使用最常见的名称（例如 51 个脚本对后雾灯开关用同一个名字，46 个对缓速器开关用同一个名字），巴士没有反应时再尝试较少见的名称。**按请求开门** 读取乘客在每个下车门的停车请求（`PAX_Exit…_Req`），因此在原版巴士和大多数扩展中，拨杆会准确打开乘客要求的那扇门。
+
 ### 故障排除
 
 * **"游戏：未连接"** – 在游戏关闭时重新安装插件（设置 → 游戏插件），游戏启动时确认 SDK 提示。
@@ -645,14 +719,47 @@ Windows 设置 → 应用 → **OpenStalk Bridge** → 卸载。如需同时删�
 
 请提交 [issue](../../issues)，并附上日志文件（**日志 → 打开日志文件夹**，`openstalk.log`）、游戏及版本，以及你按下的位置。
 
-OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing 或 SCS Software 制作、认可或支持。所有产品名称和商标均归其所有者所有。采用 [GNU GPL v3.0](LICENSE) 许可证：您可以自由使用、修改和分享，但修改后的版本必须以相同许可证继续开源。
+OpenStalk Bridge 是独立的社区项目，并非由 MOZA Racing、SCS Software、Kunos Simulazioni、BeamNG 或 MR Software 制作、认可或支持。所有产品名称和商标均归其所有者所有。采用 [GNU GPL v3.0](LICENSE) 许可证：您可以自由使用、修改和分享，但修改后的版本必须以相同许可证继续开源。
 
 **官方版本仅在本仓库的 [Releases](../../releases) 页面发布。** 如果您在其他地方看到 OpenStalk Bridge，它可能已被修改。
 
 ---
 
+## 한국어
+
+**MOZA Multi-function Stalk**를 **Euro Truck Simulator 2**, **American Truck Simulator**, **Assetto Corsa EVO**, **BeamNG.drive**, **OMSI 2**에서 실제 차량처럼 사용하세요. 스스로 꺼지는 방향지시등, 게임과 항상 일치하는 라이트 스위치, 와이퍼, 기어 셀렉터, 크루즈 컨트롤, 리타더, 버스 문 등을 지원합니다.
+
+OpenStalk Bridge는 무료 오픈 소스이며 MOZA의 공식 앱이 아닙니다. 시스템 트레이에서 조용히 실행됩니다. 앱 전체가 한국어로 번역되어 있습니다.
+
+### 다운로드 및 설치
+
+* Windows 10 / 11 (64비트). [릴리스 페이지](https://github.com/ageldev/OpenStalkBridge/releases/latest)에서 **OpenStalkBridge-Setup**을 다운로드하세요.
+* **대시보드**에 찾은 게임이 표시됩니다. **설치**(ETS2, ATS, BeamNG.drive, OMSI 2) 또는 **키 설정**(AC EVO)을 누르세요.
+* **ETS2 / ATS:** 게임을 시작하고 "Advanced SDK features" 메시지에서 **OK**를 누르세요.
+* **MOZA Pit House:** 스톡의 "Adaptive to ETS2/ATS"를 끄고, 게임 컨트롤에서 스톡 바인딩을 제거하세요.
+* **P / R / N / D:** 게임의 변속기를 **자동**으로 설정하세요.
+
+### 기능
+
+* **실제 스톡 같은 방향지시등** – 고정하면 가운데로 돌아올 때까지 켜져 있고, 짧게 톡 치면 3회 깜빡이는 컴포트 신호.
+* **라이트가 항상 일치** – 라이트 스위치, 상향등, 패싱을 게임의 직접 컨트롤로 처리.
+* **P / R / N / D 셀렉터**, **크루즈 컨트롤**(제한 속도 연동 포함), **와이퍼**, **리타더**, **비상등**, **경광등**. 오른쪽 스톡과 슬라이드 스위치를 각각 기어, 와이퍼 또는 리타더로 지정 가능.
+* **모든 위치를 다시 지정 가능** – 누름, 톡, 길게 누름, 두 번 톡, 놓음.
+* **실시간 대시보드** – 차량 이름과 종류(트럭, 버스, 장거리 버스, 승용차)를 표시.
+* **언어:** English, Türkçe, Deutsch, Español, Русский, 中文, 한국어.
+
+### Assetto Corsa EVO, BeamNG.drive, OMSI 2
+
+* **AC EVO:** **Assists**에서 *Automatic Headlights*와 *Automatic Wipers*를 끄고, **Controls**에서 라이트, 방향지시등, 와이퍼, 비상등, 레인 라이트의 스톡 바인딩을 제거하세요. 게임이 닫혀 있을 때 대시보드에서 **키 설정**을 누르면 앱이 키를 직접 지정합니다(모두 숫자 키패드, NumLock 켜기).
+* **BeamNG.drive:** 앱이 BeamNG의 `mods` 폴더에 모드를 직접 넣습니다(BeamNG가 이미 실행 중이었다면 한 번 재시작). 오른쪽 스톡 = **P / R / N / D**, 크루즈 스톡 = BeamNG 크루즈 컨트롤(**5 km/h** 단위).
+* **OMSI 2 (Steam 및 openOMSI):** 앱이 작은 플러그인을 직접 설치합니다. 크루즈 스톡은 문 스톡이 됩니다. 링 = 앞문, 아래로 = **승객이 하차 버튼을 누른 문만** 열기, 당기기 = 정류장 브레이크, 위로 = 닐링. 안개등 스위치: 전방 → 전방 + 후방 → 끄기. 대시보드에 문, 정류장 브레이크, 빨간 **정차합니다** 표시가 나옵니다. 공통 컨트롤 이름을 찾기 위해 버스 스크립트 파일 1,000개 이상(애드온 약 30대와 2023년까지의 모든 DLC)을 분석했습니다.
+
+문제나 아이디어가 있나요? [issue](https://github.com/ageldev/OpenStalkBridge/issues)를 열거나 [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions)에 글을 남겨 주세요.
+
+---
+
 ## For developers
 
-The project has two parts: `app/` (C# .NET 8, WinForms + WebView2 interface in `app/ui/index.html`) and `plugin/` (C++ game plugin, talks to the app over a named pipe). `installer/` holds the Inno Setup script.
+The project has these parts: `app/` (C# .NET 8, WinForms + WebView2 interface in `app/ui/index.html`), `plugin/` (C++ SCS SDK plugin for ETS2 / ATS, talks to the app over a named pipe), `plugin_omsi/` (32-bit C++ plugin for OMSI 2 / openOMSI, talks to the app over UDP on localhost) and `beamng/` (the BeamNG.drive mod, Lua). `installer/` holds the Inno Setup script.
 
 Build on Windows with Visual Studio 2022 (C++ workload), CMake, .NET 8 SDK and Inno Setup 6: put the SCS SDK headers in `plugin/sdk/include` and run `build.ps1`. GitHub Actions builds the same on every push (set the `SCS_SDK_URL` repository variable instead of committing the SDK).

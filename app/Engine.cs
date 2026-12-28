@@ -222,6 +222,20 @@ namespace OpenStalkBridge
             }
         }
 
+        /// <summary>The function of position p (0 rest .. 3 top) of a control set to mode.</summary>
+        private (Fn Func, int Level) StalkMode(string mode, int p, bool rightStalk)
+        {
+            switch (mode)
+            {
+                case "gears": return (new[] { Fn.GearDrive, Fn.GearNeutral, Fn.GearReverse, Fn.GearPark }[p], 0);
+                case "retarder":
+                    // right stalk: "top position = retarder off" turns the order round (top P = off ... rest D = 3)
+                    int lvl = rightStalk && _cfg.RetarderTopIsOff ? 3 - p : p;
+                    return (Fn.RetarderLevel, lvl);
+                default: return (new[] { Fn.WiperOff, Fn.WiperInt, Fn.WiperLow, Fn.WiperHigh }[p], 0);
+            }
+        }
+
         private (Fn Func, int Level) Resolve(Binding b)
         {
             Fn fn = b.Function;
@@ -258,10 +272,15 @@ namespace OpenStalkBridge
             // "Headlight flash" follows the flash behavior setting
             if (fn == Fn.HeadlightFlash)
                 fn = _cfg.FlashStyle == "flasher" ? Fn.HeadlightFlasher : Fn.HeadlightFlash;
-            if (_cfg.RightStalkRetarder && _t.GameId != "omsi")   // the retarder lever is for ETS2 / ATS trucks
+            if (_t.GameId != "omsi")   // ETS2 / ATS (OMSI has its own layout for this)
             {
-                int idx = fn switch { Fn.GearPark => 0, Fn.GearReverse => 1, Fn.GearNeutral => 2, Fn.GearDrive => 3, _ => -1 };
-                if (idx >= 0) return (Fn.RetarderLevel, _cfg.RetarderTopIsOff ? idx : 3 - idx);
+                // the right stalk (where the layout has the gears) and the slide switch (where it has the wipers) each do
+                // what Settings says: gears, retarder stages or wipers. Position 0 = rest / OFF, 3 = top / HI.
+                int gp = fn switch { Fn.GearDrive => 0, Fn.GearNeutral => 1, Fn.GearReverse => 2, Fn.GearPark => 3, _ => -1 };
+                int wp = fn switch { Fn.WiperOff => 0, Fn.WiperInt => 1, Fn.WiperLow => 2, Fn.WiperHigh => 3, _ => -1 };
+                if (gp >= 0 && _cfg.TruckRightStalk != "gears") return StalkMode(_cfg.TruckRightStalk, gp, true);
+                if (wp >= 0 && _cfg.TruckSlideSwitch != "wipers") return StalkMode(_cfg.TruckSlideSwitch, wp, false);
+                if (fn == Fn.WiperMist && _cfg.TruckSlideSwitch != "wipers") return (Fn.None, 0);
             }
             int level = 0;
             if (fn == Fn.RetarderLevel) int.TryParse((b.Param ?? "").Trim(), out level);
@@ -405,7 +424,7 @@ namespace OpenStalkBridge
                     break;
                 case Fn.ParkingBrakeOff:
                     // the retarder lever option is for ETS2 / ATS only: in AC EVO and BeamNG it must not block this
-                    if (down && !(_cfg.RightStalkRetarder && _t.GameId != "beamng" && _t.GameId != "acevo" && _t.GameId != "omsi")) SetParkingBrake(false, now);
+                    if (down && !(_cfg.TruckRightStalk != "gears" && _t.GameId != "beamng" && _t.GameId != "acevo" && _t.GameId != "omsi")) SetParkingBrake(false, now);
                     break;
                 case Fn.BeaconOn: if (down) SetBeacon(true); break;
                 case Fn.BeaconOff: if (down) SetBeacon(false); break;
