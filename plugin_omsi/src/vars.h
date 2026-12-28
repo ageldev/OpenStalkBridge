@@ -32,7 +32,7 @@ static const char* const kVars[] = {
     "lights_blinker_l",        // blinking lamps (for the dashboard)
     "lights_blinker_r",
     "cp_taster_nebelschluss_target", // rear fog light switch 0 / 1
-    "door_1", "door_3", "door_5", "door_6",   // the other door leaves (buses name them door_0 .. door_n)
+    "door_1", "door_3", "door_6",   // the other door leaves (buses name them door_0 .. door_n)
     "bremse_halte_sw",         // bus stop brake switch (Num -)
     "cp_kneel_down_mode",      // kneeling down / up buttons (Irisbus, Citaro and other add-ons)
     "cp_retarder_sw_direkt",   // retarder without the brake pedal (MAN: stage 2)
@@ -61,7 +61,7 @@ static const char* const kVars[] = {
     // signals of the C2 Family: -1 left, 0 off, 1 right; hazard lights
     "C2_CP_Blinkerhebel_pos", "C2_CP_Blinker_warn",
     // wipers
-    "Wipermode", "wiper_mode_count", "cockpit_indicatorStalk_Wiper_rot", "cp_wischersw_change", "cockpit_wischer_drehschalter_mode",
+    "Wipermode", "wiperstopping", "wiper_mode_count", "cockpit_indicatorStalk_Wiper_rot", "cp_wischersw_change", "cockpit_wischer_drehschalter_mode",
     "C2_CP_Scheibenwischerstufe_pos",
     // fog lights
     "cp_nebel_targeton", "cp_frontfogs_switch", "C2_CP_Lichtdrehschalter_y_pos", "lights_sw_nebel", "cp_licht_nebelschluss_sw",

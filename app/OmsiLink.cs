@@ -1163,6 +1163,22 @@ namespace OpenStalkBridge
         }
         private bool _highByVar;         // seen: this bus puts the high beam out again after a short press
         private int _highWant = -1;
+        private long _wiperStopAt;
+        private bool _washed;
+        private int _wiperStalk = -1;    // the stage last set with the stalk
+        /// <summary>
+        /// Masterbus: "off" stops the wipers only if they once stood on interval for a second (that sets this flag, and it is
+        /// never cleared); without it they go on wiping with the stalk at off. So set the flag once.
+        /// </summary>
+        private void WiperStopFix(long now)
+        {
+            // the same buses wash with Wipermode 5 and then go to off (Streetdeck), wherever the stalk is: put the stage back
+            if (Has("Wipermode") && Raw("Wipermode") > 4.5) _washed = true;
+            else if (_washed) { _washed = false; if (_wiperStalk > 0 && _wiperWant < 0) SetWipers(_wiperStalk); }
+            if (!Has("wiperstopping") || !Has("Wipermode") || Raw("wiperstopping") > 0.5 || now < _wiperStopAt) return;
+            _wiperStopAt = now + 5000;
+            Send("V:wiperstopping=1");
+        }
         private long _highCheckAt;
         /// <summary>Some buses take a short press for a flash and put the high beam out again: then set the switch itself.</summary>
         private void HighCheck(long now)
@@ -1212,7 +1228,7 @@ namespace OpenStalkBridge
         /// </summary>
         private void SetWipers(int lvl)
         {
-            _wiperWant = lvl;
+            _wiperWant = _wiperStalk = lvl;
             _wiperTries = _wiperSilent = 0;
             if (WiperAnswered(Environment.TickCount64)) WiperStep();   // else a press is still being answered: Poll goes on
         }
@@ -1378,6 +1394,7 @@ namespace OpenStalkBridge
             StopBrakeRelease(now);
             KneelCheck(now);
             HighCheck(now);
+            WiperStopFix(now);
             BlindCheck(now);
             DoorCheck(now);
             if (_blinkOffAt != 0 && now >= _blinkOffAt)
@@ -1494,7 +1511,7 @@ namespace OpenStalkBridge
             // never leave a key pressed: let go now what was still to be let go
             foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
             _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-            _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
+            _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _washed = false; _wiperStalk = -1; _wiperStopAt = 0; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
             _leaf1Rear = _leaf1Front = false; _leaf1Since = 0;
             _keyLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; _stopKeys.Clear();   // the next bus may use other variables
             for (int i = 0; i < 8; i++) _stopBefore[i] = false;

@@ -34,7 +34,6 @@ lights_blinker_r
 cp_taster_nebelschluss_target
 door_1
 door_3
-door_5
 door_6
 bremse_halte_sw
 cp_kneel_down_mode
@@ -74,6 +73,7 @@ C2_CP_Blinkerhebel_licht_pos
 C2_CP_Blinkerhebel_pos
 C2_CP_Blinker_warn
 Wipermode
+wiperstopping
 wiper_mode_count
 cockpit_indicatorStalk_Wiper_rot
 cp_wischersw_change
