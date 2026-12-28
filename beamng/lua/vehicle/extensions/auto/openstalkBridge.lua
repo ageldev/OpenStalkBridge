@@ -40,6 +40,8 @@ local carYear = 0             -- model year from the game side helper (0 = unkno
 -- changes on every spawn / reset, so the app puts the car back into the stalk's gear (a new car starts in N)
 local carSession = math.floor((os.clock() * 1000) % 100000) + 1
 local function setYear(y) carYear = tonumber(y) or 0 end
+-- the display name from the game side helper ("Gavril D-Series" instead of the folder name "pickup")
+local function setName(n) if type(n) == "string" and n ~= "" then name = n end end
 
 local function setPlayer(v)
   if playerFlag ~= v then say("player car: " .. tostring(v)) end
@@ -372,5 +374,6 @@ M.onExtensionUnloaded = onExtensionUnloaded
 M.onReset = onReset
 M.setPlayer = setPlayer
 M.setYear = setYear
+M.setName = setName
 
 return M
