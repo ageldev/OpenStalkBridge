@@ -5,6 +5,9 @@ static const char* const kVars[] = {
     "lights_sw_blinker",       // 0 off, 1 left, 2 right
     "lights_sw_warnblinker",   // hazards 0 / 1
     "cp_schluessel_rot",       // light key: 0 off, 0.5 parking, 1 low beam
+    "cp_licht_front_fogs_active", // front fog lights on (Kescrole)
+    "cp_licht_rear_fogs_active",  // rear fog light on (Kescrole)
+    "cp_lightswitch_rot",      // light switch of the Kescrole buses (Iveco / Irisbus): 0 off, 0.5 parking, 1 low beam
     "lights_sw_fern",          // high beam switch 0 / 1
     "lights_fern",             // high beam lamp
     "lights_abbl",             // low beam lamp
@@ -98,6 +101,10 @@ static const char* const kTriggers[] = {
     "cp_kneel_up_toggle",
     "cp_kneel_up_toggle_off",
     "cp_retarder_direkt_toggle",
+    "cp_licht_front_fogs_toggle",
+    "cp_licht_front_fogs_toggle_off",
+    "cp_licht_rear_fogs_toggle",
+    "cp_licht_rear_fogs_toggle_off",
 };
 constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);
 constexpr int kTrigCount = sizeof(kTriggers) / sizeof(kTriggers[0]);

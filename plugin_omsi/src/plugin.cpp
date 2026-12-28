@@ -42,6 +42,8 @@ float g_vals[kVarCount] = {};
 float g_logged[kVarCount];
 bool g_writeWant[kVarCount] = {};
 float g_writeVal[kVarCount] = {};
+// when OMSI last asked for each variable: it only asks for the ones the bus has, so the app is told only about those
+DWORD g_seenAt[kVarCount] = {};
 // Triggers come from the [triggers] list of openstalk_omsi.opl (OMSI numbers them in that order), so the app can add
 // trigger names the user picked for other buses. vars.h holds the built-in list, used when the file cannot be read.
 std::vector<std::string> g_trig;
@@ -141,6 +143,7 @@ void NetLoop()
                 std::snprintf(v, sizeof(v), ";frames=%ld", g_frames);
                 msg += v;
                 for (int i = 0; i < kVarCount; i++) {
+                    if (!g_seenAt[i] || now - g_seenAt[i] > 2000) continue;   // not on this bus
                     std::snprintf(v, sizeof(v), ";%s=%g", kVars[i], g_vals[i]);
                     msg += v;
                 }
@@ -226,6 +229,7 @@ void __stdcall AccessVariable(unsigned short i, float* value, bool* write)
     // OMSI calls this only for the variables the bus has: the first one in the list (lights_sw_blinker) is missing
     // on some buses, and the app then thought no bus was driven. Any call means OMSI is running a bus.
     g_frames++;
+    g_seenAt[i] = GetTickCount() | 1;
     if (g_writeWant[i] && write) {
         *value = g_writeVal[i];
         *write = true;

@@ -80,6 +80,14 @@ namespace OpenStalkBridge
         private double Raw(string name) => _v.TryGetValue(name, out double x) ? x : 0;
         private double V(string name) => _live.Contains(name) ? Raw(name) : _belief.TryGetValue(name, out double b) ? b : 0;
         private bool Live(string name) => _live.Contains(name);
+        /// <summary>The bus has this variable (the plugin sends only the ones OMSI asks it for, i.e. the bus's own).</summary>
+        private bool Has(string name) => _has.Contains(name);
+        private readonly HashSet<string> _has = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// Light switch position: 0 off, 0.5 parking, 1 low beam. Kescrole's Iveco / Irisbus buses use cp_lightswitch_rot;
+        /// there cp_schluessel_rot is the ignition key, which made the light ring switch the wrong lights.
+        /// </summary>
+        private string LightVar => Has("cp_lightswitch_rot") ? "cp_lightswitch_rot" : "cp_schluessel_rot";
         private void Believe(string name, double value) => _belief[name] = value;
         private void Flip(string name) => _belief[name] = V(name) > 0.5 ? 0 : 1;
 
@@ -163,25 +171,31 @@ namespace OpenStalkBridge
         /// </summary>
         private void LightKey(int want)
         {
-            double k = V("cp_schluessel_rot");
+            string lv = LightVar;
+            double k = V(lv);
             int cur = k > 0.75 ? 2 : k > 0.25 ? 1 : 0;
             if (cur != want)
             {
                 if (want == 2 || (want == 0 && cur == 2)) Send("T:kw_scheinwerfer_toggle");
                 else Send("T:kw_standlicht_toggle");
             }
-            Believe("cp_schluessel_rot", want == 2 ? 1 : want == 1 ? 0.5 : 0);
+            Believe(lv, want == 2 ? 1 : want == 1 ? 0.5 : 0);
         }
 
         // Front fog lights: no standard control; the add-ons use cp_licht_nebelschw_sw (MAN and many others) or
         // taster_frontfoglight. Whether a bus has them is found out on the first press of the fog switch.
         private int _frontFog;            // 0 not known, 1 has front fog, -1 has none
         private long _frontFogCheckAt;
-        private bool FrontFogOn => V("cp_licht_nebelschw_sw") > 0.5 || V("FrontFogLight") > 0.5;
+        // Kescrole's Iveco / Irisbus buses have their own switches: cp_licht_front_fogs_toggle / _rear_fogs_toggle
+        private bool KescroleFogs => Has("cp_licht_front_fogs_active") || Has("cp_licht_rear_fogs_active");
+        private bool FrontFogOn => KescroleFogs ? V("cp_licht_front_fogs_active") > 0.5
+                                 : V("cp_licht_nebelschw_sw") > 0.5 || V("FrontFogLight") > 0.5;
+        private bool RearFogOn => KescroleFogs ? V("cp_licht_rear_fogs_active") > 0.5 : V("cp_taster_nebelschluss_target") > 0.5;
 
         private void FrontFogToggle()
         {
             bool on = !FrontFogOn;
+            if (KescroleFogs) { Press("cp_licht_front_fogs_toggle"); Believe("cp_licht_front_fogs_active", on ? 1 : 0); return; }
             Send("T:cp_licht_nebelschw_sw");
             Send("T:taster_frontfoglight");
             Believe("cp_licht_nebelschw_sw", on ? 1 : 0);
@@ -193,7 +207,8 @@ namespace OpenStalkBridge
         /// </summary>
         private void FogCycle()
         {
-            bool front = FrontFogOn, rear = V("cp_taster_nebelschluss_target") > 0.5;
+            bool front = FrontFogOn, rear = RearFogOn;
+            if (_frontFog == 0 && (KescroleFogs || Has("cp_licht_nebelschw_sw") || Has("FrontFogLight"))) _frontFog = 1;   // the bus has the switch
             if (_frontFog == -1) { RearFog(!rear); return; }
             if (_frontFog == 0)
             {
@@ -221,7 +236,7 @@ namespace OpenStalkBridge
         /// <summary>The bus reports the gear the gearbox is in (antrieb_getr_gang).</summary>
         public bool GearKnown => Live("antrieb_getr_gang");
 
-        public bool HasFrontFog => _frontFog == 1 || Live("cp_licht_nebelschw_sw") || Live("FrontFogLight");
+        public bool HasFrontFog => _frontFog == 1 || KescroleFogs || Has("cp_licht_nebelschw_sw") || Has("FrontFogLight");
 
         // ---------------------------------------------------------------- the bus stop, with one button
         // OMSI tells every bus which exit a passenger wants to get off at (PAX_Exit<n>_Req); the bus script reports which
@@ -413,7 +428,7 @@ namespace OpenStalkBridge
                     fd = Open(0, 1), rd = Open(2, 7),        // front door / rear doors open
                     kn = Kneeled, hkn = Live("bremse_kneeling") || Live("cp_kneeling_sw") || Live("cp_kneel_down_mode") || _kneelBelief,
                     sb = StopBrakeOn, hsb = StopBrakeLive,
-                    fr = V("cp_taster_nebelschluss_target") > 0.5,
+                    fr = RearFogOn,
                     hw = StopRequested,
                     rt = V("cp_retarder_sw_direkt") > 0.5 ? 2 : V("cp_retarder_sw") > 0.5 ? 1 : 0, rton = Raw("antrieb_retarder") > 0.5,
                     rtl = _rtKind == "none" ? -2 : _rtKind == null ? -1 : _rtLevel,   // -2: no retarder on this bus, -1: not known yet
@@ -566,6 +581,12 @@ namespace OpenStalkBridge
         /// <summary>Rear fog light with the standard toggle (OMSI's Ctrl+F).</summary>
         private void RearFog(bool on)
         {
+            if (KescroleFogs)
+            {
+                if (RearFogOn != on) Press("cp_licht_rear_fogs_toggle");
+                Believe("cp_licht_rear_fogs_active", on ? 1 : 0);
+                return;
+            }
             if ((V("cp_taster_nebelschluss_target") > 0.5) != on) Press("taster_nebelschluss");
             Believe("cp_taster_nebelschluss_target", on ? 1 : 0);
         }
@@ -711,6 +732,8 @@ namespace OpenStalkBridge
         {
             if (!msg.StartsWith("OSBO1", StringComparison.Ordinal)) return;
             for (int d = 0; d < 8; d++) _doorPrev[d] = Raw("door_" + d);
+            // only what the bus has: a variable that is no longer sent (another bus) reads 0 again
+            _v.Clear(); _has.Clear();
             foreach (var part in msg.Split(';'))
             {
                 int i = part.IndexOf('=');
@@ -718,6 +741,7 @@ namespace OpenStalkBridge
                 {
                     string name = part.Substring(0, i);
                     _v[name] = x;
+                    _has.Add(name);
                     if (x != 0 && _live.Add(name)) Log.Write("OMSI: the bus has " + name);
                 }
             }
@@ -727,7 +751,7 @@ namespace OpenStalkBridge
 
             int blinker = (int)Math.Round(V("lights_sw_blinker"));
             bool hz = V("lights_sw_warnblinker") > 0.5;
-            double key = V("cp_schluessel_rot");
+            double key = V(LightVar);
             bool wOn = V("cp_wischer_einaus_sw") > 0.5, wIv = V("cp_wischer_intervall_sw") > 0.5, wFast = V("cp_wischer_schnell_sw") > 0.5;
             // selector: the gear button lamps (0.7 = lit, 1 = being pressed), else what the app last pressed;
             // the gear number from antrieb_getr_gang (most buses, manual ones too) when the bus reports it

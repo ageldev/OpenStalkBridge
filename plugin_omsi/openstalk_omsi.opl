@@ -2,10 +2,13 @@
 openstalk_omsi.dll
 
 [varlist]
-71
+74
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
+cp_licht_front_fogs_active
+cp_licht_rear_fogs_active
+cp_lightswitch_rot
 lights_sw_fern
 lights_fern
 lights_abbl
@@ -76,7 +79,7 @@ PAX_Exit7_Open
 PAX_Entry7_Req
 
 [triggers]
-63
+67
 blinker_left_set
 blinker_right_set
 blinker_off
@@ -140,3 +143,7 @@ cp_kneel_down_toggle_off
 cp_kneel_up_toggle
 cp_kneel_up_toggle_off
 cp_retarder_direkt_toggle
+cp_licht_front_fogs_toggle
+cp_licht_front_fogs_toggle_off
+cp_licht_rear_fogs_toggle
+cp_licht_rear_fogs_toggle_off
