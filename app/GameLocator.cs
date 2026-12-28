@@ -48,13 +48,18 @@ namespace OpenStalkBridge
             return libs;
         }
 
-        /// <summary>Returns the game root folder (contains bin\win_x64) or null.</summary>
+        /// <summary>
+        /// Returns the game root folder (contains bin\win_x64\&lt;exe&gt;) or null. The exe has to be there: when Steam
+        /// uninstalls a game it leaves the files it did not install (our plugin in bin\win_x64\plugins), so the folder alone
+        /// would still look like an installed game.
+        /// </summary>
         public static string? FindGame(string folderName)
         {
+            string exe = folderName == AtsFolder ? "amtrucks.exe" : "eurotrucks2.exe";
             foreach (string lib in SteamLibraries())
             {
                 string root = Path.Combine(lib, "steamapps", "common", folderName);
-                if (Directory.Exists(Path.Combine(root, "bin", "win_x64"))) return root;
+                if (File.Exists(Path.Combine(root, "bin", "win_x64", exe))) return root;
             }
             return null;
         }

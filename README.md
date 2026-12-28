@@ -189,8 +189,6 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 
 The dashboard shows the stop request in red as soon as a passenger presses the button, and the doors, the stop brake and the kneeling while they move.
 
-**Cruise control instead of doors:** Settings → OMSI 2 → Cruise stalk → *Cruise control* makes the stalk a cruise control stalk: ON = on at the current speed (Crossway: above 30 km/h), RES / + and SET / – (hold) = faster / slower, pull = off, pull twice = speed limiter at the current speed. The dashboard shows the cruise speed and the limiter. ⚠️ It works only on buses that have cruise control (e.g. Mercedes Citaro C2, Iveco Crossway by Kescrole).
-
 **Setup:** the plugin is installed by itself when the app finds OMSI 2 and the game is closed (Steam library, and openOMSI's own `Plugins` folder). If OMSI 2 is somewhere else, click **Choose game folder…** on the Dashboard card or in Settings → OMSI 2. Remove any stalk bindings in OMSI's controls.
 
 **Built from the buses themselves.** OMSI has no common list of controls: every bus defines its own triggers in its scripts. To find the names that work across the fleet, more than **1,000 script files** were scanned – the scripts of about 30 add-on buses and every DLC up to 2023 (about 990 `.osc` files) – and each trigger was counted. The plugin uses the common names (for example 51 scripts name the rear fog switch the same way, 46 the retarder switch) and tries the less common ones when a bus doesn't react. The **requested-door** feature reads the passengers' stop requests per exit (`PAX_Exit…_Req`), so the stalk opens exactly the door the passenger asked for, on stock buses and most add-ons.
@@ -356,8 +354,6 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 
 Panel, yolcu düğmeye bastığı anda durak isteğini kırmızıyla gösterir; kapıları, durak frenini ve diz çökmeyi de hareket ederken gösterir.
 
-**Kapılar yerine hız sabitleyici:** Ayarlar → OMSI 2 → Cruise kolu → *Hız sabitleyici* seçilirse kol hız sabitleyici olur: ON = o anki hızda aç (Crossway: 30 km/s üstünde), RES / + ve SET / – (basılı tut) = hızlan / yavaşla, çekmek = kapat, iki kez çekmek = o anki hızda hız sınırlayıcı. Panel sabit hızı ve sınırlayıcıyı gösterir. ⚠️ Yalnızca hız sabitleyicisi olan otobüslerde çalışır (ör. Mercedes Citaro C2, Kescrole'un Iveco Crossway'i).
-
 **Kurulum:** uygulama OMSI 2'yi bulunca ve oyun kapalıyken eklentiyi kendisi kurar (Steam kütüphanesi ve openOMSI'nin kendi `Plugins` klasörü). OMSI 2 başka bir yerdeyse Panel'deki kartta ya da Ayarlar → OMSI 2'de **Oyun klasörünü seç…**'e bas. OMSI'nin kontrol ayarlarında kola ait atamaları sil.
 
 **Otobüslerin kendisinden çıkarıldı.** OMSI'de ortak bir kontrol listesi yok, her otobüs tetiklerini kendi scriptlerinde tanımlıyor. Bütün filoda çalışan adları bulmak için **1.000'den fazla script dosyası** tarandı (30 kadar eklenti otobüsün scriptleri ve 2023'e kadarki bütün DLC'ler, yaklaşık 990 `.osc` dosyası) ve her tetik sayıldı. Eklenti yaygın adları kullanır (ör. 51 script arka sis düğmesine, 46 script retarder düğmesine aynı adı veriyor), otobüs tepki vermezse daha az yaygın olanları dener. **İstenen kapı** özelliği yolcuların çıkış başına durak isteklerini (`PAX_Exit…_Req`) okur; böylece kol, orijinal otobüslerde ve çoğu eklentide tam olarak yolcunun istediği kapıyı açar.
@@ -521,8 +517,6 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 | RES / + (nach oben) | Kneeling | Senkt / hebt den Bus. Bei Bussen mit getrennten Ab- / Auf-Tasten (z. B. Irisbus) wird die Taste so lange gehalten, wie der Bus es braucht. |
 
 Die Übersicht zeigt den Haltewunsch rot an, sobald ein Fahrgast drückt, und Türen, Haltestellenbremse und Kneeling, während sie sich bewegen.
-
-**Tempomat statt Türen:** Einstellungen → OMSI 2 → Tempomathebel → *Tempomat* macht den Hebel zum Tempomathebel: ON = ein bei der aktuellen Geschwindigkeit (Crossway: ab 30 km/h), RES / + und SET / – (halten) = schneller / langsamer, Ziehen = aus, zweimal Ziehen = Begrenzer auf die aktuelle Geschwindigkeit. Die Übersicht zeigt die Tempomat-Geschwindigkeit und den Begrenzer. ⚠️ Funktioniert nur bei Bussen mit Tempomat (z. B. Mercedes Citaro C2, Iveco Crossway von Kescrole).
 
 **Einrichtung:** das Plugin wird von selbst installiert, sobald die App OMSI 2 findet und das Spiel geschlossen ist (Steam-Bibliothek und der eigene `Plugins`-Ordner von openOMSI). Liegt OMSI 2 woanders, auf der Karte in der Übersicht oder unter Einstellungen → OMSI 2 **Spielordner wählen…** klicken. Hebel-Belegungen in der Steuerung von OMSI entfernen.
 
@@ -749,8 +743,6 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 | RES / +（向上） | 侧倾 | 降低 / 升高车身。对于降低 / 升高按钮分开的巴士（如 Irisbus），按钮会按住巴士需要的时间。 |
 
 乘客一按停车按钮，面板就会以红色显示停车请求，车门、停站制动和侧倾在动作时也会显示。
-
-**用定速巡航代替车门：** 设置 → OMSI 2 → 巡航拨杆 → *定速巡航*，拨杆即成为定速巡航拨杆：ON = 以当前速度开启（Crossway：30 km/h 以上），RES / + 和 SET / –（按住）= 加速 / 减速，向后拉 = 关，拉两次 = 以当前速度开启限速器。面板会显示巡航速度和限速器。⚠️ 仅适用于带定速巡航的巴士（如 Mercedes Citaro C2、Kescrole 的 Iveco Crossway）。
 
 **设置：** 应用找到 OMSI 2 且游戏未运行时会自动安装插件（Steam 库以及 openOMSI 自己的 `Plugins` 文件夹）。如果 OMSI 2 在其他位置，请在主页卡片或 设置 → OMSI 2 中点击 **选择游戏文件夹…**。请删除 OMSI 控制设置中拨杆的绑定。
 

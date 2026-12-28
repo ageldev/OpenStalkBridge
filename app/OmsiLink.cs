@@ -25,10 +25,7 @@ namespace OpenStalkBridge
                             KneelingInput = "omsi:kneeling", WasherInput = "omsi:washer",
                             FogCycleInput = "omsi:fogcycle", StopDoorsInput = "omsi:stopdoors",
                             Retarder0Input = "omsi:retarder0", Retarder1Input = "omsi:retarder1", Retarder2Input = "omsi:retarder2",
-                            RetarderLevelPrefix = "omsi:retlevel:",
-                            CruiseOnInput = "omsi:cruiseon", CruiseOffInput = "omsi:cruiseoff",
-                            CruisePlusInput = "omsi:cruiseplus", CruiseMinusInput = "omsi:cruiseminus",
-                            LimiterInput = "omsi:limiter";
+                            RetarderLevelPrefix = "omsi:retlevel:";
 
         private readonly Func<AppConfig> _cfg;
         private UdpClient? _rx;
@@ -125,11 +122,6 @@ namespace OpenStalkBridge
                 case Door3Input: DoorKey("bus_dooraft", Environment.TickCount64); return;      // Num -  stop brake, or door 3
                 case Door4Input: DoorKey("bus_doorfront5", Environment.TickCount64); return;   // Num +
                 case KneelingInput: Kneel(); return;
-                case CruiseOnInput: CruiseOn(); return;
-                case CruiseOffInput: CruiseOff(); return;
-                case LimiterInput: LimiterToggle(); return;
-                case CruisePlusInput: CruiseStep(true, true); _later.Add((Environment.TickCount64 + 150, "H:cruise_plus:0")); _later.Add((Environment.TickCount64 + 150, "H:tempomat_aufschalten:0")); return;
-                case CruiseMinusInput: CruiseStep(false, true); _later.Add((Environment.TickCount64 + 150, "H:cruise_minus:0")); _later.Add((Environment.TickCount64 + 150, "H:tempomat_abschalten:0")); return;
                 case WasherInput: Send("H:cp_wischer_wascher_button:1"); _later.Add((Environment.TickCount64 + 600, "H:cp_wischer_wascher_button:0")); return;
             }
             if (input.StartsWith(RetarderLevelPrefix, StringComparison.Ordinal))
@@ -427,105 +419,8 @@ namespace OpenStalkBridge
                     rtl = _rtKind == "none" ? -2 : _rtKind == null ? -1 : _rtLevel,   // -2: no retarder on this bus, -1: not known yet
                     ff = FrontFogOn, hff = HasFrontFog,
                     gn = GearKnown,                          // the gear number is real (else only D / N / R)
-                    cc = CruiseActive, hcc = CruiseKnown,    // cruise control on / the bus has shown one
-                    lim = LimiterActive, limv = LimiterSpeed, // speed limiter on / its speed (km/h, 0 = not known)
                 };
             }
-        }
-
-        // ---------------------------------------------------------------- cruise control
-        // Only a few buses have one, each with its own controls (found in the scripts):
-        //   Iveco Crossway (Kescrole): cruise_toggle on / off (above 30 km/h), cruise_plus / cruise_minus held = faster /
-        //       slower, limiter_toggle = speed limiter (above 25 km/h); cruisecontrol_active, cruisecontrol_target (km/h),
-        //       speedlimiter_active
-        //   Mercedes Citaro C2: Lenkrad_Tempomat / Lenkrad_Limiter pick cruise or limiter, a short push of the lever
-        //       (tempomat_aufschalten) switches it on at the current speed (above 15 km/h) or adds 1 km/h, held = faster,
-        //       tempomat_abschalten = slower, Lenkrad_Off = off; after "off" the first push only wakes it up
-        //       (cockpit_limittempo_standby); cockpit_tempomat_ein / _set, cockpit_limiter_ein / _set
-        // Both sets are sent; a bus ignores the triggers it doesn't have.
-        private bool CruiseKnown => Live("cruisecontrol_active") || Live("cockpit_tempomat_ein") || Live("cruisecontrol_target")
-                                    || Live("cockpit_tempomat_set") || Live("speedlimiter_active") || Live("cockpit_limiter_ein");
-        private bool CruiseActive => Raw("cruisecontrol_active") > 0.5 || Raw("cockpit_tempomat_ein") > 0.5;
-        private bool LimiterActive => Raw("speedlimiter_active") > 0.5 || Raw("cockpit_limiter_ein") > 0.5;
-        /// <summary>Cruise speed in km/h (0 = off or not known).</summary>
-        private double CruiseSpeed => Raw("cockpit_tempomat_ein") > 0.5 ? Raw("cockpit_tempomat_set")
-                                    : Raw("cruisecontrol_active") > 0.5 ? Raw("cruisecontrol_target") : 0;
-        private double LimiterSpeed => Raw("cockpit_limiter_ein") > 0.5 ? Raw("cockpit_limiter_set") : 0;
-
-        /// <summary>Citaro C2: a short push of the cruise / limiter lever (twice if it is in standby after "off").</summary>
-        private void CitaroLeverTap(long at)
-        {
-            if (Raw("cockpit_limittempo_standby") > 0.5)
-            {
-                _later.Add((at, "H:tempomat_aufschalten:1"));
-                _later.Add((at + 150, "H:tempomat_aufschalten:0"));
-                at += 350;
-            }
-            _later.Add((at, "H:tempomat_aufschalten:1"));
-            _later.Add((at + 150, "H:tempomat_aufschalten:0"));
-        }
-
-        private void CruiseOn()
-        {
-            long now = Environment.TickCount64;
-            if (V("cruisecontrol_active") < 0.5) { Press("cruise_toggle"); Believe("cruisecontrol_active", 1); }
-            if (V("cockpit_tempomat_ein") < 0.5)
-            {
-                Send("T:Lenkrad_Tempomat");
-                CitaroLeverTap(now + 200);
-                Believe("cockpit_tempomat_ein", 1);
-            }
-        }
-
-        // pull = everything off, pull twice = speed limiter: the engine runs the double pull before the second pull's
-        // "off", so that one is skipped, and the limiter is switched on even if the bus has not shown the first "off" yet
-        private long _cruiseOffAt, _limiterAt = -100000;
-
-        private void CruiseOff()
-        {
-            long now = Environment.TickCount64;
-            if (now - _limiterAt < 800) return;
-            _cruiseOffAt = now;
-            if (V("cruisecontrol_active") > 0.5) Press("cruise_toggle");
-            if (V("speedlimiter_active") > 0.5) Press("limiter_toggle");
-            Believe("speedlimiter_active", 0);
-            Believe("cruisecontrol_active", 0);
-            Send("T:Lenkrad_Off");
-            Believe("cockpit_tempomat_ein", 0);
-            Believe("cockpit_limiter_ein", 0);
-        }
-
-        /// <summary>Speed limiter on / off (the bus switches cruise control off for it).</summary>
-        private void LimiterToggle()
-        {
-            long now = Environment.TickCount64;
-            _limiterAt = now;
-            bool on = now - _cruiseOffAt >= 800 && (V("speedlimiter_active") > 0.5 || V("cockpit_limiter_ein") > 0.5);
-            if (!on && now - _cruiseOffAt < 800) now += 300;   // let the bus finish the "off" first
-            if (on)
-            {
-                if (V("speedlimiter_active") > 0.5) Press("limiter_toggle");
-                if (V("cockpit_limiter_ein") > 0.5) Send("T:Lenkrad_Off");
-                Believe("speedlimiter_active", 0); Believe("cockpit_limiter_ein", 0);
-                return;
-            }
-            // Crossway: only with cruise control off
-            if (V("cruisecontrol_active") > 0.5) { Press("cruise_toggle"); Believe("cruisecontrol_active", 0); now += 250; }
-            _later.Add((now, "T:limiter_toggle")); _later.Add((now + 120, "T:limiter_toggle_off"));
-            Believe("speedlimiter_active", 1);
-            // Citaro C2: pick the limiter, then a short push sets it to the current speed
-            _later.Add((now, "T:Lenkrad_Limiter"));
-            _later.Add((now + 200, "H:tempomat_aufschalten:1")); _later.Add((now + 350, "H:tempomat_aufschalten:0"));
-            Believe("cockpit_limiter_ein", 1); Believe("cockpit_tempomat_ein", 0);
-        }
-
-        /// <summary>SET- / RES+ held: slower / faster for as long as the stalk is held (both buses step by holding).</summary>
-        private void CruiseStep(bool faster, bool on)
-        {
-            string v = on ? ":1" : ":0";
-            Send("H:" + (faster ? "cruise_plus" : "cruise_minus") + v);
-            Send("H:" + (faster ? "tempomat_aufschalten" : "tempomat_abschalten") + v);
-            if (on && faster && V("cockpit_limiter_ein") < 0.5) Believe("cockpit_tempomat_ein", 1);   // the Citaro lever also switches cruise on
         }
 
         // ---------------------------------------------------------------- retarder
@@ -678,8 +573,6 @@ namespace OpenStalkBridge
         public void Set(string input, bool on)
         {
             if (input == WasherInput) { Send(on ? "H:cp_wischer_wascher_button:1" : "H:cp_wischer_wascher_button:0"); return; }
-            if (input == CruisePlusInput) { CruiseStep(true, on); return; }
-            if (input == CruiseMinusInput) { CruiseStep(false, on); return; }
             var n = _cfg().Names;
             if (input == n.LeftBlinkerHold) Blinker(1, on);
             else if (input == n.RightBlinkerHold) Blinker(2, on);
@@ -863,7 +756,6 @@ namespace OpenStalkBridge
                 WiperLevel = wFast ? 3 : wOn ? 2 : wIv ? 1 : 0,
                 Engine = true,
                 Gear = gear,
-                Cruise = CruiseSpeed / 3.6,   // buses with cruise control (m/s)
             };
         }
 

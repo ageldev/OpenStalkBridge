@@ -2,7 +2,7 @@
 openstalk_omsi.dll
 
 [varlist]
-79
+71
 lights_sw_blinker
 lights_sw_warnblinker
 cp_schluessel_rot
@@ -74,17 +74,9 @@ PAX_Entry6_Req
 PAX_Exit7_Req
 PAX_Exit7_Open
 PAX_Entry7_Req
-cruisecontrol_active
-cockpit_tempomat_ein
-cruisecontrol_target
-speedlimiter_active
-cockpit_tempomat_set
-cockpit_limiter_ein
-cockpit_limiter_set
-cockpit_limittempo_standby
 
 [triggers]
-78
+63
 blinker_left_set
 blinker_right_set
 blinker_off
@@ -148,18 +140,3 @@ cp_kneel_down_toggle_off
 cp_kneel_up_toggle
 cp_kneel_up_toggle_off
 cp_retarder_direkt_toggle
-cruise_toggle
-cruise_toggle_off
-cruise_plus
-cruise_plus_off
-cruise_minus
-cruise_minus_off
-tempomat_aufschalten
-tempomat_aufschalten_off
-tempomat_abschalten
-tempomat_abschalten_off
-Lenkrad_Tempomat
-Lenkrad_Off
-Lenkrad_Limiter
-limiter_toggle
-limiter_toggle_off
