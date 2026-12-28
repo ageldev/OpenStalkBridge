@@ -687,7 +687,7 @@ namespace OpenStalkBridge
         }
 
         /// <summary>
-        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = fog lights; cruise stalk = front door (ring), kneeling (up), requested doors (down), bus stop brake (pull). Right stalk pull = washer.
+        /// OMSI 2 layout (from the truck one). Left stalk as in ETS2/ATS; fog switch = fog lights; cruise stalk = front door (ring), requested doors (up), kneeling (down), bus stop brake (pull). Right stalk pull = washer.
         /// wipers = true: wipers on the right stalk (off / interval / slow / fast), D / N / R / P on the wiper slide switch.
         /// wipers = false: D / N / R / P on the right stalk as in ETS2/ATS, wipers on the slide switch.
         /// </summary>
@@ -704,8 +704,8 @@ namespace OpenStalkBridge
             SetFn(12, Fn.None, "");
             // many buses (older MANs) open the doors only with the bus stop brake on (OMSI's Num -)
             SetFn(25, Fn.Door1, "Cruise stalk ring: front door (Num /)");
-            SetFn(26, Fn.Kneeling, "Cruise stalk up: kneeling");
-            SetFn(27, Fn.StopDoors, "Cruise stalk down: the doors passengers asked for / close them");
+            SetFn(26, Fn.Kneeling, "Cruise stalk down (SET / -): kneeling");
+            SetFn(27, Fn.StopDoors, "Cruise stalk up (RES / +): the doors passengers asked for / close them");
             SetFn(28, Fn.Door3, "Cruise stalk pull: bus stop brake (Num -)");
             SetOmsiRightStalk(list, wipers);
         }

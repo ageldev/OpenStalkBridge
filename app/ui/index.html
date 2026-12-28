@@ -102,9 +102,9 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 .car .gearbar,.car .cc,.car #sign,.car #lmpBc,.car #lmpPb,.car #slCard{display:none!important}
 /* BeamNG: classic layout plus the green fog lamp; no wipers there */
 /* BeamNG manual car: no P R N D selector, the gear number instead */
-html.bng.man .gearbar{display:none!important}
-html.bng.man .carbar{display:flex!important}
-html.bng .carbar .cpill:nth-child(2){display:none}
+html.bng.man .gearbar,html.bus.busman .gearbar{display:none!important}
+html.bng.man .carbar,html.bus.busman .carbar{display:flex!important}
+html.bng .carbar .cpill:nth-child(2),html.bus.busman .carbar .cpill:nth-child(2){display:none}
 html.bng #lmpWip,html.bng #sign,html.bng #gRet,html.bng #slCard{display:none!important}
 /* Beacon: a rotating lamp, the glow swells and fades. ETS2/ATS = amber; BeamNG light bar = red / blue, faster with the siren */
 #lmpBc.on{animation:beaconAmber 1s ease-in-out infinite}
@@ -811,7 +811,7 @@ const I18N = {
 "numLockOn": "NumLock was off, so OpenStalk turned it on: AC EVO's keys are on the number pad.",
 "omsiWhy": "OMSI 2 buses do not have this",
 "busWhy": "Bus functions work only in OMSI 2",
-"omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins (and openOMSI's Plugins folder) by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = rear fog light, cruise stalk: ring = front door, up = kneeling, down = the doors passengers asked for (again = close), pull = bus stop brake. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
+"omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins (and openOMSI's Plugins folder) by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = rear fog light, cruise stalk: ring = front door, down = kneeling, up = the doors passengers asked for (again = close), pull = bus stop brake. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
 "omsiInstall": "Install plugin",
 "omsiPick": "Choose game folder…",
 "tOmsiInstalled": "OMSI plugin installed. Restart the game if it is running.",
@@ -1253,7 +1253,7 @@ const I18N = {
 "numLockOn": "NumLock kapalıydı, OpenStalk açtı: AC EVO'nun tuşları sayı tuş takımında.",
 "omsiWhy": "OMSI 2 otobüslerinde bu yok",
 "busWhy": "Otobüs fonksiyonları yalnızca OMSI 2'de çalışır",
-"omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins (ve openOMSI'nin Plugins) klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = arka sis, cruise kolu: halka = ön kapı, yukarı = diz çökme, aşağı = yolcuların istediği kapılar (tekrar = kapat), çekince = durak freni. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
+"omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins (ve openOMSI'nin Plugins) klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = arka sis, cruise kolu: halka = ön kapı, aşağı = diz çökme, yukarı = yolcuların istediği kapılar (tekrar = kapat), çekince = durak freni. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
 "omsiInstall": "Eklentiyi kur",
 "omsiPick": "Oyun klasörünü seç…",
 "tOmsiInstalled": "OMSI eklentisi kuruldu. Oyun açıksa yeniden başlat.",
@@ -1695,7 +1695,7 @@ const I18N = {
 "numLockOn": "NumLock war aus, OpenStalk hat es eingeschaltet: die AC-EVO-Tasten liegen auf dem Ziffernblock.",
 "omsiWhy": "OMSI-2-Busse haben das nicht",
 "busWhy": "Busfunktionen gibt es nur in OMSI 2",
-"omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins (und den Plugins-Ordner von openOMSI) ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelschlussleuchte, Tempomathebel: Ring = Vordertür, hoch = Kneeling, runter = angeforderte Türen (nochmal = schließen), ziehen = Haltestellenbremse. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
+"omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins (und den Plugins-Ordner von openOMSI) ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelschlussleuchte, Tempomathebel: Ring = Vordertür, runter = Kneeling, hoch = angeforderte Türen (nochmal = schließen), ziehen = Haltestellenbremse. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
 "omsiInstall": "Plugin installieren",
 "omsiPick": "Spielordner wählen…",
 "tOmsiInstalled": "OMSI-Plugin installiert. Läuft das Spiel, neu starten.",
@@ -2137,7 +2137,7 @@ const I18N = {
 "numLockOn": "NumLock 处于关闭状态，OpenStalk 已将其打开：AC EVO 的按键都在数字小键盘上。",
 "omsiWhy": "OMSI 2 巴士没有此功能",
 "busWhy": "巴士功能仅在 OMSI 2 中有效",
-"omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins（以及 openOMSI 的 Plugins 文件夹）。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 后雾灯，定速巡航拨杆：旋钮 = 前门，向上 = 车身下沉，向下 = 乘客请求的车门（再按 = 关门），拉 = 停站制动。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
+"omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins（以及 openOMSI 的 Plugins 文件夹）。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 后雾灯，定速巡航拨杆：旋钮 = 前门，向下 = 车身下沉，向上 = 乘客请求的车门（再按 = 关门），拉 = 停站制动。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
 "omsiInstall": "安装插件",
 "omsiPick": "选择游戏文件夹…",
 "tOmsiInstalled": "OMSI 插件已安装。如果游戏正在运行，请重启。",
@@ -2579,7 +2579,7 @@ const I18N = {
 "numLockOn": "NumLock estaba desactivado y OpenStalk lo activó: las teclas de AC EVO están en el teclado numérico.",
 "omsiWhy": "Los autobuses de OMSI 2 no tienen esto",
 "busWhy": "Las funciones de autobús solo funcionan en OMSI 2",
-"omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins (y en la carpeta Plugins de openOMSI) por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antiniebla trasero, palanca de crucero: anillo = puerta delantera, arriba = arrodillamiento, abajo = puertas solicitadas (otra vez = cerrar), tirar = freno de parada. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
+"omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins (y en la carpeta Plugins de openOMSI) por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antiniebla trasero, palanca de crucero: anillo = puerta delantera, abajo = arrodillamiento, arriba = puertas solicitadas (otra vez = cerrar), tirar = freno de parada. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
 "omsiInstall": "Instalar plugin",
 "omsiPick": "Elegir carpeta del juego…",
 "tOmsiInstalled": "Plugin de OMSI instalado. Reinicia el juego si está abierto.",
@@ -3021,7 +3021,7 @@ const I18N = {
 "numLockOn": "NumLock был выключен, OpenStalk включил его: клавиши AC EVO находятся на цифровой клавиатуре.",
 "omsiWhy": "У автобусов OMSI 2 этого нет",
 "busWhy": "Функции автобуса работают только в OMSI 2",
-"omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins (и в папку Plugins у openOMSI). В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = задний противотуманный, рычаг круиза: кольцо = передняя дверь, вверх = книлинг, вниз = запрошенные двери (ещё раз = закрыть), потянуть = остановочный тормоз. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
+"omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins (и в папку Plugins у openOMSI). В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = задний противотуманный, рычаг круиза: кольцо = передняя дверь, вниз = книлинг, вверх = запрошенные двери (ещё раз = закрыть), потянуть = остановочный тормоз. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
 "omsiInstall": "Установить плагин",
 "omsiPick": "Выбрать папку игры…",
 "tOmsiInstalled": "Плагин OMSI установлен. Если игра запущена, перезапустите её.",
@@ -3463,7 +3463,7 @@ const I18N = {
 "numLockOn": "NumLock이 꺼져 있어 OpenStalk가 켰습니다. AC EVO 키는 숫자 키패드에 있습니다.",
 "omsiWhy": "OMSI 2 버스에는 없는 기능입니다",
 "busWhy": "버스 기능은 OMSI 2에서만 작동합니다",
-"omsiHint": "OpenStalk Bridge가 플러그인을 OMSI 2\\plugins(및 openOMSI의 Plugins 폴더)에 직접 넣습니다. openOMSI에서는 설정에서 플러그인을 켜세요. OMSI 2는 매핑 페이지에 자체 배열이 있습니다: 안개등 스위치 = 안개등, 크루즈 스톡: 링 = 앞문, 위 = 닐링, 아래 = 승객이 요청한 문(다시 = 닫기), 당기기 = 정류장 브레이크. 다른 버스: “게임 컨트롤”을 고르고 버스의 트리거 이름을 입력하세요(그 후 OMSI 재시작).",
+"omsiHint": "OpenStalk Bridge가 플러그인을 OMSI 2\\plugins(및 openOMSI의 Plugins 폴더)에 직접 넣습니다. openOMSI에서는 설정에서 플러그인을 켜세요. OMSI 2는 매핑 페이지에 자체 배열이 있습니다: 안개등 스위치 = 안개등, 크루즈 스톡: 링 = 앞문, 아래 = 닐링, 위 = 승객이 요청한 문(다시 = 닫기), 당기기 = 정류장 브레이크. 다른 버스: “게임 컨트롤”을 고르고 버스의 트리거 이름을 입력하세요(그 후 OMSI 재시작).",
 "omsiInstall": "플러그인 설치",
 "omsiPick": "게임 폴더 선택…",
 "tOmsiInstalled": "OMSI 플러그인을 설치했습니다. 게임이 실행 중이면 다시 시작하세요.",
@@ -3955,9 +3955,14 @@ requestAnimationFrame(moveNavInd);
 
 // ---- gear selector highlight slides between P / R / N / D ----
 let gearSel = "";
+function gearIndStale(){
+  const el = gearSel ? $("#g" + gearSel) : null;
+  return !!el && el.offsetWidth > 0 && $("#gearInd").dataset.w !== el.offsetLeft + "/" + el.offsetWidth;
+}
 function placeGearInd(){
   const ind = $("#gearInd"), el = gearSel ? $("#g" + gearSel) : null;
-  if (!el) { ind.style.opacity = 0; return; }
+  if (!el || !el.offsetWidth) { ind.style.opacity = 0; ind.dataset.w = ""; return; }
+  ind.dataset.w = el.offsetLeft + "/" + el.offsetWidth;
   ind.style.width = el.offsetWidth + "px";
   ind.style.transform = `translateX(${el.offsetLeft}px)`;
   ind.style.opacity = 1;
@@ -4685,10 +4690,14 @@ function onState(s){
   const man = bngMode && !!tl.man;
   document.documentElement.classList.toggle("man", man);
   if (man) $("#carGear").textContent = !tl.valid ? "-" : (tl.gx || "N");
+  const busMan = omsiMode && !!(s.bus && s.bus.man);   // OMSI 2, manual gearbox: the gear itself instead of P R N D
+  document.documentElement.classList.toggle("busman", busMan);
+  if (busMan) $("#carGear").textContent = !tl.valid ? "-" : g0(tl.gear);
   // BeamNG reports the selector letter itself (real P); other games: gear number, P = N + parking brake
   const sel = !tl.valid ? "" : "PRND".includes(gl) && gl ? gl : gl ? "D" : g > 0 ? "D" : g < 0 ? "R" : (tl.pb ? "P" : "N");
   ["P","R","N","D"].forEach(x => $("#g" + x).classList.toggle("on", x === sel));
-  if (sel !== gearSel) { gearSel = sel; placeGearInd(); }
+  // (also when the bar was hidden while the gear changed: the marker then had no width and stayed as a thin line at the left)
+  if (sel !== gearSel || gearIndStale()) { gearSel = sel; placeGearInd(); }
   // BeamNG sends the lever position only (P R N D), no gear number
   // the gear number only where the game reports it (BeamNG: lever only; OMSI: buses that report their gearbox)
   const gNum = !bngMode && (!omsiMode || !!(s.bus && s.bus.gn));
