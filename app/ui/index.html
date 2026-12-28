@@ -470,6 +470,10 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
 .lamps{flex-wrap:nowrap}.lamps .lamp{flex:0 1 42px;min-width:30px}
 /* Help & logs: easy to find */
 .card.hl{border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent-glow),0 6px 22px var(--accent-glow)}.card.hl .card-h h2{color:var(--accent)}
+/* switches: the knob of an "off" switch must stand out from its track */
+.switch span{box-shadow:inset 0 0 0 1px var(--line-2)}
+.switch input:not(:checked)+span::after{background:#9aa1ab;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+[data-theme="light"] .switch input:not(:checked)+span::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -3922,7 +3926,7 @@ const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard",
 let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0, setTab = "basic";
 let carMode = false, carPreview = false, bngMode = false, omsiMode = false;
 const carFlash = {start: -1e9, last: false, base: false, timer: 0};
-let FLASH_PER = 300, FLASH_ON = 160, FLASH_N = 3;   // let: the GIF recorder slows them down with its clock
+let FLASH_PER = 380, FLASH_ON = 200, FLASH_N = 3;   // let: the GIF recorder slows them down with its clock
 function carFlashOn(){ const d = performance.now() - carFlash.start; return d >= 0 && d < FLASH_PER * FLASH_N && d % FLASH_PER < FLASH_ON; }
 function carFlashPaint(){ $("#lmpHigh").classList.toggle("on", carMode && (carFlash.base || carFlashOn())); }
 function carFlashStart(){
@@ -4667,10 +4671,11 @@ function onState(s){
   if (carMode) {   // AC EVO: stage 0 = parking light (always on in the game), 1 = low beam, 2 = high beam
     const ls = tl.valid ? (tl.ls | 0) : -1;
     L("#lmpPark", ls === 0); L("#lmpLow", ls >= 1);
-    // AC EVO's Flashing Lights flash the high beam 3 times per pull, so the lamp does the same
-    if (tl.valid && tl.fl && !carFlash.last) carFlashStart();
+    // race-style flash (the game's Flashing Lights) blinks the lamp 3 times; the normal flash lights it while pulled
+    const race = !!cfg.AcEvoFlashTriple;
+    if (race && tl.valid && tl.fl && !carFlash.last) carFlashStart();
     carFlash.last = !!(tl.valid && tl.fl);
-    carFlash.base = tl.valid && ls >= 2;
+    carFlash.base = tl.valid && (ls >= 2 || (!race && !!tl.fl));
     carFlashPaint();
     L("#lmpL", tl.llb); L("#lmpR", tl.lrb);
   } else {
