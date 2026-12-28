@@ -183,7 +183,7 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 | Stalk position | Function | What it does |
 |---|---|---|
 | ON (ring) | Front door | Opens / closes the front door. |
-| SET / – (down) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, never the front door. The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). If the bus needs the stop brake for its doors (older MANs), it is applied first. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
+| SET / – (down) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, never the front door. The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). If the bus needs the stop brake for its doors, it is applied first. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
 | Pull | Stop brake | Stop brake on / off. |
 | RES / + (up) | Kneeling | Lowers / raises the bus. On buses with separate down / up buttons (e.g. Irisbus) the button is held as long as the bus needs. |
 
@@ -350,7 +350,7 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 | Kol konumu | İşlev | Ne yapar |
 |---|---|---|
 | ON (halka) | Ön kapı | Ön kapıyı açar / kapatır. |
-| SET / – (aşağı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı asla. Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüs kapılar için durak freni istiyorsa (eski MAN'lar) önce durak frenini çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
+| SET / – (aşağı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı asla. Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüs kapılar için durak freni istiyorsa önce durak frenini çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
 | Çekmek | Durak freni | Durak freni aç / kapa. |
 | RES / + (yukarı) | Diz çökme | Otobüsü alçaltır / kaldırır. Ayrı indir / kaldır düğmesi olan otobüslerde (ör. Irisbus) düğme otobüsün gerektirdiği süre basılı tutulur. |
 
@@ -516,7 +516,7 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 | Hebelstellung | Funktion | Was passiert |
 |---|---|---|
 | ON (Ring) | Vordertür | Öffnet / schließt die Vordertür. |
-| SET / – (nach unten) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nie die Vordertür. Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Braucht der Bus für die Türen die Haltestellenbremse (ältere MAN), wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
+| SET / – (nach unten) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nie die Vordertür. Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Braucht der Bus für die Türen die Haltestellenbremse, wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
 | Ziehen | Haltestellenbremse | Haltestellenbremse ein / aus. |
 | RES / + (nach oben) | Kneeling | Senkt / hebt den Bus. Bei Bussen mit getrennten Ab- / Auf-Tasten (z. B. Irisbus) wird die Taste so lange gehalten, wie der Bus es braucht. |
 
@@ -744,7 +744,7 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 | 拨杆位置 | 功能 | 作用 |
 |---|---|---|
 | ON（旋钮） | 前门 | 打开 / 关闭前门。 |
-| SET / –（向下） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，从不打开前门。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士开门需要停站制动（较老的 MAN），会先拉上停站制动。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
+| SET / –（向下） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，从不打开前门。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士开门需要停站制动，会先拉上停站制动。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
 | 向后拉 | 停站制动 | 停站制动 开 / 关。 |
 | RES / +（向上） | 侧倾 | 降低 / 升高车身。对于降低 / 升高按钮分开的巴士（如 Irisbus），按钮会按住巴士需要的时间。 |
 
