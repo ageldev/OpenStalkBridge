@@ -53,6 +53,7 @@ namespace OpenStalkBridge
         // headlight flash (strobe; "once" is kept for old configs)
         private long? _flashOnceOffAt;
         private bool _flasherActive, _flasherOn;
+        private int _flasherLeft;   // triple flash: on / off steps still to go (0 = runs while held)
         private long _flasherNext;
         private bool _flashSetByUs;
 
@@ -254,6 +255,7 @@ namespace OpenStalkBridge
                 // push and pull: see AppConfig.ToAcEvoLayout), so the truck layout options do not apply. The high beam
                 // comes from the light ring there; a push toggle got out of step until 1.6 (no direct stages before).
                 if (fn == Fn.HighBeamToggle && !_cfg.AcEvo.HasLightStages) return (Fn.None, 0);
+                if (fn == Fn.HeadlightFlash && _cfg.AcEvoFlashTriple) return (Fn.HeadlightFlashTriple, 0);   // race style: 3 flashes per pull
                 if (fn == Fn.HeadlightFlash && _cfg.FlashStyle == "flasher") return (Fn.HeadlightFlasher, 0);
                 // wipers on the right stalk (default) or on the wiper slide switch, as in ETS2/ATS - not both
                 bool wiperFn = fn == Fn.WiperMist || fn == Fn.WiperOff || fn == Fn.WiperInt || fn == Fn.WiperLow || fn == Fn.WiperHigh;
@@ -344,9 +346,13 @@ namespace OpenStalkBridge
                 case Fn.HeadlightFlashOnce:
                     if (down) FlashOnce(now);
                     break;
+                case Fn.HeadlightFlashTriple:
+                    // AC EVO: three quick flashes per pull, whatever the stalk does after (race style)
+                    if (down && _flasherLeft == 0 && _t.GameId == "acevo") { _flasherActive = true; _flasherOn = false; _flasherNext = now; _flasherLeft = 6; }
+                    break;
                 case Fn.HeadlightFlasher:
                     if (momentary) { if (down) FlashOnce(now); }
-                    else if (down) { _flasherActive = true; _flasherOn = false; _flasherNext = now; }
+                    else if (down) { _flasherActive = true; _flasherOn = false; _flasherNext = now; _flasherLeft = 0; }
                     else StopFlasher();
                     break;
 
@@ -558,7 +564,8 @@ namespace OpenStalkBridge
             {
                 _flasherOn = !_flasherOn;
                 SetFlash(_flasherOn);
-                _flasherNext = now + Math.Max(80, _cfg.FlasherMs);
+                _flasherNext = now + Math.Max(80, _flasherLeft > 0 ? Math.Min(_cfg.FlasherMs, 160) : _cfg.FlasherMs);
+                if (_flasherLeft > 0 && --_flasherLeft == 0) { _flasherActive = false; _flasherOn = false; SetFlash(false); }
             }
 
             // signal released without returning to the centre position: the stalk is latched, keep the signal on
@@ -1021,6 +1028,7 @@ namespace OpenStalkBridge
 
         private void StopFlasher()
         {
+            if (_flasherLeft > 0) return;   // a triple flash runs to its end
             _flasherActive = false;
             _flasherOn = false;
             if (!_flashOnceOffAt.HasValue) SetFlash(false);
@@ -1075,6 +1083,7 @@ namespace OpenStalkBridge
             _syncAt = null;
             _flashOnceOffAt = null;
             _flasherActive = _flasherOn = false;
+            _flasherLeft = 0;
             _flashSetByUs = false;
             _flashButtons.Clear();
         }

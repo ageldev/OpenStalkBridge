@@ -84,6 +84,7 @@ namespace OpenStalkBridge
         BusCruisePlus,    // OMSI cruise control faster (held)
         BusCruiseMinus,   // OMSI cruise control slower (held)
         BusLimiterToggle, // OMSI speed limiter on / off (buses that have one)
+        HeadlightFlashTriple, // three quick flashes per pull (race style, AC EVO)
     }
 
     public enum Trigger
@@ -389,6 +390,18 @@ namespace OpenStalkBridge
         /// <summary>AC EVO wipers: "stalk" = the right stalk (pull = single wipe, up = faster), "switch" = the wiper slide switch, as in ETS2/ATS.</summary>
         [Browsable(false)]
         public string AcEvoWiperControl { get; set; } = "stalk";
+
+        /// <summary>AC EVO: how long a key is held, and the gap before the next key (ms). Shorter = quicker light /
+        /// wiper / gear changes; too short and the game can miss a press.</summary>
+        [Browsable(false)]
+        public int AcEvoKeyDownMs { get; set; } = 50;
+
+        [Browsable(false)]
+        public int AcEvoKeyGapMs { get; set; } = 30;
+
+        /// <summary>AC EVO: every pull of the headlight flash gives three quick flashes (race style).</summary>
+        [Browsable(false)]
+        public bool AcEvoFlashTriple { get; set; }
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
         [Description("Control OMSI 2 / openOMSI buses (needs the OpenStalk plugin in OMSI 2\\plugins)")] public bool OmsiEnabled { get; set; } = true;
 

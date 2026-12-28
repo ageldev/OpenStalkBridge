@@ -39,8 +39,10 @@ namespace OpenStalkBridge
         private const int ReadLen = 3090 + CarModelLen;
         private const int StatusLive = 2;
 
-        private const int KeyDownMs = 70;   // a key is held this long, so the game surely sees it
-        private const int KeyGapMs = 50;
+        // a key is held this long, so the game surely sees it, then a gap before the next one (1.6: 50 / 30 ms, was 70 / 50;
+        // settings AcEvoKeyDownMs / AcEvoKeyGapMs in config.json if a game build misses presses)
+        private int KeyDownMs => Math.Max(20, _cfg().AcEvoKeyDownMs);
+        private int KeyGapMs => Math.Max(10, _cfg().AcEvoKeyGapMs);
         private const int StepWaitMs = 250; // wait after a cycle step before reading the result
 
         /// <summary>Pseudo control name for the rear rain light (only AC EVO has it).</summary>
