@@ -223,7 +223,9 @@ void __stdcall AccessVariable(unsigned short i, float* value, bool* write)
 {
     if (i >= kVarCount || !value) return;
     std::lock_guard<std::mutex> g(g_lock);
-    if (i == 0) g_frames++;
+    // OMSI calls this only for the variables the bus has: the first one in the list (lights_sw_blinker) is missing
+    // on some buses, and the app then thought no bus was driven. Any call means OMSI is running a bus.
+    g_frames++;
     if (g_writeWant[i] && write) {
         *value = g_writeVal[i];
         *write = true;
