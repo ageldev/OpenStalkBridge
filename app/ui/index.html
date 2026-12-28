@@ -474,6 +474,8 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
 .switch span{box-shadow:inset 0 0 0 1px var(--line-2)}
 .switch input:not(:checked)+span::after{background:#9aa1ab;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 [data-theme="light"] .switch input:not(:checked)+span::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* setup card: names and chips do not break into one word per line */
+.setup-games .chip{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4462,7 +4464,7 @@ function renderGames(s){
   const tiles = [];   // [name, chip, cls, button html, needs action, found]
   const truck = (id, name, x) => {
     x = x || {};
-    if (!x.Found)          return [name, t("gNotFound"), "", `<button class="btn" data-sinst="browse">${esc(t("chooseFolder"))}</button>`, false, false];
+    if (!x.Found)          return [name, t("gNotFound"), "", "", false, false];   // "Choose game folder…" is under the tiles
     if (!x.Installed)      return [name, t("gNotInstalled"), "warn", `<button class="btn primary" data-sinst="${id}">${esc(t("btnInstall"))}</button>`, true, true];
     if (!x.Current)        return [name, t("gUpdate"), "warn", `<button class="btn primary" data-sinst="${id}">${esc(t("btnUpdate"))}</button>`, true, true];
     return [name, "✓ " + t("gInstalled"), "ok", `<button class="btn" data-sinst="${id}">${esc(t("btnReinstall"))}</button>`, false, true];
