@@ -482,14 +482,22 @@ namespace OpenStalkBridge
         private string _frontSent = "", _rearSent = "";
         private long _fogCheckAt;
         private bool _fogCycle;
-        private bool FrontFogOn { get { var f = Pick(FrontFogs); return f != null && FogOn(f.Value); } }
-        private bool RearFogOn { get { var f = Pick(RearFogs); return f != null ? FogOn(f.Value) : _rearFogBelief; } }
+        // Citaro C2 (free add-on and its relatives): no fog switch, the light knob is pulled out: 3 = low beam + front fog,
+        // 4 = low beam + front + rear fog. (Another bus with a light_mode has the usual fog switches.)
+        private bool PullKnob => Has("light_mode") && !Has("cp_licht_nebelschw_sw");
+        private void Pull(bool front, bool rear)
+        {
+            if (Raw("light_mode") < 1.5) { Log.Write("OMSI: the fog lights of this bus need the low beam"); return; }   // as on the real knob
+            Send("V:light_mode=" + (rear ? "4" : front ? "3" : "2"));
+        }
+        private bool FrontFogOn { get { if (PullKnob) return Raw("light_mode") > 2.5; var f = Pick(FrontFogs); return f != null && FogOn(f.Value); } }
+        private bool RearFogOn { get { if (PullKnob) return Raw("light_mode") > 3.5; var f = Pick(RearFogs); return f != null ? FogOn(f.Value) : _rearFogBelief; } }
         private bool FogOn((string Var, string On, string Off) f) => Raw(f.Var) > (f.On.EndsWith("=2", StringComparison.Ordinal) ? 1.5 : 0.5);
-        public bool HasFrontFog => Pick(FrontFogs) != null;
+        public bool HasFrontFog => PullKnob || Pick(FrontFogs) != null;
 
-        private void FrontFog(bool on) { _frontWant = on ? 1 : 0; _frontSent = ""; FogStep(); }
+        private void FrontFog(bool on) { if (PullKnob) { Pull(on, false); return; } _frontWant = on ? 1 : 0; _frontSent = ""; FogStep(); }
         /// <summary>Rear fog light: OMSI's standard key (Ctrl+F) or the bus's own.</summary>
-        private void RearFog(bool on) { _rearWant = on ? 1 : 0; _rearSent = ""; FogStep(); }
+        private void RearFog(bool on) { if (PullKnob) { Pull(FrontFogOn, on); return; } _rearWant = on ? 1 : 0; _rearSent = ""; FogStep(); }
 
         private void FogStep()
         {
@@ -548,6 +556,7 @@ namespace OpenStalkBridge
         {
             if (_frontWant >= 0 || _rearWant >= 0) return;   // the last press is still being carried out
             bool front = FrontFogOn, rear = RearFogOn;
+            if (PullKnob) { Pull(!rear, front && !rear); return; }
             _fogCycle = true;
             if (!HasFrontFog) RearFog(!rear);
             else if (rear) { _frontWant = 0; _frontSent = ""; RearFog(false); }
