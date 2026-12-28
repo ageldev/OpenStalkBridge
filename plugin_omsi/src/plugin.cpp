@@ -9,7 +9,8 @@
 // To the app (UDP on 127.0.0.1, like the BeamNG mod):
 //   state, every 50 ms, to port 4447:  OSBO1;name=value;name=value;...
 //   commands, on port 4448:            T:<trigger>        run a trigger once
-//                                      H:<trigger>:1|0    hold a trigger (horn); 0 also runs <trigger>_off
+//                                      H:<trigger>:1|0    hold a trigger (horn) / let it go
+//                                      (the game itself runs <trigger>_off when a trigger is let go)
 //                                      V:<var>=<value>    write a variable
 // Everything also goes to plugins\openstalk_omsi.log, so the first versions can be checked from the log alone.
 
@@ -47,7 +48,8 @@ DWORD g_seenAt[kVarCount] = {};
 // Triggers come from the [triggers] list of openstalk_omsi.opl (OMSI numbers them in that order), so the app can add
 // trigger names the user picked for other buses. vars.h holds the built-in list, used when the file cannot be read.
 std::vector<std::string> g_trig;
-std::vector<int> g_fire;          // frames left: 2 = true this frame, 1 = false next frame (openOMSI sees press + release)
+std::vector<int> g_fire;          // presses still to do: one frame true, then one frame false each
+std::vector<char> g_down;         // what the game was told in the last frame
 std::vector<char> g_hold;
 long g_frames = 0;
 
@@ -89,7 +91,7 @@ void Command(char* s)
     if (s[0] == 'T') {
         int i = TrigIndex(arg);
         if (i < 0) { Log("unknown trigger '%s'", arg); return; }
-        g_fire[i] = 2;
+        if (g_fire[i] < 20) g_fire[i]++;
         Log("run trigger %s", g_trig[i].c_str());
     } else if (s[0] == 'H') {
         char* c = std::strrchr(arg, ':');
@@ -100,11 +102,6 @@ void Command(char* s)
         if (i < 0) { Log("unknown trigger '%s'", arg); return; }
         if ((g_hold[i] != 0) == on) return;
         g_hold[i] = on ? 1 : 0;
-        if (!on) {
-            std::string off = std::string(arg) + "_off";
-            int j = TrigIndex(off.c_str());
-            if (j >= 0) g_fire[j] = 2;
-        }
         Log("hold %s %s", g_trig[i].c_str(), on ? "on" : "off");
     } else if (s[0] == 'V') {
         char* e = std::strchr(arg, '=');
@@ -143,7 +140,8 @@ void NetLoop()
                 std::snprintf(v, sizeof(v), ";frames=%ld", g_frames);
                 msg += v;
                 for (int i = 0; i < kVarCount; i++) {
-                    if (!g_seenAt[i] || now - g_seenAt[i] > 2000) continue;   // not on this bus
+                    // signed: the game may have asked for it a moment after "now" was read
+                    if (!g_seenAt[i] || static_cast<int>(now - g_seenAt[i]) > 2000) continue;   // not on this bus
                     std::snprintf(v, sizeof(v), ";%s=%g", kVars[i], g_vals[i]);
                     msg += v;
                 }
@@ -175,6 +173,7 @@ void LoadTriggers()
     }
     g_fire.assign(g_trig.size(), 0);
     g_hold.assign(g_trig.size(), 0);
+    g_down.assign(g_trig.size(), 0);
 }
 
 } // namespace
@@ -254,11 +253,12 @@ void __stdcall AccessTrigger(unsigned short i, bool* active)
 {
     std::lock_guard<std::mutex> g(g_lock);
     if (i >= g_trig.size() || !active) return;
-    if (g_hold[i]) { *active = true; return; }
-    if (g_fire[i] > 0) {
-        *active = g_fire[i] == 2;
-        g_fire[i]--;
-    }
+    // The game compares this with the last frame: false -> true presses the key (runs the trigger), true -> false lets it
+    // go (runs <trigger>_off by itself). So a press is one frame true and at least one frame false.
+    bool down = g_hold[i] != 0;
+    if (!down && g_fire[i] > 0 && !g_down[i]) { down = true; g_fire[i]--; }
+    g_down[i] = down ? 1 : 0;
+    if (down) *active = true;
 }
 
 void __stdcall AccessSystemVariable(unsigned short, float*, bool*) {}

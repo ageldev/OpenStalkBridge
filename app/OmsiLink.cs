@@ -83,18 +83,13 @@ namespace OpenStalkBridge
         /// <summary>The bus has this variable (the plugin sends only the ones OMSI asks it for, i.e. the bus's own).</summary>
         private bool Has(string name) => _has.Contains(name);
         private readonly HashSet<string> _has = new HashSet<string>(StringComparer.Ordinal);
-        /// <summary>
-        /// Light switch position: 0 off, 0.5 parking, 1 low beam. Kescrole's Iveco / Irisbus buses use cp_lightswitch_rot;
-        /// there cp_schluessel_rot is the ignition key, which made the light ring switch the wrong lights.
-        /// </summary>
-        private string LightVar => Has("cp_lightswitch_rot") ? "cp_lightswitch_rot" : "cp_schluessel_rot";
         private void Believe(string name, double value) => _belief[name] = value;
         private void Flip(string name) => _belief[name] = V(name) > 0.5 ? 0 : 1;
 
         // ------------------------------------------------------------------ commands
-        private void Send(string cmd)
+        private void Send(string cmd) { if (_connected) SendNow(cmd); }
+        private void SendNow(string cmd)
         {
-            if (!_connected) return;
             try
             {
                 _tx ??= new UdpClient();
@@ -104,18 +99,24 @@ namespace OpenStalkBridge
             catch (Exception ex) { Log.Write("OMSI: send failed: " + ex.Message); }
         }
 
-        /// <summary>A bus button: the trigger now, its *_off a moment later (like pressing a key).</summary>
-        private void Press(string trigger)
+        /// <summary>
+        /// A bus button, pressed for a moment. The game runs the trigger's *_off itself when the plugin lets it go; a second
+        /// *_off from here made some buses drop the gear just selected (London buses).
+        /// </summary>
+        private void Press(string trigger) => Send("T:" + trigger);
+
+        /// <summary>A button held for a while.</summary>
+        private void Hold(string trigger, long at, int ms)
         {
-            Send("T:" + trigger);
-            _later.Add((Environment.TickCount64 + 120, "T:" + trigger + "_off"));
+            _later.Add((at, "H:" + trigger + ":1"));
+            _later.Add((at + ms, "H:" + trigger + ":0"));
         }
 
         public void Pulse(string input, int count = 1)
         {
             switch (input)
             {
-                case FogFrontInput: FrontFogToggle(); return;
+                case FogFrontInput: _fogCycle = false; FrontFog(!FrontFogOn); return;
                 case FogCycleInput: FogCycle(); return;
                 case StopDoorsInput: StopDoors(); return;
                 // retarder: 0 off, 1 with the brake pedal (cp_retarder_sw), 2 on its own (cp_retarder_sw_direkt)
@@ -125,7 +126,7 @@ namespace OpenStalkBridge
                 case FogRearOnInput: RearFog(true); return;
                 case FogRearOffInput: RearFog(false); return;
                 // the door keys as in OMSI's keyboard settings; what each one does depends on the bus
-                case Door1Input: DoorKey("bus_doorfront0", Environment.TickCount64); return;   // Num /  front door
+                case Door1Input: FrontDoor(Environment.TickCount64); return;   // Num /  front door
                 case Door2Input: DoorKey("bus_doorfront1", Environment.TickCount64); return;   // Num *  rear door(s)
                 case Door3Input: DoorKey("bus_dooraft", Environment.TickCount64); return;      // Num -  stop brake, or door 3
                 case Door4Input: DoorKey("bus_doorfront5", Environment.TickCount64); return;   // Num +
@@ -164,79 +165,284 @@ namespace OpenStalkBridge
             return true;
         }
 
-        /// <summary>
-        /// Light key 0 off, 1 parking light, 2 low beam, with the standard triggers (OMSI's L and Shift+L):
-        /// kw_scheinwerfer_toggle = off / parking -> low beam, low beam -> off;
-        /// kw_standlicht_toggle = off / low beam -> parking, parking -> off.
-        /// </summary>
+        // ---------------------------------------------------------------- light switch
+        // OMSI's light keys (L and Shift+L) have the same names on every bus, but each family of scripts keeps the switch
+        // position in its own variable, counts it differently and lets the keys do different things. The app reads the
+        // position, presses, and reads again until the switch is where the stalk is.
+        private sealed class Sw
+        {
+            public string Var = "";
+            public double[] Pos = Array.Empty<double>();   // the variable's value for each stalk position
+            public bool UpDown;                            // the two keys step up / down (else: low beam on / off, parking on / off)
+            public string Up = "", Down = "";
+            public int Level(double x)
+            {
+                int best = 0;
+                for (int i = 1; i < Pos.Length; i++) if (Math.Abs(x - Pos[i]) < Math.Abs(x - Pos[best])) best = i;
+                return best;
+            }
+        }
+        // the MAN variable last: many add-ons still list it but use their own (on Irisbus it is the ignition key)
+        private static readonly Sw[] LightSwitches =
+        {
+            new Sw { Var = "C2_CP_Lichtdrehschalter_pos", Pos = new[] { 0.0, 1, 2 }, UpDown = true },     // C2 Family
+            new Sw { Var = "MMC_DashLightSwitch_rot_mode", Pos = new[] { 0.0, 1, 2 }, UpDown = true },    // Scania / Enviro 400 MMC
+            new Sw { Var = "exteriorLightSwitchState", Pos = new[] { -1.0, 0, 1 }, UpDown = true },       // Enviro hybrids
+            new Sw { Var = "vdv_lichtschalter_rot_mode", Pos = new[] { 0.0, 0.5, 1 } },                   // buses with the VDV dashboard
+            new Sw { Var = "lightswitch_mode", Pos = new[] { 0.0, 1, 2 } },                               // Urbino
+            new Sw { Var = "light_mode", Pos = new[] { 0.0, 1, 2 } },                                     // Citaro C2 (free add-on)
+            new Sw { Var = "cp_lightswitch_rot", Pos = new[] { 0.0, 0.5, 1 } },                           // Irisbus / Iveco, London buses
+            new Sw { Var = "cp_cps_rot", Pos = new[] { 0.0, -0.5, -1 } },
+            new Sw { Var = "cp_cps_trans", Pos = new[] { 0.0, 0.5, 1 } },
+            new Sw { Var = "cp_schluessel_rot", Pos = new[] { 0.0, 0.5, 1 } },                            // MAN and most others
+        };
+        private Sw? _light;                  // the switch this bus answered with
+        private bool _lightUpDown;           // how its keys work: some buses step up / down with the same variable name
+        private bool _lightLowKey;           // the key last pressed was the low beam key
+        private bool _lightFromLow, _lightLampWait;
+        private bool _lightBlind;            // none of the variables answers: go by the keys pressed
+        private int _lightWant = -1, _lightTries, _lightSilent, _lightBelief;
+        private long _lightCheckAt;
+        private Dictionary<string, double>? _lightBefore;
+
+        private List<Sw> LightCandidates()
+        {
+            var l = new List<Sw>();
+            foreach (var x in LightSwitches) if (Has(x.Var)) l.Add(x);
+            return l;
+        }
+        /// <summary>0 off, 1 parking light, 2 low beam.</summary>
+        private int LightLevel
+        {
+            get
+            {
+                if (_lightBlind) return _lightBelief;
+                if (_light != null && Has(_light.Var)) return _light.Level(Raw(_light.Var));
+                var c = LightCandidates();
+                return c.Count > 0 ? c[0].Level(Raw(c[0].Var)) : _lightBelief;
+            }
+        }
+
         private void LightKey(int want)
         {
-            string lv = LightVar;
-            double k = V(lv);
-            int cur = k > 0.75 ? 2 : k > 0.25 ? 1 : 0;
-            if (cur != want)
-            {
-                if (want == 2 || (want == 0 && cur == 2)) Send("T:kw_scheinwerfer_toggle");
-                else Send("T:kw_standlicht_toggle");
-            }
-            Believe(lv, want == 2 ? 1 : want == 1 ? 0.5 : 0);
+            _lightWant = want;
+            _lightTries = _lightSilent = 0;
+            _lightFromLow = _lightLampWait = false;
+            if (_lightBefore == null) LightStep();   // else a press is still being answered: LightStep follows in Poll
         }
 
-        // Front fog lights: no standard control; the add-ons use cp_licht_nebelschw_sw (MAN and many others) or
-        // taster_frontfoglight. Whether a bus has them is found out on the first press of the fog switch.
-        private int _frontFog;            // 0 not known, 1 has front fog, -1 has none
-        private long _frontFogCheckAt;
-        // Kescrole's Iveco / Irisbus buses have their own switches: cp_licht_front_fogs_toggle / _rear_fogs_toggle
-        private bool KescroleFogs => Has("cp_licht_front_fogs_active") || Has("cp_licht_rear_fogs_active");
-        private bool FrontFogOn => KescroleFogs ? V("cp_licht_front_fogs_active") > 0.5
-                                 : V("cp_licht_nebelschw_sw") > 0.5 || V("FrontFogLight") > 0.5;
-        private bool RearFogOn => KescroleFogs ? V("cp_licht_rear_fogs_active") > 0.5 : V("cp_taster_nebelschluss_target") > 0.5;
-
-        private void FrontFogToggle()
+        private const int AnswerMs = 700;       // how long a slow PC (10 fps) may take to answer a press
+        private const int SettleMs = 150;       // after the answer: let the switch reach its place
+        private long _lightAnswerAt;
+        /// <summary>Has the bus answered the last press of a light key (or had its time)?</summary>
+        private bool LightAnswered(long now)
         {
-            bool on = !FrontFogOn;
-            if (KescroleFogs) { Press("cp_licht_front_fogs_toggle"); Believe("cp_licht_front_fogs_active", on ? 1 : 0); return; }
-            Send("T:cp_licht_nebelschw_sw");
-            Send("T:taster_frontfoglight");
-            Believe("cp_licht_nebelschw_sw", on ? 1 : 0);
+            if (_lightBefore == null) return now >= _lightCheckAt;
+            if (_lightAnswerAt == 0)
+                foreach (var kv in _lightBefore) if (Math.Abs(Raw(kv.Key) - kv.Value) > 0.01) { _lightAnswerAt = now; break; }
+            return now >= _lightCheckAt || (_lightAnswerAt != 0 && now - _lightAnswerAt >= SettleMs);
         }
 
-        /// <summary>
-        /// The fog switch: front -> front + rear -> off on buses with front fog lights, rear on / off on the others
-        /// (most OMSI buses). The first press tries the front fog lights and looks whether the bus answers.
-        /// </summary>
-        private void FogCycle()
+        private void LightStep()
         {
-            bool front = FrontFogOn, rear = RearFogOn;
-            if (_frontFog == 0 && (KescroleFogs || Has("cp_licht_nebelschw_sw") || Has("FrontFogLight"))) _frontFog = 1;   // the bus has the switch
-            if (_frontFog == -1) { RearFog(!rear); return; }
-            if (_frontFog == 0)
+            var c = LightCandidates();
+            if (c.Count == 0 || _lightBlind)
             {
-                if (rear) { RearFog(false); return; }
-                FrontFogToggle();                       // try; FogCheck decides
-                _frontFogCheckAt = Environment.TickCount64 + 700;
+                // a bus that keeps the switch somewhere else: go by what was last sent
+                if (_lightBelief != _lightWant) Send(LightTrigger(LightLowKey(false, _lightBelief, _lightWant)));
+                for (int i = _lightBelief; i < _lightWant; i++) Send("T:kw_scheinwerfer_up");      // buses with step keys only (Procity)
+                for (int i = _lightBelief; i > _lightWant; i--) Send("T:kw_scheinwerfer_down");
+                _lightBelief = _lightWant;
+                _lightWant = -1;
                 return;
             }
-            if (rear) { RearFog(false); if (front) FrontFogToggle(); }
-            else if (front) RearFog(true);
-            else FrontFogToggle();
+            if (_light != null && !Has(_light.Var)) _light = null;   // another bus
+            if (_lightBefore != null)
+            {
+                Sw used = _light ?? c[0];
+                int was = _lightBefore.TryGetValue(used.Var, out double wb) ? used.Level(wb) : 0;
+                bool answered = false;
+                foreach (var x in c)
+                    if (_lightBefore.TryGetValue(x.Var, out double b) && Math.Abs(Raw(x.Var) - b) > 0.01)
+                    {
+                        answered = true;
+                        if (_light != x) { _light = x; _lightUpDown = x.UpDown; was = x.Level(b); Log.Write("OMSI: the light switch of this bus is " + x.Var); }
+                        break;
+                    }
+                _lightBefore = null;
+                _lightSilent = answered ? 0 : _lightSilent + 1;
+                Sw now = _light ?? c[0];
+                int got = now.Level(Raw(now.Var)), toggles = LightResult(false, _lightLowKey, was), steps = LightResult(true, _lightLowKey, was);
+                if (toggles != steps && (got == toggles || got == steps) && _lightUpDown != (got == steps))
+                {
+                    _lightUpDown = got == steps;
+                    Log.Write("OMSI: the light keys of this bus " + (_lightUpDown ? "step up / down" : "switch on / off"));
+                }
+            }
+            else if (_light == null) _lightUpDown = c[0].UpDown;
+            Sw sw = _light ?? c[0];
+            int cur = sw.Level(Raw(sw.Var));
+            // a bus that lists several of the variables: press once in any case, to see which one is in use
+            if (_light == null && _lightSilent >= 2)
+            {
+                _lightBlind = true;
+                Log.Write("OMSI: this bus does not report its light switch");
+                LightStep();
+                return;
+            }
+            bool sure = _light != null || c.Count == 1;
+            if (cur == _lightWant && sure)
+            {
+                // some buses leave the low beam lamps on when the switch goes from low beam straight to parking: once through off
+                if (_lightWant == 1 && _lightFromLow && Raw("lights_abbl") > 0.5 && Raw("lights_sw_fern") < 0.5)
+                {
+                    if (!_lightLampWait) { _lightLampWait = true; _lightCheckAt = Environment.TickCount64 + 350; return; }
+                    _lightFromLow = _lightLampWait = false;
+                    _lightBefore = new Dictionary<string, double>(StringComparer.Ordinal);
+                    foreach (var x in c) _lightBefore[x.Var] = Raw(x.Var);
+                    _lightLowKey = false;
+                    Send(LightTrigger(false));
+                    _lightCheckAt = Environment.TickCount64 + AnswerMs; _lightAnswerAt = 0;
+                    return;
+                }
+                _lightWant = -1; _lightFromLow = _lightLampWait = false;
+                return;
+            }
+            if (cur == 2) _lightFromLow = true;
+            if (_lightSilent >= 3 || ++_lightTries > 7)
+            {
+                Log.Write($"OMSI: the light switch did not reach position {_lightWant} ({sw.Var} = {Raw(sw.Var)})");
+                _lightWant = -1;
+                return;
+            }
+            _lightBefore = new Dictionary<string, double>(StringComparer.Ordinal);
+            foreach (var x in c) _lightBefore[x.Var] = Raw(x.Var);
+            bool lowKey = LightLowKey(_lightUpDown, cur, _lightWant);
+            if (_lightSilent > 0 && lowKey == _lightLowKey && _light != null) lowKey = !lowKey;   // that key did nothing: try the other one
+            _lightLowKey = lowKey;
+            _lightBelief = LightResult(false, lowKey, _lightBelief);
+            Send(LightTrigger(_lightLowKey));
+            _lightCheckAt = Environment.TickCount64 + AnswerMs; _lightAnswerAt = 0;
         }
 
-        private void FogCheck(long now)
+        private static string LightTrigger(bool lowKey) => lowKey ? "T:kw_scheinwerfer_toggle" : "T:kw_standlicht_toggle";
+        /// <summary>Which key brings the switch from cur nearer to want: true = low beam key, false = parking light key.</summary>
+        private static bool LightLowKey(bool upDown, int cur, int want)
+            => upDown ? want > cur || (want == cur && cur == 0) : want == 2 || (want == 0 && cur == 2);
+        /// <summary>Where a key should take the switch. On / off: the key's own light, or off if it is on. Steps: one up / one down.</summary>
+        private static int LightResult(bool upDown, bool lowKey, int cur)
+            => upDown ? (lowKey ? Math.Min(cur + 1, 2) : Math.Max(cur - 1, 0))
+                      : lowKey ? (cur == 2 ? 0 : 2) : (cur == 1 ? 0 : 1);
+
+        // ---------------------------------------------------------------- fog lights
+        // Every family has its own switches (found in the scripts). The first one that answers is used: some buses still list
+        // a switch they do not have, which is noticed when it does not move (_fogDead).
+        private static readonly (string Var, string On, string Off)[] FrontFogs =
         {
-            if (_frontFogCheckAt == 0 || now < _frontFogCheckAt) return;
-            _frontFogCheckAt = 0;
-            if (Raw("cp_licht_nebelschw_sw") > 0.5 || Raw("FrontFogLight") > 0.5) { _frontFog = 1; Log.Write("OMSI: this bus has front fog lights"); return; }
-            _frontFog = -1;
-            Believe("cp_licht_nebelschw_sw", 0);
-            Log.Write("OMSI: no front fog lights on this bus - the fog switch works the rear fog light");
-            RearFog(true);
+            ("cp_licht_front_fogs_active", "T:cp_licht_front_fogs_toggle", "T:cp_licht_front_fogs_toggle"),   // Irisbus / Iveco
+            ("cp_nebel_targeton", "T:cp_nebel_toggleon", "T:cp_nebel_toggleoff"),                             // VDV dashboard
+            ("C2_CP_Lichtdrehschalter_y_pos", "V:C2_CP_Lichtdrehschalter_y_pos=1", "V:C2_CP_Lichtdrehschalter_y_pos=0"),   // C2 Family (no key, only the knob)
+            ("lightswitch_pull_mode", "V:lightswitch_pull_mode=1", "V:lightswitch_pull_mode=0"),              // Urbino II (2 = with the rear one)
+            ("cp_frontfogs_switch", "T:frontfogs_pressed", "T:frontfogs_pressed"),
+            ("FrontFogLight", "T:taster_frontfoglight", "T:taster_frontfoglight"),
+            ("cp_licht_nebelschw_sw", "T:cp_licht_nebelschw_sw", "T:cp_licht_nebelschw_sw"),                  // MAN and many others
+        };
+        private static readonly (string Var, string On, string Off)[] RearFogs =
+        {
+            ("cp_licht_rear_fogs_active", "T:cp_licht_rear_fogs_toggle", "T:cp_licht_rear_fogs_toggle"),
+            ("lightswitch_pull_mode", "V:lightswitch_pull_mode=2", "V:lightswitch_pull_mode=0"),
+            ("lights_sw_nebel", "T:taster_nebelschluss", "T:taster_nebelschluss"),
+            ("cp_licht_nebelschluss_sw", "T:cp_licht_nebelschluss_toggle", "T:cp_licht_nebelschluss_toggle"), // Ikarus
+            ("cp_taster_nebelschluss_target", "T:taster_nebelschluss", "T:taster_nebelschluss"),              // OMSI's standard key
+            ("cp_taster_nebelschluss_target", "V:cp_taster_nebelschluss_target=1", "V:cp_taster_nebelschluss_target=0"),   // VDV dashboard: no key, only the knob
+        };
+        private (string Var, string On, string Off)? Pick((string Var, string On, string Off)[] list)
+        {
+            foreach (var x in list) if (Has(x.Var) && !_fogDead.Contains(x.On)) return x;
+            return null;
+        }
+        private readonly HashSet<string> _fogDead = new HashSet<string>(StringComparer.Ordinal);
+        private bool _rearFogBelief;
+        private int _frontWant = -1, _rearWant = -1;     // 0 / 1 = still being switched
+        private string _frontSent = "", _rearSent = "";
+        private long _fogCheckAt;
+        private bool _fogCycle;
+        private bool FrontFogOn { get { var f = Pick(FrontFogs); return f != null && FogOn(f.Value); } }
+        private bool RearFogOn { get { var f = Pick(RearFogs); return f != null ? FogOn(f.Value) : _rearFogBelief; } }
+        private bool FogOn((string Var, string On, string Off) f) => Raw(f.Var) > (f.On.EndsWith("=2", StringComparison.Ordinal) ? 1.5 : 0.5);
+        public bool HasFrontFog => Pick(FrontFogs) != null;
+
+        private void FrontFog(bool on) { _frontWant = on ? 1 : 0; _frontSent = ""; FogStep(); }
+        /// <summary>Rear fog light: OMSI's standard key (Ctrl+F) or the bus's own.</summary>
+        private void RearFog(bool on) { _rearWant = on ? 1 : 0; _rearSent = ""; FogStep(); }
+
+        private void FogStep()
+        {
+            bool power = !Has("elec_busbar_main") || Raw("elec_busbar_main") > 0.3;   // without power no switch may answer
+            if (_frontWant >= 0)
+            {
+                var f = Pick(FrontFogs);
+                if (f != null && FogOn(f.Value) != (_frontWant == 1) && _frontSent == f.Value.On)
+                {
+                    if (power) { _fogDead.Add(f.Value.On); Log.Write("OMSI: " + f.Value.Var + " does nothing on this bus"); f = Pick(FrontFogs); }
+                    else f = null;
+                }
+                if (f == null)
+                {
+                    // no front fog lights after all: the fog switch means the rear one
+                    if (_fogCycle && _frontWant == 1 && power) _rearWant = RearFogOn ? 0 : 1;
+                    _frontWant = -1;
+                }
+                else if (FogOn(f.Value) == (_frontWant == 1)) _frontWant = -1;
+                else { Send(_frontWant == 1 ? f.Value.On : f.Value.Off); _frontSent = f.Value.On; }
+            }
+            if (_rearWant >= 0)
+            {
+                var f = Pick(RearFogs);
+                if (f != null && FogOn(f.Value) != (_rearWant == 1) && _rearSent == f.Value.On)
+                {
+                    if (power) { _fogDead.Add(f.Value.On); f = Pick(RearFogs); }
+                    else { _rearWant = -1; return; }
+                }
+                bool on = _rearWant == 1;
+                if (f == null)
+                {
+                    if (_rearFogBelief != on && _rearSent == "") Press("taster_nebelschluss");
+                    _rearFogBelief = on;
+                    _rearWant = -1;
+                }
+                else if (FogOn(f.Value) == on) _rearWant = -1;
+                else
+                {
+                    string cmd = on ? f.Value.On : f.Value.Off;
+                    if (cmd == "T:taster_nebelschluss") Press("taster_nebelschluss"); else Send(cmd);
+                    _rearSent = f.Value.On;
+                }
+            }
+            _fogCheckAt = Environment.TickCount64 + AnswerMs;
+        }
+        private bool FogAnswered(long now)
+        {
+            if (now >= _fogCheckAt) return true;
+            var f = Pick(FrontFogs); var r = Pick(RearFogs);
+            return (_frontWant < 0 || (f != null && FogOn(f.Value) == (_frontWant == 1))) && (_rearWant < 0 || (r != null && FogOn(r.Value) == (_rearWant == 1)));
+        }
+
+        /// <summary>The fog switch: front -> front + rear -> off; on buses without front fog lights rear on / off.</summary>
+        private void FogCycle()
+        {
+            if (_frontWant >= 0 || _rearWant >= 0) return;   // the last press is still being carried out
+            bool front = FrontFogOn, rear = RearFogOn;
+            _fogCycle = true;
+            if (!HasFrontFog) RearFog(!rear);
+            else if (rear) { _frontWant = 0; _frontSent = ""; RearFog(false); }
+            else if (!front) FrontFog(true);
+            else if (Pick(RearFogs) != null) RearFog(true);
+            else FrontFog(false);
         }
 
         /// <summary>The bus reports the gear the gearbox is in (antrieb_getr_gang).</summary>
         public bool GearKnown => Live("antrieb_getr_gang");
-
-        public bool HasFrontFog => _frontFog == 1 || KescroleFogs || Has("cp_licht_nebelschw_sw") || Has("FrontFogLight");
 
         // ---------------------------------------------------------------- the bus stop, with one button
         // OMSI tells every bus which exit a passenger wants to get off at (PAX_Exit<n>_Req); the bus script reports which
@@ -256,6 +462,7 @@ namespace OpenStalkBridge
         private long _stopReleaseUntil;  // waiting for the doors to shut, then release the stop brake
 
         private bool DoorOpen(int from, int to) { for (int i = from; i <= to; i++) if (Raw("door_" + i) > 0.1) return true; return false; }
+        private List<int> OpenLeaves() { var l = new List<int>(); for (int i = 0; i < 8; i++) if (LeafOpen(i)) l.Add(i); return l; }
         private bool LeafOpen(int i) => Raw("door_" + i) > 0.1;
         private bool HasDoorVars { get { for (int i = 0; i < 8; i++) if (Live("door_" + i)) return true; return false; } }
         private bool HasPaxInfo { get { for (int i = 0; i < 8; i++) if (Live("PAX_Exit" + i + "_Req") || Live("PAX_Exit" + i + "_Open")) return true; return false; } }
@@ -271,14 +478,118 @@ namespace OpenStalkBridge
                                       || (_keyExits.TryGetValue("bus_dooraft", out var e) && e.Count > 0);
 
         /// <summary>Presses a door key; watch = learn which exits it opens (only when it is the one key pressed).</summary>
-        private void DoorKey(string key, long at, bool watch = true)
+        private void DoorKey(string key, long at, bool watch = true, int hold = 450)
         {
             if (at - _lastDoorPress < 3500) watch = false;   // doors of an earlier press may still be moving
             _lastDoorPress = Math.Max(_lastDoorPress, at);
-            if (key != "bus_dooraft" && key != "bus_doorfront5") { _later.Add((at, "T:" + key)); _later.Add((at + 120, "T:" + key + "_off")); }
-            else _later.Add((at, "T:" + key));
+            if (key == "bus_dooraft" && Has("cp_licht_nebelschluss_sw")) _later.Add((at, "T:280_bremse_halte_toggle"));   // Ikarus: own stop brake key
+            else Hold(key, at, hold);   // some buses (Renown) open the door only if the button is held for 0.3 s
             if (watch) _later.Add((at, "W:" + key));   // start watching when it is sent (handled in Poll)
         }
+
+        // Some London buses have two front door buttons: Num / only opens, Num * closes.
+        private bool London => Has("BusKneeling") || Has("cockpit_indicatorStalk_Wiper_rot") || Has("kneel_mode");
+        private bool _frontCloseKey, _noRearDoor;
+        private long _frontCheckAt, _rearCheckAt;
+        private const int CloseHoldMs = 1400;   // the Renown wants its close button held for a second
+        private void FrontDoor(long at)
+        {
+            bool open = DoorOpen(0, 1);
+            if (open && _frontCloseKey) DoorKey("bus_doorfront1", at, watch: false, hold: CloseHoldMs);
+            else DoorKey("bus_doorfront0", at);
+            _frontCheckAt = open && London && !_frontCloseKey ? at + 1500 : 0;
+        }
+        private bool? _rearAuto;         // the bus opens requested rear doors by itself when the stop brake is on (null = not known yet)
+        private bool _autoCloseKey;
+        private long _autoCheckAt, _closeCheckAt;
+        private List<string>? _autoKeys;
+        private bool KeyKnownForOpenDoor()
+        {
+            foreach (var kv in _keyLeaves) if (kv.Key != "bus_doorfront0" && kv.Key != "bus_dooraft" && kv.Value.Overlaps(OpenLeaves())) return true;
+            return false;
+        }
+        private readonly bool[] _stopBefore = new bool[8];   // door leaves that were open before the stop button opened its doors
+        /// <summary>
+        /// A door the stop button opened (or any door other than the front one) is open. Leaf numbers differ: the rear
+        /// door is leaf 2 and 3 on most buses, leaf 1 on others (Irisbus), so leaf 1 counts once a rear key moved it.
+        /// </summary>
+        private bool RearOpen()
+        {
+            _keyLeaves.TryGetValue("bus_doorfront0", out var front);
+            for (int i = 0; i < 8; i++)
+            {
+                if (!LeafOpen(i) || (front != null && front.Contains(i))) continue;
+                if (_rearAuto == true) { if (i >= 2) return true; continue; }
+                if (i >= 2 || (_stopOpen && !_stopBefore[i] && i != 0)) return true;
+                foreach (var kv in _keyLeaves) if (kv.Key != "bus_doorfront0" && kv.Value.Contains(i)) return true;
+            }
+            return false;
+        }
+        private void DoorCheck(long now)
+        {
+            if (_frontCheckAt != 0 && now >= _frontCheckAt)
+            {
+                _frontCheckAt = 0;
+                if (Raw("door_0") > 0.95 || Raw("door_1") > 0.95)
+                {
+                    _frontCloseKey = true;
+                    Log.Write("OMSI: the front door of this bus has its own close button (bus_doorfront1)");
+                    DoorKey("bus_doorfront1", now, watch: false, hold: CloseHoldMs);
+                }
+            }
+            if (_autoCheckAt != 0)
+            {
+                bool self = false;
+                for (int i = 0; i < 8; i++) if (LeafOpen(i) && !_stopBefore[i] && i != 0) self = true;
+                if (self && StopBrakeOn)
+                {
+                    _autoCheckAt = _rearCheckAt = 0; _rearAuto = true; _stopKeys.Clear();
+                    Log.Write("OMSI: this bus opens the requested rear doors by itself with the stop brake");
+                }
+                else if (now >= _autoCheckAt)
+                {
+                    _autoCheckAt = 0; _rearAuto = false;
+                    int step = 0;
+                    foreach (string k in _autoKeys ?? new List<string>()) DoorKey(k, now + 60 * step++, watch: false);
+                }
+            }
+            if (_closeCheckAt != 0 && now >= _closeCheckAt)
+            {
+                _closeCheckAt = 0;
+                bool still = false;
+                for (int i = 2; i < 8; i++) if (Raw("door_" + i) > 0.97) still = true;
+                if (still && !_stopOpen && RequestedExits().Count == 0)
+                {
+                    _autoCloseKey = true;
+                    DoorKey("bus_doorfront1", now, watch: false);
+                    if (_brakeByUs) _stopReleaseUntil = now + 10000;
+                    Log.Write("OMSI: the rear doors stayed open, closing them with bus_doorfront1");
+                }
+                _brakeByUs = false;
+            }
+            if (_brakeCheckAt != 0 && now >= _brakeCheckAt)
+            {
+                _brakeCheckAt = 0;
+                if (!StopBrakeOn && StopBrakeVar == "bremse_halte_sw" && Math.Abs(Raw("Velocity")) < 1 && Raw("elec_busbar_main") > 0.3) { _aftNoBrake = true; _brakeByUs = false; Log.Write("OMSI: Num - is no stop brake on this bus"); }
+            }
+            if (_rearCheckAt != 0 && now >= _rearCheckAt)
+            {
+                _rearCheckAt = 0;
+                // nothing opened and no rear key ever moved a door: a bus with a front door only - passengers get off there
+                bool rearKnown = false;
+                foreach (string k in DoorKeys)
+                    if (k != "bus_doorfront0" && k != "bus_dooraft" && ((_keyLeaves.TryGetValue(k, out var l) && l.Count > 0) || (_keyExits.TryGetValue(k, out var e) && e.Count > 0))) rearKnown = true;
+                bool frontExit = _keyExits.TryGetValue("bus_doorfront0", out var fe) && fe.Count > 0;
+                if (_stopOpen && !rearKnown && (London || frontExit) && HasDoorVars1 && !DoorOpen(0, 7) && Math.Abs(Raw("Velocity")) < 1)
+                {
+                    _noRearDoor = true;
+                    Log.Write("OMSI: no rear door answered, opening the front door");
+                    FrontDoor(now);
+                }
+            }
+        }
+        /// <summary>The bus has door variables at all (they need not have moved yet).</summary>
+        private bool HasDoorVars1 { get { for (int i = 0; i < 8; i++) if (Has("door_" + i)) return true; return false; } }
 
         private bool ExitOpen(int n) => Raw("PAX_Exit" + n + "_Open") > 0.5;
         private long _lastDoorPress;   // any door key: a watch that overlaps another press learns nothing
@@ -352,8 +663,14 @@ namespace OpenStalkBridge
             return keys;
         }
 
-        private bool StopBrakeLive => Live("bremse_halte_sw") || Live("bremse_halte");
-        private bool StopBrakeOn => Raw("bremse_halte_sw") > 0.5 || Raw("bremse_halte") > 0.5;
+        // The switch itself: Irisbus / Iveco and the C2 Family have their own. Buses with only bremse_halte (London) have no
+        // stop brake key: Num - opens all doors there.
+        private string StopBrakeVar => Has("cp_brakevalve_licht") ? "cp_brakevalve_licht"
+                                     : Has("C2_Bremse_Haltestellenbremse_sw") ? "C2_Bremse_Haltestellenbremse_sw" : "bremse_halte_sw";
+        private bool StopBrakeLive => !_aftNoBrake && (StopBrakeVar != "bremse_halte_sw" || Has("bremse_halte_sw"));
+        private bool _aftNoBrake;        // Num - was pressed for the stop brake and the brake switch did not move
+        private long _brakeCheckAt;
+        private bool StopBrakeOn => StopBrakeVar != "bremse_halte_sw" ? Raw(StopBrakeVar) > 0.5 : Raw("bremse_halte_sw") > 0.5 || Raw("bremse_halte") > 0.5;
         private List<int> _stopExits = new List<int>();
         private bool _brakeByUs;
 
@@ -365,7 +682,14 @@ namespace OpenStalkBridge
         {
             long now = Environment.TickCount64;
             bool doorVars = HasDoorVars;
-            bool open = doorVars ? DoorOpen(2, 7) : _stopOpen;
+            if (_noRearDoor)
+            {
+                _stopOpen = !DoorOpen(0, 1);
+                Log.Write("OMSI: bus stop - front door (this bus has no other)");
+                FrontDoor(now);
+                return;
+            }
+            bool open = doorVars ? RearOpen() : _stopOpen;
             bool hasStopBrake = StopBrakeLive;
             if (!open)
             {
@@ -374,14 +698,22 @@ namespace OpenStalkBridge
                 long at = now;
                 bool brakeFirst = !DoorAftIsDoor && hasStopBrake && !StopBrakeOn;
                 if (_doorAftIsBrake && hasStopBrake && !StopBrakeOn) brakeFirst = true;
-                if (brakeFirst) { DoorKey("bus_dooraft", now, watch: false); at += 350; _brakeByUs = true; }
+                if (brakeFirst) { DoorKey("bus_dooraft", now, watch: false); at += 350; _brakeByUs = true; _brakeCheckAt = now + 1500; }
+                // Buses like OMSI's Berlin MANs open the requested rear doors by themselves once the stop brake is on; Num * is
+                // the second half of the front door there. So with a request: first look whether that happens.
+                bool wait = brakeFirst && exits.Count > 0 && _rearAuto == null && StopBrakeVar == "bremse_halte_sw";
+                if (_rearAuto == true) rear.Clear();
+                _autoKeys = wait ? new List<string>(rear) : null;
+                _autoCheckAt = wait ? now + 1800 : 0;
                 int step = 0;
-                foreach (string k in rear) DoorKey(k, at + 60 * step++, watch: rear.Count == 1 && !brakeFirst);
+                if (!wait) foreach (string k in rear) DoorKey(k, at + 60 * step++, watch: rear.Count == 1 && !brakeFirst);
+                for (int i = 0; i < 8; i++) _stopBefore[i] = LeafOpen(i);
                 _stopExits = exits;
                 _stopKeys = new List<string>(rear);
                 _stopOpen = true;
-                _stopReleaseUntil = 0;
-                Log.Write("OMSI: bus stop - opening " + string.Join(", ", _stopKeys)
+                _stopReleaseUntil = 0; _closeCheckAt = 0;
+                _rearCheckAt = _rearAuto == true ? 0 : at + (wait ? 1800 : 0) + (London ? 3500 : 6500);   // some doors start only after a long warning tone
+                Log.Write("OMSI: bus stop - opening " + (_rearAuto == true ? "(the bus opens the doors by itself)" : string.Join(", ", _stopKeys))
                           + (exits.Count > 0 ? " (stop requested at exit " + string.Join(", ", exits) + ")" : " (no stop request: all rear doors)"));
             }
             else
@@ -390,17 +722,45 @@ namespace OpenStalkBridge
                 // hand is not opened again); buses that report no exits: the same keys again
                 var keys = new List<string>();
                 bool exitInfo = false;
+                _autoCheckAt = 0;
+                if (StopBrakeOn && (_rearAuto == true || (!_stopOpen && !KeyKnownForOpenDoor())))
+                {
+                    // automatic rear doors: they shut when the stop brake is released - or, on some buses, only with the door key
+                    _stopOpen = false; _rearCheckAt = 0;
+                    if (_autoCloseKey)
+                    {
+                        DoorKey("bus_doorfront1", now, watch: false);
+                        if (_brakeByUs) _stopReleaseUntil = now + 10000;
+                        _brakeByUs = false;
+                        Log.Write("OMSI: bus stop - closing bus_doorfront1");
+                        return;
+                    }
+                    _closeCheckAt = _rearAuto == true ? now + 6500 : 0;
+                    DoorKey("bus_dooraft", now, watch: false);
+                    Log.Write("OMSI: bus stop - releasing the stop brake, the doors close by themselves");
+                    return;
+                }
+                if (_stopKeys.Count == 0 || !_stopOpen)
+                {
+                    // the driver opened them with the door keys: the keys known to move the open doors, else Num *
+                    _stopKeys.Clear(); _stopExits = new List<int>();
+                    foreach (var kv in _keyLeaves)
+                        if (kv.Key != "bus_doorfront0" && kv.Key != "bus_dooraft") foreach (int i in kv.Value) if (LeafOpen(i) && !_stopKeys.Contains(kv.Key)) _stopKeys.Add(kv.Key);
+                    if (_stopKeys.Count == 0) _stopKeys.Add("bus_doorfront1");
+                }
                 for (int n = 0; n < 8; n++) if (Live("PAX_Exit" + n + "_Open")) exitInfo = true;
                 foreach (string key in _stopKeys)
                 {
                     if (!exitInfo) { keys.Add(key); continue; }
                     var mine = new List<int>();
                     foreach (int n in _stopExits) if (RearKeysFor(new List<int> { n }).Contains(key)) mine.Add(n);
-                    if (mine.Count == 0 || mine.Exists(n => ExitOpen(n))) keys.Add(key);
+                    // (exit numbers differ from bus to bus: a door leaf this key moved and that is still open counts too)
+                    bool leaf = _keyLeaves.TryGetValue(key, out var kl) ? kl.Overlaps(OpenLeaves()) : true;
+                    if (mine.Count == 0 || leaf || mine.Exists(n => ExitOpen(n))) keys.Add(key);
                 }
                 int step = 0;
                 foreach (string k in keys) DoorKey(k, now + 60 * step++, watch: false);
-                _stopOpen = false;
+                _stopOpen = false; _rearCheckAt = 0;
                 if (_brakeByUs && StopBrakeOn) _stopReleaseUntil = now + 10000;
                 _brakeByUs = false;
                 Log.Write("OMSI: bus stop - closing " + string.Join(", ", keys));
@@ -411,7 +771,7 @@ namespace OpenStalkBridge
         {
             if (_stopReleaseUntil == 0) return;
             if (now > _stopReleaseUntil || (StopBrakeLive && !StopBrakeOn)) { _stopReleaseUntil = 0; return; }
-            if (!DoorOpen(0, 7)) { _stopReleaseUntil = 0; Send("T:bus_dooraft"); }   // doors shut: stop brake off
+            if (!DoorOpen(0, 7)) { _stopReleaseUntil = 0; DoorKey("bus_dooraft", now, watch: false); }   // doors shut: stop brake off
         }
 
         /// <summary>What the dashboard shows for a bus: doors, kneeling, bus stop brake, fog lights.</summary>
@@ -426,7 +786,7 @@ namespace OpenStalkBridge
                 {
                     doors,                                   // the bus reports its doors
                     fd = Open(0, 1), rd = Open(2, 7),        // front door / rear doors open
-                    kn = Kneeled, hkn = Live("bremse_kneeling") || Live("cp_kneeling_sw") || Live("cp_kneel_down_mode") || _kneelBelief,
+                    kn = Kneeled, hkn = Array.Exists(KneelVars, Has) || Has("cp_kneeling_targeton") || Live("bremse_kneeling") || Live("cp_kneeling_sw") || Live("cp_kneel_down_mode") || _kneelBelief,
                     sb = StopBrakeOn, hsb = StopBrakeLive,
                     fr = RearFogOn,
                     hw = StopRequested,
@@ -534,20 +894,34 @@ namespace OpenStalkBridge
             for (int i = 0; i < Math.Abs(diff); i++)
             {
                 string t = diff > 0 ? up : down;
-                _later.Add((at, "T:" + t)); _later.Add((at + 60, "T:" + t + "_off"));
+                _later.Add((at, "T:" + t));
                 at += 130;
             }
         }
 
         private bool _kneelBelief;
+        private long _kneelCheckAt;
+        private double _kneelModeBefore;
+        /// <summary>A second after the button: buses whose switch did not answer have it under another name.</summary>
+        private void KneelCheck(long now)
+        {
+            if (_kneelCheckAt == 0 || now < _kneelCheckAt) return;
+            _kneelCheckAt = 0;
+            if (Has("kneel_mode") && Math.Abs(Raw("kneel_mode") - _kneelModeBefore) < 0.1) Send("T:cp_kneeling_toggle");   // Renown
+            else if (Has("kneel_allowed") && Raw("kneel_allowed") > 0.5 != _kneelBelief) Send("T:cp_kneeling_switch");     // O530 with VDO dashboard
+        }
+        // C2 Family, VDV dashboard, London buses: 1 = lowered
+        private static readonly string[] KneelVars = { "C2_CP_Kneeling", "BusKneeling" };
 
         /// <summary>The bus is lowered (from whichever variable this bus reports, else what the app last did).</summary>
         private bool Kneeled
         {
             get
             {
+                foreach (string x in KneelVars) if (Has(x)) return Math.Abs(Raw(x)) > 0.5;   // BusKneeling: 2 lowering, -1 lowered
+                if (Has("cp_kneeling_targeton") && Has("kneeling")) return Math.Abs(Raw("kneeling") - 1) < 0.1;   // 2 = rising
                 if (Live("bremse_kneeling") || Live("cp_kneeling_sw")) return Raw("bremse_kneeling") > 0.5 || Raw("cp_kneeling_sw") > 0.5;
-                if (Live("cp_kneel_down_mode")) return Raw("cp_kneel_down_mode") > 0.5;
+                if (Raw("cp_kneel_down_mode") > 0.5) return true;   // on many buses only while the button is held
                 return _kneelBelief;
             }
         }
@@ -561,14 +935,18 @@ namespace OpenStalkBridge
         private void Kneel()
         {
             bool down = !Kneeled;
-            bool upDownBus = Live("cp_kneel_down_mode") || Live("cp_kneel_up_mode");
-            if (!upDownBus) Send("T:cp_kneeling_toggle");
-            foreach (string t in down ? new[] { "cp_kneel_down_toggle", "cp_kneeldn" } : new[] { "cp_kneel_up_toggle", "cp_kneelup" })
-            {
-                Send("H:" + t + ":1");
-                _later.Add((Environment.TickCount64 + 3000, "H:" + t + ":0"));
-            }
+            if (Has("C2_CP_Kneeling")) { Press("C2_CP_BT_Kneeling"); return; }
+            if (Has("cp_kneeling_targeton")) { Press(down ? "cp_kneeling_toggleon" : "cp_kneeling_toggleoff"); _kneelBelief = down; return; }
+            if (Has("kneel_mode")) Send("T:kneelSwitch");   // Enviro
+            bool upDownBus = Has("cp_kneel_down_mode") || Has("BusKneeling") || Has("kneel_mode");
+            if (!upDownBus) Send(Has("VDV_kneeling_man") && !Has("bremse_kneeling") ? "T:cp_kneeling" : "T:cp_kneeling_toggle");
+            // held: some buses come up again when the button is let go before their five seconds are over
+            long now = Environment.TickCount64;
+            foreach (string t in down ? new[] { "cp_kneel_down_toggle", "cp_kneelDn", "cluster_kneeling_down", "vdv_kneel_down" }
+                                      : new[] { "cp_kneel_up_toggle", "cp_kneelUp", "cluster_kneeling_up", "vdv_kneel_up" }) Hold(t, now, 5500);
             _kneelBelief = down;
+            _kneelModeBefore = Raw("kneel_mode");
+            _kneelCheckAt = now + 1000;
         }
 
         /// <summary>Retarder switches of the MAN scripts (a toggle each, so the app keeps track of them).</summary>
@@ -576,19 +954,6 @@ namespace OpenStalkBridge
         {
             if ((V("cp_retarder_sw") > 0.5) != withBrake) { Send("T:cp_retarder_toggle"); Believe("cp_retarder_sw", withBrake ? 1 : 0); }
             if ((V("cp_retarder_sw_direkt") > 0.5) != direct) { Send("T:cp_retarder_direkt_toggle"); Believe("cp_retarder_sw_direkt", direct ? 1 : 0); }
-        }
-
-        /// <summary>Rear fog light with the standard toggle (OMSI's Ctrl+F).</summary>
-        private void RearFog(bool on)
-        {
-            if (KescroleFogs)
-            {
-                if (RearFogOn != on) Press("cp_licht_rear_fogs_toggle");
-                Believe("cp_licht_rear_fogs_active", on ? 1 : 0);
-                return;
-            }
-            if ((V("cp_taster_nebelschluss_target") > 0.5) != on) Press("taster_nebelschluss");
-            Believe("cp_taster_nebelschluss_target", on ? 1 : 0);
         }
 
         public void Set(string input, bool on)
@@ -621,7 +986,21 @@ namespace OpenStalkBridge
         {
             if (on == _flashOn) return;
             _flashOn = on;
-            if (!Live("lights_sw_fern"))
+            if (Has("lights_sw_fern_blink"))
+            {
+                // Irisbus / Iveco put the high beam out at once while the low beam is off, unless the stalk counts as pulled
+                Send("V:lights_sw_fern_blink=" + (on ? "1" : "0"));
+            }
+            if (Has("C2_CP_Blinkerhebel_licht_pos"))
+            {
+                // C2 Family: the stalk itself (1 = pulled, -1 = high beam)
+                if (on) _flashRestore = Raw("C2_CP_Blinkerhebel_licht_pos") < -0.5 ? -1 : 0;
+                Send("V:C2_CP_Blinkerhebel_licht_pos=" + (on ? "1" : _flashRestore < -0.5 ? "-1" : "0"));
+                return;
+            }
+            if (Has("lichthupe")) { Send("V:lichthupe=" + (on ? "1" : "0")); return; }   // Urbino II
+            if (on && Has("vdv_lichtschalter_rot_mode")) Send("V:cockpit_fernlichthebel=1");   // VDV dashboard: the stalk has to be pulled too
+            if (!Has("lights_sw_fern"))
             {
                 // bus with other names: the high beam key twice (on buses where it is a flasher with low beam off, a blink)
                 Press("kw_fernlicht_toggle");
@@ -643,20 +1022,79 @@ namespace OpenStalkBridge
         private void SetWipers(int lvl)
         {
             _wiperWant = lvl;
-            _wiperTries = 0;
-            WiperStep();
+            _wiperTries = _wiperSilent = 0;
+            if (WiperAnswered(Environment.TickCount64)) WiperStep();   // else a press is still being answered: Poll goes on
         }
+
+        // Buses whose wiper switch is one variable that the wiper keys step through (the others have three on / off switches)
+        private static readonly Sw[] WiperSwitches =
+        {
+            new Sw { Var = "C2_CP_Scheibenwischerstufe_pos", Pos = new[] { 0.0, 2, 3, 4 }, Up = "kw_wipermode_up", Down = "kw_wipermode_up" },   // C2 Family (1 = rain sensor); the key runs up and down again
+            new Sw { Var = "cockpit_indicatorStalk_Wiper_rot", Pos = new[] { 0.0, 1, 2, 3 }, Up = "kw_wipermode_up", Down = "cp_wischer_intervall_toggle" },   // London buses
+            new Sw { Var = "Wipermode", Pos = new[] { 0.0, 1, 2, 3 }, Up = "kw_wipermode_up", Down = "cp_wischer_intervall_toggle" },   // Enviro, Urbino
+            new Sw { Var = "cockpit_wischer_drehschalter_mode", Pos = new[] { 0.0, 1, 2, 3 }, Up = "kw_wipermode_up", Down = "cp_wischer_intervall_toggle" },  // VDV dashboard
+        };
+        private bool _wiperDead;             // the bus has such a variable but does not use it
+        private double _wiperBefore = double.NaN;
+        private int _wiperSilent;
+        private Sw? WiperSwitch
+        {
+            get
+            {
+                if (_wiperDead) return null;
+                foreach (var x in WiperSwitches)
+                    if (Has(x.Var) && (x.Var != "cockpit_wischer_drehschalter_mode" || Has("cp_wischersw_change"))) return x;
+                return null;
+            }
+        }
+
+        private long _wiperAnswerAt;
+        private bool WiperAnswered(long now)
+        {
+            if (now >= _wiperCheckAt) return true;
+            if (_wiperAnswerAt == 0)
+            {
+                var sw = WiperSwitch;
+                bool done = sw != null ? !double.IsNaN(_wiperBefore) && Math.Abs(Raw(sw.Var) - _wiperBefore) > 0.01
+                                       : WiperTogglesDone;
+                if (done) _wiperAnswerAt = now;
+            }
+            return _wiperAnswerAt != 0 && now - _wiperAnswerAt >= SettleMs;
+        }
+        /// <summary>The three wiper switches are where the last press should have put them.</summary>
+        private bool WiperTogglesDone => V("cp_wischer_einaus_sw") > 0.5 == _wSentOn && V("cp_wischer_intervall_sw") > 0.5 == _wSentIv && V("cp_wischer_schnell_sw") > 0.5 == _wSentFast;
+        private bool _wSentOn, _wSentIv, _wSentFast;
 
         private void WiperStep()
         {
+            var sw = WiperSwitch;
+            if (sw != null)
+            {
+                double x = Raw(sw.Var);
+                if (!double.IsNaN(_wiperBefore)) _wiperSilent = Math.Abs(x - _wiperBefore) > 0.01 ? 0 : _wiperSilent + 1;
+                _wiperBefore = double.NaN;
+                double target = sw.Pos[_wiperWant];
+                if (Math.Abs(x - target) < 0.1) { _wiperWant = -1; return; }
+                if (_wiperSilent >= 2 && Has("cp_wischer_einaus_sw")) { _wiperDead = true; _wiperTries = 0; }   // use the three switches
+                else
+                {
+                    if (_wiperSilent >= 2 || ++_wiperTries > 9) { Log.Write($"OMSI: wipers did not reach position {_wiperWant} ({sw.Var} = {x})"); _wiperWant = -1; return; }
+                    _wiperBefore = x;
+                    Send("T:" + (target > x ? sw.Up : sw.Down));
+                    _wiperCheckAt = Environment.TickCount64 + AnswerMs; _wiperAnswerAt = 0;
+                    return;
+                }
+            }
             bool on = V("cp_wischer_einaus_sw") > 0.5, iv = V("cp_wischer_intervall_sw") > 0.5, fast = V("cp_wischer_schnell_sw") > 0.5;
-            bool wantOn = _wiperWant >= 2, wantIv = _wiperWant == 1, wantFast = _wiperWant == 3;
+            bool wantOn = _wiperWant >= 2, wantIv = _wiperWant == 1;
+            bool wantFast = _wiperWant == 3 && (Has("cp_wischer_schnell_sw") || !Has("cp_wischer_einaus_sw"));   // some buses have one speed
             if (on == wantOn && iv == wantIv && fast == wantFast) { _wiperWant = -1; return; }
+            _wSentOn = wantOn; _wSentIv = on != wantOn ? iv : wantIv; _wSentFast = wantFast;
             if (++_wiperTries > 4) { Log.Write($"OMSI: wipers did not reach position {_wiperWant}"); _wiperWant = -1; return; }
             if (fast != wantFast) { Send("T:cp_wischer_schnell_toggle"); Flip("cp_wischer_schnell_sw"); }
             if (on != wantOn) { Send("T:kw_wipermode_up"); Flip("cp_wischer_einaus_sw"); }
             else if (iv != wantIv) { Send("T:cp_wischer_intervall_toggle"); Flip("cp_wischer_intervall_sw"); }   // the interval switch works with the wipers off
-            _wiperCheckAt = Environment.TickCount64 + 300;
+            _wiperCheckAt = Environment.TickCount64 + AnswerMs; _wiperAnswerAt = 0;
         }
 
         public void ReleaseAll()
@@ -699,19 +1137,26 @@ namespace OpenStalkBridge
             if (!c && _connected) _tele = default;
             SetConnected(c);
 
-            for (int i = _later.Count - 1; i >= 0; i--)
-                if (now >= _later[i].At)
-                {
-                    string cmd = _later[i].Cmd;
-                    _later.RemoveAt(i);
-                    if (cmd.StartsWith("W:", StringComparison.Ordinal)) WatchKey(cmd.Substring(2));
-                    else Send(cmd);
-                }
+            // in the order of their times, also when several are due at once (the PC was busy): never "let go" before "press"
+            while (true)
+            {
+                int k = -1;
+                for (int i = 0; i < _later.Count; i++)
+                    if (now >= _later[i].At && (k < 0 || _later[i].At < _later[k].At)) k = i;
+                if (k < 0) break;
+                string cmd = _later[k].Cmd;
+                _later.RemoveAt(k);
+                if (cmd.StartsWith("W:", StringComparison.Ordinal)) WatchKey(cmd.Substring(2));
+                else Send(cmd);
+            }
             LearnDoors(now);
-            if (_wiperWant >= 0 && now >= _wiperCheckAt) WiperStep();
+            if (WiperAnswered(now)) { if (_wiperWant >= 0) WiperStep(); else _wiperBefore = double.NaN; }
             RetarderProbeStep(now);
-            FogCheck(now);
+            if ((_lightWant >= 0 || _lightBefore != null) && LightAnswered(now)) { if (_lightWant >= 0) LightStep(); else _lightBefore = null; }
+            if ((_frontWant >= 0 || _rearWant >= 0) && FogAnswered(now)) FogStep();
             StopBrakeRelease(now);
+            KneelCheck(now);
+            DoorCheck(now);
             if (_blinkOffAt != 0 && now >= _blinkOffAt)
             {
                 _blinkOffAt = 0;
@@ -742,22 +1187,30 @@ namespace OpenStalkBridge
                     string name = part.Substring(0, i);
                     _v[name] = x;
                     _has.Add(name);
-                    if (x != 0 && _live.Add(name)) Log.Write("OMSI: the bus has " + name);
+                    if (x != 0) _nonZero.Add(name);
                 }
             }
+            BusChanged(now);
+            foreach (string name in _nonZero) if (_live.Add(name)) Log.Write("OMSI: the bus has " + name);
+            _nonZero.Clear();
             _lastRx = now;
             long frames = (long)Raw("frames");
             if (frames != _frames) { _frames = frames; _lastFrameAt = now; }
 
             int blinker = (int)Math.Round(V("lights_sw_blinker"));
             bool hz = V("lights_sw_warnblinker") > 0.5;
-            double key = V(LightVar);
+            int light = LightLevel;
             bool wOn = V("cp_wischer_einaus_sw") > 0.5, wIv = V("cp_wischer_intervall_sw") > 0.5, wFast = V("cp_wischer_schnell_sw") > 0.5;
+            if (WiperSwitch is Sw ws)
+            {
+                int wl = Raw(ws.Var) < 0.5 ? 0 : Math.Max(1, ws.Level(Raw(ws.Var)));
+                wIv = wl == 1; wOn = wl >= 2; wFast = wl == 3;
+            }
             // selector: the gear button lamps (0.7 = lit, 1 = being pressed), else what the app last pressed;
             // the gear number from antrieb_getr_gang (most buses, manual ones too) when the bus reports it
             bool lamps = Live("cockpit_gangR") || Live("cockpit_gang3") || Live("cockpit_gangN");
-            int sel = !lamps ? _gearBelief
-                    : Raw("cockpit_gangR") > 0.5 ? -1 : (Raw("cockpit_gang2") > 0.5 || Raw("cockpit_gang3") > 0.5) ? 1 : 0;
+            int sel = Raw("cockpit_gangR") > 0.5 ? -1 : (Raw("cockpit_gang2") > 0.5 || Raw("cockpit_gang3") > 0.5) ? 1
+                    : Raw("cockpit_gangN") > 0.5 ? 0 : _gearBelief;   // no lamp lit (or another name): what was last pressed
             int actual = (int)Math.Round(Raw("antrieb_getr_gang"));
             int gear = !GearKnown ? sel
                      : lamps || _gearBelief != 0 ? (sel > 0 ? Math.Max(1, actual) : sel)   // automatic: D + the gear it is in
@@ -773,9 +1226,10 @@ namespace OpenStalkBridge
                 LBlinkerLight = Live("lights_blinker_l") ? Raw("lights_blinker_l") > 0.5 : blinker == 1 || hz,
                 RBlinkerLight = Live("lights_blinker_r") ? Raw("lights_blinker_r") > 0.5 : blinker == 2 || hz,
                 Hazard = hz,
-                LightParking = key > 0.25,
-                LightLow = key > 0.75,
-                LightHigh = V("lights_sw_fern") > 0.5,
+                LightParking = light >= 1,
+                LightLow = light == 2,
+                LightHigh = Has("C2_CP_Blinkerhebel_licht_pos") ? Math.Abs(Raw("C2_CP_Blinkerhebel_licht_pos")) > 0.5
+                          : Has("lichthupe") ? Raw("lichthupe") > 0.5 || Raw("lightswitch_mode") > 2.5 : V("lights_sw_fern") > 0.5,
                 Wipers = wOn || wIv,
                 WiperLevel = wFast ? 3 : wOn ? 2 : wIv ? 1 : 0,
                 Engine = true,
@@ -783,17 +1237,45 @@ namespace OpenStalkBridge
             };
         }
 
+        /// <summary>Forgets everything learnt about a bus: the next one may use other switches.</summary>
+        private void ResetBus()
+        {
+            // never leave a key pressed: let go now what was still to be let go
+            foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
+            _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
+            _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
+            _keyLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; _stopKeys.Clear();   // the next bus may use other variables
+            for (int i = 0; i < 8; i++) _stopBefore[i] = false;
+        }
+        private readonly List<string> _nonZero = new List<string>();
+        // The variables of the bus being driven: another list = another bus. openOMSI can change the bus without a pause, and
+        // the plugin goes on naming a variable for 2 s, so right after a change the list holds both buses' variables.
+        private HashSet<string> _bus = new HashSet<string>(StringComparer.Ordinal), _busNew = new HashSet<string>(StringComparer.Ordinal);
+        private long _busNewAt;
+        private void BusChanged(long now)
+        {
+            if (_has.SetEquals(_bus)) { _busNew.Clear(); return; }
+            // while a bus is loading, the first messages may name only a part of its variables
+            if (!_connected || (now - _connectedAt < 2500 && _has.IsSupersetOf(_bus)))
+            {
+                _bus = new HashSet<string>(_has, StringComparer.Ordinal);
+                _busNew.Clear();
+                return;
+            }
+            if (!_has.SetEquals(_busNew)) { _busNew = new HashSet<string>(_has, StringComparer.Ordinal); _busNewAt = now; }
+            if (now - _busNewAt < (_bus.Count == 0 ? 0 : _has.IsSupersetOf(_bus) ? 3000 : 150)) return;
+            bool another = _bus.Count > 0 && _connected;
+            _bus = new HashSet<string>(_has, StringComparer.Ordinal);
+            _busNew.Clear();
+            if (another) { Log.Write("OMSI: another bus"); SetConnected(false); }   // Poll connects again: the stalk is synced anew
+        }
+
         private void SetConnected(bool c)
         {
             if (c == _connected) return;
             _connected = c;
             if (c) _connectedAt = Environment.TickCount64;
-            if (!c)
-            {
-                _later.Clear(); _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-                _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _frontFog = 0; _frontFogCheckAt = 0; _stopOpen = false; _stopReleaseUntil = 0;
-                _keyLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; _stopKeys.Clear();   // the next bus may use other variables
-            }
+            if (!c) ResetBus();
             Log.Write(c ? "OMSI 2: driving - the stalk now controls the bus" : "OMSI 2: not driving");
             ConnectionChanged?.Invoke(c);
         }

@@ -183,20 +183,20 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 | Stalk position | Function | What it does |
 |---|---|---|
 | ON (ring) | Front door | Opens / closes the front door. |
-| SET / – (down) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, never the front door. The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). If the bus needs the stop brake for its doors, it is applied first. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
+| SET / – (down) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, not the front door (on buses that have only a front door, that one). The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). If the bus needs the stop brake for its doors, it is applied first. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
 | Pull | Stop brake | Stop brake on / off. |
 | RES / + (up) | Kneeling | Lowers / raises the bus. On buses with separate down / up buttons (e.g. Irisbus) the button is held as long as the bus needs. |
 
 The dashboard shows the stop request in red as soon as a passenger presses the button, and the doors, the stop brake and the kneeling while they move.
 
-**Setup:** the plugin is installed by itself when the app finds OMSI 2 and the game is closed (Steam library, and openOMSI's own `Plugins` folder). If OMSI 2 is somewhere else, click **Choose game folder…** on the Dashboard card or in Settings → OMSI 2. Remove any stalk bindings in OMSI's controls.
+**Setup:** the plugin is installed by itself when the app finds OMSI 2 and the game is closed (Steam library, and openOMSI's own `Plugins` folder). If OMSI 2 is somewhere else, click **Choose game folder…** on the Dashboard card or in Settings → OMSI 2. Remove any stalk bindings in OMSI's controls. **openOMSI:** new installations start with plugins switched off – turn *Settings → General → Disable plugins* **off**, then restart it.
 
 **Built from the buses themselves.** OMSI has no common list of controls: every bus defines its own triggers in its scripts. To find the names that work across the fleet, more than **1,000 script files** were scanned – the scripts of about 30 add-on buses and every DLC up to 2023 (about 990 `.osc` files) – and each trigger was counted. The plugin uses the common names (for example 51 scripts name the rear fog switch the same way, 46 the retarder switch) and tries the less common ones when a bus doesn't react. The **requested-door** feature reads the passengers' stop requests per exit (`PAX_Exit…_Req`), so the stalk opens exactly the door the passenger asked for, on stock buses and most add-ons.
 
 ## Troubleshooting
 
 * **"Game: not connected"** – install the plugin again (Dashboard card or Settings) with the game closed, then confirm the SDK message when the game starts (ETS2 / ATS).
-* **OMSI 2 does nothing** – check that `openstalk_omsi.dll` and `openstalk_omsi.opl` are in the game's `plugins` folder (openOMSI: `%LOCALAPPDATA%\Programs\openOMSI\Plugins`). The plugin writes `openstalk_omsi.log` next to them.
+* **OMSI 2 does nothing** – check that `openstalk_omsi.dll` and `openstalk_omsi.opl` are in the game's `plugins` folder (openOMSI: `%LOCALAPPDATA%\Programs\openOMSI\Plugins`). The plugin writes `openstalk_omsi.log` next to them. In openOMSI, *Settings → General → Disable plugins* must be off (it is on after a new installation).
 * **"Stalk: waiting"** – move the stalk once. If you use HidHide, add `OpenStalkBridge.exe` to its application list.
 * **A function does nothing** – a red message names the game control that is missing; also check the **Log** page.
 * **Double inputs** – turn off "Adaptive to ETS2/ATS" in Pit House and remove the stalk's bindings in the game.
@@ -348,13 +348,13 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 | Kol konumu | İşlev | Ne yapar |
 |---|---|---|
 | ON (halka) | Ön kapı | Ön kapıyı açar / kapatır. |
-| SET / – (aşağı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı asla. Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüs kapılar için durak freni istiyorsa önce durak frenini çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
+| SET / – (aşağı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı açmaz (yalnızca ön kapısı olan otobüslerde onu açar). Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüs kapılar için durak freni istiyorsa önce durak frenini çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
 | Çekmek | Durak freni | Durak freni aç / kapa. |
 | RES / + (yukarı) | Diz çökme | Otobüsü alçaltır / kaldırır. Ayrı indir / kaldır düğmesi olan otobüslerde (ör. Irisbus) düğme otobüsün gerektirdiği süre basılı tutulur. |
 
 Panel, yolcu düğmeye bastığı anda durak isteğini kırmızıyla gösterir; kapıları, durak frenini ve diz çökmeyi de hareket ederken gösterir.
 
-**Kurulum:** uygulama OMSI 2'yi bulunca ve oyun kapalıyken eklentiyi kendisi kurar (Steam kütüphanesi ve openOMSI'nin kendi `Plugins` klasörü). OMSI 2 başka bir yerdeyse Panel'deki kartta ya da Ayarlar → OMSI 2'de **Oyun klasörünü seç…**'e bas. OMSI'nin kontrol ayarlarında kola ait atamaları sil.
+**Kurulum:** uygulama OMSI 2'yi bulunca ve oyun kapalıyken eklentiyi kendisi kurar (Steam kütüphanesi ve openOMSI'nin kendi `Plugins` klasörü). OMSI 2 başka bir yerdeyse Panel'deki kartta ya da Ayarlar → OMSI 2'de **Oyun klasörünü seç…**'e bas. OMSI'nin kontrol ayarlarında kola ait atamaları sil. **openOMSI:** yeni kurulumlarda eklentiler kapalı gelir – *Settings → General → Disable plugins* seçeneğini **kapat** ve oyunu yeniden başlat.
 
 **Otobüslerin kendisinden çıkarıldı.** OMSI'de ortak bir kontrol listesi yok, her otobüs tetiklerini kendi scriptlerinde tanımlıyor. Bütün filoda çalışan adları bulmak için **1.000'den fazla script dosyası** tarandı (30 kadar eklenti otobüsün scriptleri ve 2023'e kadarki bütün DLC'ler, yaklaşık 990 `.osc` dosyası) ve her tetik sayıldı. Eklenti yaygın adları kullanır (ör. 51 script arka sis düğmesine, 46 script retarder düğmesine aynı adı veriyor), otobüs tepki vermezse daha az yaygın olanları dener. **İstenen kapı** özelliği yolcuların çıkış başına durak isteklerini (`PAX_Exit…_Req`) okur; böylece kol, orijinal otobüslerde ve çoğu eklentide tam olarak yolcunun istediği kapıyı açar.
 
@@ -512,13 +512,13 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 | Hebelstellung | Funktion | Was passiert |
 |---|---|---|
 | ON (Ring) | Vordertür | Öffnet / schließt die Vordertür. |
-| SET / – (nach unten) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nie die Vordertür. Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Braucht der Bus für die Türen die Haltestellenbremse, wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
+| SET / – (nach unten) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nicht die Vordertür (bei Bussen, die nur eine Vordertür haben, diese). Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Braucht der Bus für die Türen die Haltestellenbremse, wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
 | Ziehen | Haltestellenbremse | Haltestellenbremse ein / aus. |
 | RES / + (nach oben) | Kneeling | Senkt / hebt den Bus. Bei Bussen mit getrennten Ab- / Auf-Tasten (z. B. Irisbus) wird die Taste so lange gehalten, wie der Bus es braucht. |
 
 Die Übersicht zeigt den Haltewunsch rot an, sobald ein Fahrgast drückt, und Türen, Haltestellenbremse und Kneeling, während sie sich bewegen.
 
-**Einrichtung:** das Plugin wird von selbst installiert, sobald die App OMSI 2 findet und das Spiel geschlossen ist (Steam-Bibliothek und der eigene `Plugins`-Ordner von openOMSI). Liegt OMSI 2 woanders, auf der Karte in der Übersicht oder unter Einstellungen → OMSI 2 **Spielordner wählen…** klicken. Hebel-Belegungen in der Steuerung von OMSI entfernen.
+**Einrichtung:** das Plugin wird von selbst installiert, sobald die App OMSI 2 findet und das Spiel geschlossen ist (Steam-Bibliothek und der eigene `Plugins`-Ordner von openOMSI). Liegt OMSI 2 woanders, auf der Karte in der Übersicht oder unter Einstellungen → OMSI 2 **Spielordner wählen…** klicken. Hebel-Belegungen in der Steuerung von OMSI entfernen. **openOMSI:** Neue Installationen starten mit abgeschalteten Plugins – *Settings → General → Disable plugins* **ausschalten** und neu starten.
 
 **Aus den Bussen selbst erarbeitet.** OMSI hat keine gemeinsame Liste von Steuerbefehlen: jeder Bus legt seine Trigger in seinen Skripten fest. Um die Namen zu finden, die in der ganzen Flotte funktionieren, wurden **über 1.000 Skriptdateien** durchsucht – die Skripte von rund 30 Add-on-Bussen und alle DLCs bis 2023 (etwa 990 `.osc`-Dateien) – und jeder Trigger gezählt. Das Plugin nutzt die verbreiteten Namen (z. B. nennen 51 Skripte den Nebelschlussleuchten-Schalter gleich, 46 den Retarder-Schalter) und probiert die selteneren, wenn ein Bus nicht reagiert. Die **angeforderte Tür** liest die Haltewünsche der Fahrgäste pro Ausstieg (`PAX_Exit…_Req`), so öffnet der Hebel genau die Tür, an der gedrückt wurde – bei den Standardbussen und den meisten Add-ons.
 
@@ -738,13 +738,13 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 | 拨杆位置 | 功能 | 作用 |
 |---|---|---|
 | ON（旋钮） | 前门 | 打开 / 关闭前门。 |
-| SET / –（向下） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，从不打开前门。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士开门需要停站制动，会先拉上停站制动。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
+| SET / –（向下） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，不打开前门（只有前门的巴士则打开前门）。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士开门需要停站制动，会先拉上停站制动。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
 | 向后拉 | 停站制动 | 停站制动 开 / 关。 |
 | RES / +（向上） | 侧倾 | 降低 / 升高车身。对于降低 / 升高按钮分开的巴士（如 Irisbus），按钮会按住巴士需要的时间。 |
 
 乘客一按停车按钮，面板就会以红色显示停车请求，车门、停站制动和侧倾在动作时也会显示。
 
-**设置：** 应用找到 OMSI 2 且游戏未运行时会自动安装插件（Steam 库以及 openOMSI 自己的 `Plugins` 文件夹）。如果 OMSI 2 在其他位置，请在主页卡片或 设置 → OMSI 2 中点击 **选择游戏文件夹…**。请删除 OMSI 控制设置中拨杆的绑定。
+**设置：** 应用找到 OMSI 2 且游戏未运行时会自动安装插件（Steam 库以及 openOMSI 自己的 `Plugins` 文件夹）。如果 OMSI 2 在其他位置，请在主页卡片或 设置 → OMSI 2 中点击 **选择游戏文件夹…**。请删除 OMSI 控制设置中拨杆的绑定。**openOMSI：** 新安装默认禁用插件，请**关闭** *Settings → General → Disable plugins* 并重启游戏。
 
 **从巴士本身整理而来。** OMSI 没有统一的控制列表，每辆巴士都在自己的脚本中定义触发器。为了找到整个车队通用的名称，我们扫描了 **1000 多个脚本文件**（约 30 辆扩展巴士的脚本和 2023 年之前的全部 DLC，约 990 个 `.osc` 文件）并统计了每个触发器。插件使用最常见的名称（例如 51 个脚本对后雾灯开关用同一个名字，46 个对缓速器开关用同一个名字），巴士没有反应时再尝试较少见的名称。**按请求开门** 读取乘客在每个下车门的停车请求（`PAX_Exit…_Req`），因此在原版巴士和大多数扩展中，拨杆会准确打开乘客要求的那扇门。
 
