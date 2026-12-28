@@ -79,6 +79,10 @@ namespace OpenStalkBridge
         BusRetarderBrake, // OMSI retarder with the brake pedal
         BusRetarderOn,    // OMSI retarder on its own (MAN: "direct", stage 2)
         BusRetarderLevel, // OMSI retarder lever position (Param = 0 .. 4)
+        BusCruiseOn,      // OMSI cruise control on (only buses that have one, e.g. Iveco Crossway by Kescrole, Citaro C2)
+        BusCruiseOff,     // OMSI cruise control off
+        BusCruisePlus,    // OMSI cruise control faster (held)
+        BusCruiseMinus,   // OMSI cruise control slower (held)
     }
 
     public enum Trigger
@@ -359,7 +363,7 @@ namespace OpenStalkBridge
             {
                 GameBindings ??= new Dictionary<string, List<Binding>>();
                 var list = DefaultBindingsFor(profile);
-                if (profile == "omsi") SetOmsiStalks(list, OmsiRightStalk, OmsiSlideSwitch);
+                if (profile == "omsi") { SetOmsiStalks(list, OmsiRightStalk, OmsiSlideSwitch); SetOmsiCruiseStalk(list, OmsiCruiseStalk); }
                 
                 GameBindings[profile] = list;
             }
@@ -399,6 +403,11 @@ namespace OpenStalkBridge
         /// <summary>OMSI 2 wiper slide switch: "wipers", "gears" (default) or "retarder".</summary>
         [Browsable(false)]
         public string OmsiSlideSwitch { get; set; } = "gears";
+
+        /// <summary>OMSI 2 cruise stalk: "doors" (default: front door, requested doors, stop brake, kneeling) or "cruise"
+        /// (cruise control; only buses that have one, e.g. Iveco Crossway by Kescrole, Mercedes Citaro C2).</summary>
+        [Browsable(false)]
+        public string OmsiCruiseStalk { get; set; } = "doors";
 
         /// <summary>openOMSI's folder (it loads plugins from its own plugins folder); found while it runs.</summary>
         [Browsable(false)]
@@ -517,6 +526,7 @@ namespace OpenStalkBridge
                         cfg.BindingsFor("acevo"); cfg.BindingsFor("beamng"); cfg.BindingsFor("omsi");   // create the game layouts, so the UI shows them
                         if (cfg.OmsiRightStalk != "gears" && cfg.OmsiRightStalk != "wipers" && cfg.OmsiRightStalk != "retarder") cfg.OmsiRightStalk = "wipers";
                         if (cfg.OmsiSlideSwitch != "gears" && cfg.OmsiSlideSwitch != "wipers" && cfg.OmsiSlideSwitch != "retarder") cfg.OmsiSlideSwitch = "gears";
+                        if (cfg.OmsiCruiseStalk != "doors" && cfg.OmsiCruiseStalk != "cruise") cfg.OmsiCruiseStalk = "doors";
                         // the OMSI layout changed a lot during the 1.6 tests: start those from the current default once
                         if (cfg.OmsiLayoutVersion < CurrentOmsiLayout)
                         {
@@ -695,6 +705,33 @@ namespace OpenStalkBridge
             SetFn(27, Fn.StopDoors, "Cruise stalk down: the doors passengers asked for / close them");
             SetFn(28, Fn.Door3, "Cruise stalk pull: bus stop brake (Num -)");
             SetOmsiRightStalk(list, wipers);
+        }
+
+        /// <summary>The cruise stalk of the OMSI layout (25 ring, 26 up, 27 down, 28 pull): "doors" or "cruise".</summary>
+        public static void SetOmsiCruiseStalk(List<Binding> list, string mode)
+        {
+            list.RemoveAll(b => b.Button >= 25 && b.Button <= 28 && b.Trigger != Trigger.Press);
+            void SetFn(int button, Fn f, string note)
+            {
+                bool found = false;
+                foreach (var b in list) if (b.Button == button && b.Trigger == Trigger.Press) { b.Function = f; b.Note = note; b.Param = ""; found = true; }
+                if (!found) list.Add(new Binding { Button = button, Function = f, Note = note });
+            }
+            if (mode == "cruise")
+            {
+                SetFn(25, Fn.BusCruiseOn, "Cruise stalk ring: cruise control on");
+                SetFn(26, Fn.BusCruisePlus, "Cruise stalk up: faster (hold)");
+                SetFn(27, Fn.BusCruiseMinus, "Cruise stalk down: slower (hold)");
+                SetFn(28, Fn.BusCruiseOff, "Cruise stalk pull: cruise control off");
+            }
+            else
+            {
+                SetFn(25, Fn.Door1, "Cruise stalk ring: front door (Num /)");
+                SetFn(26, Fn.Kneeling, "Cruise stalk up: kneeling");
+                SetFn(27, Fn.StopDoors, "Cruise stalk down: the doors passengers asked for / close them");
+                SetFn(28, Fn.Door3, "Cruise stalk pull: bus stop brake (Num -)");
+            }
+            list.Sort((x, y) => x.Button.CompareTo(y.Button));
         }
 
         /// <summary>Right stalk / wiper slide switch of the OMSI layout (old two-way choice).</summary>

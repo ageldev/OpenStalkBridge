@@ -55,6 +55,8 @@ static const char* const kVars[] = {
     "PAX_Exit5_Req", "PAX_Exit5_Open", "PAX_Entry5_Req",
     "PAX_Exit6_Req", "PAX_Exit6_Open", "PAX_Entry6_Req",
     "PAX_Exit7_Req", "PAX_Exit7_Open", "PAX_Entry7_Req",
+    "cruisecontrol_active",    // cruise control on (Iveco Crossway by Kescrole)
+    "cockpit_tempomat_ein",    // cruise control on (Mercedes Citaro C2)
 };
 static const char* const kTriggers[] = {
     "blinker_left_set", "blinker_right_set", "blinker_off",
@@ -98,6 +100,19 @@ static const char* const kTriggers[] = {
     "cp_kneel_up_toggle",
     "cp_kneel_up_toggle_off",
     "cp_retarder_direkt_toggle",
+    // cruise control: only a few buses have one (Iveco Crossway by Kescrole, Mercedes Citaro C2)
+    "cruise_toggle",
+    "cruise_toggle_off",
+    "cruise_plus",
+    "cruise_plus_off",
+    "cruise_minus",
+    "cruise_minus_off",
+    "tempomat_aufschalten",
+    "tempomat_aufschalten_off",
+    "tempomat_abschalten",
+    "tempomat_abschalten_off",
+    "Lenkrad_Tempomat",
+    "Lenkrad_Off",
 };
 constexpr int kVarCount = sizeof(kVars) / sizeof(kVars[0]);
 constexpr int kTrigCount = sizeof(kTriggers) / sizeof(kTriggers[0]);

@@ -67,6 +67,11 @@ namespace OpenStalkBridge
             _bng = new BeamNgLink(() => _cfg);
             _omsi = new OmsiLink(() => _cfg);
             _router = new GameRouter(_pipe, _evo, _bng, _omsi);
+            // AC EVO's keys are on the number pad: tell the user when the app had to switch NumLock on
+            KeySender.NumLockTurnedOn += () =>
+            {
+                try { if (IsHandleCreated) BeginInvoke(new Action(() => Post(new { type = "toast", key = "numLockOn", kind = "" }))); } catch { }
+            };
             _engine = new Engine(_router, _cfg);
 
             Text = "OpenStalk Bridge";

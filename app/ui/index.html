@@ -555,6 +555,7 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
             <div class="bpill" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
             <div class="bpill" id="busRt"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M8 13h10M13 8v10"/></svg><span data-t="busRt"></span><b class="rtv"></b></div>
             <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
+            <div class="bpill" id="busCc"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 18a9 9 0 1 1 17 0"/><path d="M13 14l4.5-4.5"/><circle cx="13" cy="14" r="1.4" fill="currentColor"/></svg><span data-t="busCc"></span></div>
           </div>
           <div class="carbar">
             <div class="cpill"><span data-t="carGear"></span><b id="carGear">N</b></div>
@@ -792,6 +793,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "The small wiper slide switch (OFF / INT / LO / HI).",
 "fs_wipers": "Wipers",
 "fs_gears": "Gears",
+"numLockOn": "NumLock was off, so OpenStalk turned it on: AC EVO's keys are on the number pad.",
+"s_OmsiCruiseStalk": "Cruise stalk",
+"s_OmsiCruiseStalk_d": "Cruise control works only on buses that have one (e.g. Mercedes Citaro C2, Iveco Crossway by Kescrole). Doors: the ring is the front door, down opens the doors passengers asked for, pull = stop brake, up = kneeling.",
+"fs_doors": "Doors",
+"fs_cruise": "Cruise control",
+"fn_BusCruiseOn": "Cruise control on (buses that have one)",
+"fn_BusCruiseOff": "Cruise control off",
+"fn_BusCruisePlus": "Cruise control faster (hold)",
+"fn_BusCruiseMinus": "Cruise control slower (hold)",
+"busCc": "Cruise",
 "omsiWhy": "OMSI 2 buses do not have this",
 "busWhy": "Bus functions work only in OMSI 2",
 "omsiHint": "OpenStalk Bridge puts its plugin into OMSI 2\\plugins (and openOMSI's Plugins folder) by itself. In openOMSI, turn plugins on in Settings. OMSI 2 has its own layout on the Mapping page: fog switch = rear fog light, cruise stalk: ring = front door, up = kneeling, down = the doors passengers asked for (again = close), pull = bus stop brake. For other buses: pick “Game control” and type the bus’s trigger name (then restart OMSI).",
@@ -1219,6 +1230,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "Küçük silecek kaydırma düğmesi (OFF / INT / LO / HI).",
 "fs_wipers": "Silecek",
 "fs_gears": "Vites",
+"numLockOn": "NumLock kapalıydı, OpenStalk açtı: AC EVO'nun tuşları sayı tuş takımında.",
+"s_OmsiCruiseStalk": "Cruise kolu",
+"s_OmsiCruiseStalk_d": "Hız sabitleyici yalnızca hız sabitleyicisi olan otobüslerde çalışır (ör. Mercedes Citaro C2, Kescrole'un Iveco Crossway'i). Kapılar: halka ön kapı, aşağı yolcunun istediği kapıları açar, çekmek durak freni, yukarı diz çökme.",
+"fs_doors": "Kapılar",
+"fs_cruise": "Hız sabitleyici",
+"fn_BusCruiseOn": "Hız sabitleyici aç (olan otobüslerde)",
+"fn_BusCruiseOff": "Hız sabitleyici kapat",
+"fn_BusCruisePlus": "Hız sabitleyici hızlan (basılı tut)",
+"fn_BusCruiseMinus": "Hız sabitleyici yavaşla (basılı tut)",
+"busCc": "Hız sabitleyici",
 "omsiWhy": "OMSI 2 otobüslerinde bu yok",
 "busWhy": "Otobüs fonksiyonları yalnızca OMSI 2'de çalışır",
 "omsiHint": "OpenStalk Bridge eklentisini OMSI 2\\plugins (ve openOMSI'nin Plugins) klasörüne kendisi koyar. openOMSI'de Ayarlar'dan eklentileri aç. OMSI 2'nin Tuş Atama sayfasında kendi düzeni var: sis düğmesi = arka sis, cruise kolu: halka = ön kapı, yukarı = diz çökme, aşağı = yolcuların istediği kapılar (tekrar = kapat), çekince = durak freni. Başka otobüsler için: “Oyun kontrolü” seçip otobüsün trigger adını yaz (sonra OMSI'yi yeniden başlat).",
@@ -1646,6 +1667,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "Der kleine Wischer-Schiebeschalter (OFF / INT / LO / HI).",
 "fs_wipers": "Wischer",
 "fs_gears": "Gänge",
+"numLockOn": "NumLock war aus, OpenStalk hat es eingeschaltet: die AC-EVO-Tasten liegen auf dem Ziffernblock.",
+"s_OmsiCruiseStalk": "Tempomathebel",
+"s_OmsiCruiseStalk_d": "Der Tempomat funktioniert nur bei Bussen, die einen haben (z. B. Mercedes Citaro C2, Iveco Crossway von Kescrole). Türen: Ring = Vordertür, nach unten öffnet die angeforderten Türen, Ziehen = Haltestellenbremse, nach oben = Kneeling.",
+"fs_doors": "Türen",
+"fs_cruise": "Tempomat",
+"fn_BusCruiseOn": "Tempomat ein (Busse mit Tempomat)",
+"fn_BusCruiseOff": "Tempomat aus",
+"fn_BusCruisePlus": "Tempomat schneller (halten)",
+"fn_BusCruiseMinus": "Tempomat langsamer (halten)",
+"busCc": "Tempomat",
 "omsiWhy": "OMSI-2-Busse haben das nicht",
 "busWhy": "Busfunktionen gibt es nur in OMSI 2",
 "omsiHint": "OpenStalk Bridge legt sein Plugin selbst in OMSI 2\\plugins (und den Plugins-Ordner von openOMSI) ab. In openOMSI die Plugins in den Einstellungen einschalten. OMSI 2 hat auf der Seite Belegung ein eigenes Layout: Nebelschalter = Nebelschlussleuchte, Tempomathebel: Ring = Vordertür, hoch = Kneeling, runter = angeforderte Türen (nochmal = schließen), ziehen = Haltestellenbremse. Für andere Busse: „Spielsteuerung“ wählen und den Trigger-Namen des Busses eintragen (danach OMSI neu starten).",
@@ -2073,6 +2104,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "雨刷小滑动开关（OFF / INT / LO / HI）。",
 "fs_wipers": "雨刷",
 "fs_gears": "挡位",
+"numLockOn": "NumLock 处于关闭状态，OpenStalk 已将其打开：AC EVO 的按键都在数字小键盘上。",
+"s_OmsiCruiseStalk": "巡航拨杆",
+"s_OmsiCruiseStalk_d": "定速巡航仅适用于带有定速巡航的巴士（如 Mercedes Citaro C2、Kescrole 的 Iveco Crossway）。车门：旋钮 = 前门，向下打开乘客请求的车门，向后拉 = 停站制动，向上 = 侧倾。",
+"fs_doors": "车门",
+"fs_cruise": "定速巡航",
+"fn_BusCruiseOn": "定速巡航 开（带巡航的巴士）",
+"fn_BusCruiseOff": "定速巡航 关",
+"fn_BusCruisePlus": "定速巡航 加速（按住）",
+"fn_BusCruiseMinus": "定速巡航 减速（按住）",
+"busCc": "巡航",
 "omsiWhy": "OMSI 2 巴士没有此功能",
 "busWhy": "巴士功能仅在 OMSI 2 中有效",
 "omsiHint": "OpenStalk Bridge 会自动把插件放入 OMSI 2\\plugins（以及 openOMSI 的 Plugins 文件夹）。在 openOMSI 中请在设置里开启插件。OMSI 2 在按键映射页有自己的布局：雾灯开关 = 后雾灯，定速巡航拨杆：旋钮 = 前门，向上 = 车身下沉，向下 = 乘客请求的车门（再按 = 关门），拉 = 停站制动。 其他巴士：选择“游戏控制”并输入该巴士的 trigger 名称（然后重启 OMSI）。",
@@ -2500,6 +2541,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "El pequeño interruptor deslizante de los limpiaparabrisas (OFF / INT / LO / HI).",
 "fs_wipers": "Limpiaparabrisas",
 "fs_gears": "Marchas",
+"numLockOn": "NumLock estaba desactivado y OpenStalk lo activó: las teclas de AC EVO están en el teclado numérico.",
+"s_OmsiCruiseStalk": "Palanca de crucero",
+"s_OmsiCruiseStalk_d": "El control de crucero solo funciona en autobuses que lo tienen (p. ej. Mercedes Citaro C2, Iveco Crossway de Kescrole). Puertas: el anillo es la puerta delantera, abajo abre las puertas solicitadas, tirar = freno de parada, arriba = kneeling.",
+"fs_doors": "Puertas",
+"fs_cruise": "Control de crucero",
+"fn_BusCruiseOn": "Control de crucero activar (autobuses que lo tienen)",
+"fn_BusCruiseOff": "Control de crucero desactivar",
+"fn_BusCruisePlus": "Control de crucero más rápido (mantener)",
+"fn_BusCruiseMinus": "Control de crucero más lento (mantener)",
+"busCc": "Crucero",
 "omsiWhy": "Los autobuses de OMSI 2 no tienen esto",
 "busWhy": "Las funciones de autobús solo funcionan en OMSI 2",
 "omsiHint": "OpenStalk Bridge coloca su plugin en OMSI 2\\plugins (y en la carpeta Plugins de openOMSI) por sí solo. En openOMSI, activa los plugins en Ajustes. OMSI 2 tiene su propia distribución en la página de asignación: interruptor antiniebla = antiniebla trasero, palanca de crucero: anillo = puerta delantera, arriba = arrodillamiento, abajo = puertas solicitadas (otra vez = cerrar), tirar = freno de parada. Para otros autobuses: elige “Control del juego” y escribe el nombre del trigger del autobús (luego reinicia OMSI).",
@@ -2927,6 +2978,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "Маленький ползунок дворников (OFF / INT / LO / HI).",
 "fs_wipers": "Дворники",
 "fs_gears": "Передачи",
+"numLockOn": "NumLock был выключен, OpenStalk включил его: клавиши AC EVO находятся на цифровой клавиатуре.",
+"s_OmsiCruiseStalk": "Переключатель круиза",
+"s_OmsiCruiseStalk_d": "Круиз-контроль работает только на автобусах, где он есть (например, Mercedes Citaro C2, Iveco Crossway от Kescrole). Двери: кольцо — передняя дверь, вниз открывает двери с запросом остановки, на себя — остановочный тормоз, вверх — книлинг.",
+"fs_doors": "Двери",
+"fs_cruise": "Круиз-контроль",
+"fn_BusCruiseOn": "Круиз-контроль вкл. (автобусы с круизом)",
+"fn_BusCruiseOff": "Круиз-контроль выкл.",
+"fn_BusCruisePlus": "Круиз-контроль быстрее (удерживать)",
+"fn_BusCruiseMinus": "Круиз-контроль медленнее (удерживать)",
+"busCc": "Круиз",
 "omsiWhy": "У автобусов OMSI 2 этого нет",
 "busWhy": "Функции автобуса работают только в OMSI 2",
 "omsiHint": "OpenStalk Bridge сам кладёт плагин в OMSI 2\\plugins (и в папку Plugins у openOMSI). В openOMSI включите плагины в настройках. У OMSI 2 своя раскладка на странице назначений: переключатель туманок = задний противотуманный, рычаг круиза: кольцо = передняя дверь, вверх = книлинг, вниз = запрошенные двери (ещё раз = закрыть), потянуть = остановочный тормоз. Для других автобусов: выберите «Игровое управление» и введите имя триггера автобуса (затем перезапустите OMSI).",
@@ -3354,6 +3415,16 @@ const I18N = {
 "s_OmsiSlideSwitch_d": "작은 와이퍼 슬라이드 스위치(OFF / INT / LO / HI).",
 "fs_wipers": "와이퍼",
 "fs_gears": "기어",
+"numLockOn": "NumLock이 꺼져 있어 OpenStalk가 켰습니다. AC EVO 키는 숫자 키패드에 있습니다.",
+"s_OmsiCruiseStalk": "크루즈 스톡",
+"s_OmsiCruiseStalk_d": "크루즈 컨트롤은 크루즈 컨트롤이 있는 버스에서만 작동합니다(예: Mercedes Citaro C2, Kescrole의 Iveco Crossway). 문: 링 = 앞문, 아래로 = 승객이 요청한 문 열기, 당기기 = 정류장 브레이크, 위로 = 닐링.",
+"fs_doors": "문",
+"fs_cruise": "크루즈 컨트롤",
+"fn_BusCruiseOn": "크루즈 컨트롤 켜기(지원 버스)",
+"fn_BusCruiseOff": "크루즈 컨트롤 끄기",
+"fn_BusCruisePlus": "크루즈 컨트롤 빠르게(누르고 있기)",
+"fn_BusCruiseMinus": "크루즈 컨트롤 느리게(누르고 있기)",
+"busCc": "크루즈",
 "omsiWhy": "OMSI 2 버스에는 없는 기능입니다",
 "busWhy": "버스 기능은 OMSI 2에서만 작동합니다",
 "omsiHint": "OpenStalk Bridge가 플러그인을 OMSI 2\\plugins(및 openOMSI의 Plugins 폴더)에 직접 넣습니다. openOMSI에서는 설정에서 플러그인을 켜세요. OMSI 2는 매핑 페이지에 자체 배열이 있습니다: 안개등 스위치 = 안개등, 크루즈 스톡: 링 = 앞문, 위 = 닐링, 아래 = 승객이 요청한 문(다시 = 닫기), 당기기 = 정류장 브레이크. 다른 버스: “게임 컨트롤”을 고르고 버스의 트리거 이름을 입력하세요(그 후 OMSI 재시작).",
@@ -3651,7 +3722,7 @@ const TRIGGERS = ["Press","Tap","LongPress","DoubleTap","Release"];
 const fnLabel = (f) => t("fn_" + f);
 // what each game can do: the function list on the Mapping page only offers these (mirrors Engine.Resolve)
 // OMSI 2 bus functions (fog lights, doors, kneeling, washer): only in the OMSI layout
-const BUS_FNS = ["StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderLevel","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
+const BUS_FNS = ["BusCruiseOn","BusCruiseOff","BusCruisePlus","BusCruiseMinus","StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderLevel","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
 // what OMSI 2 buses (stock MAN scripts) do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
   "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
@@ -3780,7 +3851,7 @@ const SETTINGS = [
   {title:"sUpdates", custom:"updates"},
   {title:"sSupport", custom:"support"},
   {title:"sAcEvo", custom:"acevo"},
-  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]},{k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]}], hint:"omsiHint"},
+  {title:"sOmsi", items:[{k:"OmsiEnabled",t:"toggle"},{k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]},{k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]},{k:"OmsiCruiseStalk",t:"seg",opts:["doors","cruise"]}], hint:"omsiHint"},
   {title:"sBeamNg", items:[{k:"BeamNgEnabled",t:"toggle"},{k:"BeamNgComfortByYear",t:"toggle"},{k:"BeamNgComfortFromYear",t:"range",u:"",min:1990,max:2015,step:1,adv:true}], hint:"bngHint"},
   {title:"sDevice", custom:"device", adv:true},
   {title:"sPlugin", custom:"plugin", adv:true},
@@ -3891,6 +3962,7 @@ function settingHtml(it){
 }
 const LAYOUT_KEYS = ["EuLightLayout", "TruckRightStalk", "TruckSlideSwitch", "RetarderTopIsOff", "FlashStyle"];
 function layoutChanged(k){
+  if (k === "OmsiCruiseStalk") { omsiCruise(profBinds("omsi"), cfg.OmsiCruiseStalk); renderMapping(); return; }
   if (k === "OmsiRightStalk" || k === "OmsiSlideSwitch") { omsiStalks(profBinds("omsi"), cfg.OmsiRightStalk, cfg.OmsiSlideSwitch); renderMapping(); return; }
   if (LAYOUT_KEYS.includes(k)) { renderMapping(); lastPressedKey = "-"; }
 }
@@ -3928,7 +4000,7 @@ function renderQuick(){
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
   if (truck && !omsiMode) items.push({k:"TruckRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"TruckSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});
-  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});   // the bus: what the right stalk and the slide switch do
+  if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiCruiseStalk",t:"seg",opts:["doors","cruise"]});   // the bus: what the right stalk and the slide switch do
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
   bindSettingInputs($("#quick"));
@@ -4114,8 +4186,17 @@ function omsiStalks(list, stalk, slide){
   list.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
   return list;
 }
+// the cruise stalk of the OMSI layout (mirrors AppConfig.SetOmsiCruiseStalk): doors or cruise control
+function omsiCruise(list, mode){
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].Button >= 25 && list[i].Button <= 28 && list[i].Trigger !== "Press") list.splice(i, 1);
+  const fns = mode === "cruise" ? ["BusCruiseOn","BusCruisePlus","BusCruiseMinus","BusCruiseOff"] : ["Door1","Kneeling","StopDoors","Door3"];
+  fns.forEach((f, i) => setFnIn(list, 25 + i, f));
+  list.sort((x, y) => (x.Button || 9999) - (y.Button || 9999));
+  return list;
+}
 function omsiLayoutFrom(list){
-  [[7,"FogCycle"],[11,"None"],[12,"None"],[25,"Door1"],[26,"Kneeling"],[27,"StopDoors"],[28,"Door3"]].forEach(([n, f]) => setFnIn(list, n, f));
+  [[7,"FogCycle"],[11,"None"],[12,"None"]].forEach(([n, f]) => setFnIn(list, n, f));
+  omsiCruise(list, cfg.OmsiCruiseStalk);
   return omsiStalks(list, cfg.OmsiRightStalk, cfg.OmsiSlideSwitch);
 }
 // BeamNG layout from a truck layout (mirrors AppConfig.DefaultBindingsFor("beamng"))
@@ -4553,6 +4634,7 @@ function onState(s){
     B("#busRt", b.rtl > 0, rtUsed);
     $("#busRt").classList.toggle("na", b.rtl === -2);
     $("#busRt .rtv").textContent = b.rtl === -2 ? t("busRtNone") : b.rtl > 0 ? String(b.rtl) : ""; B("#busHw", b.hw, true); B("#busKn", b.kn, b.hkn);
+    B("#busCc", b.cc, cfg.OmsiCruiseStalk === "cruise");
   }
   $("#lmpBc").classList.toggle("siren", !!tl.siren);   // BeamNG light bar with siren: the beacon lamp flashes red / blue
   const g = tl.gear | 0, gl = (tl.gl || "").toUpperCase();
@@ -4651,7 +4733,7 @@ function startPreview(){
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
     LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,TruckRightStalk:"gears",TruckSlideSwitch:"wipers",RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
-    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",OmsiEnabled:true,OmsiRightStalk:"wipers",OmsiSlideSwitch:"gears",OmsiPath:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"",LightDown:"",WiperUp:"",WiperDown:"",Horn:"",LightStage1:"NumPad1",LightStage2:"NumPad3",LightStage3:"NumPad6",WiperStage1:"NumPad0",WiperStage2:"NumPad4",WiperStage3:"",WiperStage4:"Decimal",WiperStage5:"Divide"},AcEvoWiperControl:"stalk",
+    DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",OmsiEnabled:true,OmsiRightStalk:"wipers",OmsiSlideSwitch:"gears",OmsiCruiseStalk:"doors",OmsiPath:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"",LightDown:"",WiperUp:"",WiperDown:"",Horn:"",LightStage1:"NumPad1",LightStage2:"NumPad3",LightStage3:"NumPad6",WiperStage1:"NumPad0",WiperStage2:"NumPad4",WiperStage3:"",WiperStage4:"Decimal",WiperStage5:"Divide"},AcEvoWiperControl:"stalk",
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
       RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},

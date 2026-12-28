@@ -136,7 +136,7 @@ Bound directly in AC EVO, the stalk falls out of step with the car at once: a si
 * Shows the car you drive, long names in a short official form, plus hazard lights
 * Keys are only sent while AC EVO is the window in front. If AC EVO runs as administrator, Windows blocks them: the app tells you and restarts itself as administrator with one click
 
-**One-time setup:** in AC EVO **Assists** turn off *Automatic Headlights* and *Automatic Wipers*, and in **Controls** remove the stalk from the light, signal, wiper, hazard and rain light controls. **OpenStalk binds its keys in AC EVO by itself:** click **Set up keys** on the Dashboard while the game is closed (if it is open, the keys are set as soon as you close it). A backup of the game's file is kept. The keys, all on the number pad (NumLock on):
+**One-time setup:** in AC EVO **Assists** turn off *Automatic Headlights* and *Automatic Wipers*, and in **Controls** remove the stalk from the light, signal, wiper, hazard and rain light controls. **OpenStalk binds its keys in AC EVO by itself:** click **Set up keys** on the Dashboard while the game is closed (if it is open, the keys are set as soon as you close it). A backup of the game's file is kept. The keys, all on the number pad (NumLock on; the app switches it on by itself if it is off):
 
 | AC EVO control | Key |
 |---|---|
@@ -188,6 +188,8 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 | RES / + (up) | Kneeling | Lowers / raises the bus. On buses with separate down / up buttons (e.g. Irisbus) the button is held as long as the bus needs. |
 
 The dashboard shows the stop request in red as soon as a passenger presses the button, and the doors, the stop brake and the kneeling while they move.
+
+**Cruise control instead of doors:** Settings → OMSI 2 → Cruise stalk → *Cruise control* makes the stalk a cruise control stalk: ON = on, RES / + and SET / – (hold) = faster / slower, pull = off. ⚠️ It works only on buses that have cruise control (e.g. Mercedes Citaro C2, Iveco Crossway by Kescrole).
 
 **Setup:** the plugin is installed by itself when the app finds OMSI 2 and the game is closed (Steam library, and openOMSI's own `Plugins` folder). If OMSI 2 is somewhere else, click **Choose game folder…** on the Dashboard card or in Settings → OMSI 2. Remove any stalk bindings in OMSI's controls.
 
@@ -320,7 +322,7 @@ Kol AC EVO'ya doğrudan bağlanınca araba ile hemen senkronu kaybediyor: kol or
 * Sürdüğün arabanın adını gösterir (uzun adlar resmî kısa haliyle); dörtlüler
 * Tuşlar sadece AC EVO öndeki pencereyken gönderilir. AC EVO yönetici olarak çalışıyorsa Windows tuşları engeller: uygulama bunu söyler ve tek tıkla kendini yönetici olarak yeniden başlatır
 
-**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat, **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden kolu kaldır. **Tuşları OpenStalk kendisi atar:** oyun kapalıyken Panel'deki **Tuşları ata**'ya tıkla (oyun açıksa kapattığın anda atanır). Oyunun dosyasının yedeği alınır. Tuşların hepsi Numpad'de (NumLock açık): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3, Num 0 / Num 4 / Num . / Num / Wipers Stage 1 / 2 / 4 / 5.
+**Bir kerelik kurulum:** AC EVO'da **Assists** bölümünde *Automatic Headlights* ve *Automatic Wipers*'ı kapat, **Controls**'ta far, sinyal, silecek, dörtlü ve yağmur lambası kontrollerinden kolu kaldır. **Tuşları OpenStalk kendisi atar:** oyun kapalıyken Panel'deki **Tuşları ata**'ya tıkla (oyun açıksa kapattığın anda atanır). Oyunun dosyasının yedeği alınır. Tuşların hepsi Numpad'de (NumLock açık; kapalıysa uygulama kendisi açar): Num 7 / Num 9 sinyaller, Num 8 dörtlüler, Num 5 Flashing Lights, Num 2 Rain Lights, Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3, Num 0 / Num 4 / Num . / Num / Wipers Stage 1 / 2 / 4 / 5.
 
 ### BeamNG.drive
 
@@ -353,6 +355,8 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 | RES / + (yukarı) | Diz çökme | Otobüsü alçaltır / kaldırır. Ayrı indir / kaldır düğmesi olan otobüslerde (ör. Irisbus) düğme otobüsün gerektirdiği süre basılı tutulur. |
 
 Panel, yolcu düğmeye bastığı anda durak isteğini kırmızıyla gösterir; kapıları, durak frenini ve diz çökmeyi de hareket ederken gösterir.
+
+**Kapılar yerine hız sabitleyici:** Ayarlar → OMSI 2 → Cruise kolu → *Hız sabitleyici* seçilirse kol hız sabitleyici olur: ON = aç, RES / + ve SET / – (basılı tut) = hızlan / yavaşla, çekmek = kapat. ⚠️ Yalnızca hız sabitleyicisi olan otobüslerde çalışır (ör. Mercedes Citaro C2, Kescrole'un Iveco Crossway'i).
 
 **Kurulum:** uygulama OMSI 2'yi bulunca ve oyun kapalıyken eklentiyi kendisi kurar (Steam kütüphanesi ve openOMSI'nin kendi `Plugins` klasörü). OMSI 2 başka bir yerdeyse Panel'deki kartta ya da Ayarlar → OMSI 2'de **Oyun klasörünü seç…**'e bas. OMSI'nin kontrol ayarlarında kola ait atamaları sil.
 
@@ -484,7 +488,7 @@ Direkt in AC EVO belegt, verliert der Hebel sofort den Gleichlauf mit dem Auto: 
 * Zeigt das gefahrene Auto (lange Namen in kurzer offizieller Form); Warnblinker
 * Tasten werden nur gesendet, solange AC EVO das vordere Fenster ist. Läuft AC EVO als Administrator, blockiert Windows sie: Die App meldet das und startet sich mit einem Klick als Administrator neu
 
-**Einmalige Einrichtung:** In AC EVO unter **Assists** *Automatic Headlights* und *Automatic Wipers* ausschalten und unter **Controls** den Hebel bei Licht, Blinkern, Wischern, Warnblinker und Regenlicht entfernen. **Die Tasten belegt OpenStalk selbst:** bei geschlossenem Spiel auf der Übersicht **Tasten belegen** klicken (läuft das Spiel, passiert es, sobald du es schließt). Eine Sicherung der Spieldatei wird angelegt. Alle Tasten liegen auf dem Ziffernblock (NumLock an): Num 7 / Num 9 Blinker, Num 8 Warnblinker, Num 5 Flashing Lights, Num 2 Rain Lights, Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3, Num 0 / Num 4 / Num , / Num / Wipers Stage 1 / 2 / 4 / 5.
+**Einmalige Einrichtung:** In AC EVO unter **Assists** *Automatic Headlights* und *Automatic Wipers* ausschalten und unter **Controls** den Hebel bei Licht, Blinkern, Wischern, Warnblinker und Regenlicht entfernen. **Die Tasten belegt OpenStalk selbst:** bei geschlossenem Spiel auf der Übersicht **Tasten belegen** klicken (läuft das Spiel, passiert es, sobald du es schließt). Eine Sicherung der Spieldatei wird angelegt. Alle Tasten liegen auf dem Ziffernblock (NumLock an; ist es aus, schaltet die App es selbst ein): Num 7 / Num 9 Blinker, Num 8 Warnblinker, Num 5 Flashing Lights, Num 2 Rain Lights, Num 1 / Num 3 / Num 6 Light Stage 1 / 2 / 3, Num 0 / Num 4 / Num , / Num / Wipers Stage 1 / 2 / 4 / 5.
 
 ### BeamNG.drive
 
@@ -517,6 +521,8 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 | RES / + (nach oben) | Kneeling | Senkt / hebt den Bus. Bei Bussen mit getrennten Ab- / Auf-Tasten (z. B. Irisbus) wird die Taste so lange gehalten, wie der Bus es braucht. |
 
 Die Übersicht zeigt den Haltewunsch rot an, sobald ein Fahrgast drückt, und Türen, Haltestellenbremse und Kneeling, während sie sich bewegen.
+
+**Tempomat statt Türen:** Einstellungen → OMSI 2 → Tempomathebel → *Tempomat* macht den Hebel zum Tempomathebel: ON = ein, RES / + und SET / – (halten) = schneller / langsamer, Ziehen = aus. ⚠️ Funktioniert nur bei Bussen mit Tempomat (z. B. Mercedes Citaro C2, Iveco Crossway von Kescrole).
 
 **Einrichtung:** das Plugin wird von selbst installiert, sobald die App OMSI 2 findet und das Spiel geschlossen ist (Steam-Bibliothek und der eigene `Plugins`-Ordner von openOMSI). Liegt OMSI 2 woanders, auf der Karte in der Übersicht oder unter Einstellungen → OMSI 2 **Spielordner wählen…** klicken. Hebel-Belegungen in der Steuerung von OMSI entfernen.
 
@@ -567,7 +573,7 @@ OpenStalk Bridge es gratis, de código abierto y no oficial. Funciona en segundo
 
 ### Assetto Corsa EVO, BeamNG.drive y OMSI 2
 
-* **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*, y en **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia. **OpenStalk asigna sus teclas en AC EVO por sí solo:** pulsa **Asignar teclas** en el Panel con el juego cerrado (si está abierto, se hace al cerrarlo). Todas en el teclado numérico (NumLock activado). El anillo de luces = apagadas / cortas / largas.
+* **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*, y en **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia. **OpenStalk asigna sus teclas en AC EVO por sí solo:** pulsa **Asignar teclas** en el Panel con el juego cerrado (si está abierto, se hace al cerrarlo). Todas en el teclado numérico (NumLock activado; si está apagado, la app lo activa sola). El anillo de luces = apagadas / cortas / largas.
 * **BeamNG.drive:** la app coloca su mod en la carpeta `mods` de BeamNG por sí sola (si BeamNG ya estaba abierto, reinícialo una vez). No hace falta asignar teclas. Derecha = **P / R / N / D**. La palanca de crucero maneja el **control de crucero** de BeamNG en pasos de **5 km/h**. En coches manuales el panel muestra la marcha. BeamNG tiene su propio esquema de palanca en la página Asignación.
 * **OMSI 2 (Steam y openOMSI):** la app instala su pequeño plugin sola. La palanca de crucero es la palanca de puertas: el anillo = puerta delantera, abajo = **solo las puertas donde un pasajero pidió parada**, tirar = freno de parada, arriba = kneeling. El interruptor de niebla: antiniebla delantero → delantero + trasero → apagado. La palanca derecha y el interruptor deslizante pueden ser limpias, marchas o retardador. El panel muestra puertas, freno de parada y en rojo **PARADA SOLICITADA**. Para dar con los nombres de mando comunes se analizaron más de 1.000 archivos de script de autobuses (unos 30 add-ons y todos los DLC hasta 2023).
 
@@ -598,7 +604,7 @@ OpenStalk Bridge бесплатен, с открытым кодом и неоф�
 
 ### Assetto Corsa EVO, BeamNG.drive и OMSI 2
 
-* **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*, а в **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря. **Клавиши OpenStalk назначает в AC EVO сам:** нажмите **Назначить клавиши** на панели, когда игра закрыта (если игра открыта, это произойдёт при её закрытии). Все клавиши на цифровом блоке (NumLock включён). Кольцо света = выкл. / ближний / дальний.
+* **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*, а в **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря. **Клавиши OpenStalk назначает в AC EVO сам:** нажмите **Назначить клавиши** на панели, когда игра закрыта (если игра открыта, это произойдёт при её закрытии). Все клавиши на цифровом блоке (NumLock включён; если он выключен, приложение включит его само). Кольцо света = выкл. / ближний / дальний.
 * **BeamNG.drive:** приложение само кладёт мод в папку `mods` BeamNG (если BeamNG уже запущен, перезапустите его один раз). Назначать клавиши не нужно. Правый переключатель = **P / R / N / D**. Подрулевой переключатель круиза управляет **круиз-контролем** BeamNG с шагом **5 км/ч**. У машин с механикой на панели номер передачи. У BeamNG своя раскладка на странице «Назначения».
 * **OMSI 2 (Steam и openOMSI):** приложение само ставит свой небольшой плагин. Подрулевой переключатель круиза = переключатель дверей: кольцо = передняя дверь, вниз = **только двери, у которых пассажир нажал кнопку остановки**, на себя = остановочный тормоз, вверх = книлинг. Переключатель противотуманок: передние → передние + задние → выкл. Правый переключатель и ползунок могут быть дворниками, передачами или ретардером. Панель показывает двери, остановочный тормоз и красную надпись **ОСТАНОВКА**. Чтобы найти общие названия команд, было проанализировано более 1000 файлов скриптов автобусов (около 30 модов и все DLC до 2023 года).
 
@@ -744,6 +750,8 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 
 乘客一按停车按钮，面板就会以红色显示停车请求，车门、停站制动和侧倾在动作时也会显示。
 
+**用定速巡航代替车门：** 设置 → OMSI 2 → 巡航拨杆 → *定速巡航*，拨杆即成为定速巡航拨杆：ON = 开，RES / + 和 SET / –（按住）= 加速 / 减速，向后拉 = 关。⚠️ 仅适用于带定速巡航的巴士（如 Mercedes Citaro C2、Kescrole 的 Iveco Crossway）。
+
 **设置：** 应用找到 OMSI 2 且游戏未运行时会自动安装插件（Steam 库以及 openOMSI 自己的 `Plugins` 文件夹）。如果 OMSI 2 在其他位置，请在主页卡片或 设置 → OMSI 2 中点击 **选择游戏文件夹…**。请删除 OMSI 控制设置中拨杆的绑定。
 
 **从巴士本身整理而来。** OMSI 没有统一的控制列表，每辆巴士都在自己的脚本中定义触发器。为了找到整个车队通用的名称，我们扫描了 **1000 多个脚本文件**（约 30 辆扩展巴士的脚本和 2023 年之前的全部 DLC，约 990 个 `.osc` 文件）并统计了每个触发器。插件使用最常见的名称（例如 51 个脚本对后雾灯开关用同一个名字，46 个对缓速器开关用同一个名字），巴士没有反应时再尝试较少见的名称。**按请求开门** 读取乘客在每个下车门的停车请求（`PAX_Exit…_Req`），因此在原版巴士和大多数扩展中，拨杆会准确打开乘客要求的那扇门。
@@ -794,7 +802,7 @@ OpenStalk Bridge는 무료 오픈 소스이며 MOZA의 공식 앱이 아닙니�
 
 ### Assetto Corsa EVO, BeamNG.drive, OMSI 2
 
-* **AC EVO:** **Assists**에서 *Automatic Headlights*와 *Automatic Wipers*를 끄고, **Controls**에서 라이트, 방향지시등, 와이퍼, 비상등, 레인 라이트의 스톡 바인딩을 제거하세요. 게임이 닫혀 있을 때 대시보드에서 **키 설정**을 누르면 앱이 키를 직접 지정합니다(모두 숫자 키패드, NumLock 켜기).
+* **AC EVO:** **Assists**에서 *Automatic Headlights*와 *Automatic Wipers*를 끄고, **Controls**에서 라이트, 방향지시등, 와이퍼, 비상등, 레인 라이트의 스톡 바인딩을 제거하세요. 게임이 닫혀 있을 때 대시보드에서 **키 설정**을 누르면 앱이 키를 직접 지정합니다(모두 숫자 키패드, NumLock 켜기, 꺼져 있으면 앱이 자동으로 켬).
 * **BeamNG.drive:** 앱이 BeamNG의 `mods` 폴더에 모드를 직접 넣습니다(BeamNG가 이미 실행 중이었다면 한 번 재시작). 오른쪽 스톡 = **P / R / N / D**, 크루즈 스톡 = BeamNG 크루즈 컨트롤(**5 km/h** 단위).
 * **OMSI 2 (Steam 및 openOMSI):** 앱이 작은 플러그인을 직접 설치합니다. 크루즈 스톡은 문 스톡이 됩니다. 링 = 앞문, 아래로 = **승객이 하차 버튼을 누른 문만** 열기, 당기기 = 정류장 브레이크, 위로 = 닐링. 안개등 스위치: 전방 → 전방 + 후방 → 끄기. 대시보드에 문, 정류장 브레이크, 빨간 **정차합니다** 표시가 나옵니다. 공통 컨트롤 이름을 찾기 위해 버스 스크립트 파일 1,000개 이상(애드온 약 30대와 2023년까지의 모든 DLC)을 분석했습니다.
 
