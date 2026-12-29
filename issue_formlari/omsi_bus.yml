@@ -1,0 +1,124 @@
+name: OMSI 2 bus problem
+description: Something on a certain bus does not react to the stalk, or reacts wrongly
+title: "[OMSI bus] "
+labels: ["bug", "omsi"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every OMSI bus has its own scripts, so the bus name and the logs are what helps most.
+        Türkçe, Deutsch, Español, Русский, 中文 or 한국어 are fine too.
+
+        **Please check first:** remove everything assigned to the MOZA stalk in OMSI's controller settings, and restart the game once if you have just installed the bus.
+
+  - type: input
+    id: bus
+    attributes:
+      label: Bus
+      description: The full name as the game or the app's Dashboard shows it, with the variant (doors, length, engine)
+      placeholder: Solaris III Gen Urbino 18 / 3D
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where is the bus from?
+      options:
+        - Part of OMSI 2
+        - Paid DLC / add-on
+        - Free mod
+        - I don't know
+    validations:
+      required: true
+
+  - type: input
+    id: link
+    attributes:
+      label: DLC name or download page
+      description: Name of the DLC, or the page of the free mod
+      placeholder: https://…
+
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - openOMSI
+        - OMSI 2 (Steam)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: OpenStalk Bridge version
+      description: Shown next to the logo in the app (top left)
+      placeholder: v1.6.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: What does not work?
+      multiple: true
+      options:
+        - Turn signals / hazard lights
+        - Lights / high beam / flash
+        - Front fog lights
+        - Rear fog light
+        - Wipers / washer
+        - Front door
+        - Rear doors / requested doors
+        - Stop brake
+        - Kneeling
+        - Gears (D / N / R)
+        - Retarder
+        - Horn
+        - Wrong lamp on the Dashboard
+        - Nothing works on this bus
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What did you do with the stalk, what did you expect, and what did the bus do? Does the bus's own switch or key do it correctly?
+      placeholder: |
+        1. Pushed the right stalk up twice
+        2. Expected: slow wiping
+        3. The bus stayed on interval. With the mouse in the cockpit it works.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Drive the bus, try the control that fails two or three times, then in the app: **Log → Export logs**. Drag the zip here.
+        It holds the app's log, the plugin's log and your settings.
+      placeholder: Drag & drop the exported zip here
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: |
+        Screenshots, other buses of the same maker that do work, other OMSI plugins you use…
+        **Please don't upload the bus's files here** (paid add-ons and most mods may not be shared). If the logs are not enough, I will ask for the part that is needed.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick checks
+      options:
+        - label: Nothing is assigned to the MOZA stalk in OMSI's own controller settings
+          required: true
+        - label: I restarted the game after installing this bus
+        - label: The bus's electrics were switched on

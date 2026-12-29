@@ -215,7 +215,7 @@ OMSI has no common list of controls: every bus names its switches in its own scr
 2. **It tries the keys outside the game.** When you get into a bus, the app runs that bus's scripts in the background, in a small script engine of its own. It presses each key there and watches what happens: which lamp comes on, which door moves, whether the bus kneels, how fast the wiper blade moves.
 3. **It presses only the right key in the game** and then checks in the bus's state that the switch really moved. That keeps the stalk and the bus in step.
 
-OMSI reads the plugin's list only when it starts. So after you add a new bus, the game may need one restart; the app tells you in the game when that is the case. If a bus's scripts can't be read, the app falls back to the common names it knows from more than 1,000 script files. Turn signals, horn and gears always use OMSI's common key names. Not every bus will be perfect: if something doesn't react, please open an issue with the bus name and the exported logs.
+OMSI reads the plugin's list only when it starts. So after you add a new bus, the game may need one restart; the app tells you in the game when that is the case. If a bus's scripts can't be read, the app falls back to the common names it knows from more than 1,000 script files. Turn signals, horn and gears always use OMSI's common key names. Not every bus will be perfect: if something doesn't react, please fill in the [OMSI 2 bus form](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml) with the bus name and the exported logs.
 
 ## Troubleshooting
 
@@ -405,7 +405,7 @@ OMSI'de ortak bir kontrol listesi yok: her otobüs düğmelerine kendi scriptler
 2. **Tuşları oyunun dışında dener.** Bir otobüse bindiğinde uygulama o otobüsün scriptlerini arka planda, kendi küçük script motorunda çalıştırır. Orada her tuşa basıp ne olduğuna bakar: hangi lamba yanıyor, hangi kapı oynuyor, otobüs çöküyor mu, silecek ne hızda hareket ediyor.
 3. **Oyunda yalnızca doğru tuşa basar**, sonra düğmenin gerçekten yerine geçtiğini otobüsün durumundan kontrol eder. Kol ve otobüs böyle uyumlu kalır.
 
-OMSI eklentinin listesini yalnızca açılırken okur. Bu yüzden yeni bir otobüs ekledikten sonra oyunu bir kez yeniden başlatmak gerekebilir; gerektiğinde uygulama bunu oyunun içinde söyler. Bir otobüsün scriptleri okunamıyorsa uygulama, 1.000'den fazla script dosyasından bildiği yaygın adlara döner. Sinyal, korna ve vites her zaman OMSI'nin ortak tuş adlarını kullanır. Her otobüs kusursuz olmayabilir: bir şey tepki vermiyorsa otobüsün adını ve dışa aktardığın kayıtları ekleyip bir issue aç.
+OMSI eklentinin listesini yalnızca açılırken okur. Bu yüzden yeni bir otobüs ekledikten sonra oyunu bir kez yeniden başlatmak gerekebilir; gerektiğinde uygulama bunu oyunun içinde söyler. Bir otobüsün scriptleri okunamıyorsa uygulama, 1.000'den fazla script dosyasından bildiği yaygın adlara döner. Sinyal, korna ve vites her zaman OMSI'nin ortak tuş adlarını kullanır. Her otobüs kusursuz olmayabilir: bir şey tepki vermiyorsa [OMSI 2 otobüs formunu](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml) doldur; otobüsün adını ve dışa aktardığın kayıtları ekle.
 
 ### Sorun mu var?
 
@@ -594,7 +594,7 @@ OMSI hat keine gemeinsame Liste von Steuerbefehlen: Jeder Bus benennt seine Scha
 2. **Sie probiert die Tasten außerhalb des Spiels.** Steigst du in einen Bus, führt die App dessen Skripte im Hintergrund in einer eigenen kleinen Skript-Engine aus. Dort drückt sie jede Taste und schaut, was geschieht: welche Lampe angeht, welche Tür sich bewegt, ob der Bus kniet, wie schnell der Wischer läuft.
 3. **Im Spiel drückt sie nur die richtige Taste** und prüft dann am Zustand des Busses, ob sich der Schalter wirklich bewegt hat. So bleiben Hebel und Bus im Gleichlauf.
 
-OMSI liest die Liste des Plugins nur beim Start. Nach einem neuen Bus kann deshalb ein Neustart des Spiels nötig sein; die App sagt es dir dann im Spiel. Lassen sich die Skripte eines Busses nicht lesen, nutzt die App die verbreiteten Namen, die sie aus über 1.000 Skriptdateien kennt. Blinker, Hupe und Gänge nutzen immer die gemeinsamen Tastennamen von OMSI. Nicht jeder Bus wird perfekt sein: Reagiert etwas nicht, bitte ein Issue mit dem Namen des Busses und den exportierten Protokollen öffnen.
+OMSI liest die Liste des Plugins nur beim Start. Nach einem neuen Bus kann deshalb ein Neustart des Spiels nötig sein; die App sagt es dir dann im Spiel. Lassen sich die Skripte eines Busses nicht lesen, nutzt die App die verbreiteten Namen, die sie aus über 1.000 Skriptdateien kennt. Blinker, Hupe und Gänge nutzen immer die gemeinsamen Tastennamen von OMSI. Nicht jeder Bus wird perfekt sein: Reagiert etwas nicht, bitte das [Formular für OMSI-2-Busse](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml) mit dem Namen des Busses und den exportierten Logs ausfüllen.
 
 ### Fehlerbehebung
 
@@ -685,7 +685,7 @@ OMSI no tiene una lista común de mandos: cada autobús nombra sus interruptores
 2. **Prueba las teclas fuera del juego.** Al subir a un autobús, la app ejecuta sus scripts en segundo plano, en un pequeño motor propio. Allí pulsa cada tecla y mira qué pasa: qué luz se enciende, qué puerta se mueve, si el autobús se arrodilla, a qué velocidad va el limpiaparabrisas.
 3. **En el juego pulsa solo la tecla correcta** y luego comprueba en el estado del autobús que el interruptor se ha movido de verdad. Así la palanca y el autobús van siempre a la par.
 
-OMSI solo lee la lista del plugin al arrancar. Por eso, tras añadir un autobús, puede hacer falta reiniciar el juego una vez; la app te lo dice dentro del juego. Si los scripts de un autobús no se pueden leer, la app recurre a los nombres comunes que conoce de más de 1.000 archivos de script. Intermitentes, claxon y marchas usan siempre los nombres de tecla comunes de OMSI. No todos los autobuses serán perfectos: si algo no reacciona, abre un issue con el nombre del autobús y los registros exportados.
+OMSI solo lee la lista del plugin al arrancar. Por eso, tras añadir un autobús, puede hacer falta reiniciar el juego una vez; la app te lo dice dentro del juego. Si los scripts de un autobús no se pueden leer, la app recurre a los nombres comunes que conoce de más de 1.000 archivos de script. Intermitentes, claxon y marchas usan siempre los nombres de tecla comunes de OMSI. No todos los autobuses serán perfectos: si algo no reacciona, rellena el [formulario para autobuses de OMSI 2](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml) con el nombre del autobús y los registros exportados.
 
 ¿Problemas o ideas? Abre un [issue](https://github.com/ageldev/OpenStalkBridge/issues) o escribe en [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
 
@@ -758,7 +758,7 @@ OpenStalk Bridge бесплатен, с открытым кодом и неоф�
 2. **Оно пробует клавиши вне игры.** Когда вы садитесь в автобус, приложение запускает его скрипты в фоне, в собственном небольшом движке. Там оно нажимает каждую клавишу и смотрит, что происходит: какая лампа загорается, какая дверь движется, приседает ли автобус, с какой скоростью ходит дворник.
 3. **В игре оно нажимает только нужную клавишу**, а затем проверяет по состоянию автобуса, что переключатель действительно сдвинулся. Так переключатель и автобус не расходятся.
 
-OMSI читает список плагина только при запуске. Поэтому после добавления автобуса игру, возможно, придётся один раз перезапустить; приложение скажет об этом прямо в игре. Если скрипты автобуса прочитать нельзя, используются распространённые названия, собранные из более чем 1000 файлов скриптов. Поворотники, звуковой сигнал и передачи всегда используют общие названия клавиш OMSI. Не каждый автобус будет работать идеально: если что-то не реагирует, откройте issue с названием автобуса и экспортированными журналами.
+OMSI читает список плагина только при запуске. Поэтому после добавления автобуса игру, возможно, придётся один раз перезапустить; приложение скажет об этом прямо в игре. Если скрипты автобуса прочитать нельзя, используются распространённые названия, собранные из более чем 1000 файлов скриптов. Поворотники, звуковой сигнал и передачи всегда используют общие названия клавиш OMSI. Не каждый автобус будет работать идеально: если что-то не реагирует, заполните [форму для автобусов OMSI 2](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml): название автобуса и экспортированные журналы.
 
 Проблемы или идеи? Откройте [issue](https://github.com/ageldev/OpenStalkBridge/issues) или напишите в [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
 
@@ -929,7 +929,7 @@ OMSI 没有统一的控制列表：每辆巴士都在自己的脚本里用任意
 2. **在游戏之外试按键。** 你上车后，应用在后台用自己的小型脚本引擎运行这辆巴士的脚本，在那里逐个按键并观察结果：哪盏灯亮、哪扇门动、车身是否侧倾、雨刮以多快的速度摆动。
 3. **在游戏中只按正确的键**，然后根据巴士状态确认开关真的动了。这样拨杆和巴士始终一致。
 
-OMSI 只在启动时读取插件列表。因此添加新巴士后，可能需要重启一次游戏；需要时应用会在游戏中提示你。如果某辆巴士的脚本无法读取，应用会改用从 1000 多个脚本文件中整理出的常见名称。转向灯、喇叭和挡位始终使用 OMSI 的通用按键名。并非每辆巴士都完美：如果有功能没有反应，请附上巴士名称和导出的日志提交 issue。
+OMSI 只在启动时读取插件列表。因此添加新巴士后，可能需要重启一次游戏；需要时应用会在游戏中提示你。如果某辆巴士的脚本无法读取，应用会改用从 1000 多个脚本文件中整理出的常见名称。转向灯、喇叭和挡位始终使用 OMSI 的通用按键名。并非每辆巴士都完美：如果有功能没有反应，请填写 [OMSI 2 巴士表单](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml)，附上巴士名称和导出的日志。
 
 ### 故障排除
 
@@ -1021,7 +1021,7 @@ OMSI에는 공통 컨트롤 목록이 없습니다. 버스마다 자체 스크�
 2. **게임 밖에서 키를 시험합니다.** 버스에 타면 앱이 자체 소형 스크립트 엔진으로 그 버스의 스크립트를 백그라운드에서 실행합니다. 거기서 키를 하나씩 누르고 어떤 램프가 켜지는지, 어떤 문이 움직이는지, 닐링이 되는지, 와이퍼가 얼마나 빨리 움직이는지 봅니다.
 3. **게임에서는 맞는 키만 누르고**, 스위치가 정말 움직였는지 버스 상태로 확인합니다. 그래서 스톡과 버스가 항상 일치합니다.
 
-OMSI는 시작할 때만 플러그인 목록을 읽습니다. 그래서 새 버스를 추가한 뒤에는 게임을 한 번 다시 시작해야 할 수 있으며, 필요하면 앱이 게임 안에서 알려 줍니다. 버스 스크립트를 읽을 수 없으면 스크립트 파일 1,000개 이상에서 모은 흔한 이름을 사용합니다. 방향지시등, 경적, 기어는 항상 OMSI의 공통 키 이름을 사용합니다. 모든 버스가 완벽하지는 않을 수 있습니다. 반응하지 않는 것이 있으면 버스 이름과 내보낸 로그를 첨부해 issue를 열어 주세요.
+OMSI는 시작할 때만 플러그인 목록을 읽습니다. 그래서 새 버스를 추가한 뒤에는 게임을 한 번 다시 시작해야 할 수 있으며, 필요하면 앱이 게임 안에서 알려 줍니다. 버스 스크립트를 읽을 수 없으면 스크립트 파일 1,000개 이상에서 모은 흔한 이름을 사용합니다. 방향지시등, 경적, 기어는 항상 OMSI의 공통 키 이름을 사용합니다. 모든 버스가 완벽하지는 않을 수 있습니다. 반응하지 않는 것이 있으면 [OMSI 2 버스 양식](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml)에 버스 이름과 내보낸 로그를 첨부해 주세요.
 
 문제나 아이디어가 있나요? [issue](https://github.com/ageldev/OpenStalkBridge/issues)를 열거나 [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions)에 글을 남겨 주세요.
 
