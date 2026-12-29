@@ -7,7 +7,9 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report this! The more details you give, the faster it can be fixed.
-        Türkçe, Deutsch or 中文 are fine too.
+        Türkçe, Deutsch, Español, Русский, 中文 or 한국어 are fine too.
+
+        A problem with one certain OMSI 2 bus? Please use the [OMSI 2 bus form](https://github.com/ageldev/OpenStalkBridge/issues/new?template=omsi_bus.yml).
 
   - type: input
     id: version
@@ -26,6 +28,9 @@ body:
         - Euro Truck Simulator 2
         - American Truck Simulator
         - Assetto Corsa EVO
+        - BeamNG.drive
+        - OMSI 2 (Steam)
+        - OMSI 2 (openOMSI)
         - Several games
         - Not game related (app only)
     validations:
@@ -89,7 +94,7 @@ body:
       label: Anything else?
       description: |
         Other controllers or shifters connected (e.g. H-shifter), other SDK plugins installed, screenshots…
-        **AC EVO:** which car were you driving?
+        **AC EVO / BeamNG:** which car were you driving? **OMSI 2:** which bus (and map)? Please attach `openstalk_omsi.log` from the game's plugins folder too.
 
   - type: checkboxes
     id: checks
@@ -99,3 +104,4 @@ body:
         - label: "ETS2 / ATS: the Dashboard shows the plugin as installed and the game as connected"
         - label: "ETS2 / ATS: I clicked OK on the \"Advanced SDK features\" message when the game started"
         - label: "AC EVO: Automatic Headlights and Automatic Wipers are off, and the keys from the app are bound in Controls (no stalk left on Light Stage / Wipers Stage)"
+        - label: "BeamNG.drive / OMSI 2: the Dashboard shows the mod / plugin as installed, and no stalk bindings are left in the game's controls"

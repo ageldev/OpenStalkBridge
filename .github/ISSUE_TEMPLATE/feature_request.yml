@@ -1,12 +1,12 @@
 name: Feature request
-description: Suggest an idea or a new function for the stalk (ETS2, ATS or AC EVO)
+description: Suggest an idea or a new function for the stalk (ETS2, ATS, AC EVO, BeamNG.drive or OMSI 2)
 title: "[Idea] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Got an idea? Great! Türkçe, Deutsch or 中文 are fine too.
+        Got an idea? Great! Türkçe, Deutsch, Español, Русский, 中文 or 한국어 are fine too.
         For open-ended questions or discussions, [GitHub Discussions](https://github.com/ageldev/OpenStalkBridge/discussions) might be a better place.
 
   - type: textarea
