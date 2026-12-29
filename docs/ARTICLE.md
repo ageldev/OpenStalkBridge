@@ -75,9 +75,15 @@ BeamNG.drive gets a small mod that the app puts into the game's `mods` folder. T
 
 OMSI 2 (Steam and openOMSI) gets a small plugin of its own. It presses the bus's own switches through OMSI's trigger system and reads the bus's variables back – doors, stop brake, kneeling, fog lamps, gear and the passengers' stop requests.
 
-The cruise stalk becomes a **door stalk**: the ring works the front door, pull = stop brake, push up = kneeling, and push down opens **exactly the doors where a passenger pressed the stop button** – on the rear door, only the rear door – and closes them again. The animation shows a stop: the red **STOP REQUESTED** lamp comes on (in Turkish it reads **DURACAK**, in German **WAGEN HÄLT**, as in real buses), the bus stops, the stalk opens the requested door with the stop brake, kneels the bus, closes again and drives on.
+The cruise stalk becomes a **door stalk**: the ring works the front door, pull = horn, push down = kneeling, and push up applies the stop brake and opens **exactly the doors where a passenger pressed the stop button** – on the rear door, only the rear door. Push again and they close. The animation shows a stop: the red **STOP REQUESTED** lamp comes on (in Turkish it reads **DURACAK**, in German **WAGEN HÄLT**, as in real buses), the bus stops, the stalk opens the requested door with the stop brake, kneels the bus, closes again and drives on.
 
-**How it was built.** OMSI has no common list of controls: every bus defines its triggers in its own scripts, and add-on makers name them as they like. To support as many buses as possible without asking anyone to edit config files, more than **1,000 script files** were scanned – the scripts of about 30 add-on buses and every DLC up to 2023 (about 990 `.osc` files) – and every trigger and variable was counted. The plugin uses the names most buses share (51 scripts call the rear fog switch the same, about 46 the retarder switch), also tries the rarer ones, and learns per bus which door key belongs to which exit. Retarders are found by trying each known kind once, after the bus has finished starting up, and a bus without one simply shows *No retarder*.
+**How it was built.** OMSI has no common list of controls: every bus defines its triggers in its own scripts, and add-on makers name them as they like, in their own language. The first version went by names: more than **1,000 script files** were scanned – about 30 add-on buses and every DLC up to 2023 – and the names most buses share were used. That worked for many buses, but every new add-on brought new names.
+
+So the app now asks the bus itself. It reads the script files of the buses you have installed (it changes nothing in them) and, when you get into one, runs that bus's scripts in the background in a small script engine of its own. There it presses each key and watches what happens: which lamp comes on, which door moves, whether the bus kneels, how fast the wiper blade moves. In the game it then presses only the right key and checks that the switch really moved. The names no longer matter, and neither does the brand.
+
+**What it puts on your PC:** two small files in the game's `plugins` folder – a DLL that reports the bus's switches and presses keys, and a text file with the list of switches it may use – plus a log. No game or bus file is changed, and plugin and app talk to each other only inside your PC.
+
+**One thing to do yourself:** remove everything assigned to the MOZA stalk in OMSI's controller settings, otherwise every movement counts twice.
 
 ---
 
