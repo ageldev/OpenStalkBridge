@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -36,6 +37,47 @@ namespace OpenStalkBridge
         public HashSet<string> Triggers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public OmsiLamp FrontFog = new OmsiLamp(), RearFog = new OmsiLamp();
         public readonly List<string> KneelKeys = new List<string>();
+        // ---- for running its scripts (OmsiVm)
+        public string[] Scripts = Array.Empty<string>(), VarLists = Array.Empty<string>(), StrLists = Array.Empty<string>(), Consts = Array.Empty<string>();
+        public readonly List<string> LightKeys = new List<string>();        // every key that moves something the lamps hang on
+        public readonly List<OmsiStep> LightKnobs = new List<OmsiStep>();   // positions of switches the lamps ask for (some only have a knob for the mouse)
+        public readonly List<string> LightSwitches = new List<string>();    // what those keys and knobs move
+        public readonly Dictionary<string, double> LightNeeds = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);   // what else the lamps ask for
+        /// <summary>Stop requests this bus works out by itself because the game does not tell its rear exits: variable -> door (1 = the second one).</summary>
+        public readonly Dictionary<string, int> StopVars = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The stop brake has a switch of its own (bremse_halte alone is also on while a door is open).</summary>
+        public bool StopSwitch;
+        /// <summary>Options of the bus its door keys ask for.</summary>
+        public readonly HashSet<string> DoorNeeds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public void TakeLights(OmsiBus o)
+        {
+            StopSwitch = o.StopSwitch; DoorNeeds.UnionWith(o.DoorNeeds);
+            foreach (var kv in o.StopVars) StopVars[kv.Key] = kv.Value;
+            LightKeys.AddRange(o.LightKeys); LightKnobs.AddRange(o.LightKnobs); LightSwitches.AddRange(o.LightSwitches);
+            foreach (var kv in o.LightNeeds) LightNeeds[kv.Key] = kv.Value;
+        }
+
+        private static readonly Regex Machinery = new Regex(@"elec|engine|motor|getriebe|antrieb|gearbox|matrix|ibis|heiz|drucker|ticket|display|auspuff|spray|rain|collision|sound", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        /// <summary>
+        /// Its scripts, ready to run. Engine, electrics and displays stay out unless they hold keys the stalk needs: the bus is
+        /// taken as switched on and running.
+        /// </summary>
+        public OmsiProgram Program()
+        {
+            var use = new List<string>();
+            foreach (string f in Scripts)
+            {
+                if (Machinery.IsMatch(Path.GetFileName(f)))
+                {
+                    string t;
+                    try { t = System.IO.File.ReadAllText(f, Encoding.Latin1); } catch { continue; }
+                    if (use.Count > 0 && t.IndexOf("{trigger:kw_scheinwerfer", StringComparison.OrdinalIgnoreCase) < 0 && t.IndexOf("{trigger:automatic_", StringComparison.OrdinalIgnoreCase) < 0
+                        && t.IndexOf("{frame}", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                }
+                if (System.IO.File.Exists(f)) use.Add(f);
+            }
+            return new OmsiProgram(use, VarLists, StrLists, Consts);
+        }
         /// <summary>Exit number -> the door leaf that has to be open for it (door_0, door_1 ...).</summary>
         public readonly Dictionary<int, int> ExitLeaf = new Dictionary<int, int>();
         /// <summary>What door leaf 1 is: 'E' the second half of the front door (a way in), 'X' the rear door (only a way out), 0 not known.</summary>
@@ -52,6 +94,7 @@ namespace OpenStalkBridge
     {
         public readonly List<OmsiBus> List = new List<OmsiBus>();
         private readonly Dictionary<string, Script> _scripts = new Dictionary<string, Script>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, Script> _byText = new Dictionary<string, Script>();
         private readonly Dictionary<string, List<string>> _varlists = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, OmsiBus> _same = new Dictionary<string, OmsiBus>(StringComparer.OrdinalIgnoreCase);
 
@@ -88,16 +131,16 @@ namespace OpenStalkBridge
             string dir = Path.GetDirectoryName(file) ?? "";
             string maker = "", model = "", cabin = "";
             bool friendly = false, second = false;
-            var scripts = new List<string>(); var varlists = new List<string>();
+            var scripts = new List<string>(); var varlists = new List<string>(); var strlists = new List<string>(); var consts = new List<string>();
             for (int i = 0; i < lines.Length; i++)
             {
                 string k = lines[i].Trim().ToLowerInvariant();
                 if (k == "[friendlyname]" && i + 2 < lines.Length) { maker = lines[i + 1].Trim(); model = lines[i + 2].Trim(); friendly = true; }
                 else if (k == "[passengercabin]" && i + 1 < lines.Length) cabin = lines[i + 1].Trim();
                 else if (k == "[couple_back]") second = true;
-                else if ((k == "[script]" || k == "[varnamelist]") && i + 1 < lines.Length && int.TryParse(lines[i + 1].Trim(), out int n))
+                else if ((k == "[script]" || k == "[varnamelist]" || k == "[stringvarnamelist]" || k == "[constfile]") && i + 1 < lines.Length && int.TryParse(lines[i + 1].Trim(), out int n))
                 {
-                    var to = k == "[script]" ? scripts : varlists;
+                    var to = k == "[script]" ? scripts : k == "[varnamelist]" ? varlists : k == "[constfile]" ? consts : strlists;
                     for (int j = 0; j < n && i + 2 + j < lines.Length; j++)
                     {
                         string rel = lines[i + 2 + j].Trim();
@@ -123,6 +166,8 @@ namespace OpenStalkBridge
             if (!second && cabin.Length > 0) bus.Exits = ExitCount(Full(dir, cabin));
             bus.Leaf1 = known.Leaf1; foreach (var kv in known.ExitLeaf) bus.ExitLeaf[kv.Key] = kv.Value;
             bus.Vars = known.Vars; bus.Triggers = known.Triggers; bus.KneelKeys.AddRange(known.KneelKeys);
+            bus.Scripts = scripts.ToArray(); bus.VarLists = varlists.ToArray(); bus.StrLists = strlists.ToArray(); bus.Consts = consts.ToArray();
+            bus.TakeLights(known);
             List.Add(bus);
         }
 
@@ -162,15 +207,26 @@ namespace OpenStalkBridge
         }
         private sealed class Script { public readonly List<Block> Blocks = new List<Block>(); }
 
-        private static readonly Regex Token = new Regex(@"\{(macro|trigger):([^}\r\n]*)\}|\{(\w+)\}|\(([LSMCFT])\.([LSVF$])\.([^)\r\n]*)\)|""[^""\r\n]*""|[^\s(){}]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex Token = new Regex(@"\{(macro|trigger):([^}\r\n]*)\}|\{(\w+)\}|\(([LSMCFT])\.([LSVF$])\.([^)\r\n]*)\)|""[^""\r\n]*""|[^\s(){}]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
+        private static readonly Regex LightWord = new Regex(@"nebel|fog|przeciwm|przeciwp|przeciwt|mgieln|kw_(scheinwerfer|standlicht|fernlicht)|lights_(abbl|stand|fern|sw_)|light_?(mode|switch)|licht(dreh|schalter)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
         private static readonly Regex KeyName = new Regex(@"\{trigger:([^}\r\n]*)\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private Script? Load(string file)
         {
             if (_scripts.TryGetValue(file, out var done)) return done;
             Script? s = null;
-            try { if (new FileInfo(file).Length < 8_000_000) s = Read(File.ReadAllText(file, Latin1)); } catch { }
+            try
+            {
+                if (new FileInfo(file).Length < 8_000_000)
+                {
+                    // many add-ons carry a copy of the same script
+                    byte[] raw = File.ReadAllBytes(file);
+                    string id = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(raw));
+                    if (!_byText.TryGetValue(id, out s)) _byText[id] = s = Read(Latin1.GetString(raw));
+                }
+            }
+            catch { }
             if (s != null) _scripts[file] = s;
             return s;
         }
@@ -187,7 +243,7 @@ namespace OpenStalkBridge
 
             var s = new Script();
             string code = clean.ToString();
-            if (!FogName.IsMatch(code) && code.IndexOf("(S.L.PAX_E", StringComparison.OrdinalIgnoreCase) < 0)
+            if (!LightWord.IsMatch(code) && code.IndexOf("(S.L.PAX_E", StringComparison.OrdinalIgnoreCase) < 0)
             {
                 // nothing about fog lights or passenger doors in this file: the names of its keys are enough
                 foreach (Match m in KeyName.Matches(code)) s.Blocks.Add(new Block { Trigger = true, Name = m.Groups[1].Value.Trim() });
@@ -251,13 +307,21 @@ namespace OpenStalkBridge
                     default:
                         if (t.Length == 2 && (t[0] == 's' || t[0] == 'l') && t[1] >= '0' && t[1] <= '7')
                         {
-                            if (t[0] == 's') regs[t[1] - '0'] = new List<Dep>(pending);
+                            if (t[0] == 's') regs[t[1] - '0'] = Once(pending);
                             else { Fresh(); if (regs[t[1] - '0'] is List<Dep> r) pending.AddRange(r); last = null; }
                         }
                         break;
                 }
             }
             return s;
+        }
+
+        /// <summary>Each condition once: values that go from register to register would double them every time.</summary>
+        private static List<Dep> Once(List<Dep> l)
+        {
+            var o = new List<Dep>(); var seen = new HashSet<(string, char, double)>();
+            foreach (var d in l) if (seen.Add((d.Var, d.Op, d.Num)) && o.Count < 200) o.Add(d);
+            return o;
         }
 
         /// <summary>
@@ -286,6 +350,7 @@ namespace OpenStalkBridge
             var macros = new Dictionary<string, Block>(StringComparer.OrdinalIgnoreCase);
             var called = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var keyOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var byMouse = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in parts) foreach (var b in p.Blocks) if (!b.Trigger && b.Name.Length > 0 && !macros.ContainsKey(b.Name)) macros[b.Name] = b;
             foreach (var p in parts) foreach (var b in p.Blocks) if (!b.Trigger) foreach (string c in b.Calls) called.Add(c);
             foreach (var p in parts)
@@ -294,7 +359,7 @@ namespace OpenStalkBridge
                     if (b.Trigger)
                     {
                         bus.Triggers.Add(b.Name);
-                        if (IsHelper(b.Name)) continue;
+                        if (IsHelper(b.Name)) { foreach (var st in b.Stores) byMouse.Add(st.Var); continue; }
                         if (KneelName.IsMatch(b.Name) && !NotKneel.IsMatch(b.Name) && !bus.KneelKeys.Contains(b.Name)) bus.KneelKeys.Add(b.Name);
                         void Took(Block x) { foreach (var st in x.Stores) { if (!byKey.TryGetValue(st.Var, out var l)) byKey[st.Var] = l = new List<string>(); if (!l.Contains(b.Name)) l.Add(b.Name); } }
                         Took(b);
@@ -319,9 +384,75 @@ namespace OpenStalkBridge
                 if (FogName.IsMatch(v) && !NoLamp.IsMatch(v)) (RearName.IsMatch(v) ? rear : front).Add(v);
             bus.FrontFog = Lamp(front, frame, byKey, false);
             bus.RearFog = Lamp(rear, frame, byKey, true);
+            var all = new List<string>(front); all.AddRange(rear); all.AddRange(OmsiLights.LampNames);
+            Lights(bus, all, frame, byKey, byMouse);
+            bus.StopSwitch = parts.Exists(p => p.Blocks.Exists(b => b.Stores.Exists(x => x.Var.Equals("bremse_halte_sw", StringComparison.OrdinalIgnoreCase))));
+            foreach (var p in parts) foreach (var b in p.Blocks)
+                if (b.Trigger && b.Name.StartsWith("bus_door", StringComparison.OrdinalIgnoreCase))
+                    foreach (var st in b.Stores) foreach (var d in st.Why) if (Option.IsMatch(d.Var) && bus.DoorNeeds.Count < 6) bus.DoorNeeds.Add(d.Var);
+            foreach (var (v, door) in new[] { ("haltewunsch", 1), ("haltewunsch_2", 2), ("haltewunsch_3", 3) })
+                if (bus.Triggers.Contains("door_haltewunsch_2") && !bus.Triggers.Contains("int_haltewunsch") && frame.TryGetValue(v, out var hw)
+                    && !hw.Exists(x => x.Item2.Exists(d => d.Var.StartsWith("PAX_Exit", StringComparison.OrdinalIgnoreCase)))) bus.StopVars[v] = door;
             // "lights_nebel" can be either: its key tells
             if (bus.RearFog.Steps.Count == 0 && bus.FrontFog.Steps.Exists(x => x.Trigger != null) && bus.FrontFog.Steps.TrueForAll(x => x.Trigger == null || RearName.IsMatch(x.Trigger)))
                 (bus.FrontFog, bus.RearFog) = (bus.RearFog, bus.FrontFog);
+        }
+
+        private static readonly Regex Power = new Regex(@"^elec|^engine|^kl_?\d|bulb|birne|lifetime|livetime|^wear|^AI$|^AI_|^velocity|batter|^PAX_|debug|error|timer|_anim|sound|brightness|helligkeit|^spot_|bremse|^door|schedule", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex Ignition = new Regex(@"schluessel|zuend|zünd|ignit|key|klucz", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        /// <summary>What a bus is equipped with, not a switch.</summary>
+        public static readonly Regex Option = new Regex(@"^(vis|sv|opt|setvar|var|has)_|visible|repaint|_req$|vorhanden|einbau|option", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex Fitted = new Regex(@"^(vis|var|opt)_|visible|repaint|vorhanden|einbau|option", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        public static bool IsIgnition(string v) => Ignition.IsMatch(v);
+        public static bool FogOrIgnition(string v) => FogName.IsMatch(v) || Ignition.IsMatch(v);
+        private static readonly Regex NoSwitch = new Regex(@"blink|schulfahr|antrieb|getr|motor|count|ibis|^pad_|warn|throttle|^brake|axle|klima|heat|heiz|startstop", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex LampTest = new Regex(@"test", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex NoLightKey = new Regex(@"batt|trennsch|engine|motor|start|zuend|ignit|blink|warnbl|hazard|brems|door|tuer|mov$|_ext$|setvar", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>Everything the outside lamps hang on: the switches with their keys, knobs only the mouse can turn, and what else they need.</summary>
+        private static void Lights(OmsiBus bus, List<string> lamps, Dictionary<string, List<(string, List<Dep>, double?)>> frame, Dictionary<string, List<string>> byKey, HashSet<string> byMouse)
+        {
+            var been = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var todo = new Queue<(string, int)>();
+            foreach (string l in lamps) if (frame.ContainsKey(l) && been.Add(l)) todo.Enqueue((l, 0));
+            void Knob(string v, double on) { if (!bus.LightKnobs.Exists(x => x.Var.Equals(v, StringComparison.OrdinalIgnoreCase) && x.On == on)) bus.LightKnobs.Add(new OmsiStep { Var = v, On = on }); }
+            void Switch(string v) { if (!bus.LightSwitches.Exists(x => x.Equals(v, StringComparison.OrdinalIgnoreCase))) bus.LightSwitches.Add(v); }
+            while (todo.Count > 0)
+            {
+                var (v, depth) = todo.Dequeue();
+                foreach (var st in frame[v])
+                    foreach (var d in st.Item2)
+                    {
+                        if (Power.IsMatch(d.Var) || (NoSwitch.IsMatch(d.Var) && d.Var.IndexOf("licht", StringComparison.OrdinalIgnoreCase) < 0) || LampTest.IsMatch(d.Var)) continue;
+                        bool light = FogName.IsMatch(d.Var) || Regex.IsMatch(d.Var, "licht|light|lamp|swiat|fern|abbl", RegexOptions.IgnoreCase);
+                        // "cp_schluessel" is the light switch on some buses and the ignition key on others: what do the light keys turn?
+                        bool ignition = Ignition.IsMatch(d.Var) && !light && !(byKey.TryGetValue(d.Var, out var lk) && lk.Exists(k => k.StartsWith("kw_scheinwerfer", StringComparison.OrdinalIgnoreCase) || k.StartsWith("kw_standlicht", StringComparison.OrdinalIgnoreCase)));
+                        double on = d.Value ?? 1;
+                        if (ignition && !(FogName.IsMatch(v) && d.Var.Equals("cp_schluessel_trans", StringComparison.OrdinalIgnoreCase))) { if (d.Op != '?' && (!bus.LightNeeds.TryGetValue(d.Var, out double h) || on > h)) bus.LightNeeds[d.Var] = on; continue; }
+                        if (Fitted.IsMatch(d.Var))
+                        {
+                            // what the bus is fitted with: as the game has it, whatever sets it
+                            if (d.Op != '?' && (!bus.LightNeeds.TryGetValue(d.Var, out double h) || on > h)) bus.LightNeeds[d.Var] = on;
+                            continue;
+                        }
+                        var keys = byKey.TryGetValue(d.Var, out var by) ? by.FindAll(k => !NoLightKey.IsMatch(k)) : new List<string>();
+                        if (keys.Count > 0 && !Option.IsMatch(d.Var))
+                        {
+                            Switch(d.Var);
+                            foreach (string k in keys) if (!bus.LightKeys.Contains(k) && bus.LightKeys.Count < 30) bus.LightKeys.Add(k);
+                            if (!ignition && on > 0 && on == Math.Floor(on) && bus.LightKnobs.Count < 14 && (light || FogName.IsMatch(v))) Knob(d.Var, on);
+                        }
+                        else if (!frame.ContainsKey(d.Var))
+                        {
+                            if (byMouse.Contains(d.Var) && !ignition) { Switch(d.Var); if (on > 0 && bus.LightKnobs.Count < 14) Knob(d.Var, on); }
+                            else if ((FogName.IsMatch(d.Var) || (FogName.IsMatch(v) && d.Var.Equals("cp_schluessel_trans", StringComparison.OrdinalIgnoreCase))) && !Option.IsMatch(d.Var)) { Switch(d.Var); if (on > 0) Knob(d.Var, on); }   // a fog light switch without a key
+                            else if (d.Op != '?') { if (!bus.LightNeeds.TryGetValue(d.Var, out double had) || on > had) bus.LightNeeds[d.Var] = on; }
+                        }
+                        if (frame.ContainsKey(d.Var) && depth < 4 && been.Add(d.Var)) todo.Enqueue((d.Var, depth + 1));
+                    }
+            }
+            foreach (string s in bus.LightSwitches) bus.LightNeeds.Remove(s);
+            foreach (string k in OmsiLights.LightKeyNames) if (bus.Triggers.Contains(k) && !bus.LightKeys.Exists(x => x.Equals(k, StringComparison.OrdinalIgnoreCase))) bus.LightKeys.Add(k);
         }
 
         private static readonly Regex Leaf = new Regex(@"^door_?(\d)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -448,8 +579,16 @@ namespace OpenStalkBridge
         /// <summary>Several buses fit: what holds for all of them.</summary>
         private static OmsiBus? Common(List<OmsiBus> l)
         {
-            foreach (var b in l) if (!Alike(b.FrontFog, l[0].FrontFog) || !Alike(b.RearFog, l[0].RearFog)) return null;
-            var o = new OmsiBus { File = l[0].File, Maker = l[0].Maker, Model = l[0].Model, FrontFog = l[0].FrontFog, RearFog = l[0].RearFog };
+            var o = new OmsiBus { File = l[0].File, Maker = l[0].Maker, Model = l[0].Model };
+            if (l.TrueForAll(b => Alike(b.FrontFog, l[0].FrontFog) && Alike(b.RearFog, l[0].RearFog))) { o.FrontFog = l[0].FrontFog; o.RearFog = l[0].RearFog; }
+            // the same switches and keys: they work alike (every press is checked in the game anyway)
+            var like = l.Find(a => l.TrueForAll(b => (Same(b.LightSwitches, a.LightSwitches) || Alike(b.FrontFog, a.FrontFog)) && !a.LightKeys.Exists(k => !b.Triggers.Contains(k)) && !a.LightSwitches.Exists(v => !b.Vars.Contains(v))));
+            if (like != null)
+            {
+                o.TakeLights(like); o.Scripts = like.Scripts; o.VarLists = like.VarLists; o.StrLists = like.StrLists; o.Consts = like.Consts;
+                if (!l.TrueForAll(b => Same(new List<string>(b.StopVars.Keys), new List<string>(like.StopVars.Keys)))) o.StopVars.Clear();
+                o.StopSwitch = l.TrueForAll(b => b.StopSwitch);
+            }
             o.Exits = l.TrueForAll(b => b.Exits == l[0].Exits) ? l[0].Exits : -1;
             o.Leaf1 = l.TrueForAll(b => b.Leaf1 == l[0].Leaf1) ? l[0].Leaf1 : '\0';
             foreach (var kv in l[0].ExitLeaf) if (l.TrueForAll(b => b.ExitLeaf.TryGetValue(kv.Key, out int x) && x == kv.Value)) o.ExitLeaf[kv.Key] = kv.Value;
@@ -457,6 +596,7 @@ namespace OpenStalkBridge
             foreach (var b in l) { o.Triggers.IntersectWith(b.Triggers); o.KneelKeys.RemoveAll(k => !b.KneelKeys.Contains(k)); }
             return o;
         }
+        private static bool Same(List<string> a, List<string> b) => a.Count == b.Count && !a.Exists(x => !b.Contains(x, StringComparer.OrdinalIgnoreCase));
         private static bool Alike(OmsiLamp a, OmsiLamp b)
         {
             if (a.Vars.Count != b.Vars.Count || a.Steps.Count != b.Steps.Count) return false;
@@ -466,6 +606,8 @@ namespace OpenStalkBridge
 
         // ---------------------------------------------------------------- what the plugin has to be able to press and read
         /// <summary>Keys these buses have beyond the built-in list.</summary>
+        /// <summary>The passengers' stop buttons at door 2, 3 and 4.</summary>
+        public static readonly string[] DoorAsk = { "door_haltewunsch", "door_haltewunsch_2", "door_haltewunsch_3" };
         public List<string> ExtraTriggers()
         {
             var o = new List<string>(); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -475,6 +617,8 @@ namespace OpenStalkBridge
                 foreach (var s in b.FrontFog.Steps) Add(s.Trigger);
                 foreach (var s in b.RearFog.Steps) Add(s.Trigger);
                 foreach (string k in b.KneelKeys) Add(k);
+                foreach (string k in b.LightKeys) Add(k);
+                foreach (string k in DoorAsk) if (b.Triggers.Contains(k)) Add(k);
             }
             o.Sort(StringComparer.OrdinalIgnoreCase);
             return o;
@@ -486,12 +630,19 @@ namespace OpenStalkBridge
             var count = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             void Add(string v, int w) { count.TryGetValue(v, out int n); count[v] = n + w; }
             foreach (var b in List)
+            {
+                foreach (string v in b.StopVars.Keys) Add(v, 4);
+                foreach (string v in b.DoorNeeds) Add(v, 3);
+                if (b.Vars.Contains("kneel_uplock") && b.Vars.Contains("kneel_setpoint")) Add("kneel_setpoint", 4);
+                foreach (string v in b.LightSwitches) Add(v, 3);
+                foreach (string v in b.LightNeeds.Keys) Add(v, 1);
                 foreach (var l in new[] { b.FrontFog, b.RearFog })
                 {
                     if (l.Vars.Count > 0) Add(l.Vars[0], l.Steps.Count > 0 ? 3 : 1);
                     if (l.Vars.Count > 1) Add(l.Vars[1], 1);
                     foreach (var s in l.Steps) Add(s.Var, 2);
                 }
+            }
             var o = new List<string>(count.Keys);
             o.Sort((x, y) => count[y] != count[x] ? count[y].CompareTo(count[x]) : string.Compare(x, y, StringComparison.OrdinalIgnoreCase));
             return o;

@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace OpenStalkBridge
+{
+    /// <summary>What is lit outside.</summary>
+    internal struct OmsiLit : IEquatable<OmsiLit>
+    {
+        public byte Level;               // 0 dark, 1 parking lamps, 2 low beam
+        public bool High, Front, Rear;   // high beam, front and rear fog light
+        public bool Equals(OmsiLit o) => Level == o.Level && High == o.High && Front == o.Front && Rear == o.Rear;
+        public override bool Equals(object? o) => o is OmsiLit x && Equals(x);
+        public override int GetHashCode() => Level | (High ? 4 : 0) | (Front ? 8 : 0) | (Rear ? 16 : 0);
+        public override string ToString() => (Level == 0 ? "off" : Level == 1 ? "parking" : "low") + (High ? "+high" : "") + (Front ? "+front fog" : "") + (Rear ? "+rear fog" : "");
+    }
+
+    /// <summary>
+    /// The light switches of one bus, worked out by running its own scripts beforehand: every position they can be in, what is lit
+    /// there, and which key leads from one to the next. The app looks up where the switches stand, takes the shortest way and
+    /// presses exactly those keys, instead of trying keys in the game.
+    /// </summary>
+    internal sealed class OmsiLights
+    {
+        internal sealed class Way
+        {
+            public string Cmd = "";          // T:key or V:variable=value
+            public int To;                   // the state it leads to
+            public OmsiLit Held;             // what is lit while the key is down
+            public int Cost;
+        }
+        internal sealed class State
+        {
+            public float[] Sw = Array.Empty<float>();    // the switches (Vars)
+            public OmsiLit Lit;              // what the driver switched on
+            public OmsiLit Lamps;            // what is lit (differs only on buses without parking lamps of their own)
+            public readonly List<Way> Ways = new List<Way>();
+        }
+        public readonly List<string> Vars = new List<string>();   // the switches that tell the states apart
+        public readonly List<State> States = new List<State>();
+        public readonly string[] Low, Stand, HighLamp, Front, Rear;
+
+        private static readonly string[] LowNames = { "lights_abbl", "lights_lowbeam", "lights_abblend", "lights_man_abbl", "C2_Abblendlicht", "lights_abbl1", "C2_CP_AZ_Abblendlicht" };
+        private static readonly string[] HighNames = { "lights_fern", "lights_highbeam", "lights_mainbeam", "lights_man_fern", "C2_Fernlicht", "lights_fern1", "C2_CP_AZ_Fernlicht" };
+        private static readonly string[] StandNames = { "lights_stand", "lights_sidelights", "lights_man_stand", "C2_Standlicht", "lights_stand2" };
+        public static readonly string[] LampNames;
+        static OmsiLights() { var l = new List<string>(LowNames); l.AddRange(HighNames); l.AddRange(StandNames); LampNames = l.ToArray(); }
+
+        private readonly OmsiVm _m;
+        private readonly int[] _low, _stand, _high, _front, _rear;
+
+        private int[] Pick(IEnumerable<string> names, out string[] got)
+        {
+            var i = new List<int>(); var g = new List<string>();
+            foreach (string n in names) { int v = _m.P.Var(n); if (v >= 0 && !i.Contains(v)) { i.Add(v); g.Add(n); } }
+            got = g.ToArray(); return i.ToArray();
+        }
+        private bool Any(int[] v) { foreach (int i in v) if (Math.Abs(_m.V[i]) > 0.05f) return true; return false; }
+        private OmsiLit Lit() => new OmsiLit { Level = (byte)(Any(_low) ? 2 : Any(_stand) ? 1 : 0), High = Any(_high), Front = Any(_front), Rear = Any(_rear) };
+
+        private const int Held = 1, Settle = 14;      // the plugin presses a key for one frame
+
+        /// <summary>live: the values the game reports now (switches, and what the lamps depend on besides them).</summary>
+        public OmsiLights(OmsiProgram p, OmsiBus bus, IDictionary<string, double>? live, Func<string, double, int>? levels = null)
+        {
+            _m = OmsiVm.Ready(p);
+            var low = new List<string>(LowNames); var high = new List<string>(HighNames);
+            if (p.Var("lights_highbeam") >= 0) { high.Remove("lights_mainbeam"); low.Add("lights_mainbeam"); }    // there it is the low beam
+            _low = Pick(low, out Low); _high = Pick(high, out HighLamp); _stand = Pick(StandNames, out Stand);
+            _front = Pick(bus.FrontFog.Vars, out Front); _rear = Pick(bus.RearFog.Vars, out Rear);
+            if (_low.Length + _stand.Length == 0) return;
+
+            foreach (string s in bus.LightSwitches) { int i = p.Var(s); if (i >= 0) _m.Unpin(i); }
+            // where the lamps need something that is not a light switch (the ignition key, an option of the bus): as the game has it
+            foreach (var c in bus.LightNeeds)
+                if (live != null && live.TryGetValue(c.Key, out double v)) Hold(c.Key, OmsiBuses.IsIgnition(c.Key) ? Math.Max(v, c.Value) : v);
+                else if (OmsiBuses.FogOrIgnition(c.Key)) Hold(c.Key, c.Value);      // not known: take it as fitted / switched on
+            if (live != null) foreach (string s in bus.LightSwitches) if (live.TryGetValue(s, out double v)) Set(s, v);
+            _m.Frames(20);
+
+            var sw = new List<int>();
+            foreach (string s in bus.LightSwitches) { int i = p.Var(s); if (i >= 0 && !_m.IsPinned(i)) sw.Add(i); }
+            var keys = bus.LightKeys.FindAll(p.Keys.ContainsKey);
+            foreach (string k in LightKeyNames) if (p.Keys.ContainsKey(k) && !keys.Exists(x => x.Equals(k, StringComparison.OrdinalIgnoreCase))) keys.Add(k);
+            var lampVars = new HashSet<int>(_low); lampVars.UnionWith(_high); lampVars.UnionWith(_stand); lampVars.UnionWith(_front); lampVars.UnionWith(_rear);
+            Hidden(sw, keys, lampVars);
+            Explore(sw, keys, bus.LightKnobs, lampVars);
+            // switches that count up for ever (a press counter) are no switches: once more without them
+            for (int round = 0; round < 3 && States.Count >= MaxStates; round++)
+            {
+                var worst = -1; int most = 6;
+                for (int k = 0; k < sw.Count; k++) { var seen = new HashSet<float>(); foreach (var s in States) seen.Add(s.Sw[k]); if (seen.Count > most) { most = seen.Count; worst = k; } }
+                if (worst < 0) break;
+                sw.RemoveAt(worst);
+                Explore(sw, keys, bus.LightKnobs, lampVars);
+            }
+            foreach (int i in sw) Vars.Add(p.VarNames[i]);
+            Trim();
+            if (levels != null) Name(levels);
+            foreach (var s in States) { if (s.Lit.Level != States[0].Lit.Level) Levels = true; if (s.Lit.High != States[0].Lit.High) Highs = true; if (s.Lit.Front) Fronts = true; if (s.Lit.Rear) Rears = true; }
+            void Hold(string n, double v) { int i = p.Var(n); if (i >= 0) _m.Pin(i, (float)v); }
+            void Set(string n, double v) { int i = p.Var(n); if (i < 0 || (_m.IsPinned(i) && v > 0.5)) return; _m.Unpin(i); _m.V[i] = (float)v; }
+        }
+
+        private readonly HashSet<string> _used = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>The lamps this bus really lights: the others only stand in its list.</summary>
+        public bool Uses(string lamp) => _used.Contains(lamp);
+
+        /// <summary>What the stalk can do on this bus.</summary>
+        public readonly bool Levels, Highs, Fronts, Rears;
+
+        /// <summary>A bus whose lamps do not tell off, parking and low beam apart (London buses): the position of its switch does.</summary>
+        private void Name(Func<string, double, int> levels)
+        {
+            var lit = new HashSet<int>();
+            foreach (var s in States) if (!s.Lit.High) lit.Add(s.Lit.Level);
+            if (lit.Contains(1) && lit.Count > 1) return;
+            for (int k = 0; k < Vars.Count; k++)
+            {
+                if (levels(Vars[k], States[0].Sw[k]) < 0) continue;
+                foreach (var s in States)
+                {
+                    int l = levels(Vars[k], s.Sw[k]);
+                    if (lit.Count == 1 || l == 1) s.Lit.Level = (byte)l;
+                }
+                return;
+            }
+        }
+
+        private const int MaxStates = 90;
+        /// <summary>OMSI's own light keys.</summary>
+        public static readonly string[] LightKeyNames = { "kw_scheinwerfer_toggle", "kw_standlicht_toggle", "kw_scheinwerfer_up", "kw_scheinwerfer_down", "kw_fernlicht_toggle" };
+        private static readonly System.Text.RegularExpressions.Regex Noise = new System.Text.RegularExpressions.Regex(@"bulb|birne|_life|livetime|anim|timer|time$|spot|sound|snd|bright|_ang|_v$|last|busbar|debug|glow|refl", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        /// <summary>A light key that changes the lamps but none of the known switches: what it moves is seen by comparing with a run without it.</summary>
+        private void Hidden(List<int> sw, List<string> keys, HashSet<int> lamps)
+        {
+            _start = _m.Save(); _started = true;
+            foreach (string k in keys)
+            {
+                _m.Load(_start); _m.Frames(Held + Settle); var without = Lit(); var v0 = (float[])_m.V.Clone();
+                _m.Load(_start); _m.Key(k); _m.Frames(Held); _m.Key(k + "_off"); _m.Frames(Settle);
+                if (Lit().Equals(without) || sw.Exists(i => Math.Abs(_m.V[i] - v0[i]) > 0.01f)) continue;
+                int added = 0;
+                for (int i = 0; i < v0.Length && added < 3; i++)
+                    if (_m.V[i] != v0[i] && !lamps.Contains(i) && !_m.IsPinned(i) && _m.V[i] == (float)Math.Round(_m.V[i]) && Math.Abs(_m.V[i]) < 10 && !Noise.IsMatch(_m.P.VarNames[i])) { sw.Add(i); added++; }
+            }
+        }
+
+        private (float[], string[], float) _start;
+        private bool _started;
+
+        private void Explore(List<int> sw, List<string> keys, List<OmsiStep> knobs, HashSet<int> lamps)
+        {
+            if (!_started) { _start = _m.Save(); _started = true; }
+            States.Clear();
+            var saved = new List<(float[], string[], float)>();
+            var index = new Dictionary<string, int>(StringComparer.Ordinal);
+            int Find((float[], string[], float) at, OmsiLit lit)
+            {
+                var v = new float[sw.Count];
+                for (int k = 0; k < v.Length; k++) v[k] = (float)Math.Round(_m.V[sw[k]], 2);
+                string id = lit.GetHashCode() + ":" + string.Join(",", v);
+                if (index.TryGetValue(id, out int i)) return i;
+                if (States.Count >= MaxStates) return -1;
+                index[id] = i = States.Count;
+                foreach (int l in lamps) if (Math.Abs(_m.V[l]) > 0.05f) _used.Add(_m.P.VarNames[l]);
+                States.Add(new State { Sw = v, Lit = lit, Lamps = lit }); saved.Add(at);
+                return i;
+            }
+            _m.Load(_start);
+            Find(_start, Lit());
+            for (int at = 0; at < States.Count; at++)
+            {
+                var from = States[at];
+                foreach (string k in keys)
+                {
+                    _m.Load(saved[at]);
+                    _m.Key(k); _m.Frames(Held);
+                    var held = Lit();
+                    _m.Key(k + "_off"); _m.Frames(Settle);
+                    Add("T:" + k, held, 10);
+                }
+                foreach (var kn in knobs)
+                {
+                    int i = _m.P.Var(kn.Var);
+                    if (i < 0 || _m.IsPinned(i)) continue;
+                    foreach (double val in kn.On == 0 ? new[] { 0.0 } : new[] { kn.On, 0.0 })
+                    {
+                        _m.Load(saved[at]);
+                        if (Math.Abs(_m.V[i] - val) < 0.01) continue;
+                        _m.V[i] = (float)val; _m.Frames(Settle);
+                        if (Math.Abs(_m.V[i] - val) > 0.01) continue;     // the bus puts it back
+                        Add("V:" + kn.Var + "=" + val.ToString(System.Globalization.CultureInfo.InvariantCulture), Lit(), 25);
+                    }
+                }
+                // a lamp the bus forgets to put out (it never writes a 0 to it): put it out directly
+                foreach (int i in lamps)
+                {
+                    _m.Load(saved[at]);
+                    if (Math.Abs(_m.V[i]) < 0.05f) continue;
+                    _m.V[i] = 0; _m.Frames(Settle);
+                    if (Math.Abs(_m.V[i]) > 0.05f) continue;
+                    Add("V:" + _m.P.VarNames[i] + "=0", Lit(), 40);
+                }
+                void Add(string cmd, OmsiLit held, int cost)
+                {
+                    var lit = Lit();
+                    int to = Find(_m.Save(), lit);
+                    if (to < 0 || (to == at && held.Equals(from.Lit))) return;
+                    from.Ways.Add(new Way { Cmd = cmd, To = to, Held = held, Cost = cost });
+                }
+            }
+        }
+
+        /// <summary>Only the switches needed to tell the states apart, those the plugin reads first.</summary>
+        private void Trim()
+        {
+            for (int k = Vars.Count - 1; k >= 0; k--)
+            {
+                bool varies = false;
+                foreach (var s in States) if (Math.Abs(s.Sw[k] - States[0].Sw[k]) > 0.01f) varies = true;
+                if (varies) continue;
+                Vars.RemoveAt(k);
+                foreach (var s in States) { var l = new List<float>(s.Sw); l.RemoveAt(k); s.Sw = l.ToArray(); }
+            }
+        }
+
+        /// <summary>
+        /// The state the game is in: every switch it reports has to stand there; when several fit, the lamps decide, then the
+        /// state expected. fit: how well the lamps agree (0 .. 4). -1 = none.
+        /// </summary>
+        public int Where(Func<string, double?> value, Func<OmsiLit, int> fit, int expected)
+        {
+            int best = -1, score = -1;
+            for (int i = 0; i < States.Count; i++)
+            {
+                if (!Fits(i, value)) continue;
+                int sc = 4 * fit(States[i].Lamps) + (i == expected ? 3 : 0);
+                if (sc > score) { score = sc; best = i; }
+            }
+            return best;
+        }
+        /// <summary>All switches the game reports stand as in this state.</summary>
+        public bool Fits(int state, Func<string, double?> value)
+        {
+            for (int k = 0; k < Vars.Count; k++) { double? v = value(Vars[k]); if (v != null && Math.Abs(v.Value - States[state].Sw[k]) > 0.06) return false; }
+            return true;
+        }
+        /// <summary>The names of the lamps of one kind that this bus really lights.</summary>
+        public string[] Used(string[] lamps) => Array.FindAll(lamps, Uses);
+
+        /// <summary>The shortest way to a state that suits; null = there is none, empty = already there.</summary>
+        public List<Way>? Route(int from, Func<OmsiLit, int> penalty, Func<string, bool>? usable = null)
+        {
+            int n = States.Count;
+            var dist = new int[n]; var by = new (int From, Way? W)[n]; var done = new bool[n];
+            Array.Fill(dist, int.MaxValue); dist[from] = 0;
+            int goal = -1, best = int.MaxValue;
+            while (true)
+            {
+                int u = -1;
+                for (int i = 0; i < n; i++) if (!done[i] && dist[i] < int.MaxValue && (u < 0 || dist[i] < dist[u])) u = i;
+                if (u < 0 || dist[u] >= best) break;
+                done[u] = true;
+                int p = penalty(States[u].Lit);
+                if (p >= 0 && dist[u] + p < best) { best = dist[u] + p; goal = u; }
+                foreach (var w in States[u].Ways)
+                {
+                    if (w.To == u || (usable != null && !usable(w.Cmd))) continue;
+                    // what flashes on the way counts a little: rather a way without a flicker
+                    int c = dist[u] + w.Cost + (w.Held.High && !States[w.To].Lit.High && !States[u].Lit.High ? 6 : 0);
+                    if (c < dist[w.To]) { dist[w.To] = c; by[w.To] = (u, w); }
+                }
+            }
+            if (goal < 0) return null;
+            var r = new List<Way>();
+            for (int i = goal; i != from; i = by[i].From) r.Insert(0, by[i].W!);
+            return r;
+        }
+
+        public bool Can(Predicate<OmsiLit> lit) => States.Exists(s => lit(s.Lit));
+    }
+}

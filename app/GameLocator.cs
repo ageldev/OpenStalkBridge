@@ -248,11 +248,18 @@ namespace OpenStalkBridge
             int at = lines.IndexOf("[varlist]");
             return at < 0 || !int.TryParse(lines[at + 1], out int n) ? new List<string>() : lines.GetRange(at + 2, Math.Min(n, lines.Count - at - 2));
         }
+        /// <summary>The keys the installed plugin can press.</summary>
+        public static List<string> OmsiAskedKeys()
+        {
+            var lines = new List<string>(BuildOmsiOpl(Array.Empty<string>()).Split('\n')).ConvertAll(x => x.Trim());
+            int at = lines.IndexOf("[triggers]");
+            return at < 0 || !int.TryParse(lines[at + 1], out int n) ? new List<string>() : lines.GetRange(at + 2, Math.Min(n, lines.Count - at - 2));
+        }
         public const int OmsiMaxVars = 100;   // other plugin authors report that OMSI 2 ignores what comes after the 100th
         /// <summary>openOMSI has no such limit.</summary>
         private static int MaxVarsFor(string root)
         {
-            try { return Array.Exists(Directory.GetFiles(root, "*.exe"), f => Path.GetFileName(f).StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) && !File.Exists(Path.Combine(root, "Omsi.exe")) ? 200 : OmsiMaxVars; }
+            try { return Array.Exists(Directory.GetFiles(root, "*.exe"), f => Path.GetFileName(f).StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) && !File.Exists(Path.Combine(root, "Omsi.exe")) ? 400 : OmsiMaxVars; }
             catch { return OmsiMaxVars; }
         }
 

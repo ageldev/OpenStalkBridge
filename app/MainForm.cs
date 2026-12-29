@@ -65,7 +65,7 @@ namespace OpenStalkBridge
             _startHidden = startMinimized && _cfg.StartMinimized;
             _evo = new AcEvoLink(() => _cfg);
             _bng = new BeamNgLink(() => _cfg);
-            _omsi = new OmsiLink(() => _cfg) { Buses = () => GameLocator.OmsiBusList, AskedVars = GameLocator.OmsiAskedVars };
+            _omsi = new OmsiLink(() => _cfg) { Buses = () => GameLocator.OmsiBusList, AskedVars = GameLocator.OmsiAskedVars, AskedKeys = GameLocator.OmsiAskedKeys };
             _router = new GameRouter(_pipe, _evo, _bng, _omsi);
             // AC EVO's keys are on the number pad: tell the user when the app had to switch NumLock on
             KeySender.NumLockTurnedOn += () =>
