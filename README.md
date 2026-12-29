@@ -32,7 +32,6 @@ OpenStalk Bridge is free, open source and unofficial. It runs quietly in the sys
 | Speed-limit cruise | ✅ with offset | ✅ | ❌ |
 | **Right stalk and slide switch: you choose** gears, wipers or retarder lever | ✅ | ❌ | ⚠️ |
 | Any game control or keyboard key on a spare position | ✅ | ❌ | ⚠️ |
-| Interface languages | **EN · TR · DE · ES · RU · 中文 · 한국어** | – | – |
 
 ¹ Based on its public README (checked September 2026). "–" = not stated there. If something has changed, please open an issue and we will correct the table.
 ² Binding the stalk's buttons directly in the game's controls. Latched positions (light switch, wiper slider, shift lever) act as single key presses, so the stalk and the vehicle easily get out of step. ⚠️ = partly possible.
