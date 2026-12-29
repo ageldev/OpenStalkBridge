@@ -111,7 +111,7 @@ body:
       label: Anything else?
       description: |
         Screenshots, other buses of the same maker that do work, other OMSI plugins you use…
-        **Please don't upload the bus's files here** (paid add-ons and most mods may not be shared). If the logs are not enough, I will ask for the part that is needed.
+        **Please don't upload the bus's files here**, this page is public and add-ons may not be shared. See the box below instead.
 
   - type: checkboxes
     id: checks
@@ -122,3 +122,4 @@ body:
           required: true
         - label: I restarted the game after installing this bus
         - label: The bus's electrics were switched on
+        - label: If the logs are not enough, I can send the bus's `Script` folder privately (I will be asked here first)
