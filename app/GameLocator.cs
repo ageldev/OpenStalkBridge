@@ -212,11 +212,16 @@ namespace OpenStalkBridge
 
         /// <summary>
         /// The .opl OMSI reads: the one shipped with the app, plus the trigger names the user typed for "Game control"
-        /// in the OMSI layout (other buses). OMSI only passes the triggers listed here to the plugin.
+        /// in the OMSI layout and the keys and switches the installed buses use. OMSI only passes what is listed here to the plugin.
         /// </summary>
-        public static string BuildOmsiOpl(IEnumerable<string> extraTriggers)
+        public static string BuildOmsiOpl(IEnumerable<string> extraTriggers, int maxVars = OmsiMaxVars)
         {
             var lines = new List<string>(File.ReadAllLines(Path.Combine(OmsiSourceDir, OmsiOpl)));
+            var buses = OmsiBusList;
+            if (buses != null)
+            {
+                lines = OmsiOplVars(lines, buses.ExtraVars(), buses.AnyBusHas, buses.List.Count, maxVars);
+            }
             int at = lines.FindIndex(l => l.Trim().Equals("[triggers]", StringComparison.OrdinalIgnoreCase));
             if (at < 0 || at + 1 >= lines.Count || !int.TryParse(lines[at + 1].Trim(), out int count)) return string.Join("\r\n", lines) + "\r\n";
             var have = new HashSet<string>(lines.GetRange(at + 2, Math.Min(count, lines.Count - at - 2)).ConvertAll(x => x.Trim()), StringComparer.OrdinalIgnoreCase);
@@ -226,11 +231,50 @@ namespace OpenStalkBridge
                 string n = (t ?? "").Trim();
                 if (n.Length == 0 || n.Length > 64 || n.Contains(':') || n.Contains(';') || n.Contains(' ')) continue;
                 if (have.Add(n)) add.Add(n);
-                if (have.Add(n + "_off")) add.Add(n + "_off");   // what a held "Game control" runs when let go
+                if (!n.EndsWith("_off", StringComparison.OrdinalIgnoreCase) && have.Add(n + "_off")) add.Add(n + "_off");   // what a held "Game control" runs when let go
             }
+            if (buses != null) foreach (string n in buses.ExtraTriggers()) if (n.Length < 64 && n.IndexOf(':') < 0 && n.IndexOf(';') < 0 && n.IndexOf(' ') < 0 && have.Add(n)) add.Add(n);
             lines[at + 1] = (count + add.Count).ToString(System.Globalization.CultureInfo.InvariantCulture);
             lines.InsertRange(at + 2 + count, add);
             return string.Join("\r\n", lines).TrimEnd() + "\r\n";
+        }
+
+        /// <summary>The buses installed in the game (null until they have been read).</summary>
+        internal static volatile OmsiBuses? OmsiBusList;
+        /// <summary>The variables the installed plugin asks the game for.</summary>
+        public static List<string> OmsiAskedVars()
+        {
+            var lines = new List<string>(BuildOmsiOpl(Array.Empty<string>()).Split('\n')).ConvertAll(x => x.Trim());
+            int at = lines.IndexOf("[varlist]");
+            return at < 0 || !int.TryParse(lines[at + 1], out int n) ? new List<string>() : lines.GetRange(at + 2, Math.Min(n, lines.Count - at - 2));
+        }
+        public const int OmsiMaxVars = 100;   // other plugin authors report that OMSI 2 ignores what comes after the 100th
+        /// <summary>openOMSI has no such limit.</summary>
+        private static int MaxVarsFor(string root)
+        {
+            try { return Array.Exists(Directory.GetFiles(root, "*.exe"), f => Path.GetFileName(f).StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) && !File.Exists(Path.Combine(root, "Omsi.exe")) ? 200 : OmsiMaxVars; }
+            catch { return OmsiMaxVars; }
+        }
+
+        /// <summary>
+        /// Adds the lamps and switches the installed buses need to the variable list. When it gets longer than OMSI allows, the
+        /// names none of the installed buses has make room (a bus installed later is read at the next start).
+        /// </summary>
+        internal static List<string> OmsiOplVars(List<string> lines, List<string> extra, Func<string, bool> used, int buses, int max)
+        {
+            int at = lines.FindIndex(l => l.Trim().Equals("[varlist]", StringComparison.OrdinalIgnoreCase));
+            if (at < 0 || at + 1 >= lines.Count || !int.TryParse(lines[at + 1].Trim(), out int count) || buses == 0) return lines;
+            var vars = lines.GetRange(at + 2, Math.Min(count, lines.Count - at - 2)).ConvertAll(x => x.Trim());
+            var have = new HashSet<string>(vars, StringComparer.OrdinalIgnoreCase);
+            var add = extra.FindAll(v => v.Length < 64 && v.IndexOf(';') < 0 && v.IndexOf('=') < 0 && have.Add(v));
+            for (int i = vars.Count - 1; i >= 0 && vars.Count + add.Count > max; i--) if (!used(vars[i])) vars.RemoveAt(i);
+            if (vars.Count + add.Count > max) add.RemoveRange(Math.Max(0, max - vars.Count), add.Count - Math.Max(0, max - vars.Count));
+            vars.AddRange(add);
+            var o = lines.GetRange(0, at + 1);
+            o.Add(vars.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            o.AddRange(vars);
+            o.AddRange(lines.GetRange(at + 2 + count, lines.Count - at - 2 - count));
+            return o;
         }
 
         /// <summary>
@@ -305,7 +349,7 @@ namespace OpenStalkBridge
                 st.Installed = File.Exists(dll) && File.Exists(opl);
                 st.Current = st.Installed && (!File.Exists(src)
                     || (new FileInfo(dll).Length == new FileInfo(src).Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))
-                        && File.ReadAllText(opl) == BuildOmsiOpl(extraTriggers)));
+                        && File.ReadAllText(opl) == BuildOmsiOpl(extraTriggers, MaxVarsFor(root))));
             }
             catch { }
             return st;
@@ -319,7 +363,7 @@ namespace OpenStalkBridge
             string dest = Path.Combine(root, "plugins");
             Directory.CreateDirectory(dest);
             File.Copy(src, Path.Combine(dest, OmsiDll), true);
-            File.WriteAllText(Path.Combine(dest, OmsiOpl), BuildOmsiOpl(extraTriggers));
+            File.WriteAllText(Path.Combine(dest, OmsiOpl), BuildOmsiOpl(extraTriggers, MaxVarsFor(root)));
             return dest;
         }
 

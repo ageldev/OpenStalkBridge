@@ -105,21 +105,53 @@ namespace OpenStalkBridge
 
         private static bool IsOwn(string line) => Array.Exists(OwnNames, n => n.Equals(line.Trim(), StringComparison.OrdinalIgnoreCase));
 
+        /// <summary>
+        /// Folders whose "Vehicles" openOMSI also reads: the OMSI 2 folder it was set up with, and its own content folder
+        /// (mods). folder = where openOMSI is installed.
+        /// </summary>
+        public static List<string> ContentFolders(string? folder)
+        {
+            var l = new List<string>();
+            if (string.IsNullOrEmpty(folder)) return l;
+            try
+            {
+                string? own = Environment.GetEnvironmentVariable("OMSI_CONTENT");
+                string cfg = Path.Combine(folder, "openomsi-folders.cfg");
+                if (string.IsNullOrEmpty(own) && File.Exists(cfg)) own = FolderLine(cfg, "content") is string c ? Path.Combine(folder, c) : null;
+                l.Add(string.IsNullOrEmpty(own) ? Path.Combine(folder, "content") : own);
+                string? dir = SettingsFolder(folder);
+                string set = dir == null ? "" : Path.Combine(dir, "launcher.json");
+                if (File.Exists(set))
+                {
+                    using var j = System.Text.Json.JsonDocument.Parse(File.ReadAllText(set));
+                    if (j.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object && j.RootElement.TryGetProperty("root", out var r)
+                        && r.ValueKind == System.Text.Json.JsonValueKind.String && r.GetString() is string root && root.Length > 0) l.Add(root);
+                }
+            }
+            catch { }
+            return l;
+        }
+
+        private static string? FolderLine(string cfg, string key)
+        {
+            foreach (string raw in File.ReadAllLines(cfg))
+            {
+                string t = raw.Split('#')[0].Trim();
+                int i = t.IndexOf('=');
+                if (i < 0 || !t.Substring(0, i).Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+                string v = t.Substring(i + 1).Trim().Trim('"');
+                if (v.Length > 0) return v;
+            }
+            return null;
+        }
+
         /// <summary>Like openOMSI: OMSI_USER_DIR, then "settings = ..." in openomsi-folders.cfg beside the program, then ~/.openomsi.</summary>
         private static string? SettingsFolder(string folder)
         {
             string? env = Environment.GetEnvironmentVariable("OMSI_USER_DIR");
             if (!string.IsNullOrEmpty(env)) return env;
             string cfg = Path.Combine(folder, "openomsi-folders.cfg");
-            if (File.Exists(cfg))
-                foreach (string raw in File.ReadAllLines(cfg))
-                {
-                    string l = raw.Split('#')[0].Trim();
-                    int i = l.IndexOf('=');
-                    if (i < 0 || !l.Substring(0, i).Trim().Equals("settings", StringComparison.OrdinalIgnoreCase)) continue;
-                    string v = l.Substring(i + 1).Trim().Trim('"');
-                    if (v.Length > 0) return Path.Combine(folder, v);
-                }
+            if (File.Exists(cfg) && FolderLine(cfg, "settings") is string own) return Path.Combine(folder, own);
             string? home = Environment.GetEnvironmentVariable("HOME") ?? Environment.GetEnvironmentVariable("USERPROFILE");
             return string.IsNullOrEmpty(home) ? null : Path.Combine(home, ".openomsi");
         }

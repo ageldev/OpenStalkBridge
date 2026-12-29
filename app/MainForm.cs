@@ -65,7 +65,7 @@ namespace OpenStalkBridge
             _startHidden = startMinimized && _cfg.StartMinimized;
             _evo = new AcEvoLink(() => _cfg);
             _bng = new BeamNgLink(() => _cfg);
-            _omsi = new OmsiLink(() => _cfg);
+            _omsi = new OmsiLink(() => _cfg) { Buses = () => GameLocator.OmsiBusList, AskedVars = GameLocator.OmsiAskedVars };
             _router = new GameRouter(_pipe, _evo, _bng, _omsi);
             // AC EVO's keys are on the number pad: tell the user when the app had to switch NumLock on
             KeySender.NumLockTurnedOn += () =>
@@ -929,6 +929,40 @@ namespace OpenStalkBridge
             return list;
         }
 
+        private System.Threading.Tasks.Task? _omsiScan;
+        private string _omsiScanOf = "";
+
+        /// <summary>
+        /// Reads the installed OMSI buses in the background: at the start, and again when a bus was added. True once that is done
+        /// (the plugin is put in place after it, because its list holds the names those buses use).
+        /// </summary>
+        private bool OmsiBusesRead()
+        {
+            if (!_cfg.OmsiEnabled) return true;
+            if (_omsiScan != null && !_omsiScan.IsCompleted) return false;
+            var roots = GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath);
+            foreach (string r in OpenOmsi.ContentFolders(OpenOmsiFolder)) roots.Add(r);
+            string of = "";
+            foreach (string r in roots)
+                try { string v = System.IO.Path.Combine(r, "Vehicles"); if (System.IO.Directory.Exists(v)) of += v + System.IO.Directory.GetLastWriteTimeUtc(v).Ticks + ";"; } catch { }
+            if (of.Length == 0 || of == _omsiScanOf) return true;
+            if (GameLocator.OmsiBusList != null && GameLocator.OmsiRunning()) return true;   // later: do not take disk time from the game
+            _omsiScanOf = of;
+            _omsiScan = System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.BelowNormal;
+                    long t = Environment.TickCount64;
+                    var b = OmsiBuses.Scan(roots);
+                    GameLocator.OmsiBusList = b;
+                    Log.Write($"OMSI: read the controls of {b.List.Count} buses in {Environment.TickCount64 - t} ms");
+                }
+                catch (Exception ex) { Log.Write("OMSI: the buses could not be read: " + ex.Message); }
+            }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskCreationOptions.LongRunning, System.Threading.Tasks.TaskScheduler.Default);
+            return false;
+        }
+
         private void RefreshGameStatus()
         {
             var bng = GameLocator.CheckBeamNg();
@@ -951,8 +985,11 @@ namespace OpenStalkBridge
             }
             var om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers());
             // same as BeamNG: put the plugin in place by itself (OMSI keeps it locked while running, so try once)
-            string omsiFor = string.Join(";", OmsiCustomTriggers());
-            if (om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !GameLocator.OmsiRunning())
+            bool busesRead = OmsiBusesRead();
+            if (!busesRead && om.Installed) om.Current = true;   // not known yet: do not call it out of date
+            string omsiFor = "";
+            try { if (om.Found) omsiFor = GameLocator.BuildOmsiOpl(OmsiCustomTriggers()); } catch { }
+            if (busesRead && om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !GameLocator.OmsiRunning())
             {
                 _omsiAutoFor = omsiFor;
                 try

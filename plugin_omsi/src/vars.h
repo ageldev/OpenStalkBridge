@@ -42,7 +42,6 @@ static const char* const kVars[] = {
     "antrieb_getr_gang",       // the gear the gearbox is in (automatic and manual buses)
     "hebel_ratardera",
     "haltewunsch",             // stop requested by a passenger
-    "haltewunschlampe",        // the "stop" lamp
     // set by OMSI itself for every bus: a passenger wants to get off at exit n; the bus script
     // reports which exits and entries are open. These tell which doors a stop needs.
     "PAX_Exit0_Req", "PAX_Exit0_Open",
@@ -50,7 +49,7 @@ static const char* const kVars[] = {
     "PAX_Exit2_Req", "PAX_Exit2_Open",
     "PAX_Exit3_Req", "PAX_Exit3_Open",
     "PAX_Exit4_Req", "PAX_Exit4_Open",
-    "PAX_Exit5_Req",
+    "PAX_Exit5_Req", "haltewunsch_4",
     // Other names for the same switches, from a scan of more than 1,000 bus scripts (OMSI only asks for the ones a bus has,
     // so the app knows which kind of bus it is; see the tables in app/OmsiLink.cs).
     // light switch
@@ -61,7 +60,7 @@ static const char* const kVars[] = {
     // signals of the C2 Family: -1 left, 0 off, 1 right; hazard lights
     "C2_CP_Blinkerhebel_pos", "C2_CP_Blinker_warn",
     // wipers
-    "Wipermode", "wiperstopping", "wiper_mode_count", "cockpit_indicatorStalk_Wiper_rot", "cp_wischersw_change", "cockpit_wischer_drehschalter_mode",
+    "Wipermode", "wiperstopping", "wiper_mode_count", "cockpit_indicatorStalk_Wiper_rot", "cockpit_wischer_drehschalter_mode",
     "C2_CP_Scheibenwischerstufe_pos",
     // fog lights
     "cp_nebel_targeton", "cp_frontfogs_switch", "C2_CP_Lichtdrehschalter_y_pos", "lights_sw_nebel", "cp_licht_nebelschluss_sw",
@@ -69,8 +68,9 @@ static const char* const kVars[] = {
     // bus stop brake, door release, kneeling
     "cp_tuerfreigabe_sw_anim", "door0", "door2",   // Lion's City
     "cp_brakevalve_licht", "C2_Bremse_Haltestellenbremse_sw",
-    "C2_CP_Kneeling", "cp_kneeling_targeton", "kneeling", "kneel_allowed", "kneel_mode", "BusKneeling", "VDV_kneeling_man",
+    "C2_CP_Kneeling", "cp_kneeling_targeton", "kneeling", "kneel_allowed", "kneel_mode", "BusKneeling",
     "swiatla_sw", "przeciwmglowe_przod", "lights_nebelschluss",   // Urbino IV: light switch 0 / 0.5 / 1, front fog switch, rear fog switch
+    "in_front_door_lock_button", "cp_kneeling",   // Conecto 628: door buttons shifted by one (0) or not (1); the bus is lowered
     "cockpit_gangD",           // D is lit (Lion's City)
 };
 static const char* const kTriggers[] = {
@@ -123,6 +123,7 @@ static const char* const kTriggers[] = {
     "280_bremse_halte_toggle",
     "C2_CP_BT_Kneeling", "C2_CP_BT_Kneeling_off", "cp_kneeling_toggleon", "cp_kneeling_toggleoff", "cp_kneeling_toggleon_off", "cp_kneeling_toggleoff_off", "kneelSwitch", "cp_kneeling_switch", "cluster_kneeling_down", "cluster_kneeling_up", "vdv_kneel_down", "vdv_kneel_up",
     "kw_scheinwerfer_up", "kw_scheinwerfer_down", "cp_kneeling",
+    "cp_kneeling2_toggle", "bus_20h-switch",                        // Conecto 628: raise (cp_kneeling_toggle only lowers)
     "cp_kneel_down", "cp_kneel_up",               // Masterbus Gen 3 / Masterdeck
     "cp_przeciwprzod", "cp_przeciwtyl",           // Urbino IV: front / rear fog light
 };

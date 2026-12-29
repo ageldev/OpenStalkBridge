@@ -44,7 +44,6 @@ FrontFogLight
 antrieb_getr_gang
 hebel_ratardera
 haltewunsch
-haltewunschlampe
 PAX_Exit0_Req
 PAX_Exit0_Open
 PAX_Exit1_Req
@@ -58,6 +57,7 @@ PAX_Exit3_Open
 PAX_Exit4_Req
 PAX_Exit4_Open
 PAX_Exit5_Req
+haltewunsch_4
 vdv_lichtschalter_rot_mode
 light_mode
 lightswitch_mode
@@ -76,7 +76,6 @@ Wipermode
 wiperstopping
 wiper_mode_count
 cockpit_indicatorStalk_Wiper_rot
-cp_wischersw_change
 cockpit_wischer_drehschalter_mode
 C2_CP_Scheibenwischerstufe_pos
 cp_nebel_targeton
@@ -98,14 +97,20 @@ kneeling
 kneel_allowed
 kneel_mode
 BusKneeling
-VDV_kneeling_man
 swiatla_sw
 przeciwmglowe_przod
 lights_nebelschluss
+in_front_door_lock_button
+cp_kneeling
 cockpit_gangD
 
+[stringvarlist]
+2
+openomsi_vehicle_manufacturer
+openomsi_vehicle_model
+
 [triggers]
-89
+91
 blinker_left_set
 blinker_right_set
 blinker_off
@@ -191,6 +196,8 @@ vdv_kneel_up
 kw_scheinwerfer_up
 kw_scheinwerfer_down
 cp_kneeling
+cp_kneeling2_toggle
+bus_20h-switch
 cp_kneel_down
 cp_kneel_up
 cp_przeciwprzod

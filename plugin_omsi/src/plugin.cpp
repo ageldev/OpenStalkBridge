@@ -39,14 +39,17 @@ constexpr unsigned short kStatePort = 4447;
 constexpr unsigned short kCommandPort = 4448;
 
 std::mutex g_lock;
-float g_vals[kVarCount] = {};
-float g_logged[kVarCount];
-bool g_writeWant[kVarCount] = {};
-float g_writeVal[kVarCount] = {};
+// Variables and triggers come from the lists in openstalk_omsi.opl (OMSI numbers them in that order), so the app can add
+// the names the installed buses use. vars.h holds the built-in lists, used when the file cannot be read.
+std::vector<std::string> g_var;
+std::vector<float> g_vals, g_logged, g_writeVal;
+std::vector<char> g_writeWant;
 // when OMSI last asked for each variable: it only asks for the ones the bus has, so the app is told only about those
-DWORD g_seenAt[kVarCount] = {};
-// Triggers come from the [triggers] list of openstalk_omsi.opl (OMSI numbers them in that order), so the app can add
-// trigger names the user picked for other buses. vars.h holds the built-in list, used when the file cannot be read.
+std::vector<DWORD> g_seenAt;
+int g_velocity = -1, g_volt = -1, g_blinkL = -1, g_blinkR = -1;   // change all the time: not logged
+// the bus's name, as openOMSI tells it (OMSI 2 has no such variables and skips them): 0 manufacturer, 1 model
+std::string g_bus[2];
+DWORD g_busAt[2] = {};
 std::vector<std::string> g_trig;
 std::vector<int> g_fire;          // presses still to do: one frame true, then one frame false each
 std::vector<char> g_down;         // what the game was told in the last frame
@@ -77,7 +80,7 @@ int TrigIndex(const char* name)
 
 int VarIndex(const char* name)
 {
-    for (int i = 0; i < kVarCount; i++) if (_stricmp(kVars[i], name) == 0) return i;
+    for (size_t i = 0; i < g_var.size(); i++) if (_stricmp(g_var[i].c_str(), name) == 0) return static_cast<int>(i);
     return -1;
 }
 
@@ -110,8 +113,8 @@ void Command(char* s)
         int i = VarIndex(arg);
         if (i < 0) { Log("unknown variable '%s'", arg); return; }
         g_writeVal[i] = static_cast<float>(std::atof(e + 1));
-        g_writeWant[i] = true;
-        Log("write %s = %g", kVars[i], g_writeVal[i]);
+        g_writeWant[i] = 1;
+        Log("write %s = %g", g_var[i].c_str(), g_writeVal[i]);
     }
 }
 
@@ -139,10 +142,14 @@ void NetLoop()
                 std::lock_guard<std::mutex> g(g_lock);
                 std::snprintf(v, sizeof(v), ";frames=%ld", g_frames);
                 msg += v;
-                for (int i = 0; i < kVarCount; i++) {
+                static const char* const kBus[2] = {"@maker", "@model"};
+                for (int i = 0; i < 2; i++)
+                    if (!g_bus[i].empty() && static_cast<int>(now - g_busAt[i]) <= 2000) { msg += ";"; msg += kBus[i]; msg += "="; msg += g_bus[i]; }
+                for (size_t i = 0; i < g_var.size(); i++) {
                     // signed: the game may have asked for it a moment after "now" was read
                     if (!g_seenAt[i] || static_cast<int>(now - g_seenAt[i]) > 2000) continue;   // not on this bus
-                    std::snprintf(v, sizeof(v), ";%s=%g", kVars[i], g_vals[i]);
+                    std::snprintf(v, sizeof(v), "=%g", g_vals[i]);
+                    msg += ";"; msg += g_var[i];
                     msg += v;
                 }
             }
@@ -151,29 +158,48 @@ void NetLoop()
     }
 }
 
-void LoadTriggers()
+// One list of the .opl: "[section]", a count, then that many names.
+std::vector<std::string> ReadList(const char* section)
 {
-    g_trig.clear();
+    std::vector<std::string> out;
     if (FILE* f = std::fopen((g_dir + "openstalk_omsi.opl").c_str(), "r")) {
         char line[256];
-        int state = 0, left = 0;           // 0 looking for [triggers], 1 count next, 2 names
+        int state = 0, left = 0;           // 0 looking for the section, 1 count next, 2 names
         while (std::fgets(line, sizeof(line), f)) {
             size_t n = std::strlen(line);
             while (n && (line[n - 1] == '\r' || line[n - 1] == '\n' || line[n - 1] == ' ' || line[n - 1] == '\t')) line[--n] = 0;
-            if (state == 0) { if (_stricmp(line, "[triggers]") == 0) state = 1; }
+            if (state == 0) { if (_stricmp(line, section) == 0) state = 1; }
             else if (state == 1) { if (n) { left = std::atoi(line); state = 2; } }
-            else if (left > 0) { g_trig.emplace_back(line); left--; }
+            else if (left > 0) { out.emplace_back(line); left--; }
             else break;
         }
         std::fclose(f);
     }
+    return out;
+}
+
+void LoadLists()
+{
+    g_trig = ReadList("[triggers]");
     if (g_trig.empty()) {
         Log("could not read the trigger list from openstalk_omsi.opl, using the built-in one");
         for (int i = 0; i < kTrigCount; i++) g_trig.emplace_back(kTriggers[i]);
     }
+    g_var = ReadList("[varlist]");
+    if (g_var.empty()) {
+        Log("could not read the variable list from openstalk_omsi.opl, using the built-in one");
+        for (int i = 0; i < kVarCount; i++) g_var.emplace_back(kVars[i]);
+    }
     g_fire.assign(g_trig.size(), 0);
     g_hold.assign(g_trig.size(), 0);
     g_down.assign(g_trig.size(), 0);
+    g_vals.assign(g_var.size(), 0.f);
+    g_logged.assign(g_var.size(), NAN);
+    g_writeVal.assign(g_var.size(), 0.f);
+    g_writeWant.assign(g_var.size(), 0);
+    g_seenAt.assign(g_var.size(), 0);
+    g_velocity = VarIndex("Velocity"); g_volt = VarIndex("elec_busbar_main");
+    g_blinkL = VarIndex("lights_blinker_l"); g_blinkR = VarIndex("lights_blinker_r");
 }
 
 } // namespace
@@ -190,9 +216,8 @@ void __stdcall PluginStart(void* /*owner*/)
     g_dir = path;
     g_dir = g_dir.substr(0, g_dir.find_last_of("\\/") + 1);
     g_log = std::fopen((g_dir + "openstalk_omsi.log").c_str(), "w");
-    LoadTriggers();
-    Log("OpenStalk Bridge OMSI plugin %s started (%d variables, %d triggers)", OSB_VERSION, kVarCount, static_cast<int>(g_trig.size()));
-    for (float& f : g_logged) f = NAN;
+    LoadLists();
+    Log("OpenStalk Bridge OMSI plugin %s started (%d variables, %d triggers)", OSB_VERSION, static_cast<int>(g_var.size()), static_cast<int>(g_trig.size()));
 
     WSADATA w;
     if (WSAStartup(MAKEWORD(2, 2), &w) != 0) { Log("WSAStartup failed"); return; }
@@ -223,8 +248,8 @@ void __stdcall PluginFinalize()
 
 void __stdcall AccessVariable(unsigned short i, float* value, bool* write)
 {
-    if (i >= kVarCount || !value) return;
     std::lock_guard<std::mutex> g(g_lock);
+    if (i >= g_var.size() || !value) return;
     // OMSI calls this only for the variables the bus has: the first one in the list (lights_sw_blinker) is missing
     // on some buses, and the app then thought no bus was driven. Any call means OMSI is running a bus.
     g_frames++;
@@ -232,20 +257,19 @@ void __stdcall AccessVariable(unsigned short i, float* value, bool* write)
     if (g_writeWant[i] && write) {
         *value = g_writeVal[i];
         *write = true;
-        g_writeWant[i] = false;
+        g_writeWant[i] = 0;
     }
     g_vals[i] = *value;
     // log changes (not the speed and voltage, they change all the time)
-    static const int vel = VarIndex("Velocity"), volt = VarIndex("elec_busbar_main"),
-                     bl = VarIndex("lights_blinker_l"), br = VarIndex("lights_blinker_r");
-    if (i == vel || i == volt || i == bl || i == br) return;
-    if (std::strncmp(kVars[i], "PAX_", 4) == 0 && std::strstr(kVars[i], "_Open")) return;
+    if (i == g_velocity || i == g_volt || i == g_blinkL || i == g_blinkR) return;
+    const char* name = g_var[i].c_str();
+    if (std::strncmp(name, "PAX_", 4) == 0 && std::strstr(name, "_Open")) return;
     // doors move smoothly: log only closed / moving / open
     float v = *value;
-    if (std::strncmp(kVars[i], "door_", 5) == 0) v = v < 0.02f ? 0.f : v > 0.98f ? 1.f : 0.5f;
+    if (std::strncmp(name, "door_", 5) == 0) v = v < 0.02f ? 0.f : v > 0.98f ? 1.f : 0.5f;
     if (!(std::fabs(g_logged[i] - v) < 0.001f)) {
         g_logged[i] = v;
-        Log("%s = %g", kVars[i], v);
+        Log("%s = %g", name, v);
     }
 }
 
@@ -262,6 +286,19 @@ void __stdcall AccessTrigger(unsigned short i, bool* active)
 }
 
 void __stdcall AccessSystemVariable(unsigned short, float*, bool*) {}
-void __stdcall AccessStringVariable(unsigned short, wchar_t*, bool*) {}
+
+// Only read: the bus's manufacturer and model (openOMSI; see [stringvarlist] in the .opl).
+void __stdcall AccessStringVariable(unsigned short i, wchar_t* text, bool*)
+{
+    if (i > 1 || !text) return;
+    std::string s;
+    for (int k = 0; k < 120 && text[k]; k++) {
+        wchar_t c = text[k];
+        s += c > 126 || c < 32 || c == L';' || c == L'=' ? '?' : static_cast<char>(c);
+    }
+    std::lock_guard<std::mutex> g(g_lock);
+    g_busAt[i] = GetTickCount();
+    if (s != g_bus[i]) { g_bus[i] = s; Log("bus %s: %s", i == 0 ? "manufacturer" : "model", s.c_str()); }
+}
 
 } // extern "C"
