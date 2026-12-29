@@ -47,11 +47,20 @@ namespace OpenStalkBridge
         public readonly Dictionary<string, int> StopVars = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         /// <summary>The stop brake has a switch of its own (bremse_halte alone is also on while a door is open).</summary>
         public bool StopSwitch;
+        /// <summary>The variables of door leaf 0 .. 7. Ikarus and a few others name the rear ones door_2L, door_2R, door_3L ...</summary>
+        public readonly string[] LeafNames = { "door_0", "door_1", "door_2", "door_3", "door_4", "door_5", "door_6", "door_7" };
+        public static int LeafOf(string name)
+        {
+            var m = Regex.Match(name, @"^door_?(\d)([LR]?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (!m.Success) return -1;
+            int n = m.Groups[1].Value[0] - '0';
+            return m.Groups[2].Length == 0 ? n : n < 1 ? -1 : 2 * (n - 1) + (m.Groups[2].Value.Equals("R", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+        }
         /// <summary>Options of the bus its door keys ask for.</summary>
         public readonly HashSet<string> DoorNeeds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public void TakeLights(OmsiBus o)
         {
-            StopSwitch = o.StopSwitch; DoorNeeds.UnionWith(o.DoorNeeds);
+            StopSwitch = o.StopSwitch; DoorNeeds.UnionWith(o.DoorNeeds); Array.Copy(o.LeafNames, LeafNames, 8);
             foreach (var kv in o.StopVars) StopVars[kv.Key] = kv.Value;
             LightKeys.AddRange(o.LightKeys); LightKnobs.AddRange(o.LightKnobs); LightSwitches.AddRange(o.LightSwitches);
             foreach (var kv in o.LightNeeds) LightNeeds[kv.Key] = kv.Value;
@@ -212,6 +221,12 @@ namespace OpenStalkBridge
         private static readonly Regex LightWord = new Regex(@"nebel|fog|przeciwm|przeciwp|przeciwt|mgieln|kw_(scheinwerfer|standlicht|fernlicht)|lights_(abbl|stand|fern|sw_)|light_?(mode|switch)|licht(dreh|schalter)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
         private static readonly Regex KeyName = new Regex(@"\{trigger:([^}\r\n]*)\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        /// <summary>Some add-ons save their scripts as Unicode (Ikarus).</summary>
+        private static string Decode(byte[] raw)
+        {
+            using var r = new StreamReader(new MemoryStream(raw), Latin1, detectEncodingFromByteOrderMarks: true);
+            return r.ReadToEnd();
+        }
         private Script? Load(string file)
         {
             if (_scripts.TryGetValue(file, out var done)) return done;
@@ -223,7 +238,7 @@ namespace OpenStalkBridge
                     // many add-ons carry a copy of the same script
                     byte[] raw = File.ReadAllBytes(file);
                     string id = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(raw));
-                    if (!_byText.TryGetValue(id, out s)) _byText[id] = s = Read(Latin1.GetString(raw));
+                    if (!_byText.TryGetValue(id, out s)) _byText[id] = s = Read(Decode(raw));
                 }
             }
             catch { }
@@ -386,10 +401,16 @@ namespace OpenStalkBridge
             bus.RearFog = Lamp(rear, frame, byKey, true);
             var all = new List<string>(front); all.AddRange(rear); all.AddRange(OmsiLights.LampNames);
             Lights(bus, all, frame, byKey, byMouse);
+            foreach (var p in parts) foreach (var b in p.Blocks) foreach (var st in b.Stores)
+            {
+                char last = st.Var[st.Var.Length - 1];
+                int lf = last == 'L' || last == 'R' ? OmsiBus.LeafOf(st.Var) : -1;
+                if (lf >= 0 && lf < 8) bus.LeafNames[lf] = st.Var;
+            }
             bus.StopSwitch = parts.Exists(p => p.Blocks.Exists(b => b.Stores.Exists(x => x.Var.Equals("bremse_halte_sw", StringComparison.OrdinalIgnoreCase))));
             foreach (var p in parts) foreach (var b in p.Blocks)
                 if (b.Trigger && b.Name.StartsWith("bus_door", StringComparison.OrdinalIgnoreCase))
-                    foreach (var st in b.Stores) foreach (var d in st.Why) if (Option.IsMatch(d.Var) && bus.DoorNeeds.Count < 6) bus.DoorNeeds.Add(d.Var);
+                    foreach (var st in b.Stores) foreach (var d in st.Why) if ((Option.IsMatch(d.Var) || d.Var.EndsWith("s_type", StringComparison.OrdinalIgnoreCase)) && bus.DoorNeeds.Count < 6) bus.DoorNeeds.Add(d.Var);
             foreach (var (v, door) in new[] { ("haltewunsch", 1), ("haltewunsch_2", 2), ("haltewunsch_3", 3) })
                 if (bus.Triggers.Contains("door_haltewunsch_2") && !bus.Triggers.Contains("int_haltewunsch") && frame.TryGetValue(v, out var hw)
                     && !hw.Exists(x => x.Item2.Exists(d => d.Var.StartsWith("PAX_Exit", StringComparison.OrdinalIgnoreCase)))) bus.StopVars[v] = door;
@@ -455,7 +476,6 @@ namespace OpenStalkBridge
             foreach (string k in OmsiLights.LightKeyNames) if (bus.Triggers.Contains(k) && !bus.LightKeys.Exists(x => x.Equals(k, StringComparison.OrdinalIgnoreCase))) bus.LightKeys.Add(k);
         }
 
-        private static readonly Regex Leaf = new Regex(@"^door_?(\d)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex Exit = new Regex(@"^PAX_(Exit|Entry)(\d+)_Open$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         /// <summary>Which door leaf lets passengers out at which exit: the door script opens an exit once its leaf is open.</summary>
@@ -473,9 +493,8 @@ namespace OpenStalkBridge
                     bool has1 = false, has0 = false;
                     foreach (var d in st.Item2)
                     {
-                        var l = Leaf.Match(d.Var);
-                        if (!l.Success || d.Op == '<' || d.Op == '!') continue;
-                        int leaf = l.Groups[1].Value[0] - '0';
+                        int leaf = OmsiBus.LeafOf(d.Var);
+                        if (leaf < 0 || d.Op == '<' || d.Op == '!') continue;
                         if (leaf == 1) has1 = true;
                         if (leaf == 0) has0 = true;
                         if (leaf < best) best = leaf;
@@ -657,6 +676,7 @@ namespace OpenStalkBridge
             {
                 foreach (string v in b.StopVars.Keys) Add(v, 4);
                 foreach (string v in b.DoorNeeds) Add(v, 3);
+                foreach (string v in b.LeafNames) if (v.EndsWith("L", StringComparison.OrdinalIgnoreCase) || v.EndsWith("R", StringComparison.OrdinalIgnoreCase)) Add(v, 4);
                 if (b.Vars.Contains("kneel_uplock") && b.Vars.Contains("kneel_setpoint")) Add("kneel_setpoint", 4);
                 foreach (string v in b.LightSwitches) Add(v, 3);
                 foreach (string v in b.LightNeeds.Keys) Add(v, 1);

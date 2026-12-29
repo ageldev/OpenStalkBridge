@@ -675,9 +675,11 @@ namespace OpenStalkBridge
         private bool ShortDoors => Has("door0") && Has("door2");
         // The whole set of controls of that bus; the Urbino II shares only the door names
         private bool Lion => ShortDoors && Has("cp_drehschalter_mode") && Has("cp_tuerfreigabe_sw_anim") && !Has("Wipermode") && !Has("lightswitch_mode");
-        private double Leaf(int i) => !ShortDoors ? Raw("door_" + i) : i == 0 || i == 2 ? Raw("door" + i) : i == 4 ? (ExitOpen(2) ? 1 : 0) : i == 6 ? (ExitOpen(4) ? 1 : 0) : 0;
-        private bool LeafLive(int i) => !ShortDoors ? Live("door_" + i) : i == 0 || i == 2 ? Live("door" + i) : false;
-        private bool LeafHas(int i) => !ShortDoors ? Has("door_" + i) : i == 0 || i == 2;
+        private static readonly string[] PlainLeaves = new OmsiBus().LeafNames;
+        private string LeafName(int i) => _file != null && Has(_file.LeafNames[i]) ? _file.LeafNames[i] : PlainLeaves[i];
+        private double Leaf(int i) => !ShortDoors ? Raw(LeafName(i)) : i == 0 || i == 2 ? Raw("door" + i) : i == 4 ? (ExitOpen(2) ? 1 : 0) : i == 6 ? (ExitOpen(4) ? 1 : 0) : 0;
+        private bool LeafLive(int i) => !ShortDoors ? Live(LeafName(i)) : i == 0 || i == 2 ? Live("door" + i) : false;
+        private bool LeafHas(int i) => !ShortDoors ? Has(LeafName(i)) : i == 0 || i == 2;
         // Leaf 1 is the second half of the front door on MAN, C2 and most buses, but the rear door on Irisbus / Iveco and a few
         // others. Known by the bus's own switches, else learnt: leaf 1 alone is open and lets passengers out, not in.
         private bool _leaf1Rear, _rearSeen;
@@ -723,9 +725,10 @@ namespace OpenStalkBridge
         /// <summary>Presses a door key; watch = learn which exits it opens (only when it is the one key pressed).</summary>
         private void DoorKey(string key, long at, bool watch = true, int hold = 450)
         {
+            if (key.Length == 0) return;
             if (at - _lastDoorPress < 3500) watch = false;   // doors of an earlier press may still be moving
             _lastDoorPress = Math.Max(_lastDoorPress, at);
-            if (key == "bus_dooraft" && Has("cp_licht_nebelschluss_sw")) _later.Add((at, "T:280_bremse_halte_toggle"));   // Ikarus: own stop brake key
+            if (key == "bus_dooraft" && (_file != null ? !HasKey("bus_dooraft") && HasKey("280_bremse_halte_toggle") : Has("cp_licht_nebelschluss_sw"))) _later.Add((at, "T:280_bremse_halte_toggle"));   // Ikarus: own stop brake key
             else Hold(key, at, hold);   // some buses (Renown) open the door only if the button is held for 0.3 s
             if (watch) _later.Add((at, "W:" + key));   // start watching when it is sent (handled in Poll)
         }
@@ -737,7 +740,17 @@ namespace OpenStalkBridge
         private long _splitCheckUntil, _splitSeenAt, _splitStopAt;
         private bool _splitClosing;
         private bool Split => Conecto ? Raw("in_front_door_lock_button") < 0.5 : _frontSplit;
-        private string RearKey(int door) => "bus_doorfront" + (door + (Split ? 1 : 0));   // 1 = the door behind the front one
+        /// <summary>The front door's key: Num /, except on a few buses where that is the second door (Ikarus 280.33).</summary>
+        private string FrontKey => _mapFront ?? "bus_doorfront0";
+        /// <summary>The key of a door (1 = the door behind the front one); empty when its script says there is none.</summary>
+        private string RearKey(int door)
+        {
+            if (_mapRear.TryGetValue(door, out var known)) return known;
+            string k = "bus_doorfront" + (door + (Split ? 1 : 0));
+            if (Conecto || !_mapKeys.Contains(k) || !_keyLeaves.TryGetValue(k, out var l)) return k;
+            foreach (int i in l) if (i / 2 == door || (door == 1 && i == 1 && Leaf1Rear)) return k;
+            return "";       // that key is another door's
+        }
         private void SplitCheck(long now)
         {
             if (_splitSeenAt != 0 && now >= _splitSeenAt)
@@ -805,7 +818,7 @@ namespace OpenStalkBridge
             }
             if (!open && !_frontTogether && Leaf1Front && !Conecto) _splitCheckUntil = at + 6000;
             if (open && _frontCloseKey) DoorKey("bus_doorfront1", at, watch: false, hold: CloseHoldMs);
-            else DoorKey("bus_doorfront0", at);
+            else DoorKey(FrontKey, at);
             _frontCheckAt = open && London && !_frontCloseKey ? at + 1500 : 0;
         }
         private bool? _rearAuto;         // the bus opens requested rear doors by itself when the stop brake is on (null = not known yet)
@@ -814,7 +827,7 @@ namespace OpenStalkBridge
         private List<string>? _autoKeys;
         private bool KeyKnownForOpenDoor()
         {
-            foreach (var kv in _keyLeaves) if (kv.Key != "bus_doorfront0" && kv.Key != "bus_dooraft" && kv.Value.Overlaps(OpenLeaves())) return true;
+            foreach (var kv in _keyLeaves) if (kv.Key != FrontKey && kv.Key != "bus_dooraft" && kv.Value.Overlaps(OpenLeaves())) return true;
             return false;
         }
         private readonly bool[] _stopBefore = new bool[8];   // door leaves that were open before the stop button opened its doors
@@ -824,14 +837,14 @@ namespace OpenStalkBridge
         /// </summary>
         private bool RearOpen()
         {
-            _keyLeaves.TryGetValue("bus_doorfront0", out var front);
+            _keyLeaves.TryGetValue(FrontKey, out var front);
             for (int i = 0; i < 8; i++)
             {
                 if (!LeafOpen(i) || (front != null && front.Contains(i)) || (Split && i < 2)) continue;
                 if (RearLeaf(i)) return true;
                 if (_rearAuto == true) continue;
                 if ( (_stopOpen && !_stopBefore[i] && i != 0)) return true;
-                foreach (var kv in _keyLeaves) if (kv.Key != "bus_doorfront0" && kv.Value.Contains(i)) return true;
+                foreach (var kv in _keyLeaves) if (kv.Key != FrontKey && kv.Value.Contains(i)) return true;
             }
             return false;
         }
@@ -891,8 +904,8 @@ namespace OpenStalkBridge
                 // nothing opened and no rear key ever moved a door: a bus with a front door only - passengers get off there
                 bool rearKnown = _rearSeen || Split;
                 foreach (string k in DoorKeys)
-                    if (k != "bus_doorfront0" && k != "bus_dooraft" && ((_keyLeaves.TryGetValue(k, out var l) && l.Count > 0) || (_keyExits.TryGetValue(k, out var e) && e.Count > 0))) rearKnown = true;
-                bool frontExit = _keyExits.TryGetValue("bus_doorfront0", out var fe) && fe.Count > 0;
+                    if (k != FrontKey && k != "bus_dooraft" && ((_keyLeaves.TryGetValue(k, out var l) && l.Count > 0) || (_keyExits.TryGetValue(k, out var e) && e.Count > 0))) rearKnown = true;
+                bool frontExit = _keyExits.TryGetValue(FrontKey, out var fe) && fe.Count > 0;
                 if (_stopOpen && !rearKnown && (London || frontExit) && HasDoorVars1 && !DoorOpen(0, 7) && Math.Abs(Raw("Velocity")) < 1)
                 {
                     _noRearDoor = true;
@@ -953,7 +966,7 @@ namespace OpenStalkBridge
         private bool FrontLeaf(int leaf) => leaf == 0 || (leaf == 1 && !Leaf1Rear);
         private List<string> AllRearKeys()
         {
-            var keys = new List<string> { RearKey(1), RearKey(2), RearKey(3) };   // buses without a third / fourth door do not know these keys
+            var keys = new List<string> { RearKey(1), RearKey(2), RearKey(3) };   // (empty: no such door) buses without a third / fourth door do not know these keys
             if (Has("C2_CP_Kneeling")) keys.Add(RearKey(4));   // Capacity L: five doors
             if (_file != null)
             {
@@ -969,12 +982,13 @@ namespace OpenStalkBridge
                     if (!there) keys.RemoveAt(d - 1);
                 }
             }
+            keys.RemoveAll(k => k.Length == 0);
             return keys;
         }
         /// <summary>The door of bus_doorfront2 .. 4 (leaves 4-5, 6-7) reports that it is shut.</summary>
         private bool BackDoorShut(string key)
         {
-            int k = key[key.Length - 1] - '0' - (Split ? 1 : 0);
+            int k = DoorOfKey(key);
             if (!key.StartsWith("bus_doorfront", StringComparison.Ordinal) || k < 2 || k > 3) return false;
             return HasDoorVars && !LeafOpen(2 * k) && !LeafOpen(2 * k + 1) && !ExitOpen(2 * k - 2) && !ExitOpen(2 * k - 1);
         }
@@ -988,12 +1002,12 @@ namespace OpenStalkBridge
         private List<string> RearKeysFor(List<int> exits)
         {
             var keys = new List<string>();
-            void Add(string k) { if (!keys.Contains(k)) keys.Add(k); }
+            void Add(string k) { if (k.Length > 0 && !keys.Contains(k)) keys.Add(k); }
             foreach (int n in exits)
             {
                 string? learnt = null;
                 foreach (string key in DoorKeys)
-                    if (key != "bus_doorfront0" && _keyExits.TryGetValue(key, out var ke) && ke.Contains(n)) { learnt = key; break; }
+                    if (key != FrontKey && _keyExits.TryGetValue(key, out var ke) && ke.Contains(n)) { learnt = key; break; }
                 if (learnt != null) { Add(learnt); continue; }
                 if (_file != null && _file.ExitLeaf.TryGetValue(n, out int leaf))
                 {
@@ -1091,7 +1105,9 @@ namespace OpenStalkBridge
                                      : Has("C2_Bremse_Haltestellenbremse_sw") ? "C2_Bremse_Haltestellenbremse_sw"
                                      : Has("cp_tuerfreigabe_sw_anim") && Lion ? "cp_tuerfreigabe_sw_anim" : "bremse_halte_sw";   // Lion's City: door release switch, puts the brake on
         private bool PlainStopBrake => StopBrakeVar == "bremse_halte_sw" || StopBrakeVar == "cp_tuerfreigabe_sw_anim";
-        private bool StopBrakeLive => !_aftNoBrake && (StopBrakeVar != "bremse_halte_sw" || Has("bremse_halte_sw"));
+        /// <summary>Regional buses may have no bus stop brake at all.</summary>
+        private bool NoStopBrake => _file != null && !HasKey("bus_dooraft") && !HasKey("280_bremse_halte_toggle");
+        private bool StopBrakeLive => !_aftNoBrake && !NoStopBrake && (StopBrakeVar != "bremse_halte_sw" || Has("bremse_halte_sw"));
         private bool _rearKeyWorks;      // this bus's rear doors were seen to open with their key
         private bool _aftNoBrake;        // Num - was pressed for the stop brake and the brake switch did not move
         private long _brakeCheckAt;
@@ -1199,8 +1215,8 @@ namespace OpenStalkBridge
                     // the driver opened them with the door keys: the keys known to move the open doors, else Num *
                     _stopKeys.Clear(); _stopExits = new List<int>();
                     foreach (var kv in _keyLeaves)
-                        if (kv.Key != "bus_doorfront0" && kv.Key != "bus_dooraft") foreach (int i in kv.Value) if (LeafOpen(i) && !(Split && i == 1) && !_stopKeys.Contains(kv.Key)) _stopKeys.Add(kv.Key);
-                    if (_stopKeys.Count == 0) _stopKeys.Add(RearKey(1));
+                        if (kv.Key != FrontKey && kv.Key != "bus_dooraft") foreach (int i in kv.Value) if (LeafOpen(i) && !(Split && i == 1) && !_stopKeys.Contains(kv.Key)) _stopKeys.Add(kv.Key);
+                    if (_stopKeys.Count == 0 && RearKey(1).Length > 0) _stopKeys.Add(RearKey(1));
                 }
                 for (int n = 0; n < 8; n++) if (Live("PAX_Exit" + n + "_Open")) exitInfo = true;
                 foreach (string key in _stopKeys)
@@ -1249,7 +1265,7 @@ namespace OpenStalkBridge
                     doors = doors || has,                    // shown from the start, not only once a door has moved
                     fd = doors ? FrontOpen : Raw("PAX_Entry0_Open") > 0.5 || Raw("PAX_Entry1_Open") > 0.5,
                     rd = doors ? AnyRearLeafOpen : anyExit,        // front door / rear doors open
-                    kn = Kneeled, hkn = Conecto || Array.Exists(KneelVars, Has) || Has("cp_kneeling_targeton") || Live("bremse_kneeling") || Live("cp_kneeling_sw") || Live("cp_kneel_down_mode") || _kneelBelief,
+                    kn = Kneeled, hkn = !NoKneeling && (Conecto || Array.Exists(KneelVars, Has) || Has("cp_kneeling_targeton") || Live("bremse_kneeling") || Live("cp_kneeling_sw") || Live("cp_kneel_down_mode") || _kneelBelief),
                     sb = StopBrakeOn || (Lion && Raw("bremse_halte") > 0.5), hsb = StopBrakeLive || Lion,
                     fr = RearFogOn,
                     hw = StopRequested,
@@ -1442,8 +1458,11 @@ namespace OpenStalkBridge
             return true;
         }
 
+        /// <summary>Its files name no key for it.</summary>
+        private bool NoKneeling => _file != null && _file.KneelKeys.Count == 0 && !Array.Exists(KneelKeys, _file.Triggers.Contains) && !_file.Triggers.Contains("cp_kneeling2_toggle");
         private void Kneel()
         {
+            if (NoKneeling) { Log.Write("OMSI: this bus cannot kneel"); return; }
             bool down = !Kneeled;
             if (KneelByFile(down)) return;
             if (Conecto) { ConectoKneel(down); return; }
@@ -1889,7 +1908,7 @@ namespace OpenStalkBridge
         {
             // never leave a key pressed: let go now what was still to be let go
             foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
-            ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
+            ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _mapRear.Clear(); _mapFront = null; _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
             _later.Clear(); _kneelKey = null; _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
             _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _washed = false; _wiperStalk = -1; _wiperStopAt = 0; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); _fogLampAt = 0; _file = null; _name = ("", ""); _fileFor = "?"; _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
             _rearSeen = _stopFront = _by20h = _frontSplit = _frontTogether = false; _splitCheckUntil = _splitSeenAt = _splitStopAt = 0; _conectoBrakeAt = _conectoKneelAt = 0;

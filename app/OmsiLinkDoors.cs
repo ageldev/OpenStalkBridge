@@ -26,7 +26,14 @@ namespace OpenStalkBridge
             if (_file != null && _file.ExitLeaf.TryGetValue(n, out int leaf)) return FrontLeaf(leaf) ? 0 : Math.Max(1, leaf / 2);
             return -1;
         }
-        private int DoorOfKey(string key) => key == "bus_dooraft" ? 2 : key.StartsWith("bus_doorfront", StringComparison.Ordinal) ? key[key.Length - 1] - '0' - (Split ? 1 : 0) : 0;
+        private readonly Dictionary<int, string> _mapRear = new Dictionary<int, string>();          // door -> its key, from the script
+        private string? _mapFront;
+        private int DoorOfKey(string key)
+        {
+            foreach (var kv in _mapRear) if (kv.Value == key) return kv.Key;
+            return DoorByNumber(key);
+        }
+        private int DoorByNumber(string key) => key == "bus_dooraft" ? 2 : key.StartsWith("bus_doorfront", StringComparison.Ordinal) ? key[key.Length - 1] - '0' - (Split ? 1 : 0) : 0;
         private bool DoorHasLeaf(int d) => LeafHas(2 * d) || LeafHas(2 * d + 1) || (d == 1 && Leaf1Rear);
         private bool DoorShut(int d) => Leaf(2 * d) < 0.02 && Leaf(2 * d + 1) < 0.02 && !(d == 1 && Leaf1Rear && Leaf(1) >= 0.02);
 
@@ -45,11 +52,18 @@ namespace OpenStalkBridge
             foreach (int l in m.Auto) if (l >= 2) _rearDoorKnown = true;
             _mapKeys.Clear();
             foreach (var kv in m.Keys) if (kv.Value.Count > 0) { _mapKeys.Add(kv.Key); _keyLeaves[kv.Key] = new HashSet<int>(kv.Value); }
+            _mapRear.Clear(); _mapFront = null;
+            if (!Conecto && k0.Count > 0 && !k0.Contains(0) && !k0.Contains(1))
+                foreach (var kv in m.Keys) if (kv.Value.Count > 0 && new List<int>(kv.Value).TrueForAll(l => l < 2)) { _mapFront = kv.Key; break; }
+            for (int d = 1; d < 4 && !Conecto; d++)
+                foreach (var kv in m.Keys)
+                    // the key that moves this door and no other (some buses have one for all doors as well)
+                    if (!_mapRear.ContainsKey(d) && kv.Value.Count > 0 && new List<int>(kv.Value).TrueForAll(l => l == 2 * d || l == 2 * d + 1 || (d == 1 && l == 1 && Leaf1Rear))) _mapRear[d] = kv.Key;
             _doorHand.Clear(); _doorAuto.Clear();
             bool all = true, any = false;
             for (int d = 1; d < 4; d++)
             {
-                bool key = Of(RearKey(d)).Overlaps(new[] { 2 * d, 2 * d + 1 }), self = m.Auto.Contains(2 * d) || m.Auto.Contains(2 * d + 1);
+                bool key = Of(RearKey(d)).Overlaps(new[] { 2 * d, 2 * d + 1 }) || (d == 1 && Leaf1Rear && Of(RearKey(1)).Contains(1)), self = m.Auto.Contains(2 * d) || m.Auto.Contains(2 * d + 1);
                 if (key && !self) _doorHand.Add(d);
                 else if (self && !key) { _doorAuto.Add(d); any = true; }
                 if (key) all = false;
@@ -109,7 +123,7 @@ namespace OpenStalkBridge
                 // nobody asked, and this bus is known to open its rear doors by itself: ask for them first
                 bool askFirst = canAsk && !_doorHand.Contains(d) && (_doorAuto.Contains(d) || (_rearAuto == true && _stopExits.Count == 0));
                 string key = RearKey(d);
-                while (d > 1 && !HasKey(key) && key != RearKey(1)) key = RearKey(key[key.Length - 1] - '0' - (Split ? 1 : 0) - 1);
+                for (int e = d - 1; e > 0 && !HasKey(key); e--) key = RearKey(e);
                 if (!_doorPressed.Contains(d) && !askFirst)
                 {
                     _doorPressed.Add(d); _doorDue[d] = now + 2500;

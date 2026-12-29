@@ -15,13 +15,13 @@ namespace OpenStalkBridge
         public bool? FrontNeedsBrake;                                  // the front door opens only with the stop brake on (null = not known)
         public bool Known;                                             // the doors moved at all
 
-        private static readonly string[] DoorKeys = { "bus_doorfront0", "bus_doorfront1", "bus_doorfront2", "bus_doorfront3", "bus_doorfront4" };
+        private static readonly string[] DoorKeys = { "bus_doorfront0", "bus_doorfront1", "bus_doorfront2", "bus_doorfront3", "bus_doorfront4", "bus_doorfront5" };
 
         public OmsiDoors(OmsiProgram p, OmsiBus bus, IDictionary<string, double>? live)
         {
             var leaf = new int[8];
             int have = 0;
-            for (int i = 0; i < 8; i++) { leaf[i] = p.Var("door_" + i); if (leaf[i] >= 0) have++; }
+            for (int i = 0; i < 8; i++) { leaf[i] = p.Var(bus.LeafNames[i]); if (leaf[i] >= 0) have++; }
             if (have < 2) return;
             var m = OmsiVm.Ready(p);
             if (live != null) foreach (string n in bus.DoorNeeds) if (live.TryGetValue(n, out double v)) { int i = p.Var(n); if (i >= 0) m.Pin(i, (float)v); }
