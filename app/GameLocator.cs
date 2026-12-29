@@ -243,6 +243,34 @@ namespace OpenStalkBridge
         internal static volatile OmsiBuses? OmsiBusList;
         /// <summary>What the running game loaded, when buses were read while it runs (null: the same as the list would be now).</summary>
         internal static volatile string? OmsiLoadedOpl;
+        /// <summary>What was written for the next start of the game while it ran with OmsiLoadedOpl.</summary>
+        internal static volatile string? OmsiNextOpl;
+        /// <summary>The names in one section of a plugin list.</summary>
+        internal static HashSet<string> OplNames(string opl, string section)
+        {
+            var lines = new List<string>(opl.Split('\n')).ConvertAll(x => x.Trim());
+            int at = lines.IndexOf(section);
+            return new HashSet<string>(at < 0 || at + 1 >= lines.Count || !int.TryParse(lines[at + 1], out int n) ? new List<string>() : lines.GetRange(at + 2, Math.Min(n, lines.Count - at - 2)), StringComparer.OrdinalIgnoreCase);
+        }
+        /// <summary>
+        /// The app was started after the game: whether the running plugin has another list than the one that is in place now. It
+        /// writes how many names it read into its log when it starts.
+        /// </summary>
+        internal static bool OmsiListIsOld(string root)
+        {
+            try
+            {
+                using var f = new FileStream(Path.Combine(root, "plugins", "openstalk_omsi.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var b = new byte[2048];
+                var m = System.Text.RegularExpressions.Regex.Match(System.Text.Encoding.ASCII.GetString(b, 0, f.Read(b, 0, b.Length)), @"started \((\d+) variables, (\d+) triggers\)");
+                if (!m.Success) return false;
+                string opl = File.ReadAllText(Path.Combine(root, "plugins", OmsiOpl));
+                string Count(string section) => System.Text.RegularExpressions.Regex.Match(opl, @"(?m)^\[" + section + @"\]\s*(\d+)\s*$").Groups[1].Value;
+                string v = Count("varlist"), t = Count("triggers");
+                return v.Length > 0 && t.Length > 0 && (v != m.Groups[1].Value || t != m.Groups[2].Value);
+            }
+            catch { return false; }
+        }
         /// <summary>The variables the installed plugin asks the game for.</summary>
         public static List<string> OmsiAskedVars()
         {

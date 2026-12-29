@@ -400,6 +400,10 @@ namespace OpenStalkBridge
         [Description("Control BeamNG.drive (needs the OpenStalk Bridge mod in BeamNG's mods folder)")] public bool BeamNgEnabled { get; set; } = true;
         [Description("Control OMSI 2 / openOMSI buses (needs the OpenStalk plugin in OMSI 2\\plugins)")] public bool OmsiEnabled { get; set; } = true;
 
+        /// <summary>OMSI: a small box over the game says that the stalk works, or that the game has to be started again.</summary>
+        [Browsable(false)]
+        public bool OmsiNotice { get; set; } = true;
+
         public const int CurrentOmsiLayout = 6;
         /// <summary>Version of the OMSI layout in GameBindings (older ones are replaced by the default once).</summary>
         [Browsable(false)]

@@ -31,7 +31,7 @@ namespace OpenStalkBridge
         private UdpClient? _rx;
         private UdpClient? _tx;
         private readonly IPEndPoint _cmdEp = new IPEndPoint(IPAddress.Loopback, CommandPort);
-        private long _openRetry;
+        private long _openRetry, _listenAt;
         private long _lastRx = -100000, _lastFrameAt = -100000;
         private long _frames = -1;
         /// <summary>The game started anew, with whatever list the plugin has now.</summary>
@@ -1762,6 +1762,7 @@ namespace OpenStalkBridge
                 if (at == was && WipSeen && Powered) _wipMisses++; else _wipMisses = 0;
                 _wipAt = at;
             }
+            else if (_wiperWant >= 0 && now < _wiperCheckAt) return true;      // a key sent before the script was worked out is still on its way
             else _wipAt = WipWhere();
             if (_wipMisses >= 3 || _wipAt < 0)
             {
@@ -1872,7 +1873,7 @@ namespace OpenStalkBridge
             if (!_cfg().OmsiEnabled) { Close(); SetConnected(false); return; }
             if (_rx == null && now >= _openRetry)
             {
-                try { _rx = new UdpClient(new IPEndPoint(IPAddress.Loopback, StatePort)); }
+                try { _rx = new UdpClient(new IPEndPoint(IPAddress.Loopback, StatePort)); _listenAt = now; }
                 catch (Exception ex)
                 {
                     _rx = null;
@@ -1997,9 +1998,11 @@ namespace OpenStalkBridge
             FindBus(maker, model, now);
             foreach (string name in _nonZero) if (_live.Add(name)) Log.Write("OMSI: the bus has " + name);
             _nonZero.Clear();
+            long quiet = now - Math.Max(_lastRx, _listenAt);
             _lastRx = now;
             long frames = (long)Raw("frames");
-            if (frames < _frames - 100) PluginStarted?.Invoke();       // the game was started again
+            // the game was started (again): it counts from 0, and nothing came from it for a while
+            if (frames < _frames - 100 || (frames == 0 && quiet > 3000)) PluginStarted?.Invoke();
             if (frames != _frames) { _frames = frames; _lastFrameAt = now; }
 
             int blinker = (int)Math.Round(V("lights_sw_blinker"));
@@ -2085,6 +2088,30 @@ namespace OpenStalkBridge
                 if (!_connected) return ("", "");
                 string b = _name.Maker.Trim(), m = _name.Model.Trim();
                 return m.StartsWith(b, StringComparison.OrdinalIgnoreCase) ? ("", m) : (b, m);      // "MAN" + "MAN NL 263"
+            }
+        }
+        private (OmsiBus?, string?, string?, bool) _restartFor;
+        /// <summary>The game runs with an older plugin list that lacks a control of this bus: it has to be started once more.</summary>
+        public bool RestartNeeded
+        {
+            get
+            {
+                string? had = GameLocator.OmsiLoadedOpl, next = GameLocator.OmsiNextOpl;
+                var f = _file;
+                if (!_connected || f == null || had == null || next == null) return false;
+                if (ReferenceEquals(_restartFor.Item1, f) && ReferenceEquals(_restartFor.Item2, had) && ReferenceEquals(_restartFor.Item3, next)) return _restartFor.Item4;
+                bool New(string section, IEnumerable<string> names)
+                {
+                    var a = GameLocator.OplNames(had, section); var b = GameLocator.OplNames(next, section);
+                    foreach (string n in names) if (!a.Contains(n) && b.Contains(n)) return true;
+                    return false;
+                }
+                var keys = new List<string>(f.KneelKeys); keys.AddRange(f.LightKeys); keys.AddRange(f.WiperKeys);
+                foreach (var l in new[] { f.FrontFog, f.RearFog }) foreach (var s in l.Steps) if (!string.IsNullOrEmpty(s.Trigger)) keys.Add(s.Trigger!);
+                var vars = new List<string>(f.StopVars.Keys); vars.AddRange(f.DoorNeeds); vars.AddRange(f.LightSwitches); vars.AddRange(f.WiperVars);
+                bool r = New("[triggers]", keys) || New("[varlist]", vars);
+                _restartFor = (f, had, next, r);
+                return r;
             }
         }
         private long _fileAt;
