@@ -375,7 +375,7 @@ namespace OpenStalkBridge
             return st;
         }
 
-        private static GameStatus CheckOmsiAt(string root, IEnumerable<string> extraTriggers)
+        internal static GameStatus CheckOmsiAt(string root, IEnumerable<string> extraTriggers)
         {
             var st = new GameStatus { Found = true };
             try
@@ -418,6 +418,34 @@ namespace OpenStalkBridge
             File.Copy(src, Path.Combine(dest, OmsiDll), true);
             File.WriteAllText(Path.Combine(dest, OmsiOpl), BuildOmsiOpl(extraTriggers, MaxVarsFor(root)));
             return dest;
+        }
+
+        /// <summary>The plugin in this folder is missing or not the one that belongs to this version of the app.</summary>
+        public static bool OmsiDllIsOld(string root)
+        {
+            try
+            {
+                string dll = Path.Combine(root, "plugins", OmsiDll), src = Path.Combine(OmsiSourceDir, OmsiDll);
+                if (!File.Exists(src)) return false;
+                return !File.Exists(dll) || new FileInfo(dll).Length != new FileInfo(src).Length || !File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src));
+            }
+            catch { return false; }
+        }
+
+        public static bool OpenOmsiRunning()
+        {
+            try
+            {
+                bool found = false;
+                foreach (var p in Process.GetProcesses())
+                {
+                    try { if (p.ProcessName.StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) found = true; }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+                return found;
+            }
+            catch { return false; }
         }
 
         public static bool OmsiRunning()

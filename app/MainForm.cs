@@ -110,7 +110,7 @@ namespace OpenStalkBridge
             });
 
             _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _omsi.Poll(); _engine.Tick(); };
-            _omsi.PluginStarted += () => { GameLocator.OmsiLoadedOpl = GameLocator.OmsiNextOpl = null; _omsiFresh = true; _omsiTold = false; _omsiToldFor = null; };
+            _omsi.PluginStarted += () => { GameLocator.OmsiLoadedOpl = GameLocator.OmsiNextOpl = null; _omsiTold = false; _omsiToldFor = null; };
             _omsi.ConnectionChanged += connected =>
             {
                 if (connected) _engine.OnGameConnected();
@@ -274,35 +274,42 @@ namespace OpenStalkBridge
         // ---- OMSI: a small box over the game (see NoticeForm.cs) ----
         private static readonly Dictionary<string, string[]> NoticeText = new Dictionary<string, string[]>
         {
-            // active, no name known, restart, why, no power, what to do
+            // active, no name known, restart, why, no power, what to do, why (the plugin itself)
             ["en"] = new[] { "OpenStalk Bridge is active", "The stalk is ready.",
                              "Restart the game once", "The game started before OpenStalk Bridge had read this bus. If something does not work, close the game and open it again.",
-                             "The bus has no power", "Switch its electrics on in the game." },
+                             "The bus has no power", "Switch its electrics on in the game.",
+                             "The game started before OpenStalk Bridge could update its plugin. Close the game and its launcher, wait 10 seconds and open it again." },
             ["tr"] = new[] { "OpenStalk Bridge aktif", "Kol hazır.",
                              "Oyunu bir kez yeniden başlat", "Oyun, OpenStalk Bridge bu otobüsü okumadan önce açılmış. Bir şey çalışmazsa oyunu kapatıp yeniden aç.",
-                             "Otobüste elektrik yok", "Oyunda otobüsün elektriğini aç." },
+                             "Otobüste elektrik yok", "Oyunda otobüsün elektriğini aç.",
+                             "Oyun, OpenStalk Bridge eklentisini güncelleyemeden açılmış. Oyunu ve başlatıcısını kapat, 10 saniye bekle ve yeniden aç." },
             ["de"] = new[] { "OpenStalk Bridge ist aktiv", "Der Hebel ist bereit.",
                              "Das Spiel einmal neu starten", "Das Spiel wurde gestartet, bevor OpenStalk Bridge diesen Bus gelesen hatte. Wenn etwas nicht funktioniert, das Spiel schließen und neu öffnen.",
-                             "Der Bus hat keinen Strom", "Im Spiel die Elektrik des Busses einschalten." },
+                             "Der Bus hat keinen Strom", "Im Spiel die Elektrik des Busses einschalten.",
+                             "Das Spiel wurde gestartet, bevor OpenStalk Bridge sein Plugin aktualisieren konnte. Spiel und Launcher schließen, 10 Sekunden warten und neu öffnen." },
             ["zh"] = new[] { "OpenStalk Bridge 已启用", "拨杆已就绪。",
                              "请重启一次游戏", "游戏在 OpenStalk Bridge 读取这辆巴士之前就已启动。如果有功能不起作用，请关闭游戏后重新打开。",
-                             "巴士没有电", "请在游戏中打开巴士的电源。" },
+                             "巴士没有电", "请在游戏中打开巴士的电源。",
+                             "游戏在 OpenStalk Bridge 更新插件之前就已启动。请关闭游戏及其启动器，等待 10 秒后重新打开。" },
             ["es"] = new[] { "OpenStalk Bridge está activo", "La palanca está lista.",
                              "Reinicia el juego una vez", "El juego se inició antes de que OpenStalk Bridge leyera este autobús. Si algo no funciona, cierra el juego y vuelve a abrirlo.",
-                             "El autobús no tiene corriente", "Conecta su sistema eléctrico en el juego." },
+                             "El autobús no tiene corriente", "Conecta su sistema eléctrico en el juego.",
+                             "El juego se inició antes de que OpenStalk Bridge pudiera actualizar su plugin. Cierra el juego y su launcher, espera 10 segundos y vuelve a abrirlo." },
             ["ru"] = new[] { "OpenStalk Bridge работает", "Переключатель готов.",
                              "Перезапустите игру один раз", "Игра запустилась раньше, чем OpenStalk Bridge прочитал этот автобус. Если что-то не работает, закройте игру и откройте её снова.",
-                             "В автобусе нет питания", "Включите бортовую сеть автобуса в игре." },
+                             "В автобусе нет питания", "Включите бортовую сеть автобуса в игре.",
+                             "Игра запустилась раньше, чем OpenStalk Bridge обновил свой плагин. Закройте игру и лаунчер, подождите 10 секунд и откройте снова." },
             ["ko"] = new[] { "OpenStalk Bridge 작동 중", "스톡이 준비되었습니다.",
                              "게임을 한 번 다시 시작하세요", "OpenStalk Bridge가 이 버스를 읽기 전에 게임이 시작되었습니다. 작동하지 않는 것이 있으면 게임을 닫고 다시 여세요.",
-                             "버스에 전원이 없습니다", "게임에서 버스의 전원을 켜세요." },
+                             "버스에 전원이 없습니다", "게임에서 버스의 전원을 켜세요.",
+                             "OpenStalk Bridge가 플러그인을 업데이트하기 전에 게임이 시작되었습니다. 게임과 런처를 닫고 10초 기다린 뒤 다시 여세요." },
         };
         private string[] NoticeStrings()
         {
             string lang = string.IsNullOrEmpty(_cfg.Language) ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : _cfg.Language;
             return NoticeText.TryGetValue(lang, out var t) ? t : NoticeText["en"];
         }
-        private bool _omsiFresh;        // the plugin started while the app was listening, so it has the list that was in place
+        private bool _omsiDllWaits;     // the game runs with an older plugin (or none): the new one can only go in while it is closed
         private bool _omsiTold;         // "active" was shown for this start of the game
         private string? _omsiToldFor;   // the bus the restart was asked for
         private long _omsiDriveAt;
@@ -324,9 +331,8 @@ namespace OpenStalkBridge
         private bool IsRunningOmsi(string root)
         {
             static string Full(string p) => Path.GetFullPath(p).TrimEnd('\\', '/');
-            string open = GameLocator.OpenOmsiFolder() ?? "";
-            if (open.Length > 0) return Full(root).Equals(Full(open), StringComparison.OrdinalIgnoreCase);
-            return string.IsNullOrEmpty(_cfg.OpenOmsiPath) || !Full(root).Equals(Full(_cfg.OpenOmsiPath), StringComparison.OrdinalIgnoreCase);
+            bool Same(string? p) => !string.IsNullOrEmpty(p) && Full(root).Equals(Full(p), StringComparison.OrdinalIgnoreCase);
+            return (Same(_cfg.OpenOmsiPath) || Same(GameLocator.OpenOmsiFolder()) || Same(GameLocator.OpenOmsiDefaultFolder)) == GameLocator.OpenOmsiRunning();
         }
 
         /// <summary>About once a second: says once per start of the game that the stalk works, and when the game has to be started again.</summary>
@@ -336,16 +342,18 @@ namespace OpenStalkBridge
             if (!_cfg.OmsiEnabled || !_cfg.OmsiNotice || !_omsi.Connected) { _omsiDriveAt = 0; return; }
             if (_omsiDriveAt == 0) _omsiDriveAt = now;
             if (now - _omsiDriveAt < 2500 || (_omsi.UnknownBus && now - _omsiDriveAt < 10000)) return;     // the bus is found out first
+            if ((_omsiScan == null || !_omsiScan.IsCompleted) && now - _omsiDriveAt < 60000) return;            // still reading the buses: not known yet whether the game has the right list
             var (brand, model) = _omsi.BusName;
             string bus = (brand + " " + model).Trim();
             bool old = _omsi.RestartNeeded;
-            if (!old && !_omsiTold && !_omsiFresh && GameLocator.OmsiLoadedOpl == null && !_omsi.UnknownBus)
+            if (!old && _omsiDllWaits) old = true;
+            if (!old && !_omsiTold && GameLocator.OmsiLoadedOpl == null && !_omsi.UnknownBus)
                 old = GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath).Exists(r => IsRunningOmsi(r) && GameLocator.OmsiListIsOld(r));
             var t = NoticeStrings();
-            if (old && _omsiToldFor != bus)
+            if (old && (_omsiDllWaits ? _omsiToldFor == null : _omsiToldFor != bus))
             {
                 _omsiToldFor = bus; _omsiTold = true;
-                Notice(t[2], t[3], true);
+                Notice(t[2], _omsiDllWaits ? t[6] : t[3], true);
             }
             else if (!_omsiTold)
             {
@@ -1072,6 +1080,7 @@ namespace OpenStalkBridge
                 }
                 catch (Exception ex) { Log.Write("OMSI: the buses could not be read: " + ex.Message); }
             }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskCreationOptions.LongRunning, System.Threading.Tasks.TaskScheduler.Default);
+            _omsiScan.ContinueWith(_ => BeginInvokeSafe(() => { if (!_pipe.Connected) RefreshGameStatus(); }));      // the plugin's list right away, not at the next check
             return false;
         }
 
@@ -1099,6 +1108,8 @@ namespace OpenStalkBridge
             // same as BeamNG: put the plugin in place by itself (OMSI keeps it locked while running, so try once)
             bool omsiRuns = GameLocator.OmsiRunning();
             bool busesRead = OmsiBusesRead();
+            if (!omsiRuns) _omsiDllWaits &= om.Found && !om.Current;
+            if (_omsiDllWaits && !_omsi.Connected) { _omsiTryAt = 0; _omsiAutoFor = ""; }     // closed, or only the launcher is open: now it can go in
             if (!omsiRuns && busesRead) GameLocator.OmsiLoadedOpl = GameLocator.OmsiNextOpl = null;
             if (!busesRead && om.Installed) om.Current = true;   // not known yet: do not call it out of date
             if (busesRead && om.Installed && !om.Current && _cfg.OmsiEnabled && Environment.TickCount64 >= _omsiTryAt)
@@ -1123,13 +1134,31 @@ namespace OpenStalkBridge
             }
             string omsiFor = "";
             try { if (om.Found) omsiFor = GameLocator.BuildOmsiOpl(OmsiCustomTriggers()); } catch { }
-            if (busesRead && om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !omsiRuns && Environment.TickCount64 >= _omsiTryAt)
+            if (busesRead && om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && Environment.TickCount64 >= _omsiTryAt)
             {
                 _omsiAutoFor = omsiFor;
                 try
                 {
                     foreach (string omsiRoot in GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath))
-                    { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers())); om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers()); }
+                    {
+                        // (the game keeps the file locked once it has loaded it; while only its launcher is open this works)
+                        if (GameLocator.CheckOmsiAt(omsiRoot, OmsiCustomTriggers()).Current) continue;
+                        bool live = omsiRuns && IsRunningOmsi(omsiRoot), missing = !File.Exists(Path.Combine(omsiRoot, "plugins", GameLocator.OmsiDll));
+                        try
+                        {
+                            Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers()));
+                            if (live || !omsiRuns) _omsiDllWaits = false;
+                            // the very first time: a game that is open already has not loaded it
+                            if (live && missing && _cfg.OmsiNotice) { var n = NoticeStrings(); Notice(n[2], n[6], true); }
+                        }
+                        catch (Exception ex) when (omsiRuns && ex is IOException or UnauthorizedAccessException)
+                        {
+                            if (!live || !GameLocator.OmsiDllIsOld(omsiRoot)) throw;
+                            if (!_omsiDllWaits) Log.Write("OMSI: the plugin is in use by the running game, it is updated once the game is closed");
+                            _omsiDllWaits = true;
+                        }
+                        om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers());
+                    }
                 }
                 catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); if (ex is IOException) { _omsiAutoFor = ""; _omsiTryAt = Environment.TickCount64 + 60000; } }
             }
