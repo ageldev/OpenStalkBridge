@@ -1891,7 +1891,7 @@ namespace OpenStalkBridge
             foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
             ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
             _later.Clear(); _kneelKey = null; _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
-            _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _washed = false; _wiperStalk = -1; _wiperStopAt = 0; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); _fogLampAt = 0; _file = null; _fileFor = "?"; _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
+            _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _washed = false; _wiperStalk = -1; _wiperStopAt = 0; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); _fogLampAt = 0; _file = null; _name = ("", ""); _fileFor = "?"; _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
             _rearSeen = _stopFront = _by20h = _frontSplit = _frontTogether = false; _splitCheckUntil = _splitSeenAt = _splitStopAt = 0; _conectoBrakeAt = _conectoKneelAt = 0;
             _leaf1Rear = _leaf1Front = false; _leaf1Since = 0;
             _keyLeaves.Clear(); _keyWatch.Clear(); _keyExits.Clear(); _doorAftIsBrake = false; _stopKeys.Clear();   // the next bus may use other variables
@@ -1904,21 +1904,32 @@ namespace OpenStalkBridge
         public Func<List<string>> AskedVars = () => new List<string>();
         private OmsiBus? _file;          // the files of the bus being driven; null = not known, then everything is found out by trying
         private string _fileFor = "?";
+        private (string Maker, string Model) _name = ("", "");
+        /// <summary>The bus being driven, as the game (openOMSI) or its files name it; empty when that is not certain.</summary>
+        public (string Brand, string Name) BusName
+        {
+            get
+            {
+                if (!_connected) return ("", "");
+                string b = _name.Maker.Trim(), m = _name.Model.Trim();
+                return m.StartsWith(b, StringComparison.OrdinalIgnoreCase) ? ("", m) : (b, m);      // "MAN" + "MAN NL 263"
+            }
+        }
         private long _fileAt;
         private void FindBus(string maker, string model, long now)
         {
             var all = Buses();
             string key = maker + "|" + model + "|" + _has.Count + "|" + (all == null ? 0 : all.List.Count);
-            if (key != _fileFor) { _fileFor = key; _fileAt = now + 600; if (_plan == null && all != null && all.List.Count > 0 && _file == null) _planUntil = now + 5000; return; }   // wait until the list stands still
+            if (key != _fileFor) { _fileFor = key; _name = (maker, model); _fileAt = now + 600; if (_plan == null && all != null && all.List.Count > 0 && _file == null) _planUntil = now + 5000; return; }   // wait until the list stands still
             if (_fileAt == 0 || now < _fileAt) return;
             _fileAt = 0;
             var had = _file;
             _file = null;
             if (all == null || all.List.Count == 0 || _has.Count < 5) return;
-            try { _file = all.Find(maker, model, _has, AskedVars()); } catch (Exception ex) { Log.Write("OMSI: " + ex.Message); }
+            try { _file = all.Find(maker, model, _has, AskedVars(), out _name); } catch (Exception ex) { Log.Write("OMSI: " + ex.Message); }
             if (_file != null && !ReferenceEquals(_file.FrontFog, had?.FrontFog)) { _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); }
             if (_file != null)
-                Log.Write("OMSI: this bus is " + System.IO.Path.GetFileName(_file.File) + " - front fog: " + (_file.FrontFog.Steps.Count == 0 ? _file.FrontFog.Seen ? "?" : "none" : string.Join(", ", _file.FrontFog.Steps))
+                Log.Write("OMSI: this bus is " + (_name.Maker + " " + _name.Model).Trim() + " (" + System.IO.Path.GetFileName(_file.File) + ") - front fog: " + (_file.FrontFog.Steps.Count == 0 ? _file.FrontFog.Seen ? "?" : "none" : string.Join(", ", _file.FrontFog.Steps))
                           + "; rear fog: " + (_file.RearFog.Steps.Count == 0 ? _file.RearFog.Seen ? "?" : "none" : string.Join(", ", _file.RearFog.Steps)));
             else Log.Write("OMSI: the files of this bus are not known, its controls are found by trying");
         }

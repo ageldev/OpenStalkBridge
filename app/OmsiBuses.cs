@@ -545,12 +545,14 @@ namespace OpenStalkBridge
         /// The bus the game runs: by name (openOMSI tells it), else by its variables: "has" are the ones the game reports out of
         /// "asked". Buses with the same scripts count as one; null when it is not certain.
         /// </summary>
-        public OmsiBus? Find(string maker, string model, ICollection<string> has, IReadOnlyCollection<string> asked)
+        public OmsiBus? Find(string maker, string model, ICollection<string> has, IReadOnlyCollection<string> asked, out (string Maker, string Model) name)
         {
             var named = new List<OmsiBus>();
+            name = (maker, model);
             if (maker.Length + model.Length > 0)
                 foreach (var b in List)
-                    if (string.Equals(b.Maker, maker, StringComparison.OrdinalIgnoreCase) && string.Equals(b.Model, model, StringComparison.OrdinalIgnoreCase)) named.Add(b);
+                    if (string.Equals(Plain(b.Maker), Plain(maker), StringComparison.OrdinalIgnoreCase) && string.Equals(Plain(b.Model), Plain(model), StringComparison.OrdinalIgnoreCase)) named.Add(b);
+            if (named.Count > 0) name = (named[0].Maker, named[0].Model);      // with its accents
             if (named.Count > 0 && Same(named)) return named[0];
             var from = named.Count > 0 ? named : List;
             var h = new HashSet<string>(has, StringComparer.OrdinalIgnoreCase);
@@ -567,7 +569,29 @@ namespace OpenStalkBridge
                 if (miss == bestMiss) best.Add(b);
             }
             if (best.Count == 0 || (named.Count == 0 && bestMiss > 0)) return named.Count > 0 ? named[0] : null;
+            if (maker.Length + model.Length == 0) name = NameOf(best);
             return Same(best) || named.Count > 0 ? best[0] : Common(best);
+        }
+        /// <summary>The plugin sends letters outside plain ASCII as "?".</summary>
+        private static string Plain(string s)
+        {
+            var o = new StringBuilder();
+            foreach (char c in s) { if (o.Length >= 120) break; o.Append(c > 126 || c < 32 || c == ';' || c == '=' ? '?' : c); }
+            return o.ToString().Trim();
+        }
+        /// <summary>What the names of these buses have in common, word by word: never more than is certain.</summary>
+        private static (string, string) NameOf(List<OmsiBus> l)
+        {
+            if (!l.TrueForAll(b => b.Maker.Equals(l[0].Maker, StringComparison.OrdinalIgnoreCase))) return ("", "");
+            var words = l[0].Model.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+            foreach (var b in l)
+            {
+                var w = b.Model.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                int n = 0;
+                while (n < words.Count && n < w.Length && words[n].Equals(w[n], StringComparison.OrdinalIgnoreCase)) n++;
+                words.RemoveRange(n, words.Count - n);
+            }
+            return (l[0].Maker, string.Join(" ", words));
         }
         /// <summary>Variables every bus has without listing them.</summary>
         private static bool Builtin(string n) => n.Equals("Velocity", StringComparison.OrdinalIgnoreCase) || n.StartsWith("PAX_", StringComparison.OrdinalIgnoreCase);

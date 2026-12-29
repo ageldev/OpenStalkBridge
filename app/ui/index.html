@@ -4800,7 +4800,7 @@ function startPreview(){
     if (tick % 20 === 0) { const pool = [1,2,3,4,6,7,8,10,12,13,14,16,19,20,22,23,24,25,26,27]; pressed = [pool[Math.floor(Math.random() * pool.length)]]; }
     onState({
       device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:busPrev ? "omsi" : "eut2",version:"1.6.0"},
-      vehicle: busPrev ? {kind:"bus",brand:"",name:"",fogF:false,fogR:true,rain:false} : {kind:"truck",brand:"Scania",name:"S"},
+      vehicle: busPrev ? {kind:"bus",brand:"MAN",name:"NG 313 Citybus",fogF:false,fogR:true,rain:false} : {kind:"truck",brand:"Scania",name:"S"},
       bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,rt:0,rtl:-2,rton:false,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
       pressed: pressed.slice(),
       tele:{valid:true,speed:22 + Math.sin(tick / 30) * 3,cruise:22.2,limit:22.2,factor:3.6,unit:"km/h",lb:pressed.includes(10),rb:pressed.includes(8),llb:pressed.includes(10) && blink,lrb:pressed.includes(8) && blink,
