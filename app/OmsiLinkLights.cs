@@ -12,7 +12,7 @@ namespace OpenStalkBridge
     {
         public Func<List<string>> AskedKeys = () => new List<string>();
         private OmsiLights? _plan;
-        private Task<(OmsiLights? Lights, OmsiDoors? Doors, OmsiKneel? Kneel)>? _planTask;
+        private Task<(OmsiLights? Lights, OmsiDoors? Doors, OmsiKneel? Kneel, OmsiWipers? Wipers)>? _planTask;
         private OmsiBus? _planBus;                 // the bus the plan (or the task) is for
         private string _planFor = "";              // the equipment it was made for
         private HashSet<string>? _planKeys;
@@ -51,6 +51,7 @@ namespace OpenStalkBridge
             if (!_connected) { _planUntil = 0; return; }
             if (_planTask != null && _planTask.IsCompleted)
             {
+                bool done = _planTask.Status == TaskStatus.RanToCompletion; var _planResult = done ? _planTask.Result : default;
                 var got = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Lights : null;
                 var doors = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Doors : null;
                 var kneel = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Kneel : null;
@@ -60,6 +61,19 @@ namespace OpenStalkBridge
                 {
                     bool first = _plan == null;
                     if (doors != null && doors.Known) LearnFrom(doors);
+                    var bus0 = _file!;
+                    var wip = done ? _planResult.Wipers : null;
+                    if (wip != null && wip.Known)
+                    {
+                        bool same = _wip != null && _wip.Vars.Count == wip.Vars.Count && _wip.States.Count == wip.States.Count;
+                        if (!same) { _wip = wip; _wipAt = 0; _wipTo = -1; _wipMisses = 0; _wipSteps = 0; if (_wiperWant < 0 && _wiperStalk > 0) _wiperWant = _wiperStalk; }
+                        if (!same) Log.Write($"OMSI: wipers worked out from the bus's script: {wip.States.Count} positions ({string.Join(", ", wip.Vars)}; {string.Join(", ", bus0.WiperKeys)})" + (wip.HasInterval ? ", interval" : "") + (wip.HasFast ? ", two speeds" : "") + (WipSeen ? "" : " (the game does not report them)"));
+                    }
+                    else if (wip?.Var != null && Has(wip.Var))
+                    {
+                        _wiperScript = new Sw { Var = wip.Var, Pos = new[] { 0.0, 1, 2, 3 }, Up = wip.Up!, Down = wip.Down! };
+                        Log.Write($"OMSI: wipers worked out from the bus's script: {wip.Var} ({wip.Up} / {wip.Down})");
+                    }
                     if (kneel != null && kneel.Known)
                     {
                         _kneelNeedsBrake = kneel.NeedsBrake; _kneelState = kneel.State != null && Has(kneel.State) ? kneel.State : null;
@@ -89,14 +103,15 @@ namespace OpenStalkBridge
                     foreach (string n in bus.LightNeeds.Keys) if (Has(n)) live[n] = Raw(n);
                     foreach (string n in bus.LightSwitches) if (Has(n)) live[n] = Raw(n);
                     foreach (string n in bus.DoorNeeds) if (Has(n)) live[n] = Raw(n);
-                    _planTask = Task.Run<(OmsiLights?, OmsiDoors?, OmsiKneel?)>(() =>
+                    _planTask = Task.Run<(OmsiLights?, OmsiDoors?, OmsiKneel?, OmsiWipers?)>(() =>
                     {
                         var p = bus.Program();
-                        OmsiLights? l = null; OmsiDoors? d = null; OmsiKneel? k = null;
+                        OmsiLights? l = null; OmsiDoors? d = null; OmsiKneel? k = null; OmsiWipers? w = null;
                         try { if (bus.LightSwitches.Count > 0) l = new OmsiLights(p, bus, live, LevelOf); } catch (Exception ex) { Log.Write("OMSI: light script: " + ex.Message); }
                         try { d = new OmsiDoors(p, bus, live); } catch (Exception ex) { Log.Write("OMSI: door script: " + ex.Message); }
                         try { k = new OmsiKneel(p, bus, live); } catch (Exception ex) { Log.Write("OMSI: kneeling script: " + ex.Message); }
-                        return (l, d, k);
+                        try { w = new OmsiWipers(p, bus); } catch (Exception ex) { Log.Write("OMSI: wiper script: " + ex.Message); }
+                        return (l, d, k, w);
                     });
                 }
             }
@@ -210,7 +225,8 @@ namespace OpenStalkBridge
                 // the press is answered when the switches stand where it leads; a slow PC gets time
                 var to = _plan.States[_planWay.To];
                 bool there = _plan.Fits(_planWay.To, SwitchValue) && LampFit(to.Lamps) == 4;
-                if (now - _planWayAt < (there ? 60 : AnswerMs)) return;
+                bool moved = !there && _planAt >= 0 && _plan.Fits(_planWay.To, SwitchValue) && !_plan.Fits(_planAt, SwitchValue);
+                if (now - _planWayAt < (there ? 60 : moved ? 200 : AnswerMs)) return;
                 int was = _planAt;
                 _planAt = _planWay.To; Locate();
                 if (_planAt >= 0 && _planAt == was && _planAt != _planWay.To)
@@ -236,6 +252,7 @@ namespace OpenStalkBridge
             if (way.Count == 0) { _planGo = false; _planEnd = _planAt; _planBad = 0; return; }
             _planWay = way[0]; _planWayAt = now; _planSteps++;
             Send(_planWay.Cmd);
+            if (_planWay.Also != null && Has(_planWay.Also.Substring(2, _planWay.Also.IndexOf('=') - 2))) Send(_planWay.Also);
         }
         private bool Powered => !Has("elec_busbar_main") || Raw("elec_busbar_main") > 0.3;
         private bool Usable(string cmd)

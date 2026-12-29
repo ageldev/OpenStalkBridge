@@ -29,6 +29,7 @@ namespace OpenStalkBridge
             public int To;                   // the state it leads to
             public OmsiLit Held;             // what is lit while the key is down
             public int Cost;
+            public string? Also;             // a second variable the bus's own switch sets together with it
         }
         internal sealed class State
         {
@@ -68,7 +69,7 @@ namespace OpenStalkBridge
             var low = new List<string>(LowNames); var high = new List<string>(HighNames);
             if (p.Var("lights_highbeam") >= 0) { high.Remove("lights_mainbeam"); low.Add("lights_mainbeam"); }    // there it is the low beam
             _low = Pick(low, out Low); _high = Pick(high, out HighLamp); _stand = Pick(StandNames, out Stand);
-            _front = Pick(bus.FrontFog.Vars, out Front); _rear = Pick(bus.RearFog.Vars, out Rear);
+            _front = Pick(NoFront(bus, live) ? new List<string>() : bus.FrontFog.Vars, out Front); _rear = Pick(bus.RearFog.Vars, out Rear);
             if (_low.Length + _stand.Length == 0) return;
 
             foreach (string s in bus.LightSwitches) { int i = p.Var(s); if (i >= 0) _m.Unpin(i); }
@@ -79,6 +80,7 @@ namespace OpenStalkBridge
             if (live != null) foreach (string s in bus.LightSwitches) if (live.TryGetValue(s, out double v)) Set(s, v);
             _m.Frames(20);
 
+            foreach (var kv in bus.KnobTwins) _twins[kv.Key] = kv.Value;
             var sw = new List<int>();
             foreach (string s in bus.LightSwitches) { int i = p.Var(s); if (i >= 0 && !_m.IsPinned(i)) sw.Add(i); }
             var keys = bus.LightKeys.FindAll(p.Keys.ContainsKey);
@@ -86,6 +88,17 @@ namespace OpenStalkBridge
             var lampVars = new HashSet<int>(_low); lampVars.UnionWith(_high); lampVars.UnionWith(_stand); lampVars.UnionWith(_front); lampVars.UnionWith(_rear);
             Hidden(sw, keys, lampVars);
             Explore(sw, keys, bus.LightKnobs, lampVars);
+            if (States.Count >= MaxStates)
+            {
+                // a lamp written directly is no switch where the lamp has a real one
+                bool Lamp(string v) => v.StartsWith("lights_", StringComparison.OrdinalIgnoreCase) && !v.StartsWith("lights_sw", StringComparison.OrdinalIgnoreCase);
+                var knobs = bus.LightKnobs.FindAll(k => !Lamp(k.Var));
+                if (knobs.Exists(k => OmsiBuses.IsFog(k.Var)) || keys.Exists(OmsiBuses.IsFog))
+                {
+                    _knobs = knobs; sw.RemoveAll(i => Lamp(p.VarNames[i]));
+                    Explore(sw, keys, _knobs, lampVars);
+                }
+            }
             // switches that count up for ever (a press counter) are no switches: once more without them
             for (int round = 0; round < 3 && States.Count >= MaxStates; round++)
             {
@@ -93,7 +106,7 @@ namespace OpenStalkBridge
                 for (int k = 0; k < sw.Count; k++) { var seen = new HashSet<float>(); foreach (var s in States) seen.Add(s.Sw[k]); if (seen.Count > most) { most = seen.Count; worst = k; } }
                 if (worst < 0) break;
                 sw.RemoveAt(worst);
-                Explore(sw, keys, bus.LightKnobs, lampVars);
+                Explore(sw, keys, _knobs ?? bus.LightKnobs, lampVars);
             }
             foreach (int i in sw) Vars.Add(p.VarNames[i]);
             Trim();
@@ -101,6 +114,27 @@ namespace OpenStalkBridge
             foreach (var s in States) { if (s.Lit.Level != States[0].Lit.Level) Levels = true; if (s.Lit.High != States[0].Lit.High) Highs = true; if (s.Lit.Front) Fronts = true; if (s.Lit.Rear) Rears = true; }
             void Hold(string n, double v) { int i = p.Var(n); if (i >= 0) _m.Pin(i, (float)v); }
             void Set(string n, double v) { int i = p.Var(n); if (i < 0 || (_m.IsPinned(i) && v > 0.5)) return; _m.Unpin(i); _m.V[i] = (float)v; }
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex FrontOption = new System.Text.RegularExpressions.Regex("^vis_.*(nebelschein|nebelsw|nebelschw|front_?fog|fog_?front)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        /// <summary>The bus says itself that it has no front fog lamps (an option of its paint job, for example).</summary>
+        private static bool NoFront(OmsiBus bus, IDictionary<string, double>? live)
+        {
+            if (live != null) foreach (var kv in live) if (kv.Value < 0.5 && FrontOption.IsMatch(kv.Key) && bus.LightNeeds.ContainsKey(kv.Key)) return true;
+            return false;
+        }
+
+        private readonly Dictionary<string, string> _twins = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The lamps the scripts light again by themselves after they were put out: they really are switched on, not only left over.</summary>
+        private HashSet<int> Driven(HashSet<int> lamps, int except)
+        {
+            var at = _m.Save();
+            foreach (int l in lamps) if (l != except) _m.V[l] = 0;
+            _m.Frames(4);
+            var r = new HashSet<int>();
+            foreach (int l in lamps) if (Math.Abs(_m.V[l]) > 0.05f) r.Add(l);
+            _m.Load(at);
+            return r;
         }
 
         private readonly HashSet<string> _used = new HashSet<string>(StringComparer.Ordinal);
@@ -128,7 +162,8 @@ namespace OpenStalkBridge
             }
         }
 
-        private const int MaxStates = 90;
+        private List<OmsiStep>? _knobs;
+        private const int MaxStates = 120;
         /// <summary>OMSI's own light keys.</summary>
         public static readonly string[] LightKeyNames = { "kw_scheinwerfer_toggle", "kw_standlicht_toggle", "kw_scheinwerfer_up", "kw_scheinwerfer_down", "kw_fernlicht_toggle" };
         private static readonly System.Text.RegularExpressions.Regex Noise = new System.Text.RegularExpressions.Regex(@"bulb|birne|_life|livetime|anim|timer|time$|spot|sound|snd|bright|_ang|_v$|last|busbar|debug|glow|refl", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
@@ -182,6 +217,7 @@ namespace OpenStalkBridge
                     _m.Key(k + "_off"); _m.Frames(Settle);
                     Add("T:" + k, held, 10);
                 }
+                HashSet<int>? before = null;
                 foreach (var kn in knobs)
                 {
                     int i = _m.P.Var(kn.Var);
@@ -190,9 +226,20 @@ namespace OpenStalkBridge
                     {
                         _m.Load(saved[at]);
                         if (Math.Abs(_m.V[i] - val) < 0.01) continue;
-                        _m.V[i] = (float)val; _m.Frames(Settle);
+                        if (before == null) { before = Driven(lamps, -1); _m.Load(saved[at]); }
+                        int tw = _twins.TryGetValue(kn.Var, out var twin) ? _m.P.Var(twin) : -1;
+                        _m.V[i] = (float)val; if (tw >= 0 && !_m.IsPinned(tw)) _m.V[tw] = (float)val; else twin = null;
+                        _m.Frames(Settle);
                         if (Math.Abs(_m.V[i] - val) > 0.01) continue;     // the bus puts it back
-                        Add("V:" + kn.Var + "=" + val.ToString(System.Globalization.CultureInfo.InvariantCulture), Lit(), 25);
+                        // a position the bus does not know: its lamps only stay as they were
+                        if (!lamps.Contains(i))
+                        {
+                            var now = Driven(lamps, i); bool stale = false;
+                            foreach (int l in before) if (Math.Abs(_m.V[l]) > 0.05f && !now.Contains(l)) stale = true;
+                            if (stale) continue;
+                        }
+                        string num = val.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        Add("V:" + kn.Var + "=" + num, Lit(), 25, twin != null ? "V:" + twin + "=" + num : null);
                     }
                 }
                 // a lamp the bus forgets to put out (it never writes a 0 to it): put it out directly
@@ -204,12 +251,12 @@ namespace OpenStalkBridge
                     if (Math.Abs(_m.V[i]) > 0.05f) continue;
                     Add("V:" + _m.P.VarNames[i] + "=0", Lit(), 40);
                 }
-                void Add(string cmd, OmsiLit held, int cost)
+                void Add(string cmd, OmsiLit held, int cost, string? also = null)
                 {
                     var lit = Lit();
                     int to = Find(_m.Save(), lit);
                     if (to < 0 || (to == at && held.Equals(from.Lit))) return;
-                    from.Ways.Add(new Way { Cmd = cmd, To = to, Held = held, Cost = cost });
+                    from.Ways.Add(new Way { Cmd = cmd, To = to, Held = held, Cost = cost, Also = also });
                 }
             }
         }

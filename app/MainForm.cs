@@ -110,6 +110,7 @@ namespace OpenStalkBridge
             });
 
             _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _omsi.Poll(); _engine.Tick(); };
+            _omsi.PluginStarted += () => GameLocator.OmsiLoadedOpl = null;
             _omsi.ConnectionChanged += connected =>
             {
                 if (connected) _engine.OnGameConnected();
@@ -636,6 +637,11 @@ namespace OpenStalkBridge
             // game/plugin check for the setup card: every ~5 s, and only while the game is not connected (also while the window is closed)
             if (!_pipe.Connected && ((_uiReady && _gamesStatus == null) || _uiCount % 60 == 0)) RefreshGameStatus();
             if (!_uiReady) return;
+            if (_omsi.NoPower)
+            {
+                _omsi.NoPower = false;
+                ToastKey("tOmsiNoPower", "err", "The bus has no power: switch its electrics on in the game.");
+            }
             if (_omsiNewBuses)
             {
                 _omsiNewBuses = false;
@@ -976,7 +982,7 @@ namespace OpenStalkBridge
                     var b = OmsiBuses.Scan(roots);
                     GameLocator.OmsiLoadedOpl = loaded;
                     GameLocator.OmsiBusList = b;
-                    Log.Write($"OMSI: read the controls of {b.List.Count} buses in {Environment.TickCount64 - t} ms" + (b.Unread > 0 ? $" ({b.Unread} files could not be read: {b.UnreadWhy})" : ""));
+                    Log.Write($"OMSI: read the controls of {b.List.Count} buses in {Environment.TickCount64 - t} ms" + (b.SlowestMs > 500 ? $", longest {b.Slowest} {b.SlowestMs} ms" : "") + (b.Unread > 0 ? $" ({b.Unread} files could not be read: {b.UnreadWhy})" : ""));
                     if (playing && b.List.Count > before) _omsiNewBuses = true;
                 }
                 catch (Exception ex) { Log.Write("OMSI: the buses could not be read: " + ex.Message); }
@@ -1010,6 +1016,22 @@ namespace OpenStalkBridge
             bool busesRead = OmsiBusesRead();
             if (!omsiRuns && busesRead) GameLocator.OmsiLoadedOpl = null;
             if (!busesRead && om.Installed) om.Current = true;   // not known yet: do not call it out of date
+            if (busesRead && om.Installed && !om.Current && _cfg.OmsiEnabled && Environment.TickCount64 >= _omsiTryAt)
+            {
+                try
+                {
+                    foreach (string omsiRoot in GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath))
+                    {
+                        string? was = GameLocator.UpdateOmsiList(omsiRoot, OmsiCustomTriggers());
+                        if (was == null) continue;
+                        // until the game starts anew its plugin goes on with the list it has
+                        if (omsiRuns) GameLocator.OmsiLoadedOpl ??= was;
+                        Log.Write("OMSI: the plugin's list was brought up to date in " + omsiRoot + (omsiRuns ? " (the game reads it when it starts the next time)" : ""));
+                    }
+                }
+                catch (Exception ex) { Log.Write("OMSI: the plugin's list could not be written: " + ex.Message); _omsiTryAt = Environment.TickCount64 + 60000; }
+                om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers());
+            }
             string omsiFor = "";
             try { if (om.Found) omsiFor = GameLocator.BuildOmsiOpl(OmsiCustomTriggers()); } catch { }
             if (busesRead && om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !omsiRuns && Environment.TickCount64 >= _omsiTryAt)

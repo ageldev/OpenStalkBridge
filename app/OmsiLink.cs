@@ -34,6 +34,8 @@ namespace OpenStalkBridge
         private long _openRetry;
         private long _lastRx = -100000, _lastFrameAt = -100000;
         private long _frames = -1;
+        /// <summary>The game started anew, with whatever list the plugin has now.</summary>
+        public event Action? PluginStarted;
         private bool _connected;
         private TeleSnapshot _tele;
         private readonly Dictionary<string, double> _v = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
@@ -113,8 +115,27 @@ namespace OpenStalkBridge
             _later.Add((at + ms, "H:" + trigger + ":0"));
         }
 
+        // the bus's own power: with it off no door, lamp or kneeling answers, whatever the stalk sends
+        private int _powerSeen = -1;     // -1 not known, 0 off, 1 on
+        private bool _powerWas, _powerTold;
+        private long _powerOffAt;
+        /// <summary>A door or kneeling was asked for while the bus's electrics are off (they were on before).</summary>
+        public volatile bool NoPower;
+        private void PowerPoll(long now)
+        {
+            if (!Has("elec_busbar_main")) return;
+            int on = Raw("elec_busbar_main") > 0.3 ? 1 : 0;
+            if (on == _powerSeen) return;
+            if (on == 0 && _powerWas && _powerOffAt == 0) { _powerOffAt = now; return; }
+            if (on == 0 && _powerWas && now - _powerOffAt < 1000) return;
+            _powerSeen = on; _powerOffAt = 0; _powerTold = false;
+            if (on == 1) _powerWas = true;
+            Log.Write(on == 1 ? "OMSI: the bus's electrics are on" : "OMSI: the bus's electrics are off (doors, lights and kneeling do not answer)");
+        }
+
         public void Pulse(string input, int count = 1)
         {
+            if (_connected && _powerSeen == 0 && _powerWas && !_powerTold && (input == StopDoorsInput || input == Door1Input || input == KneelingInput)) { _powerTold = true; NoPower = true; }
             switch (input)
             {
                 case FogFrontInput: if (Held(() => Pulse(FogFrontInput))) return; _fogCycle = false; FrontFog(!FrontFogOn); return;
@@ -565,15 +586,17 @@ namespace OpenStalkBridge
             if (Raw("light_mode") < 1.5) { Log.Write("OMSI: the fog lights of this bus need the low beam"); return; }   // as on the real knob
             Send("V:light_mode=" + (rear ? "4" : front ? "3" : "2"));
         }
-        private bool FrontFogOn { get { if (_plan != null && _plan.Fronts) { Follow(); return _wantFront; } if (PullKnob) return Raw("light_mode") > 2.5; var f = Pick(FrontFogs); return f != null && FogOn(f.Value); } }
-        private bool RearFogOn { get { if (PullKnob) return Raw("light_mode") > 3.5; var f = Pick(RearFogs); return f != null ? FogOn(f.Value) : _rearFogBelief; } }
+        private bool FrontFogOn { get { if (_plan != null && _plan.Fronts) { Follow(); return _wantFront; } if (PlanKnowsFog) return false; if (PullKnob) return Raw("light_mode") > 2.5; var f = Pick(FrontFogs); return f != null && FogOn(f.Value); } }
+        private bool RearFogOn { get { if (_plan != null && _plan.Rears) { Follow(); return _wantRear; } if (PullKnob) return Raw("light_mode") > 3.5; var f = Pick(RearFogs); return f != null ? FogOn(f.Value) : _rearFogBelief; } }
         private bool FogOn((string Var, string On, string Off) f)
         {
             int e = f.On[0] == 'V' ? f.On.IndexOf('=') : -1;
             double on = e > 0 && double.TryParse(f.On.Substring(e + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ? x : 1;
             return Raw(f.Var) > on - 0.5;
         }
-        public bool HasFrontFog => PullKnob || Pick(FrontFogs) != null;
+        public bool HasFrontFog => PlanKnowsFog ? _plan!.Fronts : PullKnob || Pick(FrontFogs) != null;
+        /// <summary>The bus's script was worked out and has fog lights: it also tells which of them are fitted.</summary>
+        private bool PlanKnowsFog => _plan != null && (_plan.Fronts || _plan.Rears);
 
         private void FrontFog(bool on) { if (PlanFog(on, null)) return; if (PullKnob) { Pull(on, false); return; } _frontWant = on ? 1 : 0; _frontSent = ""; FogStep(); }
         /// <summary>Rear fog light: OMSI's standard key (Ctrl+F) or the bus's own.</summary>
@@ -1684,7 +1707,8 @@ namespace OpenStalkBridge
         private void SetWipers(int lvl)
         {
             _wiperWant = _wiperStalk = lvl;
-            _wiperTries = _wiperSilent = 0;
+            _wiperTries = _wiperSilent = _wipSteps = 0;
+            if (_wip != null && (_wipTo >= 0 || WipStep(Environment.TickCount64))) return;
             if (WiperAnswered(Environment.TickCount64)) WiperStep();   // else a press is still being answered: Poll goes on
         }
 
@@ -1708,12 +1732,58 @@ namespace OpenStalkBridge
         private bool _wiperDead;             // the bus has such a variable but does not use it
         private double _wiperBefore = double.NaN;
         private int _wiperSilent;
+        private Sw? _wiperScript;            // worked out from the bus's script (OmsiWipers)
+        private OmsiWipers? _wip;            // every position of its wiper switches, also from the script
+        private int _wipAt = -1, _wipTo = -1, _wipMisses, _wipSteps;
+        private long _wipSentAt;
+        private bool WipFits(int s)
+        {
+            for (int k = 0; k < _wip!.Vars.Count; k++) if (Has(_wip.Vars[k]) && Math.Abs(Raw(_wip.Vars[k]) - _wip.States[s].Sw[k]) > 0.06) return false;
+            return true;
+        }
+        private bool WipSeen => _wip!.Vars.Exists(Has);
+        private int WipWhere()
+        {
+            if (_wipAt >= 0 && WipFits(_wipAt)) return _wipAt;
+            for (int s = 0; s < _wip!.States.Count; s++) if (WipFits(s)) return s;
+            return -1;
+        }
+        /// <summary>One key further towards the wanted position; false: this bus's wipers are not known from its script.</summary>
+        private bool WipStep(long now)
+        {
+            if (_wip == null) return false;
+            if (_wipTo >= 0)
+            {
+                bool there = WipSeen && WipFits(_wipTo) && !WipFits(_wipAt);
+                if (now - _wipSentAt < (there ? 60 : WipSeen ? AnswerMs : 200)) return true;
+                int was = _wipAt;
+                _wipAt = _wipTo; _wipTo = -1;
+                int at = WipSeen ? WipWhere() : _wipAt;
+                if (at == was && WipSeen && Powered) _wipMisses++; else _wipMisses = 0;
+                _wipAt = at;
+            }
+            else _wipAt = WipWhere();
+            if (_wipMisses >= 3 || _wipAt < 0)
+            {
+                Log.Write("OMSI: the wipers do not behave as the bus's script says" + (_wipAt < 0 ? " (" + string.Join(", ", _wip.Vars.ConvertAll(v => v + "=" + Raw(v).ToString("0.##", CultureInfo.InvariantCulture))) + ")" : ""));
+                _wip = null; return false;
+            }
+            if (_wiperWant < 0) return true;
+            _planKeys ??= new HashSet<string>(AskedKeys(), StringComparer.OrdinalIgnoreCase);
+            var way = _wip.Route(_wipAt, _wiperWant, k => _planKeys.Count == 0 || _planKeys.Contains(k));
+            if (way == null) { _wip = null; return false; }
+            if (way.Count == 0 || ++_wipSteps > 12) { _wiperWant = -1; return true; }
+            _wipTo = way[0].To; _wipSentAt = now;
+            Send("T:" + way[0].Key);
+            return true;
+        }
         private Sw? WiperSwitch
         {
             get
             {
                 if (Lion || _wiperCycle) return WiperRound;
                 if (_wiperDead) return null;
+                if (_wiperScript != null) return _wiperScript;
                 if (Has("Wipermode") && WiperBelowZero) return WiperMinus;
                 foreach (var x in WiperSwitches)
                     if (Has(x.Var) && (x.Var != "cockpit_wischer_drehschalter_mode" || Has("cp_nebel_targeton"))) return x;
@@ -1843,7 +1913,8 @@ namespace OpenStalkBridge
             PlanPoll(now);
             LearnDoors(now);
             LearnLeaf1(now);
-            if (WiperAnswered(now)) { if (_wiperWant >= 0) WiperStep(); else _wiperBefore = double.NaN; }
+            if (_wip != null && WipStep(now)) { }
+            else if (WiperAnswered(now)) { if (_wiperWant >= 0) WiperStep(); else _wiperBefore = double.NaN; }
             RetarderProbeStep(now);
             if ((_lightWant >= 0 || _lightBefore != null) && LightAnswered(now)) { if (_lightWant >= 0) LightStep(); else _lightBefore = null; }
             if ((_frontWant >= 0 || _rearWant >= 0) && FogAnswered(now)) FogStep();
@@ -1928,15 +1999,22 @@ namespace OpenStalkBridge
             _nonZero.Clear();
             _lastRx = now;
             long frames = (long)Raw("frames");
+            if (frames < _frames - 100) PluginStarted?.Invoke();       // the game was started again
             if (frames != _frames) { _frames = frames; _lastFrameAt = now; }
 
             int blinker = (int)Math.Round(V("lights_sw_blinker"));
             bool hz = V("lights_sw_warnblinker") > 0.5;
+            PowerPoll(now);
             if (_plan != null && !_flashOn && _planWay == null) Locate();
             int light = LightLevel;
             if (Raw("cp_wischer_einaus_sw") > 1.5) _wiperCycle = true;
             bool wOn = V("cp_wischer_einaus_sw") > 0.5, wIv = V("cp_wischer_intervall_sw") > 0.5, wFast = V("cp_wischer_schnell_sw") > 0.5;
-            if (WiperSwitch is Sw ws)
+            if (_wip != null)
+            {
+                int ws0 = _wipTo >= 0 ? _wipTo : WipWhere(), wl0 = ws0 < 0 ? 0 : _wip.States[ws0].Level;
+                wIv = wl0 == 1; wOn = wl0 >= 2; wFast = wl0 == 3;
+            }
+            else if (WiperSwitch is Sw ws)
             {
                 double wr = Raw(ws.Var);
                 if (ws.Var == "Wipermode") { if (wr < -0.5) _wiperMinus = true; else if (Math.Abs(wr - 3) < 0.1) _wiperMinus = false; }
@@ -1981,7 +2059,7 @@ namespace OpenStalkBridge
         {
             // never leave a key pressed: let go now what was still to be let go
             foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
-            _rearAutoSeen = false; _autoMissAt = _frontPressAt = _kneelReleaseAt = 0; _kneelNeedsBrake = _kneelBrake = false; _kneelState = null; ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _mapRear.Clear(); _mapFront = null; _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
+            _rearAutoSeen = false; _autoMissAt = _frontPressAt = _kneelReleaseAt = 0; _kneelNeedsBrake = _kneelBrake = false; _kneelState = null; _wiperScript = null; _wip = null; _wipAt = _wipTo = -1; _wipMisses = 0; _powerSeen = -1; _powerWas = _powerTold = false; _powerOffAt = 0; ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _mapRear.Clear(); _mapFront = null; _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
             _later.Clear(); _kneelKey = null; _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
             _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _washed = false; _wiperStalk = -1; _wiperStopAt = 0; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); _fogLampAt = 0; _file = null; _name = ("", ""); _fileFor = "?"; _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
             _rearSeen = _stopFront = _by20h = _frontSplit = _frontTogether = false; _splitCheckUntil = _splitSeenAt = _splitStopAt = 0; _conectoBrakeAt = _conectoKneelAt = 0;

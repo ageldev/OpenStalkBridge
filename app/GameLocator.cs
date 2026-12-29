@@ -364,6 +364,22 @@ namespace OpenStalkBridge
             return st;
         }
 
+        /// <summary>
+        /// Brings only the plugin's list (which variables and keys it uses) up to date, where the plugin itself is the right one.
+        /// The game reads that file once when it starts and does not keep it open, so this also works while it runs. Returns what
+        /// the list was before, null when nothing had to be written.
+        /// </summary>
+        public static string? UpdateOmsiList(string root, IEnumerable<string> extraTriggers)
+        {
+            string dll = Path.Combine(root, "plugins", OmsiDll), opl = Path.Combine(root, "plugins", OmsiOpl), src = Path.Combine(OmsiSourceDir, OmsiDll);
+            if (!File.Exists(dll) || !File.Exists(opl) || !File.Exists(src)) return null;
+            if (new FileInfo(dll).Length != new FileInfo(src).Length || !File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))) return null;
+            string was = File.ReadAllText(opl), now = BuildOmsiOpl(extraTriggers, MaxVarsFor(root));
+            if (was == now) return null;
+            File.WriteAllText(opl, now);
+            return was;
+        }
+
         /// <summary>Copies the plugin (dll + opl) into OMSI 2\plugins. Returns that folder.</summary>
         public static string InstallOmsi(string root, IEnumerable<string> extraTriggers)
         {
