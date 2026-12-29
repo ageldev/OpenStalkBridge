@@ -633,9 +633,14 @@ namespace OpenStalkBridge
             var logs = new List<string>();
             while (logs.Count < 200 && Log.Pending.TryDequeue(out string? line)) logs.Add(line);
 
+            // game/plugin check for the setup card: every ~5 s, and only while the game is not connected (also while the window is closed)
+            if (!_pipe.Connected && ((_uiReady && _gamesStatus == null) || _uiCount % 60 == 0)) RefreshGameStatus();
             if (!_uiReady) return;
-            // game/plugin check for the setup card: every ~5 s, and only while the game is not connected
-            if (!_pipe.Connected && (_gamesStatus == null || _uiCount % 60 == 0)) RefreshGameStatus();
+            if (_omsiNewBuses)
+            {
+                _omsiNewBuses = false;
+                ToastKey("tOmsiNewBus", "ok", "New OMSI buses found. Restart the game once, then all of their controls work.");
+            }
             var t = _router.Telemetry;
             bool evo = _router.IsAcEvo;
             bool bng = _router.IsBeamNg;
@@ -931,6 +936,8 @@ namespace OpenStalkBridge
 
         private System.Threading.Tasks.Task? _omsiScan;
         private string _omsiScanOf = "";
+        private volatile bool _omsiNewBuses;      // read while the game runs: the plugin's list is a game start behind
+        private long _omsiTryAt;
 
         /// <summary>
         /// Reads the installed OMSI buses in the background: at the start, and again when a bus was added. True once that is done
@@ -944,9 +951,21 @@ namespace OpenStalkBridge
             foreach (string r in OpenOmsi.ContentFolders(OpenOmsiFolder)) roots.Add(r);
             string of = "";
             foreach (string r in roots)
-                try { string v = System.IO.Path.Combine(r, "Vehicles"); if (System.IO.Directory.Exists(v)) of += v + System.IO.Directory.GetLastWriteTimeUtc(v).Ticks + ";"; } catch { }
+                try
+                {
+                    var v = new System.IO.DirectoryInfo(System.IO.Path.Combine(r, "Vehicles"));
+                    if (!v.Exists) continue;
+                    // every bus folder counts: Steam makes the folder first and fills it later
+                    long sum = 0; int n = 0;
+                    foreach (var d in v.EnumerateDirectories()) { n++; sum = unchecked(sum * 31 + d.LastWriteTimeUtc.Ticks + d.Name.GetHashCode()); }
+                    of += v.FullName + ":" + n + ":" + sum + ";";
+                }
+                catch { }
             if (of.Length == 0 || of == _omsiScanOf) return true;
-            if (GameLocator.OmsiBusList != null && GameLocator.OmsiRunning()) return true;   // later: do not take disk time from the game
+            bool playing = GameLocator.OmsiBusList != null && GameLocator.OmsiRunning();
+            if (playing && !_omsi.UnknownBus) return true;   // later: do not take disk time from the game (unless the bus being driven is a new one)
+            string? loaded = playing ? GameLocator.OmsiLoadedOpl ?? GameLocator.BuildOmsiOpl(Array.Empty<string>()) : null;
+            int before = GameLocator.OmsiBusList?.List.Count ?? 0;
             _omsiScanOf = of;
             _omsiScan = System.Threading.Tasks.Task.Factory.StartNew(() =>
             {
@@ -955,8 +974,10 @@ namespace OpenStalkBridge
                     System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.BelowNormal;
                     long t = Environment.TickCount64;
                     var b = OmsiBuses.Scan(roots);
+                    GameLocator.OmsiLoadedOpl = loaded;
                     GameLocator.OmsiBusList = b;
-                    Log.Write($"OMSI: read the controls of {b.List.Count} buses in {Environment.TickCount64 - t} ms");
+                    Log.Write($"OMSI: read the controls of {b.List.Count} buses in {Environment.TickCount64 - t} ms" + (b.Unread > 0 ? $" ({b.Unread} files could not be read: {b.UnreadWhy})" : ""));
+                    if (playing && b.List.Count > before) _omsiNewBuses = true;
                 }
                 catch (Exception ex) { Log.Write("OMSI: the buses could not be read: " + ex.Message); }
             }, System.Threading.CancellationToken.None, System.Threading.Tasks.TaskCreationOptions.LongRunning, System.Threading.Tasks.TaskScheduler.Default);
@@ -985,11 +1006,13 @@ namespace OpenStalkBridge
             }
             var om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers());
             // same as BeamNG: put the plugin in place by itself (OMSI keeps it locked while running, so try once)
+            bool omsiRuns = GameLocator.OmsiRunning();
             bool busesRead = OmsiBusesRead();
+            if (!omsiRuns && busesRead) GameLocator.OmsiLoadedOpl = null;
             if (!busesRead && om.Installed) om.Current = true;   // not known yet: do not call it out of date
             string omsiFor = "";
             try { if (om.Found) omsiFor = GameLocator.BuildOmsiOpl(OmsiCustomTriggers()); } catch { }
-            if (busesRead && om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !GameLocator.OmsiRunning())
+            if (busesRead && om.Found && !om.Current && _cfg.OmsiEnabled && _omsiAutoFor != omsiFor && !omsiRuns && Environment.TickCount64 >= _omsiTryAt)
             {
                 _omsiAutoFor = omsiFor;
                 try
@@ -997,7 +1020,7 @@ namespace OpenStalkBridge
                     foreach (string omsiRoot in GameLocator.OmsiRoots(_cfg.OmsiPath, _cfg.OpenOmsiPath))
                     { Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers())); om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers()); }
                 }
-                catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); }
+                catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); if (ex is IOException) { _omsiAutoFor = ""; _omsiTryAt = Environment.TickCount64 + 60000; } }
             }
             _gamesStatus = new
             {

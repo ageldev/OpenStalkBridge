@@ -68,7 +68,7 @@ namespace OpenStalkBridge
                 else if (self && !key) { _doorAuto.Add(d); any = true; }
                 if (key) all = false;
             }
-            if (any && all) _rearAuto = true;
+            if (any && all) { _rearAuto = true; _rearAutoSeen = false; }
             var t = new List<string>();
             foreach (var kv in m.Keys) if (kv.Value.Count > 0) t.Add(kv.Key + " = " + string.Join("+", kv.Value));
             Log.Write("OMSI: doors worked out from the bus's script: " + string.Join(", ", t) + (m.Auto.Count > 0 ? "; by themselves on request: " + string.Join("+", m.Auto) : ""));

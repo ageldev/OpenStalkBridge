@@ -794,17 +794,23 @@ namespace OpenStalkBridge
         }
 
         // Some London buses have two front door buttons: Num / only opens, Num * closes.
-        private bool London => !_rearDoorKnown && (Has("BusKneeling") || Has("cockpit_indicatorStalk_Wiper_rot") || Has("kneel_mode"));
+        private bool London => !_rearDoorKnown && !_rearSeen && (Has("BusKneeling") || Has("cockpit_indicatorStalk_Wiper_rot") || Has("kneel_mode"));
         private bool _frontCloseKey, _noRearDoor;
         private long _frontCheckAt, _rearCheckAt;
         private const int CloseHoldMs = 1400;   // the Renown wants its close button held for a second
-        private void FrontDoor(long at)
+        private void FrontDoor(long at, bool braked = false)
         {
             bool open = FrontOpen;
-            if (!open && _frontNeeds == true && StopBrakeLive && !StopSwitchOn)
+            _frontPressAt = at;
+            if (!open && !braked && _frontNeeds == true && StopBrakeLive && !StopSwitchOn)
             {
                 // this door opens only with the stop brake on: put it on, and off again once the doors are shut
                 DoorKey("bus_dooraft", at, watch: false); at += 450; _frontBrake = true;
+            }
+            else if (open && !braked && _frontNeeds == true && StopBrakeLive && !StopSwitchOn)
+            {
+                // it was released with the rear doors: this door does not shut without it either
+                DoorKey("bus_dooraft", at, watch: false); at += 450; _releaseFrom = at + 1000; _stopReleaseUntil = at + 11000; _frontBrake = false;
             }
             else if (open && _frontBrake)
             {
@@ -821,6 +827,10 @@ namespace OpenStalkBridge
             else DoorKey(FrontKey, at);
             _frontCheckAt = open && London && !_frontCloseKey ? at + 1500 : 0;
         }
+        private long _frontPressAt, _autoMissAt;
+        private const int FrontWaitMs = 900000;
+        private long _releaseFrom;
+        private bool _rearAutoSeen;      // only seen in the game, not known from the bus's script
         private bool? _rearAuto;         // the bus opens requested rear doors by itself when the stop brake is on (null = not known yet)
         private bool _autoCloseKey;
         private long _autoCheckAt, _closeCheckAt;
@@ -863,10 +873,12 @@ namespace OpenStalkBridge
             if (_autoCheckAt != 0)
             {
                 bool self = false;
-                for (int i = 0; i < 8; i++) if (LeafOpen(i) && !_stopBefore[i] && i != 0) self = true;
+                // (a front door opened in the same moment says nothing about the rear ones)
+                bool front = now - _frontPressAt < 9000; _keyLeaves.TryGetValue(FrontKey, out var fl);
+                for (int i = 1; i < 8; i++) if (LeafOpen(i) && !_stopBefore[i] && !(front && ((i == 1 && !Leaf1Rear) || (fl != null && fl.Contains(i))))) self = true;
                 if (self && StopSwitchOn)
                 {
-                    _autoCheckAt = _rearCheckAt = 0; _rearAuto = true; _stopKeys.Clear();
+                    _autoCheckAt = _rearCheckAt = 0; _rearAuto = true; _rearAutoSeen = true; _stopKeys.Clear();
                     Log.Write("OMSI: this bus opens the requested rear doors by itself with the stop brake");
                 }
                 else if (now >= _autoCheckAt)
@@ -874,6 +886,33 @@ namespace OpenStalkBridge
                     _autoCheckAt = 0; _rearAuto = false;
                     int step = 0;
                     foreach (string k in _autoKeys ?? new List<string>()) { DoorKey(k, now + 60 * step++, watch: false); _doorPressed.Add(DoorOfKey(k)); }
+                }
+            }
+            if (_kneelReleaseAt != 0 && now >= _kneelReleaseAt)
+            {
+                // the bus is up again: the stop brake was only on for kneeling
+                _kneelReleaseAt = 0;
+                if (_kneelBrake && StopSwitchOn) { if (DoorOpen(0, 7)) _brakeByUs = true; else DoorKey("bus_dooraft", now, watch: false); }
+                _kneelBrake = false;
+            }
+            if (_kneelBrake && _kneelReleaseAt == 0 && StopSwitchOn && !Kneeled && (_kneelState != null || KneelLevel) && !_stopOpen && !DoorOpen(0, 7))
+            {
+                // it came up by itself, with the doors: nothing else would take the stop brake off again
+                if (_kneelUpSince == 0) _kneelUpSince = now;
+                else if (now - _kneelUpSince > 3000) { _kneelUpSince = 0; _kneelBrake = false; DoorKey("bus_dooraft", now, watch: false); Log.Write("OMSI: the bus is up again, releasing the stop brake"); }
+            }
+            else _kneelUpSince = 0;
+            if (_autoMissAt != 0 && now >= _autoMissAt)
+            {
+                _autoMissAt = 0;
+                if (_rearAuto == true && _rearAutoSeen && _stopOpen && StopSwitchOn && !AnyRearLeafOpen && RequestedExits().Count > 0)
+                {
+                    // not by themselves after all: press the keys
+                    _rearAuto = false; _rearAutoSeen = false;
+                    _stopKeys = RearKeysFor(RequestedExits());
+                    int step = 0;
+                    foreach (string k in _stopKeys) { DoorKey(k, now + 60 * step++, watch: false); _doorPressed.Add(DoorOfKey(k)); }
+                    Log.Write("OMSI: the rear doors did not open by themselves, pressing " + string.Join(", ", _stopKeys));
                 }
             }
             if (_closeCheckAt != 0 && now >= _closeCheckAt)
@@ -1120,6 +1159,15 @@ namespace OpenStalkBridge
         private bool _brakeByUs;
         private bool _frontBrake;        // put on for the front door
 
+        /// <summary>The stop button works the front door: the stop brake comes first here too, and goes off again with the door.</summary>
+        private void FrontStop(long now, bool close)
+        {
+            bool ours = close && _brakeByUs && StopSwitchOn, brake = !close && StopBrakeLive && !DoorAftIsDoor && !StopSwitchOn;
+            if (brake) { DoorKey("bus_dooraft", now, watch: false); _brakeByUs = true; _brakeCheckAt = now + 1500; }
+            FrontDoor(brake ? now + 350 : now, braked: brake);
+            if (ours) { _brakeByUs = false; _stopReleaseUntil = now + 10000; } else if (!close) _stopReleaseUntil = 0;
+        }
+
         /// <summary>
         /// The doors passengers asked for (the front door has its own button). Pressed again: closes them. On buses that
         /// open doors only with the bus stop brake, it is put on first and taken off again once the doors are shut.
@@ -1133,7 +1181,7 @@ namespace OpenStalkBridge
             {
                 _stopOpen = !FrontOpen;
                 Log.Write("OMSI: bus stop - front door (this bus has no other)");
-                FrontDoor(now);
+                FrontStop(now, !_stopOpen);
                 return;
             }
             bool open = doorVars ? RearOpen() : _stopOpen;
@@ -1146,7 +1194,7 @@ namespace OpenStalkBridge
                 {
                     _stopFront = !close; _stopOpen = false; _rearCheckAt = 0;
                     Log.Write("OMSI: bus stop - " + (close ? "closing" : "opening") + " the front door" + (close ? "" : " (stop requested there)"));
-                    FrontDoor(now);
+                    FrontStop(now, close);
                     return;
                 }
             }
@@ -1159,8 +1207,11 @@ namespace OpenStalkBridge
                 long at = now;
                 bool brakeFirst = !DoorAftIsDoor && hasStopBrake && !StopSwitchOn;
                 if (_doorAftIsBrake && hasStopBrake && !StopSwitchOn) brakeFirst = true;
-                if (brakeFirst && StopBrakeOn && FollowOn && rear.Count > 0 && rear.TrueForAll(k => _doorHand.Contains(DoorOfKey(k)))) brakeFirst = false;   // held already, and these doors have keys
+                // asked for at the front door as well as at others: that one too
+                bool frontToo = _file != null && !FrontOpen && exits.Exists(n => _file.ExitLeaf.TryGetValue(n, out int l) && FrontLeaf(l));
                 if (brakeFirst) { DoorKey("bus_dooraft", now, watch: false); at += 350; _brakeByUs = true; _brakeCheckAt = now + 1500; }
+                else if (_kneelBrake && StopSwitchOn) _brakeByUs = true;      // put on for kneeling: off again with the doors
+                _kneelBrake = false; _kneelReleaseAt = 0;
                 // Buses like OMSI's Berlin MANs open the requested rear doors by themselves once the stop brake is on; Num * is
                 // the second half of the front door there. So with a request: first look whether that happens.
                 bool wait = brakeFirst && exits.Count > 0 && _rearAuto == null && PlainStopBrake;
@@ -1177,8 +1228,11 @@ namespace OpenStalkBridge
                 _stopExits = exits;
                 if (!Split && !_frontTogether && !Leaf1Rear && Has("door_1") && _rearAuto != true && !LeafOpen(0) && !LeafOpen(1)) { _splitStopAt = at + (wait ? 1800 : 0) + 4000; _splitClosing = false; }
                 _stopKeys = new List<string>(rear);
+                _stopFront = frontToo;
+                if (frontToo) FrontDoor(at + 60 * step, braked: true);
                 _stopOpen = true;
                 _stopReleaseUntil = 0; _closeCheckAt = 0;
+                _autoMissAt = _rearAuto == true && _rearAutoSeen && exits.Count > 0 ? at + 3500 : 0;
                 _rearCheckAt = _rearAuto == true ? 0 : at + (wait ? 1800 : 0) + (London ? 3500 : 6500);   // some doors start only after a long warning tone
                 Log.Write("OMSI: bus stop - opening " + (_rearAuto == true ? "(the bus opens the doors by itself)" : string.Join(", ", _stopKeys))
                           + (exits.Count > 0 ? " (stop requested at exit " + string.Join(", ", exits) + ")" : " (no stop request: all rear doors)"));
@@ -1231,9 +1285,11 @@ namespace OpenStalkBridge
                 }
                 int step = 0;
                 foreach (string k in keys) DoorKey(k, now + 60 * step++, watch: false);
+                if (_stopFront && FrontOpen) FrontDoor(now + 60 * step);
+                _stopFront = false;
                 _stopOpen = false; _rearCheckAt = 0;
                 if (_frontBrake && !FrontOpen) { _brakeByUs = true; _frontBrake = false; }
-                if (_brakeByUs && StopSwitchOn) _stopReleaseUntil = now + 10000;
+                if (_brakeByUs && StopSwitchOn) _stopReleaseUntil = now + (FrontOpen ? FrontWaitMs : 10000);     // the front door may stay open for a while
                 _brakeByUs = false;
                 Log.Write("OMSI: bus stop - closing " + string.Join(", ", keys));
             }
@@ -1243,7 +1299,7 @@ namespace OpenStalkBridge
 
         private void StopBrakeRelease(long now)
         {
-            if (_stopReleaseUntil == 0) return;
+            if (_stopReleaseUntil == 0 || now < _releaseFrom) return;
             // the switch is off already (the brake itself lets go a moment later): another press would put it on again
             if (StopBrakeVar == "bremse_halte_sw" && Has("bremse_halte_sw") && Raw("bremse_halte_sw") < 0.5) { _stopReleaseUntil = 0; return; }
             if (now > _stopReleaseUntil || (StopBrakeLive && !StopBrakeOn)) { _stopReleaseUntil = 0; return; }
@@ -1401,6 +1457,7 @@ namespace OpenStalkBridge
                 if (Conecto) return Raw("cp_kneeling") > 0.5;
                 if (KneelPair) return Raw("kneel_allowed") > 0.5;
                 if (KneelLevel) return Raw("kneel_setpoint") < -0.05;
+                if (_kneelState != null) return Raw(_kneelState) > 0.5;
                 foreach (string x in KneelVars) if (Has(x)) return Math.Abs(Raw(x)) > 0.5;   // BusKneeling: 2 lowering, -1 lowered
                 if (Has("cp_kneeling_targeton") && Has("kneeling")) return Math.Abs(Raw("kneeling") - 1) < 0.1;   // 2 = rising
                 if (Live("bremse_kneeling") || Live("cp_kneeling_sw")) return Raw("bremse_kneeling") > 0.5 || Raw("cp_kneeling_sw") > 0.5;
@@ -1423,6 +1480,10 @@ namespace OpenStalkBridge
         /// <summary>MAN DL 05: the script lowers to one of three levels.</summary>
         private bool KneelLevel => _file != null && Has("kneel_setpoint") && _file.Vars.Contains("kneel_uplock") && _file.Triggers.Contains("cp_kneel_down") && _file.Triggers.Contains("cp_kneel_up");
         private string? _kneelKey;
+        // found out from the bus's script (OmsiKneel)
+        private bool _kneelNeedsBrake, _kneelBrake;
+        private string? _kneelState;
+        private long _kneelReleaseAt, _kneelUpSince;
         private bool _kneelDown;
         private long _kneelUntil;
         private void KneelPairCheck(long now)
@@ -1470,7 +1531,8 @@ namespace OpenStalkBridge
             {
                 // it goes all the way down only at the stop, with the stop brake on
                 long from = Environment.TickCount64;
-                if (down && StopBrakeLive && !StopSwitchOn) { DoorKey("bus_dooraft", from, watch: false); from += 700; }
+                if (down && StopBrakeLive && !StopSwitchOn) { DoorKey("bus_dooraft", from, watch: false); from += 700; _kneelBrake = true; }
+                _kneelReleaseAt = !down && _kneelBrake ? from + 2500 : 0;
                 Hold(down ? "cp_kneel_down" : "cp_kneel_up", from, down ? 5500 : 1500);
                 return;
             }
@@ -1481,8 +1543,19 @@ namespace OpenStalkBridge
             if (!upDownBus) { Send("T:cp_kneeling_toggle"); Send("T:cp_kneeling"); }   // no bus has both (the second one: Urbino II)
             // held: some buses come up again when the button is let go before their five seconds are over
             long now = Environment.TickCount64;
-            foreach (string t in down ? new[] { "cp_kneel_down_toggle", "cp_kneel_down", "cp_kneelDn", "cluster_kneeling_down", "vdv_kneel_down" }
-                                      : new[] { "cp_kneel_up_toggle", "cp_kneel_up", "cp_kneelUp", "cluster_kneeling_up", "vdv_kneel_up" }) Hold(t, now, 5500);
+            var dnKeys = new[] { "cp_kneel_down_toggle", "cp_kneel_down", "cp_kneelDn", "cluster_kneeling_down", "vdv_kneel_down" };
+            var upKeys = new[] { "cp_kneel_up_toggle", "cp_kneel_up", "cp_kneelUp", "cluster_kneeling_up", "vdv_kneel_up" };
+            bool held = false;
+            if (down && _kneelNeedsBrake && StopBrakeLive && !StopSwitchOn)
+            {
+                // it lowers only with the stop brake on
+                DoorKey("bus_dooraft", now, watch: false); now += 700; _kneelBrake = true;
+            }
+            _kneelReleaseAt = !down && _kneelBrake ? now + 2500 : 0;
+            foreach (string t in down ? upKeys : dnKeys) held |= LetGo(t);      // never both at once
+            foreach (string t in down ? dnKeys : upKeys) held |= LetGo(t);
+            if (held) now += 150;
+            foreach (string t in down ? dnKeys : upKeys) Hold(t, now, 5500);
             _kneelBelief = down;
             _kneelModeBefore = Raw("kneel_mode");
             _kneelCheckAt = now + 1000;
@@ -1908,7 +1981,7 @@ namespace OpenStalkBridge
         {
             // never leave a key pressed: let go now what was still to be let go
             foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
-            ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _mapRear.Clear(); _mapFront = null; _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
+            _rearAutoSeen = false; _autoMissAt = _frontPressAt = _kneelReleaseAt = 0; _kneelNeedsBrake = _kneelBrake = false; _kneelState = null; ResetPlan(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _mapRear.Clear(); _mapFront = null; _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;
             _later.Clear(); _kneelKey = null; _wiperWant = -1; _flashOn = false; _flashOffAt = 0; _blinkOffAt = 0; _blinkHeld = 0;
             _live.Clear(); _belief.Clear(); _gearBelief = 0; _rtLevel = 0; _kneelBelief = false; _rtKind = null; _rtProbe = -1; _rtProbeStartPending = false; _light = null; _lightBlind = false; _lightBatchTo = -100; _lightStepsSure = _lightLampStuck = false; _lightDead.Clear(); _knobAuto = _knobDead = false; _lightNoMove = 0; _lightSawLow = false; _blindCheckAt = 0; _highWant = -1; _highByVar = false; _rearKeyWorks = false; _wiperCycle = false; _wiperMinus = null; _washed = false; _wiperStalk = -1; _wiperStopAt = 0; _lightWant = -1; _lightBefore = null; _lightBelief = 0; _rearFogBelief = false; _frontWant = _rearWant = -1; _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); _fogLampAt = 0; _file = null; _name = ("", ""); _fileFor = "?"; _wiperDead = false; _wiperBefore = double.NaN; _kneelCheckAt = 0; _frontCloseKey = _noRearDoor = false; _frontCheckAt = _rearCheckAt = _brakeCheckAt = 0; _aftNoBrake = false; _rearAuto = null; _autoCloseKey = false; _autoCheckAt = _closeCheckAt = 0; _autoKeys = null; _stopOpen = false; _stopReleaseUntil = 0;
             _rearSeen = _stopFront = _by20h = _frontSplit = _frontTogether = false; _splitCheckUntil = _splitSeenAt = _splitStopAt = 0; _conectoBrakeAt = _conectoKneelAt = 0;
@@ -1923,6 +1996,8 @@ namespace OpenStalkBridge
         public Func<List<string>> AskedVars = () => new List<string>();
         private OmsiBus? _file;          // the files of the bus being driven; null = not known, then everything is found out by trying
         private string _fileFor = "?";
+        /// <summary>A bus is being driven whose files the app has not read (a new add-on, for example).</summary>
+        public bool UnknownBus => _connected && _file == null && _has.Count >= 5;
         private (string Maker, string Model) _name = ("", "");
         /// <summary>The bus being driven, as the game (openOMSI) or its files name it; empty when that is not certain.</summary>
         public (string Brand, string Name) BusName
@@ -1950,7 +2025,8 @@ namespace OpenStalkBridge
             if (_file != null)
                 Log.Write("OMSI: this bus is " + (_name.Maker + " " + _name.Model).Trim() + " (" + System.IO.Path.GetFileName(_file.File) + ") - front fog: " + (_file.FrontFog.Steps.Count == 0 ? _file.FrontFog.Seen ? "?" : "none" : string.Join(", ", _file.FrontFog.Steps))
                           + "; rear fog: " + (_file.RearFog.Steps.Count == 0 ? _file.RearFog.Seen ? "?" : "none" : string.Join(", ", _file.RearFog.Steps)));
-            else Log.Write("OMSI: the files of this bus are not known, its controls are found by trying");
+            else Log.Write("OMSI: the files of this bus (" + (maker + " " + model).Trim() + ") are not known, its controls are found by trying");
+            if (_file != null) Log.Write("OMSI: kneeling keys: " + string.Join(", ", new HashSet<string>(new List<string>(_file.KneelKeys) { string.Join(", ", Array.FindAll(KneelKeys, _file.Triggers.Contains)) }, StringComparer.OrdinalIgnoreCase)));
         }
         /// <summary>The bus has this key (true as well when its files are not known).</summary>
         private bool HasKey(string trigger) => _file == null || _file.Triggers.Contains(trigger);

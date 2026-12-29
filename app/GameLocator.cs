@@ -241,17 +241,19 @@ namespace OpenStalkBridge
 
         /// <summary>The buses installed in the game (null until they have been read).</summary>
         internal static volatile OmsiBuses? OmsiBusList;
+        /// <summary>What the running game loaded, when buses were read while it runs (null: the same as the list would be now).</summary>
+        internal static volatile string? OmsiLoadedOpl;
         /// <summary>The variables the installed plugin asks the game for.</summary>
         public static List<string> OmsiAskedVars()
         {
-            var lines = new List<string>(BuildOmsiOpl(Array.Empty<string>()).Split('\n')).ConvertAll(x => x.Trim());
+            var lines = new List<string>((OmsiLoadedOpl ?? BuildOmsiOpl(Array.Empty<string>())).Split('\n')).ConvertAll(x => x.Trim());
             int at = lines.IndexOf("[varlist]");
             return at < 0 || !int.TryParse(lines[at + 1], out int n) ? new List<string>() : lines.GetRange(at + 2, Math.Min(n, lines.Count - at - 2));
         }
         /// <summary>The keys the installed plugin can press.</summary>
         public static List<string> OmsiAskedKeys()
         {
-            var lines = new List<string>(BuildOmsiOpl(Array.Empty<string>()).Split('\n')).ConvertAll(x => x.Trim());
+            var lines = new List<string>((OmsiLoadedOpl ?? BuildOmsiOpl(Array.Empty<string>())).Split('\n')).ConvertAll(x => x.Trim());
             int at = lines.IndexOf("[triggers]");
             return at < 0 || !int.TryParse(lines[at + 1], out int n) ? new List<string>() : lines.GetRange(at + 2, Math.Min(n, lines.Count - at - 2));
         }
@@ -381,7 +383,7 @@ namespace OpenStalkBridge
                 bool found = false;
                 foreach (var p in Process.GetProcesses())
                 {
-                    try { string n = p.ProcessName; if (n.Equals("Omsi", StringComparison.OrdinalIgnoreCase) || n.StartsWith("openomsi", StringComparison.OrdinalIgnoreCase)) found = true; }
+                    try { string n = p.ProcessName; if (n.Equals("Omsi", StringComparison.OrdinalIgnoreCase) || n.Equals("openomsi", StringComparison.OrdinalIgnoreCase)) found = true; }   // (not openOMSI's launcher: it does not load the plugin)
                     catch { }
                     finally { p.Dispose(); }
                 }

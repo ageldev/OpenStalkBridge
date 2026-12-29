@@ -102,6 +102,8 @@ namespace OpenStalkBridge
     internal sealed class OmsiBuses
     {
         public readonly List<OmsiBus> List = new List<OmsiBus>();
+        public int Unread;               // .bus files that could not be read, and why the first one could not
+        public string UnreadWhy = "";
         private readonly Dictionary<string, Script> _scripts = new Dictionary<string, Script>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Script> _byText = new Dictionary<string, Script>();
         private readonly Dictionary<string, List<string>> _varlists = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
@@ -127,7 +129,7 @@ namespace OpenStalkBridge
                     string[] files;
                     try { files = Directory.GetFiles(dir, "*.bus"); } catch { continue; }
                     foreach (string f in files)
-                        if (seen.Add(f)) { try { all.AddBus(f); } catch { /* an unreadable bus is simply not known */ } }
+                        if (seen.Add(f)) { try { all.AddBus(f); } catch (Exception ex) { all.Unread++; if (all.UnreadWhy.Length == 0) all.UnreadWhy = Path.GetFileName(f) + ": " + ex.Message; } }
                 }
             }
             all._scripts.Clear(); all._varlists.Clear(); all._same.Clear();

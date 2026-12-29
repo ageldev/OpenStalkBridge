@@ -12,7 +12,7 @@ namespace OpenStalkBridge
     {
         public Func<List<string>> AskedKeys = () => new List<string>();
         private OmsiLights? _plan;
-        private Task<(OmsiLights? Lights, OmsiDoors? Doors)>? _planTask;
+        private Task<(OmsiLights? Lights, OmsiDoors? Doors, OmsiKneel? Kneel)>? _planTask;
         private OmsiBus? _planBus;                 // the bus the plan (or the task) is for
         private string _planFor = "";              // the equipment it was made for
         private HashSet<string>? _planKeys;
@@ -53,12 +53,18 @@ namespace OpenStalkBridge
             {
                 var got = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Lights : null;
                 var doors = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Doors : null;
+                var kneel = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Kneel : null;
                 if (_planTask.Exception != null) Log.Write("OMSI: the light script could not be worked out: " + _planTask.Exception.GetBaseException().Message);
                 _planTask = null;
                 if (ReferenceEquals(_planBus, _file))
                 {
                     bool first = _plan == null;
                     if (doors != null && doors.Known) LearnFrom(doors);
+                    if (kneel != null && kneel.Known)
+                    {
+                        _kneelNeedsBrake = kneel.NeedsBrake; _kneelState = kneel.State != null && Has(kneel.State) ? kneel.State : null;
+                        if (kneel.NeedsBrake) Log.Write("OMSI: this bus kneels only with the stop brake on");
+                    }
                     _plan = got != null && got.States.Count > 1 && (got.Levels || got.Highs || got.Fronts || got.Rears) ? got : null;
                     _planAt = _planEnd = -1; _planWay = null; _planDead.Clear();
                     if (_plan != null)
@@ -83,13 +89,14 @@ namespace OpenStalkBridge
                     foreach (string n in bus.LightNeeds.Keys) if (Has(n)) live[n] = Raw(n);
                     foreach (string n in bus.LightSwitches) if (Has(n)) live[n] = Raw(n);
                     foreach (string n in bus.DoorNeeds) if (Has(n)) live[n] = Raw(n);
-                    _planTask = Task.Run<(OmsiLights?, OmsiDoors?)>(() =>
+                    _planTask = Task.Run<(OmsiLights?, OmsiDoors?, OmsiKneel?)>(() =>
                     {
                         var p = bus.Program();
-                        OmsiLights? l = null; OmsiDoors? d = null;
+                        OmsiLights? l = null; OmsiDoors? d = null; OmsiKneel? k = null;
                         try { if (bus.LightSwitches.Count > 0) l = new OmsiLights(p, bus, live, LevelOf); } catch (Exception ex) { Log.Write("OMSI: light script: " + ex.Message); }
                         try { d = new OmsiDoors(p, bus, live); } catch (Exception ex) { Log.Write("OMSI: door script: " + ex.Message); }
-                        return (l, d);
+                        try { k = new OmsiKneel(p, bus, live); } catch (Exception ex) { Log.Write("OMSI: kneeling script: " + ex.Message); }
+                        return (l, d, k);
                     });
                 }
             }

@@ -173,7 +173,7 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 
 * Turn signals cancel when the stalk returns to the middle, also when a bus cancels its signal by itself; a short tap gives the 3-blink comfort signal
 * Light ring off / parking / low beam, high beam and headlight flash, as on the bus's light switch
-* **Cruise stalk = door stalk:** the ring opens / closes the **front door**, push up opens **only the doors where a passenger pressed the stop button** (and closes them again; no request = all rear doors), push down = **kneeling**, pull = stop brake
+* **Cruise stalk = door stalk:** the ring opens / closes the **front door**, push up opens **only the doors where a passenger pressed the stop button** (and closes them again; no request = all rear doors), push down = **kneeling**, pull = horn
 * **Fog switch:** first flick front fog (if the bus has it), second flick front + rear, third flick off
 * **Right stalk and slide switch:** each can be the **wipers** (push up = faster, pull = washer), the **gear selector** (D / N / R) or the **retarder** lever. Default: right stalk = wipers, slide switch = gears. A retarder the bus doesn't have is shown as *No retarder*
 * **Bus dashboard:** front / rear doors, stop brake, kneeling, fog lamps, the gear (also manual gearboxes) and a red stop request lamp worded like the one in real buses – *STOP REQUESTED*, *DURACAK*, *WAGEN HÄLT* …
@@ -183,8 +183,8 @@ OMSI 2 gets its own small plugin (`openstalk_omsi.dll` + `.opl`), so the stalk w
 | Stalk position | Function | What it does |
 |---|---|---|
 | ON (ring) | Front door | Opens / closes the front door. |
-| RES / + (up) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, not the front door (on buses that have only a front door, that one). If nobody asked, all rear doors open. The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). If the bus needs the stop brake for its doors, it is applied first. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
-| Pull | Stop brake | Stop brake on / off. On buses with automatic doors this also releases the doors, so the requested ones open by themselves. |
+| RES / + (up) | Requested doors | Opens **only the doors where a passenger pressed the stop button**, not the front door (on buses that have only a front door, that one). If nobody asked, all rear doors open. The app knows which door belongs to which exit, also on buses with independent rear doors (e.g. Irisbus). The stop brake is applied first, on buses that have one. Push again: the doors that are still open close, and a stop brake the app applied is released once they are shut. |
+| Pull | Horn | The horn, as long as you hold it. |
 | SET / – (down) | Kneeling | Lowers / raises the bus. On buses with separate down / up buttons (e.g. Irisbus) the button is held as long as the bus needs. |
 
 The dashboard shows the stop request in red as soon as a passenger presses the button, and the doors, the stop brake and the kneeling while they move.
@@ -338,7 +338,7 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 
 * Sinyal kol ortaya dönünce söner, otobüs sinyali kendisi kapatsa bile kolla uyumlu kalır. Kısa dokunuş 3 kez yanıp söner
 * Far halkası kapalı / park / kısa far; uzun far ve selektör otobüsün far anahtarındaki gibi
-* **Cruise kolu = kapı kolu:** halka **ön kapıyı** açar / kapatır, yukarı itmek **yalnızca yolcunun düğmeye bastığı kapıları** açar (ve tekrar kapatır; istek yoksa bütün arka kapılar), aşağı itmek **diz çökme (kneeling)**, çekmek durak freni
+* **Cruise kolu = kapı kolu:** halka **ön kapıyı** açar / kapatır, yukarı itmek **yalnızca yolcunun düğmeye bastığı kapıları** açar (ve tekrar kapatır; istek yoksa bütün arka kapılar), aşağı itmek **diz çökme (kneeling)**, çekmek **korna**
 * **Sis anahtarı:** ilk basış ön sis (otobüste varsa), ikinci basış ön + arka, üçüncü basış hepsi kapalı
 * **Sağ kol ve kaydırmalı anahtar:** her biri **silecek** (yukarı itince hızlanır, çekince su), **vites** (D / N / R) ya da **retarder** kolu olabilir. Varsayılan: sağ kol = silecek, kaydırmalı anahtar = vites. Otobüste retarder yoksa *Retarder yok* yazar
 * **Otobüs paneli:** ön / arka kapılar, durak freni, diz çökme, sis lambaları, vites (manuel şanzımanlarda da) ve gerçek otobüslerdeki gibi kırmızı **DURACAK** lambası
@@ -348,8 +348,8 @@ OMSI 2'ye küçük bir eklenti kurulur (`openstalk_omsi.dll` + `.opl`). Kol, sü
 | Kol konumu | İşlev | Ne yapar |
 |---|---|---|
 | ON (halka) | Ön kapı | Ön kapıyı açar / kapatır. |
-| RES / + (yukarı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı açmaz (yalnızca ön kapısı olan otobüslerde onu açar). İstek yoksa bütün arka kapıları açar. Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüs kapılar için durak freni istiyorsa önce durak frenini çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
-| Çekmek | Durak freni | Durak freni aç / kapa. Kapıları otomatik olan otobüslerde kapıları da serbest bırakır, istenen kapılar kendiliğinden açılır. |
+| RES / + (yukarı) | İstenen kapılar | **Yalnızca yolcunun durak düğmesine bastığı kapıları** açar, ön kapıyı açmaz (yalnızca ön kapısı olan otobüslerde onu açar). İstek yoksa bütün arka kapıları açar. Uygulama hangi kapının hangi çıkışa ait olduğunu bilir; arka kapıları bağımsız açılan otobüslerde de (ör. Irisbus). Otobüste durak freni varsa önce onu çeker. Tekrar it: hâlâ açık olan kapılar kapanır, uygulamanın çektiği durak freni kapılar kapanınca bırakılır. |
+| Çekmek | Korna | Tuttuğun sürece korna çalar. |
 | SET / – (aşağı) | Diz çökme | Otobüsü alçaltır / kaldırır. Ayrı indir / kaldır düğmesi olan otobüslerde (ör. Irisbus) düğme otobüsün gerektirdiği süre basılı tutulur. |
 
 Panel, yolcu düğmeye bastığı anda durak isteğini kırmızıyla gösterir; kapıları, durak frenini ve diz çökmeyi de hareket ederken gösterir.
@@ -502,7 +502,7 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 
 * Blinker stellen sich in der Mitte zurück, auch wenn ein Bus selbst zurückstellt; kurzes Antippen = 3-mal blinken
 * Lichtring aus / Standlicht / Abblendlicht, Fernlicht und Lichthupe wie am Lichtschalter des Busses
-* **Tempomathebel = Türhebel:** der Ring öffnet / schließt die **Vordertür**, nach oben öffnet **nur die Türen, an denen ein Fahrgast gedrückt hat** (und schließt sie wieder; ohne Haltewunsch alle hinteren Türen), nach unten = **Kneeling**, Ziehen = Haltestellenbremse
+* **Tempomathebel = Türhebel:** der Ring öffnet / schließt die **Vordertür**, nach oben öffnet **nur die Türen, an denen ein Fahrgast gedrückt hat** (und schließt sie wieder; ohne Haltewunsch alle hinteren Türen), nach unten = **Kneeling**, Ziehen = Hupe
 * **Nebelschalter:** erstes Schalten Nebelscheinwerfer (wenn vorhanden), zweites vorne + Nebelschlussleuchte, drittes aus
 * **Rechter Hebel und Schiebeschalter:** jeweils **Scheibenwischer** (nach oben = schneller, Ziehen = Waschen), **Wählhebel** (D / N / R) oder **Retarder**. Standard: rechter Hebel = Wischer, Schiebeschalter = Gänge. Hat der Bus keinen Retarder, steht dort *Kein Retarder*
 * **Bus-Übersicht:** Vorder- / Hintertüren, Haltestellenbremse, Kneeling, Nebellampen, Gang (auch Schaltgetriebe) und eine rote Haltewunsch-Anzeige wie im echten Bus: **WAGEN HÄLT**
@@ -512,8 +512,8 @@ OMSI 2 bekommt ein kleines eigenes Plugin (`openstalk_omsi.dll` + `.opl`). Der H
 | Hebelstellung | Funktion | Was passiert |
 |---|---|---|
 | ON (Ring) | Vordertür | Öffnet / schließt die Vordertür. |
-| RES / + (nach oben) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nicht die Vordertür (bei Bussen, die nur eine Vordertür haben, diese). Ohne Haltewunsch öffnen alle hinteren Türen. Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Braucht der Bus für die Türen die Haltestellenbremse, wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
-| Ziehen | Haltestellenbremse | Haltestellenbremse ein / aus. Bei Bussen mit automatischen Türen gibt das auch die Türen frei, die angeforderten öffnen dann von selbst. |
+| RES / + (nach oben) | Angeforderte Türen | Öffnet **nur die Türen, an denen ein Fahrgast den Haltewunsch gedrückt hat**, nicht die Vordertür (bei Bussen, die nur eine Vordertür haben, diese). Ohne Haltewunsch öffnen alle hinteren Türen. Die App weiß, welche Tür zu welchem Ausstieg gehört, auch bei Bussen mit einzeln öffnenden hinteren Türen (z. B. Irisbus). Hat der Bus eine Haltestellenbremse, wird sie zuerst eingelegt. Erneut drücken: die noch offenen Türen schließen, und eine von der App eingelegte Haltestellenbremse wird gelöst, sobald sie zu sind. |
+| Ziehen | Hupe | Hupt, solange du ziehst. |
 | SET / – (nach unten) | Kneeling | Senkt / hebt den Bus. Bei Bussen mit getrennten Ab- / Auf-Tasten (z. B. Irisbus) wird die Taste so lange gehalten, wie der Bus es braucht. |
 
 Die Übersicht zeigt den Haltewunsch rot an, sobald ein Fahrgast drückt, und Türen, Haltestellenbremse und Kneeling, während sie sich bewegen.
@@ -569,7 +569,7 @@ OpenStalk Bridge es gratis, de código abierto y no oficial. Funciona en segundo
 
 * **AC EVO:** en **Assists** desactiva *Automatic Headlights* y *Automatic Wipers*, y en **Controls** quita la palanca de luces, intermitentes, limpias, emergencia y luz de lluvia. **OpenStalk asigna sus teclas en AC EVO por sí solo:** pulsa **Asignar teclas** en el Panel con el juego cerrado (si está abierto, se hace al cerrarlo). Todas en el teclado numérico (NumLock activado; si está apagado, la app lo activa sola). El anillo de luces = apagadas / cortas / largas.
 * **BeamNG.drive:** la app coloca su mod en la carpeta `mods` de BeamNG por sí sola (si BeamNG ya estaba abierto, reinícialo una vez). No hace falta asignar teclas. Derecha = **P / R / N / D**. La palanca de crucero maneja el **control de crucero** de BeamNG en pasos de **5 km/h**. En coches manuales el panel muestra la marcha. BeamNG tiene su propio esquema de palanca en la página Asignación.
-* **OMSI 2 (Steam y openOMSI):** la app instala su pequeño plugin sola. La palanca de crucero es la palanca de puertas: el anillo = puerta delantera, arriba = **solo las puertas donde un pasajero pidió parada**, abajo = kneeling, tirar = freno de parada. El interruptor de niebla: antiniebla delantero → delantero + trasero → apagado. La palanca derecha y el interruptor deslizante pueden ser limpias, marchas o retardador. El panel muestra puertas, freno de parada y en rojo **PARADA SOLICITADA**. Para dar con los nombres de mando comunes se analizaron más de 1.000 archivos de script de autobuses (unos 30 add-ons y todos los DLC hasta 2023). La app también lee los archivos de los autobuses instalados en tu PC (sin modificarlos): en los scripts de cada autobús ve de qué mando depende cada luz antiniebla, qué teclas de puerta existen y cuántas salidas tiene, así que también funcionan los autobuses que nadie ha probado. Al subir a un autobús, la app ejecuta una vez por su cuenta, fuera del juego, los scripts de luces y puertas de ese autobús y averigua qué hace cada tecla. En el juego pulsa solo la correcta.
+* **OMSI 2 (Steam y openOMSI):** la app instala su pequeño plugin sola. La palanca de crucero es la palanca de puertas: el anillo = puerta delantera, arriba = **solo las puertas donde un pasajero pidió parada**, abajo = kneeling, tirar = claxon. El interruptor de niebla: antiniebla delantero → delantero + trasero → apagado. La palanca derecha y el interruptor deslizante pueden ser limpias, marchas o retardador. El panel muestra puertas, freno de parada y en rojo **PARADA SOLICITADA**. Para dar con los nombres de mando comunes se analizaron más de 1.000 archivos de script de autobuses (unos 30 add-ons y todos los DLC hasta 2023). La app también lee los archivos de los autobuses instalados en tu PC (sin modificarlos): en los scripts de cada autobús ve de qué mando depende cada luz antiniebla, qué teclas de puerta existen y cuántas salidas tiene, así que también funcionan los autobuses que nadie ha probado. Al subir a un autobús, la app ejecuta una vez por su cuenta, fuera del juego, los scripts de luces y puertas de ese autobús y averigua qué hace cada tecla. En el juego pulsa solo la correcta.
 
 ¿Problemas o ideas? Abre un [issue](https://github.com/ageldev/OpenStalkBridge/issues) o escribe en [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
 
@@ -600,7 +600,7 @@ OpenStalk Bridge бесплатен, с открытым кодом и неоф�
 
 * **AC EVO:** в **Assists** выключите *Automatic Headlights* и *Automatic Wipers*, а в **Controls** уберите переключатель со света, поворотников, дворников, аварийки и дождевого фонаря. **Клавиши OpenStalk назначает в AC EVO сам:** нажмите **Назначить клавиши** на панели, когда игра закрыта (если игра открыта, это произойдёт при её закрытии). Все клавиши на цифровом блоке (NumLock включён; если он выключен, приложение включит его само). Кольцо света = выкл. / ближний / дальний.
 * **BeamNG.drive:** приложение само кладёт мод в папку `mods` BeamNG (если BeamNG уже запущен, перезапустите его один раз). Назначать клавиши не нужно. Правый переключатель = **P / R / N / D**. Подрулевой переключатель круиза управляет **круиз-контролем** BeamNG с шагом **5 км/ч**. У машин с механикой на панели номер передачи. У BeamNG своя раскладка на странице «Назначения».
-* **OMSI 2 (Steam и openOMSI):** приложение само ставит свой небольшой плагин. Подрулевой переключатель круиза = переключатель дверей: кольцо = передняя дверь, вверх = **только двери, у которых пассажир нажал кнопку остановки**, вниз = книлинг, на себя = остановочный тормоз. Переключатель противотуманок: передние → передние + задние → выкл. Правый переключатель и ползунок могут быть дворниками, передачами или ретардером. Панель показывает двери, остановочный тормоз и красную надпись **ОСТАНОВКА**. Чтобы найти общие названия команд, было проанализировано более 1000 файлов скриптов автобусов (около 30 модов и все DLC до 2023 года).
+* **OMSI 2 (Steam и openOMSI):** приложение само ставит свой небольшой плагин. Подрулевой переключатель круиза = переключатель дверей: кольцо = передняя дверь, вверх = **только двери, у которых пассажир нажал кнопку остановки**, вниз = книлинг, на себя = звуковой сигнал. Переключатель противотуманок: передние → передние + задние → выкл. Правый переключатель и ползунок могут быть дворниками, передачами или ретардером. Панель показывает двери, остановочный тормоз и красную надпись **ОСТАНОВКА**. Чтобы найти общие названия команд, было проанализировано более 1000 файлов скриптов автобусов (около 30 модов и все DLC до 2023 года).
 
 Проблемы или идеи? Откройте [issue](https://github.com/ageldev/OpenStalkBridge/issues) или напишите в [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions).
 
@@ -728,7 +728,7 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 
 * 拨杆回中时转向灯熄灭，巴士自行回位时也保持同步；轻拨一下闪烁 3 次
 * 灯光旋钮 关 / 示廓灯 / 近光，远光和闪光与巴士的灯光开关一致
-* **巡航拨杆 = 车门拨杆：** 旋钮开 / 关 **前门**，向上 **只打开有乘客按了停车按钮的车门**（再按一次关闭；无人请求时打开所有后门），向下 = **侧倾（kneeling）**，向后拉 = 停站制动
+* **巡航拨杆 = 车门拨杆：** 旋钮开 / 关 **前门**，向上 **只打开有乘客按了停车按钮的车门**（再按一次关闭；无人请求时打开所有后门），向下 = **侧倾（kneeling）**，向后拉 = 喇叭
 * **雾灯开关：** 第一次前雾灯（如有），第二次前 + 后雾灯，第三次全部关闭
 * **右拨杆和滑动开关：** 各自可作为 **雨刮**（向上推加速，拉 = 喷水）、**挡位**（D / N / R）或 **缓速器** 手柄。默认：右拨杆 = 雨刮，滑动开关 = 挡位。巴士没有缓速器时显示 *无缓速器*
 * **巴士面板：** 前 / 后门、停站制动、侧倾、雾灯、挡位（手动变速箱也支持），以及像真实公交车那样的红色 **有人下车** 提示
@@ -738,8 +738,8 @@ OMSI 2 使用一个小插件（`openstalk_omsi.dll` + `.opl`）。拨杆通过 O
 | 拨杆位置 | 功能 | 作用 |
 |---|---|---|
 | ON（旋钮） | 前门 | 打开 / 关闭前门。 |
-| RES / +（向上） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，不打开前门（只有前门的巴士则打开前门）。无人请求时打开所有后门。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士开门需要停站制动，会先拉上停站制动。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
-| 向后拉 | 停站制动 | 停站制动 开 / 关。在自动车门的巴士上，这也会释放车门，有请求的车门会自动打开。 |
+| RES / +（向上） | 请求的车门 | **只打开有乘客按了停车按钮的车门**，不打开前门（只有前门的巴士则打开前门）。无人请求时打开所有后门。应用知道每扇门对应哪个下车口，后门独立开启的巴士（如 Irisbus）也一样。如果巴士有停站制动，会先拉上。再推一次：仍然开着的车门关闭，车门关好后松开由应用拉上的停站制动。 |
+| 向后拉 | 喇叭 | 拉住时一直鸣喇叭。 |
 | SET / –（向下） | 侧倾 | 降低 / 升高车身。对于降低 / 升高按钮分开的巴士（如 Irisbus），按钮会按住巴士需要的时间。 |
 
 乘客一按停车按钮，面板就会以红色显示停车请求，车门、停站制动和侧倾在动作时也会显示。
@@ -796,7 +796,7 @@ OpenStalk Bridge는 무료 오픈 소스이며 MOZA의 공식 앱이 아닙니�
 
 * **AC EVO:** **Assists**에서 *Automatic Headlights*와 *Automatic Wipers*를 끄고, **Controls**에서 라이트, 방향지시등, 와이퍼, 비상등, 레인 라이트의 스톡 바인딩을 제거하세요. 게임이 닫혀 있을 때 대시보드에서 **키 설정**을 누르면 앱이 키를 직접 지정합니다(모두 숫자 키패드, NumLock 켜기, 꺼져 있으면 앱이 자동으로 켬).
 * **BeamNG.drive:** 앱이 BeamNG의 `mods` 폴더에 모드를 직접 넣습니다(BeamNG가 이미 실행 중이었다면 한 번 재시작). 오른쪽 스톡 = **P / R / N / D**, 크루즈 스톡 = BeamNG 크루즈 컨트롤(**5 km/h** 단위).
-* **OMSI 2 (Steam 및 openOMSI):** 앱이 작은 플러그인을 직접 설치합니다. 크루즈 스톡은 문 스톡이 됩니다. 링 = 앞문, 위로 = **승객이 하차 버튼을 누른 문만** 열기, 아래로 = 닐링, 당기기 = 정류장 브레이크. 안개등 스위치: 전방 → 전방 + 후방 → 끄기. 대시보드에 문, 정류장 브레이크, 빨간 **정차합니다** 표시가 나옵니다. 공통 컨트롤 이름을 찾기 위해 버스 스크립트 파일 1,000개 이상(애드온 약 30대와 2023년까지의 모든 DLC)을 분석했습니다. 앱은 PC에 설치된 버스의 파일도 읽습니다(수정하지 않습니다). 각 버스의 스크립트에서 안개등이 어떤 스위치에 연결되어 있는지, 어떤 문 키가 있는지, 출구가 몇 개인지 확인하므로 아무도 테스트하지 않은 버스도 작동합니다. 버스에 타면 앱이 그 버스의 조명과 문 스크립트를 게임 밖에서 직접 한 번 실행해 어떤 키가 무엇을 하는지 미리 알아냅니다. 게임에서는 맞는 키만 누릅니다.
+* **OMSI 2 (Steam 및 openOMSI):** 앱이 작은 플러그인을 직접 설치합니다. 크루즈 스톡은 문 스톡이 됩니다. 링 = 앞문, 위로 = **승객이 하차 버튼을 누른 문만** 열기, 아래로 = 닐링, 당기기 = 경적. 안개등 스위치: 전방 → 전방 + 후방 → 끄기. 대시보드에 문, 정류장 브레이크, 빨간 **정차합니다** 표시가 나옵니다. 공통 컨트롤 이름을 찾기 위해 버스 스크립트 파일 1,000개 이상(애드온 약 30대와 2023년까지의 모든 DLC)을 분석했습니다. 앱은 PC에 설치된 버스의 파일도 읽습니다(수정하지 않습니다). 각 버스의 스크립트에서 안개등이 어떤 스위치에 연결되어 있는지, 어떤 문 키가 있는지, 출구가 몇 개인지 확인하므로 아무도 테스트하지 않은 버스도 작동합니다. 버스에 타면 앱이 그 버스의 조명과 문 스크립트를 게임 밖에서 직접 한 번 실행해 어떤 키가 무엇을 하는지 미리 알아냅니다. 게임에서는 맞는 키만 누릅니다.
 
 문제나 아이디어가 있나요? [issue](https://github.com/ageldev/OpenStalkBridge/issues)를 열거나 [Discussions](https://github.com/ageldev/OpenStalkBridge/discussions)에 글을 남겨 주세요.
 
