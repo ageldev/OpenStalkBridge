@@ -1,5 +1,5 @@
 # OpenStalk Bridge - virtual input list
-# openstalk-inputs v5
+# openstalk-inputs v6
 # Copy next to openstalk_plugin.dll  (<game>\bin\win_x64\plugins\)
 #
 # Each line:  <game control name> | <display name>
@@ -56,8 +56,8 @@ retarder2    | Retarder stage 2
 retarder3    | Retarder stage 3
 retarder4    | Retarder stage 4
 retarder5    | Retarder stage 5
+engbrakeup   | Engine brake +
+engbrakedwn  | Engine brake -
+engbraketog  | Engine brake toggle
 # trlbrake     | Trailer brake
-# engbrakeup   | Engine brake +
-# engbrakedwn  | Engine brake -
-# engbraketog  | Engine brake toggle
 # adjuster     | Truck adjuster

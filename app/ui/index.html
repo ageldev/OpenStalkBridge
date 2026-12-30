@@ -105,7 +105,7 @@ main{grid-row:2/3;overflow:auto;padding:0 22px 22px 14px;position:relative}
 html.bng.man .gearbar,html.bus.busman .gearbar{display:none!important}
 html.bng.man .carbar,html.bus.busman .carbar{display:flex!important}
 html.bng .carbar .cpill:nth-child(2),html.bus.busman .carbar .cpill:nth-child(2){display:none}
-html.bng #lmpWip,html.bng #sign,html.bng #gRet,html.bng #slCard{display:none!important}
+html.bng #lmpWip,html.bng #sign,html.bng #gRet,html.bng #gEb,html.bng #slCard{display:none!important}
 /* Beacon: a rotating lamp, the glow swells and fades. ETS2/ATS = amber; BeamNG light bar = red / blue, faster with the siren */
 #lmpBc.on{animation:beaconAmber 1s ease-in-out infinite}
 @keyframes beaconAmber{0%,100%{background:rgba(255,176,32,.28);border-color:rgba(255,176,32,.45);box-shadow:0 0 0 rgba(255,176,32,0)}
@@ -122,7 +122,7 @@ html.bng #lmpBc.on{color:#fff}
 .lamp[hidden],html:not(.car):not(.bng):not(.bus) #lmpFogF,html:not(.car):not(.bus) #lmpFogR,html:not(.car) #lmpRainLt,html:not(.car) .carbar,html:not(.car) .acset{display:none!important}
 .carbar{display:flex;gap:8px;margin-top:16px}
 /* OMSI 2: a bus has no cruise control, speed limiter, beacon, retarder or rain light - it has doors */
-.bus .cc,.bus #sign,.bus #lmpBc,.bus #lmpRainLt,.bus #gRet,.bus #slCard{display:none!important}
+.bus .cc,.bus #sign,.bus #lmpBc,.bus #lmpRainLt,.bus #gRet,.bus #gEb,.bus #slCard{display:none!important}
 .busbar{display:none;gap:8px;margin-top:12px;flex-wrap:wrap;min-width:0}
 .bus .busbar{display:flex}
 .busbar .bpill{flex:1 1 130px;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--faint);transition:all .15s linear}
@@ -309,6 +309,7 @@ select.field option,select.field optgroup{background:var(--panel);color:var(--te
 
 .lang-sel{height:38px;width:auto;padding-right:30px}
 .gear.ret{flex:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.gear.ret[hidden]{display:none}
 .gear.ret .retl{font-size:9.5px;letter-spacing:.12em;font-weight:800}
 .gear.ret b{font-size:17px}
 .mrow .trig{min-width:0}
@@ -556,6 +557,7 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
           <div class="gearbar"><div class="gear-ind" id="gearInd"></div>
             <div class="gear" id="gP">P</div><div class="gear" id="gR">R<sub></sub></div><div class="gear" id="gN">N</div><div class="gear" id="gD">D<sub></sub></div>
             <div class="gear ret" id="gRet"><span class="retl" data-t="retShort"></span><b id="retVal">0</b></div>
+            <div class="gear ret" id="gEb" hidden><span class="retl" data-t="ebShort"></span><b id="ebVal">0</b></div>
           </div>
           <div class="busbar">
             <div class="bpill" id="busFd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busFd"></span></div>
@@ -689,7 +691,7 @@ const I18N = {
 "gLight": "Light switch",
 "gCruise": "Cruise",
 "gRight": "Right stalk",
-"gRetarder": "Retarder",
+"gRetarder": "Retarder / engine brake",
 "gWipers": "Wipers & hazard",
 "gCustom": "Custom",
 "gGeneral": "General",
@@ -722,6 +724,11 @@ const I18N = {
 "fn_RetarderDown": "Retarder -",
 "fn_RetarderOff": "Retarder off",
 "fn_RetarderLevel": "Retarder stage",
+"fn_EngineBrakeUp": "Engine brake +",
+"fn_EngineBrakeDown": "Engine brake -",
+"fn_EngineBrakeOff": "Engine brake off",
+"fn_EngineBrakeLevel": "Engine brake stage",
+"fn_EngineBrakeToggle": "Engine brake on / off",
 "fn_WiperMist": "Wiper MIST (single wipe)",
 "fn_WiperOff": "Wiper OFF",
 "fn_WiperInt": "Wiper INT",
@@ -742,7 +749,7 @@ const I18N = {
 "movePrompt": "Move the stalk - pressed positions light up here.",
 "sStalk": "Stalk behavior",
 "sGestures": "Long press & double tap",
-"sRetarder": "Retarder",
+"sRetarder": "Retarder / engine brake",
 "sCruise": "Cruise control",
 "sWipers": "Wipers & input",
 "sDevice": "Device",
@@ -788,6 +795,10 @@ const I18N = {
 "fn_BusRetarderOn": "Retarder on",
 "fn_BusRetarderLevel": "Retarder lever step",
 "fs_retarder": "Retarder",
+"fs_engbrake": "Engine brake",
+"ebShort": "Eng. brake",
+"truckGame": "Settings for",
+"truckGameD": "ETS2 and ATS each keep their own right stalk and slide switch.",
 "busRt": "Retarder",
 "busRtNone": "No retarder",
 "busHw": "STOP REQUESTED",
@@ -918,13 +929,13 @@ const I18N = {
 "s_DoubleTapMs": "Double tap window",
 "s_DoubleTapMs_d": "Maximum gap between the two presses",
 "gestureHint": "Choose Tap, Long press or Double tap in the Trigger column of a mapping row. A button with a double-tap row waits this long before its tap function runs.",
-"s_RetarderTopIsOff": "Top position = retarder off",
+"s_RetarderTopIsOff": "Top position = off (retarder, engine brake)",
 "s_RetarderTopIsOff_d": "On: top (P) = off, then R, N, D = stages 1, 2, 3. Off: bottom (D) = off, stages upwards.",
 "s_TruckRightStalk": "Right stalk",
 "s_TruckRightStalk_d": "What the four latched positions of the right stalk do.",
 "s_TruckSlideSwitch": "Slide switch",
 "s_TruckSlideSwitch_d": "What the small wiper slide switch (OFF / INT / LO / HI) does.",
-"retarderHint": "Single retarder functions (+ / - / off / stage) are also available in the mapping list. The plugin reports the current stage; the bridge steps until it matches.",
+"retarderHint": "Single retarder functions (+ / - / off / stage) are also available in the mapping list. The plugin reports the current stage; the bridge steps until it matches. Engine brake: turn off “Automatic engine brake” in the game's gameplay settings. The game does not report the stage, only on / off, so OpenStalk counts it itself; the off position starts the count anew.",
 "s_CruiseStep": "Cruise step",
 "s_CruiseStep_d": "Must match the in-game setting (km/h in ETS2, mph in ATS)",
 "s_SpeedLimitOffsetSteps": "Speed-limit offset",
@@ -980,6 +991,9 @@ const I18N = {
 "n_Neutral": "Neutral (optional)",
 "n_RetarderUp": "Retarder +",
 "n_RetarderDown": "Retarder -",
+"n_EngineBrakeUp": "Engine brake +",
+"n_EngineBrakeDown": "Engine brake -",
+"n_EngineBrakeToggle": "Engine brake on / off",
 "namesHint": "Game control names sent to the plugin. Each must also be listed in openstalk_inputs.txt next to the plugin DLL. Leave \"Neutral\" empty to shift with up/down.",
 "tr_Press": "Press",
 "tr_Tap": "Tap",
@@ -1135,7 +1149,7 @@ const I18N = {
 "gLight": "Işık anahtarı",
 "gCruise": "Hız sabitleyici",
 "gRight": "Sağ kol",
-"gRetarder": "Retarder",
+"gRetarder": "Retarder / motor freni",
 "gWipers": "Silecek ve dörtlü",
 "gCustom": "Özel",
 "gGeneral": "Genel",
@@ -1168,6 +1182,11 @@ const I18N = {
 "fn_RetarderDown": "Retarder -",
 "fn_RetarderOff": "Retarder kapalı",
 "fn_RetarderLevel": "Retarder kademesi",
+"fn_EngineBrakeUp": "Motor freni +",
+"fn_EngineBrakeDown": "Motor freni -",
+"fn_EngineBrakeOff": "Motor freni kapalı",
+"fn_EngineBrakeLevel": "Motor freni kademesi",
+"fn_EngineBrakeToggle": "Motor freni aç / kapat",
 "fn_WiperMist": "Silecek MIST (tek silme)",
 "fn_WiperOff": "Silecek KAPALI",
 "fn_WiperInt": "Silecek INT",
@@ -1188,7 +1207,7 @@ const I18N = {
 "movePrompt": "Kolu oynat - basılan konumlar burada yanar.",
 "sStalk": "Stalk davranışı",
 "sGestures": "Uzun basma ve çift dokunma",
-"sRetarder": "Retarder",
+"sRetarder": "Retarder / motor freni",
 "sCruise": "Hız sabitleyici",
 "sWipers": "Silecek ve giriş",
 "sDevice": "Cihaz",
@@ -1234,6 +1253,10 @@ const I18N = {
 "fn_BusRetarderOn": "Retarder açık",
 "fn_BusRetarderLevel": "Retarder kolu kademesi",
 "fs_retarder": "Retarder",
+"fs_engbrake": "Motor freni",
+"ebShort": "Motor freni",
+"truckGame": "Hangi oyun için",
+"truckGameD": "ETS2 ve ATS'nin sağ kol ve kaydırmalı düğme ayarı ayrıdır.",
 "busRt": "Retarder",
 "busRtNone": "Retarder yok",
 "busHw": "DURACAK",
@@ -1364,13 +1387,13 @@ const I18N = {
 "s_DoubleTapMs": "Çift dokunma aralığı",
 "s_DoubleTapMs_d": "İki basış arasındaki en uzun süre",
 "gestureHint": "Atama satırının Tetikleme sütununda Dokun, Uzun bas ya da Çift dokun seç. Çift dokunma satırı olan bir buton, dokunma fonksiyonunu çalıştırmadan önce bu süre kadar bekler.",
-"s_RetarderTopIsOff": "En üst konum = retarder kapalı",
+"s_RetarderTopIsOff": "En üst konum = kapalı (retarder, motor freni)",
 "s_RetarderTopIsOff_d": "Açık: üst (P) = kapalı, sonra R, N, D = 1, 2, 3. kademe. Kapalı: alt (D) = kapalı, kademeler yukarı doğru.",
 "s_TruckRightStalk": "Sağ kol",
 "s_TruckRightStalk_d": "Sağ kolun dört sabit konumu ne yapsın.",
 "s_TruckSlideSwitch": "Kaydırmalı düğme",
 "s_TruckSlideSwitch_d": "Küçük silecek kaydırma düğmesi (OFF / INT / LO / HI) ne yapsın.",
-"retarderHint": "Tekli retarder fonksiyonları (+ / - / kapalı / kademe) atama listesinde de var. Plugin mevcut kademeyi bildirir, köprü hedefe ulaşana kadar kademe değiştirir.",
+"retarderHint": "Tekli retarder fonksiyonları (+ / - / kapalı / kademe) atama listesinde de var. Plugin mevcut kademeyi bildirir, köprü hedefe ulaşana kadar kademe değiştirir. Motor freni: oyunun oynanış ayarlarından “Otomatik motor freni”ni kapat. Oyun kademeyi değil sadece açık / kapalı bilgisini verir; kademeyi OpenStalk kendisi sayar, kapalı konumda sayım baştan başlar.",
 "s_CruiseStep": "Cruise adımı",
 "s_CruiseStep_d": "Oyun ayarıyla aynı olmalı (ETS2'de km/s, ATS'de mph)",
 "s_SpeedLimitOffsetSteps": "Hız limiti ofseti",
@@ -1426,6 +1449,9 @@ const I18N = {
 "n_Neutral": "Boş (isteğe bağlı)",
 "n_RetarderUp": "Retarder +",
 "n_RetarderDown": "Retarder -",
+"n_EngineBrakeUp": "Motor freni +",
+"n_EngineBrakeDown": "Motor freni -",
+"n_EngineBrakeToggle": "Motor freni aç / kapat",
 "namesHint": "Plugine gönderilen oyun kontrol adları. Her biri plugin DLL'inin yanındaki openstalk_inputs.txt dosyasında da olmalı. Yükselt/düşür ile vites değiştirmek için \"Boş\" alanını boş bırak.",
 "tr_Press": "Bas",
 "tr_Tap": "Dokun",
@@ -1581,7 +1607,7 @@ const I18N = {
 "gLight": "Lichtschalter",
 "gCruise": "Tempomat",
 "gRight": "Rechter Hebel",
-"gRetarder": "Retarder",
+"gRetarder": "Retarder / Motorbremse",
 "gWipers": "Wischer & Warnblinker",
 "gCustom": "Benutzerdefiniert",
 "gGeneral": "Allgemein",
@@ -1614,6 +1640,11 @@ const I18N = {
 "fn_RetarderDown": "Retarder -",
 "fn_RetarderOff": "Retarder aus",
 "fn_RetarderLevel": "Retarder-Stufe",
+"fn_EngineBrakeUp": "Motorbremse +",
+"fn_EngineBrakeDown": "Motorbremse -",
+"fn_EngineBrakeOff": "Motorbremse aus",
+"fn_EngineBrakeLevel": "Motorbremsstufe",
+"fn_EngineBrakeToggle": "Motorbremse an / aus",
 "fn_WiperMist": "Wischer MIST (einmal wischen)",
 "fn_WiperOff": "Wischer AUS",
 "fn_WiperInt": "Wischer INT",
@@ -1634,7 +1665,7 @@ const I18N = {
 "movePrompt": "Bewege den Hebel - betätigte Positionen leuchten hier auf.",
 "sStalk": "Hebelverhalten",
 "sGestures": "Lang drücken & Doppeltippen",
-"sRetarder": "Retarder",
+"sRetarder": "Retarder / Motorbremse",
 "sCruise": "Tempomat",
 "sWipers": "Wischer & Eingabe",
 "sDevice": "Gerät",
@@ -1680,6 +1711,10 @@ const I18N = {
 "fn_BusRetarderOn": "Retarder an",
 "fn_BusRetarderLevel": "Retarderhebel-Stufe",
 "fs_retarder": "Retarder",
+"fs_engbrake": "Motorbremse",
+"ebShort": "Motorbremse",
+"truckGame": "Einstellungen für",
+"truckGameD": "ETS2 und ATS haben jeweils eigene Einstellungen für rechten Hebel und Schiebeschalter.",
 "busRt": "Retarder",
 "busRtNone": "Kein Retarder",
 "busHw": "WAGEN HÄLT",
@@ -1810,13 +1845,13 @@ const I18N = {
 "s_DoubleTapMs": "Doppeltipp-Fenster",
 "s_DoubleTapMs_d": "Maximaler Abstand zwischen den beiden Drücken",
 "gestureHint": "Wähle Tippen, Lang drücken oder Doppeltippen in der Spalte Auslöser einer Belegungszeile. Eine Taste mit Doppeltipp-Zeile wartet so lange, bevor ihre Tipp-Funktion ausgeführt wird.",
-"s_RetarderTopIsOff": "Oberste Position = Retarder aus",
+"s_RetarderTopIsOff": "Oberste Position = aus (Retarder, Motorbremse)",
 "s_RetarderTopIsOff_d": "An: oben (P) = aus, dann R, N, D = Stufe 1, 2, 3. Aus: unten (D) = aus, Stufen nach oben.",
 "s_TruckRightStalk": "Rechter Hebel",
 "s_TruckRightStalk_d": "Was die vier Raststellungen des rechten Hebels tun.",
 "s_TruckSlideSwitch": "Schiebeschalter",
 "s_TruckSlideSwitch_d": "Was der kleine Wischer-Schiebeschalter (OFF / INT / LO / HI) tut.",
-"retarderHint": "Einzelne Retarder-Funktionen (+ / - / aus / Stufe) gibt es auch in der Belegungsliste. Das Plugin meldet die aktuelle Stufe; die Bridge schaltet, bis sie passt.",
+"retarderHint": "Einzelne Retarder-Funktionen (+ / - / aus / Stufe) gibt es auch in der Belegungsliste. Das Plugin meldet die aktuelle Stufe; die Bridge schaltet, bis sie passt. Motorbremse: Schalte in den Gameplay-Einstellungen des Spiels die automatische Motorbremse aus. Das Spiel meldet nur an / aus, nicht die Stufe; OpenStalk zählt sie selbst, in der Aus-Position beginnt die Zählung neu.",
 "s_CruiseStep": "Tempomat-Schrittweite",
 "s_CruiseStep_d": "Muss der Spieleinstellung entsprechen (km/h in ETS2, mph in ATS)",
 "s_SpeedLimitOffsetSteps": "Tempolimit-Versatz",
@@ -1872,6 +1907,9 @@ const I18N = {
 "n_Neutral": "Neutral (optional)",
 "n_RetarderUp": "Retarder +",
 "n_RetarderDown": "Retarder -",
+"n_EngineBrakeUp": "Motorbremse +",
+"n_EngineBrakeDown": "Motorbremse -",
+"n_EngineBrakeToggle": "Motorbremse an / aus",
 "namesHint": "Steuerungsnamen, die an das Plugin gehen. Jeder muss auch in openstalk_inputs.txt neben der Plugin-DLL stehen. \"Neutral\" leer lassen, um mit hoch/runter zu schalten.",
 "tr_Press": "Drücken",
 "tr_Tap": "Tippen",
@@ -2027,7 +2065,7 @@ const I18N = {
 "gLight": "灯光开关",
 "gCruise": "定速巡航",
 "gRight": "右拨杆",
-"gRetarder": "缓速器",
+"gRetarder": "缓速器 / 发动机制动",
 "gWipers": "雨刮与警示灯",
 "gCustom": "自定义",
 "gGeneral": "通用",
@@ -2060,6 +2098,11 @@ const I18N = {
 "fn_RetarderDown": "缓速器 -",
 "fn_RetarderOff": "缓速器关闭",
 "fn_RetarderLevel": "缓速器挡位",
+"fn_EngineBrakeUp": "发动机制动 +",
+"fn_EngineBrakeDown": "发动机制动 -",
+"fn_EngineBrakeOff": "发动机制动关",
+"fn_EngineBrakeLevel": "发动机制动挡位",
+"fn_EngineBrakeToggle": "发动机制动 开 / 关",
 "fn_WiperMist": "雨刮 MIST（单次）",
 "fn_WiperOff": "雨刮 关",
 "fn_WiperInt": "雨刮 INT",
@@ -2080,7 +2123,7 @@ const I18N = {
 "movePrompt": "拨动拨杆 - 按下的位置会在这里亮起。",
 "sStalk": "拨杆行为",
 "sGestures": "长按与双击",
-"sRetarder": "缓速器",
+"sRetarder": "缓速器 / 发动机制动",
 "sCruise": "定速巡航",
 "sWipers": "雨刮与输入",
 "sDevice": "设备",
@@ -2126,6 +2169,10 @@ const I18N = {
 "fn_BusRetarderOn": "缓速器开",
 "fn_BusRetarderLevel": "缓速器手柄挡位",
 "fs_retarder": "缓速器",
+"fs_engbrake": "发动机制动",
+"ebShort": "发动机制动",
+"truckGame": "适用游戏",
+"truckGameD": "ETS2 和 ATS 的右拨杆与滑动开关设置各自独立。",
 "busRt": "缓速器",
 "busRtNone": "无缓速器",
 "busHw": "有人下车",
@@ -2256,13 +2303,13 @@ const I18N = {
 "s_DoubleTapMs": "双击间隔",
 "s_DoubleTapMs_d": "两次按下之间的最长间隔",
 "gestureHint": "在映射行的“触发方式”列中选择短按、长按或双击。带有双击行的按键会等待这段时间，再执行短按功能。",
-"s_RetarderTopIsOff": "最上位置 = 缓速器关闭",
+"s_RetarderTopIsOff": "最上位置 = 关闭（缓速器、发动机制动）",
 "s_RetarderTopIsOff_d": "开：最上 (P) = 关，然后 R、N、D = 1、2、3 挡。关：最下 (D) = 关，向上为各挡位。",
 "s_TruckRightStalk": "右拨杆",
 "s_TruckRightStalk_d": "右拨杆四个锁定位置的功能。",
 "s_TruckSlideSwitch": "滑动开关",
 "s_TruckSlideSwitch_d": "雨刷小滑动开关（OFF / INT / LO / HI）的功能。",
-"retarderHint": "映射列表中也有单独的缓速器功能（+ / - / 关 / 挡位）。插件会报告当前挡位，桥接程序会逐级调整直到一致。",
+"retarderHint": "映射列表中也有单独的缓速器功能（+ / - / 关 / 挡位）。插件会报告当前挡位，桥接程序会逐级调整直到一致。 发动机制动：请在游戏的玩法设置中关闭自动发动机制动。游戏只报告开 / 关，不报告挡位，因此由 OpenStalk 自行计数；回到关闭位置时重新计数。",
 "s_CruiseStep": "巡航步进",
 "s_CruiseStep_d": "必须与游戏设置一致（ETS2 为 km/h，ATS 为 mph）",
 "s_SpeedLimitOffsetSteps": "限速偏移",
@@ -2318,6 +2365,9 @@ const I18N = {
 "n_Neutral": "空挡（可选）",
 "n_RetarderUp": "缓速器 +",
 "n_RetarderDown": "缓速器 -",
+"n_EngineBrakeUp": "发动机制动 +",
+"n_EngineBrakeDown": "发动机制动 -",
+"n_EngineBrakeToggle": "发动机制动 开 / 关",
 "namesHint": "发送给插件的游戏控制名称。每个名称也必须写在插件 DLL 旁边的 openstalk_inputs.txt 中。“空挡”留空则通过升/降挡切换。",
 "tr_Press": "按下",
 "tr_Tap": "短按",
@@ -2473,7 +2523,7 @@ const I18N = {
 "gLight": "Mando de luces",
 "gCruise": "Crucero",
 "gRight": "Palanca derecha",
-"gRetarder": "Retardador",
+"gRetarder": "Retardador / freno motor",
 "gWipers": "Limpias y emergencia",
 "gCustom": "Personalizado",
 "gGeneral": "General",
@@ -2506,6 +2556,11 @@ const I18N = {
 "fn_RetarderDown": "Retardador -",
 "fn_RetarderOff": "Retardador apagado",
 "fn_RetarderLevel": "Nivel del retardador",
+"fn_EngineBrakeUp": "Freno motor +",
+"fn_EngineBrakeDown": "Freno motor -",
+"fn_EngineBrakeOff": "Freno motor apagado",
+"fn_EngineBrakeLevel": "Nivel del freno motor",
+"fn_EngineBrakeToggle": "Freno motor sí / no",
 "fn_WiperMist": "Limpias MIST (un barrido)",
 "fn_WiperOff": "Limpias APAGADO",
 "fn_WiperInt": "Limpias INT",
@@ -2526,7 +2581,7 @@ const I18N = {
 "movePrompt": "Mueve la palanca: las posiciones pulsadas se iluminan aquí.",
 "sStalk": "Comportamiento de la palanca",
 "sGestures": "Pulsación larga y doble toque",
-"sRetarder": "Retardador",
+"sRetarder": "Retardador / freno motor",
 "sCruise": "Control de crucero",
 "sWipers": "Limpias y entrada",
 "sDevice": "Dispositivo",
@@ -2572,6 +2627,10 @@ const I18N = {
 "fn_BusRetarderOn": "Retardador encendido",
 "fn_BusRetarderLevel": "Paso de la palanca del retardador",
 "fs_retarder": "Retardador",
+"fs_engbrake": "Freno motor",
+"ebShort": "Freno motor",
+"truckGame": "Ajustes para",
+"truckGameD": "ETS2 y ATS tienen cada uno su propia palanca derecha e interruptor deslizante.",
 "busRt": "Retardador",
 "busRtNone": "Sin retardador",
 "busHw": "PARADA SOLICITADA",
@@ -2702,13 +2761,13 @@ const I18N = {
 "s_DoubleTapMs": "Ventana de doble toque",
 "s_DoubleTapMs_d": "Separación máxima entre las dos pulsaciones",
 "gestureHint": "Elige Toque, Pulsación larga o Doble toque en la columna Activación de una fila. Un botón con una fila de doble toque espera este tiempo antes de ejecutar su función de toque.",
-"s_RetarderTopIsOff": "Posición superior = retardador apagado",
+"s_RetarderTopIsOff": "Posición superior = apagado (retardador, freno motor)",
 "s_RetarderTopIsOff_d": "Sí: arriba (P) = apagado, luego R, N, D = niveles 1, 2, 3. No: abajo (D) = apagado, niveles hacia arriba.",
 "s_TruckRightStalk": "Palanca derecha",
 "s_TruckRightStalk_d": "Qué hacen las cuatro posiciones fijas de la palanca derecha.",
 "s_TruckSlideSwitch": "Interruptor deslizante",
 "s_TruckSlideSwitch_d": "Qué hace el pequeño interruptor deslizante de los limpiaparabrisas (OFF / INT / LO / HI).",
-"retarderHint": "Las funciones sueltas del retardador (+ / - / apagado / nivel) también están en la lista de asignación. El plugin informa del nivel actual; el puente avanza hasta que coincide.",
+"retarderHint": "Las funciones sueltas del retardador (+ / - / apagado / nivel) también están en la lista de asignación. El plugin informa del nivel actual; el puente avanza hasta que coincide. Freno motor: desactiva el freno motor automático en los ajustes de juego. El juego solo informa de encendido / apagado, no del nivel; OpenStalk lo cuenta por su cuenta y empieza de nuevo en la posición de apagado.",
 "s_CruiseStep": "Paso del crucero",
 "s_CruiseStep_d": "Debe coincidir con el ajuste del juego (km/h en ETS2, mph en ATS)",
 "s_SpeedLimitOffsetSteps": "Ajuste sobre el límite",
@@ -2764,6 +2823,9 @@ const I18N = {
 "n_Neutral": "Punto muerto (opcional)",
 "n_RetarderUp": "Retardador +",
 "n_RetarderDown": "Retardador -",
+"n_EngineBrakeUp": "Freno motor +",
+"n_EngineBrakeDown": "Freno motor -",
+"n_EngineBrakeToggle": "Freno motor sí / no",
 "namesHint": "Nombres de controles del juego enviados al plugin. Cada uno debe figurar también en openstalk_inputs.txt junto a la DLL del plugin. Deja “Punto muerto” vacío para cambiar con subir/bajar.",
 "tr_Press": "Pulsar",
 "tr_Tap": "Toque",
@@ -2919,7 +2981,7 @@ const I18N = {
 "gLight": "Переключатель света",
 "gCruise": "Круиз",
 "gRight": "Правый переключатель",
-"gRetarder": "Ретардер",
+"gRetarder": "Ретардер / моторный тормоз",
 "gWipers": "Дворники и аварийка",
 "gCustom": "Свои",
 "gGeneral": "Общие",
@@ -2952,6 +3014,11 @@ const I18N = {
 "fn_RetarderDown": "Ретардер -",
 "fn_RetarderOff": "Ретардер выкл.",
 "fn_RetarderLevel": "Ступень ретардера",
+"fn_EngineBrakeUp": "Моторный тормоз +",
+"fn_EngineBrakeDown": "Моторный тормоз -",
+"fn_EngineBrakeOff": "Моторный тормоз выкл.",
+"fn_EngineBrakeLevel": "Ступень моторного тормоза",
+"fn_EngineBrakeToggle": "Моторный тормоз вкл. / выкл.",
 "fn_WiperMist": "Дворники MIST (один взмах)",
 "fn_WiperOff": "Дворники ВЫКЛ",
 "fn_WiperInt": "Дворники ИНТ",
@@ -2972,7 +3039,7 @@ const I18N = {
 "movePrompt": "Двигайте переключатель — нажатые положения подсветятся здесь.",
 "sStalk": "Поведение переключателя",
 "sGestures": "Долгое нажатие и двойное касание",
-"sRetarder": "Ретардер",
+"sRetarder": "Ретардер / моторный тормоз",
 "sCruise": "Круиз-контроль",
 "sWipers": "Дворники и ввод",
 "sDevice": "Устройство",
@@ -3018,6 +3085,10 @@ const I18N = {
 "fn_BusRetarderOn": "Ретардер вкл.",
 "fn_BusRetarderLevel": "Ступень рычага ретардера",
 "fs_retarder": "Ретардер",
+"fs_engbrake": "Мот. тормоз",
+"ebShort": "Мот. тормоз",
+"truckGame": "Настройки для",
+"truckGameD": "У ETS2 и ATS свои настройки правого переключателя и ползунка.",
 "busRt": "Ретардер",
 "busRtNone": "Нет ретардера",
 "busHw": "ОСТАНОВКА",
@@ -3148,13 +3219,13 @@ const I18N = {
 "s_DoubleTapMs": "Окно двойного касания",
 "s_DoubleTapMs_d": "Наибольшая пауза между двумя нажатиями",
 "gestureHint": "Выберите «Касание», «Долгое нажатие» или «Двойное касание» в столбце «Срабатывание» строки назначения. Кнопка со строкой двойного касания ждёт столько перед функцией касания.",
-"s_RetarderTopIsOff": "Верхнее положение = ретардер выкл.",
+"s_RetarderTopIsOff": "Верхнее положение = выкл. (ретардер, моторный тормоз)",
 "s_RetarderTopIsOff_d": "Вкл.: верх (P) = выкл., затем R, N, D = ступени 1, 2, 3. Выкл.: низ (D) = выкл., ступени вверх.",
 "s_TruckRightStalk": "Правый переключатель",
 "s_TruckRightStalk_d": "Что делают четыре фиксированных положения правого переключателя.",
 "s_TruckSlideSwitch": "Ползунок",
 "s_TruckSlideSwitch_d": "Что делает маленький ползунок дворников (OFF / INT / LO / HI).",
-"retarderHint": "Отдельные функции ретардера (+ / - / выкл. / ступень) также есть в списке назначений. Плагин сообщает текущую ступень; мост переключает, пока она не совпадёт.",
+"retarderHint": "Отдельные функции ретардера (+ / - / выкл. / ступень) также есть в списке назначений. Плагин сообщает текущую ступень; мост переключает, пока она не совпадёт. Моторный тормоз: отключите автоматический моторный тормоз в настройках игрового процесса. Игра сообщает только вкл. / выкл., но не ступень, поэтому OpenStalk считает её сам; в положении «выкл.» счёт начинается заново.",
 "s_CruiseStep": "Шаг круиза",
 "s_CruiseStep_d": "Должен совпадать с настройкой в игре (км/ч в ETS2, миль/ч в ATS)",
 "s_SpeedLimitOffsetSteps": "Смещение от ограничения",
@@ -3210,6 +3281,9 @@ const I18N = {
 "n_Neutral": "Нейтраль (необязательно)",
 "n_RetarderUp": "Ретардер +",
 "n_RetarderDown": "Ретардер -",
+"n_EngineBrakeUp": "Моторный тормоз +",
+"n_EngineBrakeDown": "Моторный тормоз -",
+"n_EngineBrakeToggle": "Моторный тормоз вкл. / выкл.",
 "namesHint": "Имена команд игры, которые отправляются плагину. Каждое также должно быть в openstalk_inputs.txt рядом с DLL плагина. Оставьте «Нейтраль» пустой, чтобы переключать вверх/вниз.",
 "tr_Press": "Нажатие",
 "tr_Tap": "Касание",
@@ -3365,7 +3439,7 @@ const I18N = {
 "gLight": "라이트 스위치",
 "gCruise": "크루즈",
 "gRight": "오른쪽 스톡",
-"gRetarder": "리타더",
+"gRetarder": "리타더 / 엔진 브레이크",
 "gWipers": "와이퍼 및 비상등",
 "gCustom": "사용자 지정",
 "gGeneral": "일반",
@@ -3398,6 +3472,11 @@ const I18N = {
 "fn_RetarderDown": "리타더 -",
 "fn_RetarderOff": "리타더 끄기",
 "fn_RetarderLevel": "리타더 단계",
+"fn_EngineBrakeUp": "엔진 브레이크 +",
+"fn_EngineBrakeDown": "엔진 브레이크 -",
+"fn_EngineBrakeOff": "엔진 브레이크 끄기",
+"fn_EngineBrakeLevel": "엔진 브레이크 단계",
+"fn_EngineBrakeToggle": "엔진 브레이크 켜기 / 끄기",
 "fn_WiperMist": "와이퍼 MIST (한 번 닦기)",
 "fn_WiperOff": "와이퍼 OFF",
 "fn_WiperInt": "와이퍼 INT",
@@ -3418,7 +3497,7 @@ const I18N = {
 "movePrompt": "스톡을 움직여 보세요. 눌린 위치가 여기에 표시됩니다.",
 "sStalk": "스톡 동작",
 "sGestures": "길게 누름 및 더블 탭",
-"sRetarder": "리타더",
+"sRetarder": "리타더 / 엔진 브레이크",
 "sCruise": "크루즈 컨트롤",
 "sWipers": "와이퍼 및 입력",
 "sDevice": "장치",
@@ -3464,6 +3543,10 @@ const I18N = {
 "fn_BusRetarderOn": "리타더 켜기",
 "fn_BusRetarderLevel": "리타더 레버 단계",
 "fs_retarder": "리타더",
+"fs_engbrake": "엔진 브레이크",
+"ebShort": "엔진 브레이크",
+"truckGame": "설정할 게임",
+"truckGameD": "ETS2와 ATS는 오른쪽 스톡과 슬라이드 스위치 설정이 따로 있습니다.",
 "busRt": "리타더",
 "busRtNone": "리타더 없음",
 "busHw": "정차합니다",
@@ -3594,13 +3677,13 @@ const I18N = {
 "s_DoubleTapMs": "더블 탭 간격",
 "s_DoubleTapMs_d": "두 번 누름 사이의 최대 간격",
 "gestureHint": "매핑 행의 트리거 열에서 탭, 길게 누름, 더블 탭을 고르세요. 더블 탭 행이 있는 버튼은 탭 기능을 실행하기 전에 이 시간만큼 기다립니다.",
-"s_RetarderTopIsOff": "맨 위 위치 = 리타더 끄기",
+"s_RetarderTopIsOff": "맨 위 위치 = 끄기 (리타더, 엔진 브레이크)",
 "s_RetarderTopIsOff_d": "켜짐: 위(P) = 끄기, 그다음 R, N, D = 1, 2, 3단계. 꺼짐: 아래(D) = 끄기, 위로 갈수록 단계 증가.",
 "s_TruckRightStalk": "오른쪽 스톡",
 "s_TruckRightStalk_d": "오른쪽 스톡의 네 고정 위치가 할 일.",
 "s_TruckSlideSwitch": "슬라이드 스위치",
 "s_TruckSlideSwitch_d": "작은 와이퍼 슬라이드 스위치(OFF / INT / LO / HI)가 할 일.",
-"retarderHint": "리타더 개별 기능(+ / - / 끄기 / 단계)도 매핑 목록에 있습니다. 플러그인이 현재 단계를 알려 주고, 브리지가 맞을 때까지 단계를 조정합니다.",
+"retarderHint": "리타더 개별 기능(+ / - / 끄기 / 단계)도 매핑 목록에 있습니다. 플러그인이 현재 단계를 알려 주고, 브리지가 맞을 때까지 단계를 조정합니다. 엔진 브레이크: 게임플레이 설정에서 자동 엔진 브레이크를 끄세요. 게임은 켜짐 / 꺼짐만 알려 주고 단계는 알려 주지 않으므로 OpenStalk이 직접 셉니다. 꺼짐 위치에서 다시 세기 시작합니다.",
 "s_CruiseStep": "크루즈 단계",
 "s_CruiseStep_d": "게임 내 설정과 같아야 합니다(ETS2는 km/h, ATS는 mph)",
 "s_SpeedLimitOffsetSteps": "제한 속도 오프셋",
@@ -3656,6 +3739,9 @@ const I18N = {
 "n_Neutral": "중립 (선택 사항)",
 "n_RetarderUp": "리타더 +",
 "n_RetarderDown": "리타더 -",
+"n_EngineBrakeUp": "엔진 브레이크 +",
+"n_EngineBrakeDown": "엔진 브레이크 -",
+"n_EngineBrakeToggle": "엔진 브레이크 켜기 / 끄기",
 "namesHint": "플러그인에 보내는 게임 컨트롤 이름입니다. 각 이름은 플러그인 DLL 옆의 openstalk_inputs.txt에도 있어야 합니다. 올리기/내리기로 변속하려면 \"중립\"을 비워 두세요.",
 "tr_Press": "누름",
 "tr_Tap": "탭",
@@ -3783,11 +3869,12 @@ const FN_GROUP = {
   CruiseOn:"gCruise", CruiseOff:"gCruise", CruiseSetMinus:"gCruise", CruiseResPlus:"gCruise", CruiseToggle:"gCruise", CruiseResume:"gCruise", CruiseUp:"gCruise", CruiseDown:"gCruise",
   GearDrive:"gRight", GearNeutral:"gRight", GearReverse:"gRight", GearPark:"gRight", Horn:"gRight", AirHorn:"gRight", ParkingBrakeToggle:"gRight", ParkingBrakeOn:"gRight", ParkingBrakeOff:"gRight",
   RetarderUp:"gRetarder", RetarderDown:"gRetarder", RetarderOff:"gRetarder", RetarderLevel:"gRetarder",
+  EngineBrakeUp:"gRetarder", EngineBrakeDown:"gRetarder", EngineBrakeOff:"gRetarder", EngineBrakeLevel:"gRetarder", EngineBrakeToggle:"gRetarder",
   WiperMist:"gWipers", WiperOff:"gWipers", WiperInt:"gWipers", WiperLow:"gWipers", WiperHigh:"gWipers", HazardToggle:"gWipers", BeaconOn:"gWipers", BeaconOff:"gWipers", SirenToggle:"gWipers", RainLight:"gWipers",
   FogFront:"gBus", FogRearOn:"gBus", FogRearOff:"gBus", Door1:"gBus", Door2:"gBus", Door3:"gBus", Door4:"gBus", StopDoors:"gBus", BusRetarderOff:"gBus", BusRetarderBrake:"gBus", BusRetarderOn:"gBus", BusRetarderLevel:"gBus", FogCycle:"gBus", Kneeling:"gBus", Washer:"gBus",
   GameInputPulse:"gCustom", GameInputHold:"gCustom", KeyboardKey:"gCustom",
 };
-const FN_PARAM = {RetarderLevel:"pLevel", BusRetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHold:"pControl", KeyboardKey:"pKey"};
+const FN_PARAM = {RetarderLevel:"pLevel", EngineBrakeLevel:"pLevel", BusRetarderLevel:"pLevel", GameInputPulse:"pControl", GameInputHold:"pControl", KeyboardKey:"pKey"};
 const GROUPS = ["gLeft","gLight","gCruise","gRight","gRetarder","gWipers","gBus","gCustom","gGeneral"];
 const TRIGGERS = ["Press","Tap","LongPress","DoubleTap","Release"];
 const fnLabel = (f) => t("fn_" + f);
@@ -3796,7 +3883,7 @@ const fnLabel = (f) => t("fn_" + f);
 const BUS_FNS = ["StopDoors","BusRetarderOff","BusRetarderBrake","BusRetarderOn","BusRetarderLevel","FogCycle","FogFront","FogRearOn","FogRearOff","Door1","Door2","Door3","Door4","Kneeling","Washer"];
 // what OMSI 2 buses do not have
 const OMSI_UNUSED = ["CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff","CruiseSetMinus","CruiseResPlus",
-  "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","RainLight",
+  "BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","EngineBrakeUp","EngineBrakeDown","EngineBrakeOff","EngineBrakeLevel","EngineBrakeToggle","SpeedLimitCruiseToggle","RainLight",
   "WiperMist","AirHorn","FogFront","BusRetarderOff","BusRetarderBrake","BusRetarderOn"];
 function fnHidden(p){
   if (p === "beamng") return BNG_UNUSED.concat(["HighBeamToggle","GameInputPulse","GameInputHold","HeadlightFlashTriple"], BUS_FNS);
@@ -3884,8 +3971,7 @@ function onAcKeys(m){
 const SETTINGS = [
   {title:"sStalk", items:[
     {k:"EuLightLayout",t:"toggle",truck:true},
-    {k:"TruckRightStalk",t:"seg",opts:["gears","retarder","wipers"],truck:true,ets:true},
-    {k:"TruckSlideSwitch",t:"seg",opts:["gears","retarder","wipers"],truck:true,ets:true},
+    {t:"truckStalks",truck:true,ets:true},
     {k:"FlashStyle",t:"seg",opts:["hold","flasher"]},
     {k:"FlasherMs",t:"range",u:"ms",min:100,max:600,step:10,adv:true},
     {k:"ComfortIndicator",t:"toggle"},
@@ -3930,7 +4016,7 @@ const SETTINGS = [
   {title:"sNames", custom:"names", adv:true, span:true},
 ];
 const NAMES = ["LeftBlinker","RightBlinker","Light","HighBeam","Flash","Hazard","Beacon","Horn","AirHorn","Wipers","WipersBack","Cruise","CruiseInc",
-  "CruiseDec","CruiseResume","ParkingBrake","GearUp","GearDown","Neutral","RetarderUp","RetarderDown"];
+  "CruiseDec","CruiseResume","ParkingBrake","GearUp","GearDown","Neutral","RetarderUp","RetarderDown","EngineBrakeUp","EngineBrakeDown","EngineBrakeToggle"];
 
 let cfg = null, devices = [], st = null, page = "dash", saveTimer = 0, logCount = 0, setTab = "basic";
 let carMode = false, carPreview = false, bngMode = false, omsiMode = false;
@@ -4027,7 +4113,40 @@ function rangeHtml(it, v){
   const u = it.u ? t("u_" + it.u) : "";
   return `<div class="range"><input type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${v}" style="--p:${p}%"><span class="v"><span>${v}</span> <small>${u}</small></span></div>`;
 }
+// ETS2 and ATS each have their own choice for the right stalk and the slide switch
+const TRUCK_MODES = ["gears","retarder","engbrake","wipers"];
+let truckGameSel = "", liveTruck = "";   // chosen by hand on the page / the game last connected
+function truckGame(){ return truckGameSel || liveTruck || cfg.LastTruckGame || "ets2"; }
+const stalkKey = (g) => g === "ats" ? "AtsRightStalk" : "TruckRightStalk", slideKey = (g) => g === "ats" ? "AtsSlideSwitch" : "TruckSlideSwitch";
+function truckStalkCfg(g){
+  g = g || truckGame();
+  return {stalk: cfg[stalkKey(g)] || cfg.TruckRightStalk || "gears", slide: cfg[slideKey(g)] || cfg.TruckSlideSwitch || "wipers"};
+}
+function truckStalksHtml(){
+  const g = truckGame(), v = truckStalkCfg(g);
+  const row = (title, d, ctl) => `<div class="setting"><div class="txt"><div class="t">${esc(t(title))}</div><div class="d">${esc(t(d))}</div></div>${ctl}</div>`;
+  const seg = (what, cur) => `<div class="seg" data-tstalk="${what}">${TRUCK_MODES.map(o => `<button data-v="${o}" class="${cur === o ? "on" : ""}">${esc(t("fs_" + o))}</button>`).join("")}</div>`;
+  return row("truckGame", "truckGameD", `<div class="seg" data-tgame>${[["ets2","ETS2"],["ats","ATS"]].map(([id, n]) => `<button data-v="${id}" class="${g === id ? "on" : ""}">${n}</button>`).join("")}</div>`)
+    + row("s_TruckRightStalk", "s_TruckRightStalk_d", seg("stalk", v.stalk)) + row("s_TruckSlideSwitch", "s_TruckSlideSwitch_d", seg("slide", v.slide));
+}
+function truckStalksChanged(){ renderQuick(); renderSettings(); renderMapping(); lastPressedKey = "-"; }
+function bindTruckStalks(root){
+  $$("[data-tgame] button", root).forEach(b => b.onclick = () => { truckGameSel = b.dataset.v; truckStalksChanged(); });
+  $$("[data-tstalk]", root).forEach(seg => $$("button", seg).forEach(b => b.onclick = () => {
+    const g = truckGame(), cur = truckStalkCfg(g), what = seg.dataset.tstalk, other = what === "stalk" ? "slide" : "stalk", v = b.dataset.v;
+    if (cur[what] === v) return;
+    const next = Object.assign({}, cur, {[what]: v});
+    if (next[other] === v) {   // one function is never on both: the other one goes back to its usual job, or they swap
+      const usual = other === "stalk" ? "gears" : "wipers";
+      next[other] = v === usual ? cur[what] : usual;
+    }
+    for (const x of ["ets2","ats"]) { const c = x === g ? next : truckStalkCfg(x); next["_" + x] = {stalk:c.stalk, slide:c.slide}; }
+    for (const x of ["ets2","ats"]) { cfg[stalkKey(x)] = next["_" + x].stalk; cfg[slideKey(x)] = next["_" + x].slide; }
+    truckStalksChanged(); save();
+  }));
+}
 function settingHtml(it){
+  if (it.t === "truckStalks") return truckStalksHtml();
   const v = cfg[it.k];
   const ctl = it.t === "toggle" ? toggleHtml(it.k, v)
             : it.t === "text" ? `<input class="field" style="width:180px" data-tk="${it.k}" value="${esc(v || "")}" placeholder="${esc(t(it.ph || "") || "")}">`
@@ -4036,12 +4155,13 @@ function settingHtml(it){
   const d = it.d ? t(it.d, it.args) : t("s_" + it.k + "_d");
   return `<div class="setting"><div class="txt"><div class="t">${esc(t("s_" + it.k))}</div>${d && d !== "s_" + it.k + "_d" ? `<div class="d">${esc(d)}</div>` : ""}</div>${ctl}</div>`;
 }
-const LAYOUT_KEYS = ["EuLightLayout", "TruckRightStalk", "TruckSlideSwitch", "RetarderTopIsOff", "FlashStyle"];
+const LAYOUT_KEYS = ["EuLightLayout", "RetarderTopIsOff", "FlashStyle"];
 function layoutChanged(k){
   if (k === "OmsiRightStalk" || k === "OmsiSlideSwitch") { omsiStalks(profBinds("omsi"), cfg.OmsiRightStalk, cfg.OmsiSlideSwitch); renderMapping(); return; }
   if (LAYOUT_KEYS.includes(k)) { renderMapping(); lastPressedKey = "-"; }
 }
 function bindSettingInputs(root){
+  bindTruckStalks(root);
   $$("[data-segk]", root).forEach(seg => $$("button", seg).forEach(b => b.onclick = () => {
     cfg[seg.dataset.segk] = b.dataset.v;
     $$(`[data-segk="${seg.dataset.segk}"] button`).forEach(x => x.classList.toggle("on", x.dataset.v === b.dataset.v));
@@ -4075,7 +4195,7 @@ function renderQuick(){
   items.push({k:"ComfortIndicator",t:"toggle"});
   if (carMode) items.push({k:"AcEvoFlashTriple",t:"toggle"});   // AC EVO: 3 quick flashes per pull (race style)
   if (bngMode) items.push({k:"BeamNgComfortByYear",t:"toggle",d:"q_BeamNgComfortByYear_d",args:{year:cfg.BeamNgComfortFromYear ?? 2005}});
-  if (truck && !omsiMode) items.push({k:"TruckRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"TruckSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});
+  if (truck && !omsiMode) items.push({t:"truckStalks"});
   if (omsiMode) items.push({k:"OmsiRightStalk",t:"seg",opts:["gears","retarder","wipers"]}, {k:"OmsiSlideSwitch",t:"seg",opts:["gears","retarder","wipers"]});   // the bus: what the right stalk and the slide switch do
   $("#quick").innerHTML = items.map(settingHtml).join("") +
     `<div class="setting"><div class="txt"><div class="t">${esc(t("releaseAllT"))}</div><div class="d">${esc(t("releaseAllD"))}</div></div><button class="btn sm danger" id="qRelease">${esc(t("release"))}</button></div>`;
@@ -4302,10 +4422,10 @@ function ensureRows(extra){
 // What a binding really does right now, after the layout settings (mirrors Engine.Resolve)
 // functions that do nothing in Assetto Corsa EVO (cars: no cruise control, beacon, retarder, parking brake ...)
 const CAR_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","CruiseToggle","CruiseResume","CruiseUp","CruiseDown","CruiseOn","CruiseOff",
-  "CruiseSetMinus","CruiseResPlus","BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel",
+  "CruiseSetMinus","CruiseResPlus","BeaconOn","BeaconOff","SirenToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","EngineBrakeUp","EngineBrakeDown","EngineBrakeOff","EngineBrakeLevel","EngineBrakeToggle",
   "SpeedLimitCruiseToggle","AirHorn","GameInputPulse","GameInputHold"];
 // functions BeamNG cars do not have (no cruise control, retarder, wipers; P holds the car instead of the parking brake)
-const BNG_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","ParkingBrakeToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","SpeedLimitCruiseToggle","AirHorn",
+const BNG_UNUSED = ["ParkingBrakeOn","ParkingBrakeOff","ParkingBrakeToggle","RetarderUp","RetarderDown","RetarderOff","RetarderLevel","EngineBrakeUp","EngineBrakeDown","EngineBrakeOff","EngineBrakeLevel","EngineBrakeToggle","SpeedLimitCruiseToggle","AirHorn",
   "WiperMist","WiperOff","WiperInt","WiperLow","WiperHigh"];
 // right stalk in a car = wiper stalk (mirrors Engine.Resolve)
 const CAR_MAP = {GearDrive:"WiperOff", GearNeutral:"WiperInt", GearReverse:"WiperLow", GearPark:"WiperHigh", ParkingBrakeToggle:"WiperMist", HeadlightFlasher:"RainLight"};
@@ -4349,12 +4469,13 @@ function effective(b){
   if (carMode && fn === "HighBeamToggle") return {label: t("effNotUsed"), why: "acevoWhy"};
   if (!carMode && !bngMode && !omsiMode) {
     // ETS2/ATS: the right stalk (gear functions) and the slide switch (wiper functions) do what Settings says
-    const stalk = cfg.TruckRightStalk || "gears", slide = cfg.TruckSlideSwitch || "wipers";
+    const {stalk, slide} = truckStalkCfg();
     const gp = {GearDrive:0, GearNeutral:1, GearReverse:2, GearPark:3}[fn], wp = {WiperOff:0, WiperInt:1, WiperLow:2, WiperHigh:3}[fn];
     const modeFn = (mode, p, rightStalk) => {
       if (mode === "gears") return fnLabel(["GearDrive","GearNeutral","GearReverse","GearPark"][p]);
       if (mode === "wipers") return fnLabel(["WiperOff","WiperInt","WiperLow","WiperHigh"][p]);
       const lvl = rightStalk && cfg.RetarderTopIsOff ? 3 - p : p;
+      if (mode === "engbrake") return lvl === 0 ? fnLabel("EngineBrakeOff") : fnLabel("EngineBrakeLevel") + " " + lvl;
       return lvl === 0 ? fnLabel("RetarderOff") : fnLabel("RetarderLevel") + " " + lvl;
     };
     if (gp !== undefined && stalk !== "gears") return {label: modeFn(stalk, gp, true), why: "s_TruckRightStalk"};
@@ -4415,7 +4536,7 @@ $("#maplist").addEventListener("change", e => {
     b.Function = e.target.value;
     const pk = FN_PARAM[b.Function], p = $(".param", row);
     p.disabled = !pk; p.placeholder = pk ? t(pk) : "";
-    if ((b.Function === "RetarderLevel" || b.Function === "BusRetarderLevel") && !b.Param) { b.Param = "1"; p.value = "1"; }
+    if ((b.Function === "RetarderLevel" || b.Function === "EngineBrakeLevel" || b.Function === "BusRetarderLevel") && !b.Param) { b.Param = "1"; p.value = "1"; }
     row.classList.toggle("none", b.Function === "None");
     renderMatrix(); save();
     if (viewProfile() !== "truck" || row.classList.contains("over") || (b.Function !== "None" && asProfile(() => effective(b)))) renderMapping();
@@ -4652,6 +4773,8 @@ function onState(s){
   document.documentElement.classList.toggle("bus", omsiMode);
   setCarMode(s.plugin.connected ? s.plugin.game === "acevo" : (carPreview || s.lastGame === "acevo"));
   // the quick options and the settings page show only what applies to the game in use
+  const lt = s.plugin.connected && s.plugin.game === "ats" ? "ats" : s.plugin.connected && s.plugin.game === "eut2" ? "ets2" : liveTruck;
+  if (lt !== liveTruck) { liveTruck = lt; truckGameSel = ""; truckStalksChanged(); }
   const gameMode = omsiMode ? "bus" : bngMode ? "bng" : carMode ? "car" : "truck";
   if (gameMode !== shownGameMode) { shownGameMode = gameMode; renderQuick(); renderSettings(); }
   const veh = s.vehicle || {kind:"truck"};
@@ -4732,6 +4855,13 @@ function onState(s){
   $("#gD sub").textContent = g > 0 && gNum ? g : ""; $("#gR sub").textContent = g < 0 && gNum ? -g : "";
   const rt = tl.valid ? (tl.retarder | 0) : 0;
   $("#retVal").textContent = rt; $("#gRet").classList.toggle("on", rt > 0);
+  {
+    // engine brake: shown when the stalk or the slide switch works it, or while it is on
+    const c = truckStalkCfg(s.plugin.game === "ats" ? "ats" : s.plugin.connected ? "ets2" : ""), used = c.stalk === "engbrake" || c.slide === "engbrake", n = tl.valid ? tl.eb ?? -1 : -1;
+    $("#gEb").hidden = !used && !(tl.valid && tl.mb);
+    $("#ebVal").textContent = used && n >= 0 ? n : tl.valid && tl.mb ? "●" : "-";
+    $("#gEb").classList.toggle("on", !!tl.valid && (tl.mb || n > 0));
+  }
 
   $("#slToggle").checked = s.sl.on;
   { const h = slRender(s.sl); const el = $("#slStatus"); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } }
@@ -4812,12 +4942,12 @@ function startPreview(){
     .filter(b => !(b.Button === 24 && b.Trigger === "Release"));
   bng.push({Button:19,Trigger:"DoubleTap",Function:"SirenToggle",Param:"",Note:""});
   onConfig({config:{EuLightLayout:true,ComfortIndicator:true,ComfortTapMaxMs:430,ComfortDurationMs:1900,SyncOnConnect:true,ReleaseParkingBrakeOnDrive:false,
-    LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,TruckRightStalk:"gears",TruckSlideSwitch:"wipers",RetarderTopIsOff:true,
+    LongPressMs:600,DoubleTapMs:350,FlashStyle:"hold",FlashOnceMs:300,FlasherMs:250,TruckRightStalk:"gears",TruckSlideSwitch:"wipers",AtsRightStalk:"gears",AtsSlideSwitch:"wipers",RetarderTopIsOff:true,
     CruiseStep:5,SpeedLimitIntervalMs:300,SpeedLimitOffsetSteps:0,ManualCruisePausesAuto:true,CruiseRepeatDelayMs:400,CruiseRepeatMs:180,MistDurationMs:1300,
     DeviceVid:"346E",DevicePid:"0024",DebounceMs:15,Theme:"dark",Language:"",StartWithWindows:false,StartMinimized:true,CloseToTray:true,CheckForUpdates:true,SkippedVersion:"",OmsiEnabled:true,OmsiRightStalk:"wipers",OmsiSlideSwitch:"gears",OmsiNotice:true,OmsiPath:"",AcEvoEnabled:true,AcEvoSetupDone:false,AcEvoComfortDurationMs:2700,BeamNgComfortByYear:true,BeamNgComfortFromYear:2005,LastGame:"truck",AcEvo:{RainLights:"NumPad2",LeftIndicator:"NumPad7",RightIndicator:"NumPad9",Hazard:"NumPad8",Flash:"NumPad5",LightUp:"",LightDown:"",WiperUp:"",WiperDown:"",Horn:"",LightStage1:"NumPad1",LightStage2:"NumPad3",LightStage3:"NumPad6",WiperStage1:"NumPad0",WiperStage2:"NumPad4",WiperStage3:"",WiperStage4:"Decimal",WiperStage5:"Divide"},AcEvoWiperControl:"stalk",
     Names:{LeftBlinker:"lblinker",RightBlinker:"rblinker",Light:"light",HighBeam:"hblight",Flash:"lighthorn",Hazard:"flasher4way",Horn:"horn",AirHorn:"airhorn",Wipers:"wipers",
       WipersBack:"wipersback",Cruise:"cruiectrl",CruiseInc:"cruiectrlinc",CruiseDec:"cruiectrldec",CruiseResume:"cruiectrlres",ParkingBrake:"parkingbrake",GearUp:"gearup",GearDown:"geardown",Neutral:"",
-      RetarderUp:"retarderup",RetarderDown:"retarderdown",Beacon:"beacon"},
+      RetarderUp:"retarderup",RetarderDown:"retarderdown",EngineBrakeUp:"engbrakeup",EngineBrakeDown:"engbrakedwn",EngineBrakeToggle:"engbraketog",Beacon:"beacon"},
     Bindings:bindings, GameBindings:{beamng:bng}}, devices:[{vid:"346E",pid:"0024"},{vid:"346E",pid:"0002"}]});
   let tick = 0, pressed = [1], blink = false, sl = true;
   const busPrev = /[?&]bus\b/.test(location.search);   // preview the OMSI 2 dashboard: index.html?bus
@@ -4827,7 +4957,7 @@ function startPreview(){
     if (tick % 4 === 0) blink = !blink;
     if (tick % 20 === 0) { const pool = [1,2,3,4,6,7,8,10,12,13,14,16,19,20,22,23,24,25,26,27]; pressed = [pool[Math.floor(Math.random() * pool.length)]]; }
     onState({
-      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:busPrev ? "omsi" : "eut2",version:"1.6.0"},
+      device:{active:true,vid:"346E",pid:"0024"}, plugin:{connected:true,game:busPrev ? "omsi" : "eut2",version:"1.7.0"},
       vehicle: busPrev ? {kind:"bus",brand:"MAN",name:"NG 313 Citybus",fogF:false,fogR:true,rain:false} : {kind:"truck",brand:"Scania",name:"S"},
       bus: busPrev ? {doors:true,fd:blink,rd:tick % 60 < 30,sb:true,hsb:true,hw:true,rt:0,rtl:-2,rton:false,kn:false,hkn:true,fr:true,ff:false,hff:false} : null,
       pressed: pressed.slice(),

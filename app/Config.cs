@@ -59,6 +59,12 @@ namespace OpenStalkBridge
         RetarderDown,
         RetarderOff,
         RetarderLevel,
+        // Engine brake (ETS2 / ATS)
+        EngineBrakeUp,
+        EngineBrakeDown,
+        EngineBrakeOff,
+        EngineBrakeLevel,
+        EngineBrakeToggle,
         // Fully custom
         GameInputPulse,
         GameInputHold,
@@ -179,6 +185,9 @@ namespace OpenStalkBridge
         [Description("Beacon")] public string Beacon { get; set; } = "beacon";
         [Description("Retarder +")] public string RetarderUp { get; set; } = "retarderup";
         [Description("Retarder -")] public string RetarderDown { get; set; } = "retarderdown";
+        [Description("Engine brake +")] public string EngineBrakeUp { get; set; } = "engbrakeup";
+        [Description("Engine brake -")] public string EngineBrakeDown { get; set; } = "engbrakedwn";
+        [Description("Engine brake toggle")] public string EngineBrakeToggle { get; set; } = "engbraketog";
 
         public override string ToString() => "(game control names)";
     }
@@ -250,13 +259,32 @@ namespace OpenStalkBridge
          Description("The four latched right-stalk positions select retarder stages instead of D/N/R/P.")]
         public bool RightStalkRetarder { get; set; } = false;   // 1.5 setting, read once into TruckRightStalk
 
-        /// <summary>ETS2/ATS: what the right stalk's four positions do - "gears" (D N R P), "retarder" (stages) or "wipers".</summary>
+        /// <summary>ETS2 (up to 1.6 also ATS): what the right stalk's four positions do - "gears" (D N R P), "retarder", "engbrake" (stages) or "wipers".</summary>
         [Browsable(false)]
         public string TruckRightStalk { get; set; } = "gears";
 
-        /// <summary>ETS2/ATS: what the wiper slide switch (OFF INT LO HI) does - "wipers", "gears" or "retarder".</summary>
+        /// <summary>ETS2 (up to 1.6 also ATS): what the wiper slide switch (OFF INT LO HI) does - "wipers", "gears", "retarder" or "engbrake".</summary>
         [Browsable(false)]
         public string TruckSlideSwitch { get; set; } = "wipers";
+
+        /// <summary>The same two for ATS (1.7). Empty = not set yet: taken over from the shared choice of 1.6 once.</summary>
+        [Browsable(false)]
+        public string AtsRightStalk { get; set; } = "";
+        [Browsable(false)]
+        public string AtsSlideSwitch { get; set; } = "";
+
+        public string RightStalkFor(string? game) => game == "ats" && !string.IsNullOrEmpty(AtsRightStalk) ? AtsRightStalk : TruckRightStalk;
+        public string SlideSwitchFor(string? game) => game == "ats" && !string.IsNullOrEmpty(AtsSlideSwitch) ? AtsSlideSwitch : TruckSlideSwitch;
+
+        /// <summary>Only known choices; ATS starts with what ETS2 has.</summary>
+        internal void FixTruckStalks()
+        {
+            static bool Known(string? m) => m is "gears" or "retarder" or "engbrake" or "wipers";
+            if (!Known(TruckRightStalk)) TruckRightStalk = "gears";
+            if (!Known(TruckSlideSwitch)) TruckSlideSwitch = "wipers";
+            if (!Known(AtsRightStalk)) AtsRightStalk = TruckRightStalk;
+            if (!Known(AtsSlideSwitch)) AtsSlideSwitch = TruckSlideSwitch;
+        }
 
         [Category("2. Cruise"), DisplayName("Retarder: top position = off"),
          Description("On: top position (P) = off, then R, N, D = stages 1, 2, 3 downwards. Off: bottom (D) = off, stages upwards.")]
@@ -429,6 +457,10 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public string LastGame { get; set; } = "truck";
 
+        /// <summary>"ets2" or "ats": which of the two was played last (the settings page starts with it).</summary>
+        [Browsable(false)]
+        public string LastTruckGame { get; set; } = "ets2";
+
         [Browsable(false)]
         public string LastGamePath { get; set; } = "";
 
@@ -524,8 +556,7 @@ namespace OpenStalkBridge
                         cfg.Names.FixKnownWrongNames();
                         // 1.5: "right stalk as retarder lever" is now the retarder choice of the right stalk
                         if (cfg.RightStalkRetarder) { cfg.TruckRightStalk = "retarder"; cfg.RightStalkRetarder = false; }
-                        if (cfg.TruckRightStalk != "gears" && cfg.TruckRightStalk != "retarder" && cfg.TruckRightStalk != "wipers") cfg.TruckRightStalk = "gears";
-                        if (cfg.TruckSlideSwitch != "gears" && cfg.TruckSlideSwitch != "retarder" && cfg.TruckSlideSwitch != "wipers") cfg.TruckSlideSwitch = "wipers";
+                        cfg.FixTruckStalks();   // 1.7: ETS2 and ATS each have their own choice
                         cfg.Bindings ??= new List<Binding>();
                         cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
                         // AC EVO layouts made by 1.5 pre-releases still hold truck functions
@@ -573,6 +604,7 @@ namespace OpenStalkBridge
                 Log.Write("Config could not be read, using defaults: " + ex.Message);
             }
             var fresh = new AppConfig { Bindings = DefaultBindings(), DefaultsVersion = CurrentDefaultsVersion, Language = AutoStart.InstallerLanguage() };
+            fresh.FixTruckStalks();
             fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng"); fresh.BindingsFor("omsi");
             fresh.OmsiLayoutVersion = CurrentOmsiLayout;
             fresh.BeamNgLayoutVersion = 1;

@@ -49,7 +49,7 @@ namespace {
 #ifdef OSB_VERSION
 constexpr const char* PLUGIN_VERSION = OSB_VERSION;   // set by build.ps1 from the app version
 #else
-constexpr const char* PLUGIN_VERSION = "1.6.0";
+constexpr const char* PLUGIN_VERSION = "1.7.0";
 #endif
 constexpr const wchar_t* PIPE_NAME = L"\\\\.\\pipe\\OpenStalkBridge";
 constexpr int HEARTBEAT_TIMEOUT_MS = 1500;
@@ -97,6 +97,7 @@ struct Telemetry {
     bool engine = false;
     int gear = 0;               // displayed gear, <0 reverse, 0 neutral
     int retarder = 0;           // current retarder level
+    bool motorBrake = false;    // engine brake on (the game does not tell its strength)
 };
 
 std::mutex g_mx;                          // protects everything below
@@ -260,6 +261,9 @@ const char* const DEFAULT_EXTRA[][2] = {
     {"retarder3", "Retarder stage 3"},
     {"retarder4", "Retarder stage 4"},
     {"retarder5", "Retarder stage 5"},
+    {"engbrakeup", "Engine brake +"},
+    {"engbrakedwn", "Engine brake -"},
+    {"engbraketog", "Engine brake toggle"},
 };
 
 // The SDK only accepts these characters:
@@ -385,10 +389,10 @@ std::string build_telemetry_line() {
     }
     char buf[512];
     std::snprintf(buf, sizeof(buf),
-                  "T sp=%.3f cc=%.3f lim=%.3f pb=%d lb=%d rb=%d llb=%d lrb=%d hz=%d lp=%d lo=%d hi=%d bc=%d wp=%d en=%d g=%d rt=%d pa=%d\n",
+                  "T sp=%.3f cc=%.3f lim=%.3f pb=%d lb=%d rb=%d llb=%d lrb=%d hz=%d lp=%d lo=%d hi=%d bc=%d wp=%d en=%d g=%d rt=%d mb=%d pa=%d\n",
                   t.speed, t.cruise, t.navLimit, t.parkingBrake ? 1 : 0, t.lblinker ? 1 : 0, t.rblinker ? 1 : 0,
                   t.lblinkerLight ? 1 : 0, t.rblinkerLight ? 1 : 0, t.hazard ? 1 : 0, t.lightParking ? 1 : 0,
-                  t.lightLow ? 1 : 0, t.lightHigh ? 1 : 0, t.beacon ? 1 : 0, t.wipers ? 1 : 0, t.engine ? 1 : 0, t.gear, t.retarder, paused ? 1 : 0);
+                  t.lightLow ? 1 : 0, t.lightHigh ? 1 : 0, t.beacon ? 1 : 0, t.wipers ? 1 : 0, t.engine ? 1 : 0, t.gear, t.retarder, t.motorBrake ? 1 : 0, paused ? 1 : 0);
     return buf;
 }
 
@@ -789,6 +793,9 @@ SCSAPI_RESULT osb_telemetry_init(const scs_u32_t version, const scs_telemetry_in
         {SCS_TELEMETRY_TRUCK_CHANNEL_displayed_gear, SCS_VALUE_TYPE_s32, &g_tele.gear},
 #ifdef SCS_TELEMETRY_TRUCK_CHANNEL_retarder_level
         {SCS_TELEMETRY_TRUCK_CHANNEL_retarder_level, SCS_VALUE_TYPE_u32, &g_tele.retarder},
+#endif
+#ifdef SCS_TELEMETRY_TRUCK_CHANNEL_motor_brake
+        {SCS_TELEMETRY_TRUCK_CHANNEL_motor_brake, SCS_VALUE_TYPE_bool, &g_tele.motorBrake},
 #endif
     };
     for (const Reg& r : regs) {

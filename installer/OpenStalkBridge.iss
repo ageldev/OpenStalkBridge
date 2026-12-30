@@ -1,10 +1,10 @@
 ﻿; OpenStalk Bridge - Inno Setup 6 script
-; Built by build.ps1:  ISCC.exe /DMyAppVersion=1.6.0 installer\OpenStalkBridge.iss
+; Built by build.ps1:  ISCC.exe /DMyAppVersion=1.7.0 installer\OpenStalkBridge.iss
 ; Expects the published app in ..\dist (OpenStalkBridge.exe + plugin\).
 
 #define MyAppName "OpenStalk Bridge"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.6.0"
+  #define MyAppVersion "1.7.0"
 #endif
 #define MyAppExe "OpenStalkBridge.exe"
 ; Chinese messages: from Inno Setup itself, or downloaded next to this script by the build

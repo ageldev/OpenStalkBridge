@@ -12,6 +12,8 @@ namespace OpenStalkBridge
     {
         public bool Valid;
         public string GameId;
+        public string TruckId;      // ETS2 / ATS: id of the truck being driven
+        public bool MotorBrake;     // ETS2 / ATS: engine brake on (its strength is not reported)
         /// <summary>Model year of the car (BeamNG only, 0 = unknown).</summary>
         public int CarYear;
         /// <summary>BeamNG: changes when a car is spawned or reset (the car then starts in N again).</summary>
@@ -204,7 +206,7 @@ namespace OpenStalkBridge
         {
             if (line.StartsWith("T ", StringComparison.Ordinal))
             {
-                var t = new TeleSnapshot { Valid = true, GameId = GameId };
+                var t = new TeleSnapshot { Valid = true, GameId = GameId, TruckId = VehicleId };
                 foreach (string part in line.Substring(2).Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
                     int eq = part.IndexOf('=');
@@ -232,6 +234,7 @@ namespace OpenStalkBridge
                         case "en": t.Engine = b; break;
                         case "g": t.Gear = (int)d; break;
                         case "rt": t.Retarder = (int)d; break;
+                        case "mb": t.MotorBrake = b; break;
                         case "pa": t.Paused = b; break;
                     }
                 }

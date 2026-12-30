@@ -746,6 +746,8 @@ namespace OpenStalkBridge
             bool omsi = _router.IsOmsi;
             string? playing = evo ? "acevo" : bng ? "beamng" : (omsi || _pipe.Connected) ? "truck" : null;
             if (playing != null && playing != _cfg.LastGame) { _cfg.LastGame = playing; SaveQuiet(); }
+            string? truckGame = _pipe.Connected ? _pipe.GameId switch { "ats" => "ats", "eut2" => "ets2", _ => null } : null;
+            if (truckGame != null && truckGame != _cfg.LastTruckGame) { _cfg.LastTruckGame = truckGame; SaveQuiet(); }
             Post(new
             {
                 games = _gamesStatus,
@@ -769,7 +771,7 @@ namespace OpenStalkBridge
                     hz = t.Hazard,
                     // BeamNG: no parking light stage; 1 = low beam, 2 = high beam
                     lp = bng ? false : t.LightParking, lo = bng ? t.LightStage >= 1 : t.LightLow, hi = bng ? t.LightStage >= 2 : t.LightHigh, bc = t.Beacon, wp = t.Wipers, en = t.Engine,
-                    gear = t.Gear, gl = bng ? _router.BeamNgGear : "", man = bng && _router.BeamNgManual, gx = bng ? _router.BeamNgGearText : "", siren = bng && _router.BeamNgSiren, retarder = t.Retarder, paused = t.Paused,
+                    gear = t.Gear, gl = bng ? _router.BeamNgGear : "", man = bng && _router.BeamNgManual, gx = bng ? _router.BeamNgGearText : "", siren = bng && _router.BeamNgSiren, retarder = t.Retarder, mb = t.MotorBrake, eb = _engine.EngineBrakeStage, paused = t.Paused,
                     wl = t.WiperLevel, rn = t.RainLight, fl = t.Flash || _engine.FlashActive, fp = _engine.FlashPulled, ls = t.LightStage,
                 },
                 bus = omsi ? _omsi.BusState : null,
@@ -907,6 +909,7 @@ namespace OpenStalkBridge
             if (string.IsNullOrEmpty(incoming.LastGamePath)) incoming.LastGamePath = _cfg.LastGamePath;
             incoming.DefaultsVersion = Math.Max(incoming.DefaultsVersion, _cfg.DefaultsVersion);
             incoming.SkippedVersion = _cfg.SkippedVersion; // only changed by "Skip this version"
+            incoming.LastTruckGame = _cfg.LastTruckGame;
             incoming.LastGame = _cfg.LastGame;             // only changed by the app (game detection)
             incoming.AcEvo ??= new AcEvoKeys();
             bool updatesTurnedOn = incoming.CheckForUpdates && !_cfg.CheckForUpdates;

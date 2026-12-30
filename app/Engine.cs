@@ -67,6 +67,15 @@ namespace OpenStalkBridge
         private int _retTries;
         private long _retCooldown;
 
+        // engine brake
+        private const int EbMax = 3, EbSweep = 5;
+        private int _ebTarget;
+        private int _ebAt = -1;         // stage the game is at, counted from the presses sent; -1 = not known
+        private int _ebDowns;           // "decrease" presses still to send to be sure it is off
+        private bool _ebEnforce, _ebLastUp, _ebSeen;
+        private long _ebNext;
+        private string _ebTruck = "";
+
         // wipers
         private int _wiperAssumed;
         private long? _mistReturnAt;
@@ -232,6 +241,9 @@ namespace OpenStalkBridge
                     // right stalk: "top position = retarder off" turns the order round (top P = off ... rest D = 3)
                     int lvl = rightStalk && _cfg.RetarderTopIsOff ? 3 - p : p;
                     return (Fn.RetarderLevel, lvl);
+                case "engbrake":
+                    int eb = rightStalk && _cfg.RetarderTopIsOff ? 3 - p : p;   // same order as the retarder
+                    return (Fn.EngineBrakeLevel, eb);
                 default: return (new[] { Fn.WiperOff, Fn.WiperInt, Fn.WiperLow, Fn.WiperHigh }[p], 0);
             }
         }
@@ -276,15 +288,16 @@ namespace OpenStalkBridge
             if (_t.GameId != "omsi")   // ETS2 / ATS (OMSI has its own layout for this)
             {
                 // the right stalk (where the layout has the gears) and the slide switch (where it has the wipers) each do
-                // what Settings says: gears, retarder stages or wipers. Position 0 = rest / OFF, 3 = top / HI.
+                // what Settings says for this game: gears, retarder stages, engine brake stages or wipers. Position 0 = rest / OFF, 3 = top / HI.
                 int gp = fn switch { Fn.GearDrive => 0, Fn.GearNeutral => 1, Fn.GearReverse => 2, Fn.GearPark => 3, _ => -1 };
                 int wp = fn switch { Fn.WiperOff => 0, Fn.WiperInt => 1, Fn.WiperLow => 2, Fn.WiperHigh => 3, _ => -1 };
-                if (gp >= 0 && _cfg.TruckRightStalk != "gears") return StalkMode(_cfg.TruckRightStalk, gp, true);
-                if (wp >= 0 && _cfg.TruckSlideSwitch != "wipers") return StalkMode(_cfg.TruckSlideSwitch, wp, false);
-                if (fn == Fn.WiperMist && _cfg.TruckSlideSwitch != "wipers") return (Fn.None, 0);
+                string stalk = _cfg.RightStalkFor(_t.GameId), slide = _cfg.SlideSwitchFor(_t.GameId);
+                if (gp >= 0 && stalk != "gears") return StalkMode(stalk, gp, true);
+                if (wp >= 0 && slide != "wipers") return StalkMode(slide, wp, false);
+                if (fn == Fn.WiperMist && slide != "wipers") return (Fn.None, 0);
             }
             int level = 0;
-            if (fn == Fn.RetarderLevel) int.TryParse((b.Param ?? "").Trim(), out level);
+            if (fn == Fn.RetarderLevel || fn == Fn.EngineBrakeLevel) int.TryParse((b.Param ?? "").Trim(), out level);
             return (fn, level);
         }
 
@@ -429,7 +442,7 @@ namespace OpenStalkBridge
                     break;
                 case Fn.ParkingBrakeOff:
                     // the retarder lever option is for ETS2 / ATS only: in AC EVO and BeamNG it must not block this
-                    if (down && !(_cfg.TruckRightStalk != "gears" && _t.GameId != "beamng" && _t.GameId != "acevo" && _t.GameId != "omsi")) SetParkingBrake(false, now);
+                    if (down && !(_cfg.RightStalkFor(_t.GameId) != "gears" && _t.GameId != "beamng" && _t.GameId != "acevo" && _t.GameId != "omsi")) SetParkingBrake(false, now);
                     break;
                 case Fn.BeaconOn: if (down) SetBeacon(true); break;
                 case Fn.BeaconOff: if (down) SetBeacon(false); break;
@@ -487,6 +500,22 @@ namespace OpenStalkBridge
                     break;
                 case Fn.RetarderLevel:
                     if (down) SetRetarder(level);
+                    break;
+
+                case Fn.EngineBrakeUp:
+                    if (down) { _ebEnforce = false; if (_ebAt >= 0) _ebAt = Math.Min(_ebAt + 1, EbMax); _game.Pulse(n.EngineBrakeUp); }
+                    break;
+                case Fn.EngineBrakeDown:
+                    if (down) { _ebEnforce = false; if (_ebAt > 0) _ebAt--; _game.Pulse(n.EngineBrakeDown); }
+                    break;
+                case Fn.EngineBrakeToggle:
+                    if (down) { _ebEnforce = false; _ebAt = -1; _game.Pulse(n.EngineBrakeToggle); }
+                    break;
+                case Fn.EngineBrakeOff:
+                    if (down) SetEngineBrake(0);
+                    break;
+                case Fn.EngineBrakeLevel:
+                    if (down) SetEngineBrake(level);
                     break;
 
                 case Fn.GameInputPulse:
@@ -603,6 +632,7 @@ namespace OpenStalkBridge
             ReconcileLights(now);
             ReconcileGear(now);
             ReconcileRetarder(now);
+            ReconcileEngineBrake(now);
             ReconcileBeacon(now);
             if (!_t.Wipers && _wiperAssumed != 0 && !_mistReturnAt.HasValue) _wiperAssumed = 0;
             SpeedLimitTick(now);
@@ -881,6 +911,70 @@ namespace OpenStalkBridge
         }
 
         // =========================================================================================
+        // Engine brake (ETS2 / ATS). The game reports on / off only, not the stage, and has no control for a
+        // certain stage. So: decrease until it is surely off, then count the increases. Every "off" counts anew.
+        // =========================================================================================
+
+        /// <summary>Stage counted so far, -1 = not known.</summary>
+        public int EngineBrakeStage => _ebAt;
+
+        private void SetEngineBrake(int level)
+        {
+            if (!GameHas(_cfg.Names.EngineBrakeUp) || !GameHas(_cfg.Names.EngineBrakeDown))
+            {
+                Log.Write("Engine brake: the plugin in the game does not have these controls yet - press Update on the Dashboard with the game closed");
+                return;
+            }
+            _ebTarget = Math.Max(0, Math.Min(EbMax, level));
+            if (_ebAt < 0) { if (!_ebEnforce) _ebDowns = EbSweep; }
+            else _ebDowns = _ebTarget == 0 ? 2 : 0;   // a few more than counted, in case a key was used in between
+            _ebEnforce = true;
+        }
+
+        private void ReconcileEngineBrake(long now)
+        {
+            if (!_t.Valid || _t.GameId is "beamng" or "acevo" or "omsi") return;
+            if ((_t.TruckId ?? "") != _ebTruck)
+            {
+                // another truck: its engine brake may be at any stage
+                bool had = _ebAt >= 0 || _ebEnforce;
+                _ebTruck = _t.TruckId ?? "";
+                _ebAt = -1; _ebDowns = EbSweep;
+                _ebEnforce = had;
+                _ebNext = now + 1500;
+            }
+            if (_t.MotorBrake != _ebSeen)
+            {
+                _ebSeen = _t.MotorBrake;
+                if (_ebAt >= 0 || _ebEnforce) Log.Write($"Engine brake: the game says {(_ebSeen ? "on" : "off")} (stage counted: {_ebAt}, wanted: {_ebTarget})");
+            }
+            if (!_ebEnforce || _t.Paused || now < _ebNext) return;   // presses in a menu would be lost, so wait
+            if (_ebAt < 0)
+            {
+                if (_ebDowns > 0) { _ebDowns--; EbPress(false, now); return; }
+                _ebAt = 0;
+            }
+            if (_ebAt != _ebTarget)
+            {
+                bool up = _ebAt < _ebTarget;
+                if (up != _ebLastUp && now < _ebNext + 80) return;   // the last press must be over before the other direction starts
+                _ebAt += up ? 1 : -1;
+                EbPress(up, now);
+                return;
+            }
+            if (_ebTarget == 0 && _ebDowns > 0) { _ebDowns--; EbPress(false, now); return; }
+            _ebEnforce = false;
+            Log.Write($"Engine brake: stage {_ebTarget} set");
+        }
+
+        private void EbPress(bool up, long now)
+        {
+            _game.Pulse(up ? _cfg.Names.EngineBrakeUp : _cfg.Names.EngineBrakeDown);
+            _ebLastUp = up;
+            _ebNext = now + 140;   // one press takes the plugin 120 ms
+        }
+
+        // =========================================================================================
         // Wipers (telemetry only says on/off, so the speed position is tracked here)
         // =========================================================================================
 
@@ -1060,7 +1154,8 @@ namespace OpenStalkBridge
             _holdL = _holdR = false;
             foreach (var k in _heldKeys) KeySender.Send(k, false);
             _heldKeys.Clear();
-            _indEnforce = _lightEnforce = _gearEnforce = _retEnforce = _beaconEnforce = false;
+            _indEnforce = _lightEnforce = _gearEnforce = _retEnforce = _ebEnforce = _beaconEnforce = false;
+            _ebAt = -1; _ebDowns = EbSweep; _ebTruck = "";
             _gearHold = null;
             _indRelease = null;
             _comfortOffAt = null;
