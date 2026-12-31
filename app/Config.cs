@@ -85,6 +85,11 @@ namespace OpenStalkBridge
         BusRetarderBrake, // OMSI retarder with the brake pedal
         BusRetarderOn,    // OMSI retarder on its own (MAN: "direct", stage 2)
         BusRetarderLevel, // OMSI retarder lever position (Param = 0 .. 4)
+        // OMSI: everything else in the cockpit, worked out from the bus's own scripts (see Engine.BusCockpit)
+        BusCabinLight, BusCabinStep, BusDriverLight, BusMirrorHeat, BusFan, BusAircon, BusBlindDown, BusBlindUp,
+        BusCruiseToggle, BusCruiseUp, BusCruiseDown, BusCruiseOff, BusLimiter,
+        BusRetarderToggle, BusRetarderUp, BusRetarderDown,
+        BusStopBrake, BusAsr, BusRaise, BusLower, BusArticulation, BusEngine, BusPower, BusNextStop,
         HeadlightFlashTriple, // AC EVO: the game's "Flashing Lights" (race-style flashes)
     }
 

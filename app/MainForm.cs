@@ -110,7 +110,7 @@ namespace OpenStalkBridge
             });
 
             _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _omsi.Poll(); _engine.Tick(); };
-            _omsi.PluginStarted += () => { GameLocator.OmsiLoadedOpl = GameLocator.OmsiNextOpl = null; _omsiTold = false; _omsiToldFor = null; };
+            _omsi.PluginStarted += () => { GameLocator.OmsiLoadedOpl = GameLocator.OmsiNextOpl = null; _omsiTold = false; _omsiToldFor = null; _omsiReadFor = null; };
             _omsi.ConnectionChanged += connected =>
             {
                 if (connected) _engine.OnGameConnected();
@@ -274,35 +274,42 @@ namespace OpenStalkBridge
         // ---- OMSI: a small box over the game (see NoticeForm.cs) ----
         private static readonly Dictionary<string, string[]> NoticeText = new Dictionary<string, string[]>
         {
-            // active, no name known, restart, why, no power, what to do, why (the plugin itself)
+            // active, no name known, restart, why, no power, what to do, why (the plugin itself), bus read, not on this bus
             ["en"] = new[] { "OpenStalk Bridge is active", "The stalk is ready.",
                              "Restart the game once", "The game started before OpenStalk Bridge had read this bus. If something does not work, close the game and open it again.",
                              "The bus has no power", "Switch its electrics on in the game.",
-                             "The game started before OpenStalk Bridge could update its plugin. Close the game and its launcher, wait 10 seconds and open it again." },
+                             "The game started before OpenStalk Bridge could update its plugin. Close the game and its launcher, wait 10 seconds and open it again.",
+                             "{0}: lights, doors and switches are set up from its scripts.", "This bus does not have this" },
             ["tr"] = new[] { "OpenStalk Bridge aktif", "Kol hazır.",
                              "Oyunu bir kez yeniden başlat", "Oyun, OpenStalk Bridge bu otobüsü okumadan önce açılmış. Bir şey çalışmazsa oyunu kapatıp yeniden aç.",
                              "Otobüste elektrik yok", "Oyunda otobüsün elektriğini aç.",
-                             "Oyun, OpenStalk Bridge eklentisini güncelleyemeden açılmış. Oyunu ve başlatıcısını kapat, 10 saniye bekle ve yeniden aç." },
+                             "Oyun, OpenStalk Bridge eklentisini güncelleyemeden açılmış. Oyunu ve başlatıcısını kapat, 10 saniye bekle ve yeniden aç.",
+                             "{0}: ışıklar, kapılar ve düğmeler otobüsün kendi dosyalarından okundu.", "Bu otobüste bu özellik yok" },
             ["de"] = new[] { "OpenStalk Bridge ist aktiv", "Der Hebel ist bereit.",
                              "Das Spiel einmal neu starten", "Das Spiel wurde gestartet, bevor OpenStalk Bridge diesen Bus gelesen hatte. Wenn etwas nicht funktioniert, das Spiel schließen und neu öffnen.",
                              "Der Bus hat keinen Strom", "Im Spiel die Elektrik des Busses einschalten.",
-                             "Das Spiel wurde gestartet, bevor OpenStalk Bridge sein Plugin aktualisieren konnte. Spiel und Launcher schließen, 10 Sekunden warten und neu öffnen." },
+                             "Das Spiel wurde gestartet, bevor OpenStalk Bridge sein Plugin aktualisieren konnte. Spiel und Launcher schließen, 10 Sekunden warten und neu öffnen.",
+                             "{0}: Licht, Türen und Schalter sind aus den Skripten des Busses eingerichtet.", "Das hat dieser Bus nicht" },
             ["zh"] = new[] { "OpenStalk Bridge 已启用", "拨杆已就绪。",
                              "请重启一次游戏", "游戏在 OpenStalk Bridge 读取这辆巴士之前就已启动。如果有功能不起作用，请关闭游戏后重新打开。",
                              "巴士没有电", "请在游戏中打开巴士的电源。",
-                             "游戏在 OpenStalk Bridge 更新插件之前就已启动。请关闭游戏及其启动器，等待 10 秒后重新打开。" },
+                             "游戏在 OpenStalk Bridge 更新插件之前就已启动。请关闭游戏及其启动器，等待 10 秒后重新打开。",
+                             "{0}：已根据其脚本设置灯光、车门和开关。", "此巴士没有该功能" },
             ["es"] = new[] { "OpenStalk Bridge está activo", "La palanca está lista.",
                              "Reinicia el juego una vez", "El juego se inició antes de que OpenStalk Bridge leyera este autobús. Si algo no funciona, cierra el juego y vuelve a abrirlo.",
                              "El autobús no tiene corriente", "Conecta su sistema eléctrico en el juego.",
-                             "El juego se inició antes de que OpenStalk Bridge pudiera actualizar su plugin. Cierra el juego y su launcher, espera 10 segundos y vuelve a abrirlo." },
+                             "El juego se inició antes de que OpenStalk Bridge pudiera actualizar su plugin. Cierra el juego y su launcher, espera 10 segundos y vuelve a abrirlo.",
+                             "{0}: luces, puertas e interruptores configurados a partir de sus scripts.", "Este autobús no tiene esta función" },
             ["ru"] = new[] { "OpenStalk Bridge работает", "Переключатель готов.",
                              "Перезапустите игру один раз", "Игра запустилась раньше, чем OpenStalk Bridge прочитал этот автобус. Если что-то не работает, закройте игру и откройте её снова.",
                              "В автобусе нет питания", "Включите бортовую сеть автобуса в игре.",
-                             "Игра запустилась раньше, чем OpenStalk Bridge обновил свой плагин. Закройте игру и лаунчер, подождите 10 секунд и откройте снова." },
+                             "Игра запустилась раньше, чем OpenStalk Bridge обновил свой плагин. Закройте игру и лаунчер, подождите 10 секунд и откройте снова.",
+                             "{0}: свет, двери и переключатели настроены по его скриптам.", "В этом автобусе этого нет" },
             ["ko"] = new[] { "OpenStalk Bridge 작동 중", "스톡이 준비되었습니다.",
                              "게임을 한 번 다시 시작하세요", "OpenStalk Bridge가 이 버스를 읽기 전에 게임이 시작되었습니다. 작동하지 않는 것이 있으면 게임을 닫고 다시 여세요.",
                              "버스에 전원이 없습니다", "게임에서 버스의 전원을 켜세요.",
-                             "OpenStalk Bridge가 플러그인을 업데이트하기 전에 게임이 시작되었습니다. 게임과 런처를 닫고 10초 기다린 뒤 다시 여세요." },
+                             "OpenStalk Bridge가 플러그인을 업데이트하기 전에 게임이 시작되었습니다. 게임과 런처를 닫고 10초 기다린 뒤 다시 여세요.",
+                             "{0}: 스크립트에서 조명, 문, 스위치를 설정했습니다.", "이 버스에는 이 기능이 없습니다" },
         };
         private string[] NoticeStrings()
         {
@@ -312,7 +319,22 @@ namespace OpenStalkBridge
         private bool _omsiDllWaits;     // the game runs with an older plugin (or none): the new one can only go in while it is closed
         private bool _omsiTold;         // "active" was shown for this start of the game
         private string? _omsiToldFor;   // the bus the restart was asked for
-        private long _omsiDriveAt;
+        private long _omsiDriveAt, _omsiFrontAt;
+        private string? _omsiReadFor;   // the bus "active" was shown for
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        private static bool OmsiInFront()
+        {
+            try
+            {
+                GetWindowThreadProcessId(GetForegroundWindow(), out uint pid);
+                using var p = System.Diagnostics.Process.GetProcessById((int)pid);
+                return p.ProcessName.IndexOf("omsi", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch { return true; }
+        }
+
 
         private void Notice(string title, string text, bool warn)
         {
@@ -324,7 +346,7 @@ namespace OpenStalkBridge
                 if (s != null) { using var i = new Icon(s, 48, 48); icon = i.ToBitmap(); }
             }
             catch { }
-            NoticeForm.Display(title, text, warn, icon, warn ? 9000 : 4000);
+            NoticeForm.Display(title, text, warn, icon, warn ? 9000 : 6500);
         }
 
         /// <summary>Whether this is the folder of the OMSI that runs (openOMSI and OMSI 2 can both be installed).</summary>
@@ -355,11 +377,15 @@ namespace OpenStalkBridge
                 _omsiToldFor = bus; _omsiTold = true;
                 Notice(t[2], _omsiDllWaits ? t[6] : t[3], true);
             }
-            else if (!_omsiTold)
+            else if (_omsiReadFor != bus && (_omsi.BusRead || now - _omsiDriveAt > 25000) && OmsiInFront())
             {
-                _omsiTold = true;
-                Notice(t[0], bus.Length > 0 ? bus : t[1], false);
+                // once for every other bus, when its scripts have been read and the game (not its loading window) is in front
+                if (_omsiFrontAt == 0) _omsiFrontAt = now;
+                if (now - _omsiFrontAt < 3000) return;
+                _omsiTold = true; _omsiReadFor = bus; _omsiFrontAt = 0;
+                Notice(t[0], bus.Length == 0 ? t[1] : _omsi.BusRead ? string.Format(t[7], bus) : bus, false);
             }
+            else if (_omsiReadFor != bus) _omsiFrontAt = 0;
         }
 
         private void Balloon(string text)
@@ -729,6 +755,12 @@ namespace OpenStalkBridge
             if (!_pipe.Connected && ((_uiReady && _gamesStatus == null) || _uiCount % 60 == 0)) RefreshGameStatus();
             if (_uiCount % 12 == 0) OmsiNoticeWatch();
             if (_omsi.NoPower && _cfg.OmsiNotice) { var n = NoticeStrings(); Notice(n[4], n[5], true); }
+            if (_omsi.Missing is string lacks)
+            {
+                _omsi.Missing = null;
+                if (_cfg.OmsiNotice) Notice(NoticeStrings()[8], _omsi.BusName.Name, true);
+                if (_uiReady) ToastKey("tOmsiMissing", "err", "Not on this bus: " + lacks, new { name = lacks });
+            }
             if (!_uiReady) { _omsi.NoPower = false; return; }
             if (_omsi.NoPower)
             {

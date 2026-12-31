@@ -45,6 +45,9 @@ namespace OpenStalkBridge
         private static readonly string[] Own = { "Velocity", "Velocity_Ground", "Throttle", "Brake", "Clutch", "M_Wheel", "n_Wheel", "Brakeforce", "Spot_Select", "Snd_OutsideVol", "AI",
             "AI_Light", "AI_Blinker_L", "AI_Blinker_R", "AI_Engine", "AI_Interiorlight", "AI_Scheduled_AtStation", "schedule_active", "wearlifespan", "Dirt_Norm", "DirtRate", "Envir_Brightness", "StreetCond", "Cabinair_Temp", "Cabinair_absHum", "Cabinair_relHum" };
 
+        private readonly HashSet<string> _reads = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The scripts ask for this variable somewhere.</summary>
+        public bool Reads(string name) => _reads.Contains(name);
         public int Var(string name) => Vars.TryGetValue(name, out int i) ? i : -1;
         private int Declare(string name)
         {
@@ -198,11 +201,13 @@ namespace OpenStalkBridge
             if (a.Length < 5 || a[1] != '.' || a[3] != '.') return;
             char k = char.ToUpperInvariant(a[0]), s = char.ToUpperInvariant(a[2]);
             string n = a.Substring(4).Trim();
+            if (k == 'L' && s == 'L') _reads.Add(n);
             if (k == 'L' && s == 'L') ops.Add(Vars.TryGetValue(n, out int v) ? new Ins { Code = Op.Load, Arg = v } : new Ins { Code = Op.Push });
             else if (k == 'S' && s == 'L') { if (Vars.TryGetValue(n, out int w)) ops.Add(new Ins { Code = Op.Store, Arg = w }); }
             else if (k == 'L' && s == '$') { if (StrVars.TryGetValue(n, out int w)) ops.Add(new Ins { Code = Op.LoadStr, Arg = w }); else { Strings.Add(""); ops.Add(new Ins { Code = Op.PushStr, Arg = Strings.Count - 1 }); } }
             else if (k == 'S' && s == '$') { if (StrVars.TryGetValue(n, out int w)) ops.Add(new Ins { Code = Op.StoreStr, Arg = w }); }
-            else if (k == 'L') { SysNames.Add(n); ops.Add(new Ins { Code = Op.LoadSys, Arg = n.Equals("Timegap", StringComparison.OrdinalIgnoreCase) ? 0 : n.Equals("GetTime", StringComparison.OrdinalIgnoreCase) ? 1 : n.Equals("Time", StringComparison.OrdinalIgnoreCase) ? 2 : n.Equals("AutoClutch", StringComparison.OrdinalIgnoreCase) ? 3 : n.Equals("Weather_Temperature", StringComparison.OrdinalIgnoreCase) ? 4 : 5 }); }
+            else if (k == 'L') { SysNames.Add(n); ops.Add(new Ins { Code = Op.LoadSys, Arg = n.Equals("Timegap", StringComparison.OrdinalIgnoreCase) ? 0 : n.Equals("GetTime", StringComparison.OrdinalIgnoreCase) ? 1 : n.Equals("Time", StringComparison.OrdinalIgnoreCase) ? 2 : n.Equals("AutoClutch", StringComparison.OrdinalIgnoreCase) ? 3 : n.Equals("Weather_Temperature", StringComparison.OrdinalIgnoreCase) ? 4
+                : n.Equals("SunAlt", StringComparison.OrdinalIgnoreCase) ? 6 : n.StartsWith("Precip", StringComparison.OrdinalIgnoreCase) ? 7 : n.Equals("Envir_Brightness", StringComparison.OrdinalIgnoreCase) ? 8 : 5 }); }
             else if (k == 'C') ops.Add(new Ins { Code = Op.Push, Val = _consts.TryGetValue(n, out float c) ? c : 0 });
             else if (k == 'F') ops.Add(new Ins { Code = Op.Curve, Arg = _curves.TryGetValue(n, out int f) ? f : -1 });
             else if (k == 'M' && s != 'V') { mine.Add((ops.Count, n)); ops.Add(new Ins { Code = Op.Call }); }
@@ -239,7 +244,14 @@ namespace OpenStalkBridge
         public bool IsPinned(int v) => _pinned[v];
         public void Hold() { foreach (var p in Pins) V[p.Var] = p.Val; }
         public void Start() { Hold(); if (P.Init >= 0) { _str = (string[])_str.Clone(); Run(P.Init, float.NaN, 20_000_000); } Hold(); }
-        public void Frames(int n) { for (int i = 0; i < n; i++) { _time += Dt; Hold(); if (P.Frame >= 0) Run(P.Frame, float.NaN, 2_000_000); Hold(); } }
+        private bool _night;
+        /// <summary>What a light sensor could look at: dark and wet, or a bright dry day.</summary>
+        public static bool HasSky(OmsiProgram p) => (p.Var("Envir_Brightness") >= 0 && p.Reads("Envir_Brightness")) || p.SysNames.Exists(n => n.Equals("SunAlt", StringComparison.OrdinalIgnoreCase) || n.Equals("Envir_Brightness", StringComparison.OrdinalIgnoreCase) || n.Equals("PrecipRate", StringComparison.OrdinalIgnoreCase) || n.Equals("Time", StringComparison.OrdinalIgnoreCase));
+        public void Sky(bool night) { _night = night; int i = P.Var("Envir_Brightness"); if (i >= 0) V[i] = night ? 0 : 1; }
+        private float _dt = Dt;
+        /// <summary>Frames of one second each: for what a script does only after a while.</summary>
+        public void Slow(int n) { _dt = 1; try { Frames(n); } finally { _dt = Dt; } }
+        public void Frames(int n) { for (int i = 0; i < n; i++) { _time += _dt; Hold(); if (P.Frame >= 0) Run(P.Frame, float.NaN, 2_000_000); Hold(); } }
         public bool Key(string name)
         {
             if (!P.Keys.TryGetValue(name, out int b)) return false;
@@ -282,7 +294,7 @@ namespace OpenStalkBridge
                     case OmsiProgram.Op.Jump: pc = o.Arg; break;
                     case OmsiProgram.Op.LoadReg: Push(_reg[o.Arg]); break;
                     case OmsiProgram.Op.StoreReg: _reg[o.Arg] = _st[_top]; break;
-                    case OmsiProgram.Op.LoadSys: Push(o.Arg switch { 0 => Dt, 1 => _time, 2 => 43200 + _time, 3 => 1, 4 => 20, _ => 0 }); break;
+                    case OmsiProgram.Op.LoadSys: Push(o.Arg switch { 0 => _dt, 1 => _time, 2 => (_night ? 3600 : 43200) + _time, 3 => 1, 4 => 20, 6 => _night ? -30 : 40, 7 => _night ? 1 : 0, 8 => _night ? 0 : 1, _ => 0 }); break;
                     case OmsiProgram.Op.Curve: _st[_top] = Eval(o.Arg, _st[_top]); break;
                     case OmsiProgram.Op.Add: { float a = Pop(); _st[_top] += a; break; }
                     case OmsiProgram.Op.Sub: { float a = Pop(); _st[_top] -= a; break; }

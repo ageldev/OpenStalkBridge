@@ -36,6 +36,7 @@ namespace OpenStalkBridge
             public float[] Sw = Array.Empty<float>();    // the switches (Vars)
             public OmsiLit Lit;              // what the driver switched on
             public OmsiLit Lamps;            // what is lit (differs only on buses without parking lamps of their own)
+            public bool Auto;                // a sensor decides here (dark / daylight), not the driver
             public readonly List<Way> Ways = new List<Way>();
         }
         public readonly List<string> Vars = new List<string>();   // the switches that tell the states apart
@@ -60,7 +61,7 @@ namespace OpenStalkBridge
         private bool Any(int[] v) { foreach (int i in v) if (Math.Abs(_m.V[i]) > 0.05f) return true; return false; }
         private OmsiLit Lit() => new OmsiLit { Level = (byte)(Any(_low) ? 2 : Any(_stand) ? 1 : 0), High = Any(_high), Front = Any(_front), Rear = Any(_rear) };
 
-        private const int Held = 1, Settle = 14;      // the plugin presses a key for one frame
+        private const int Held = 1, Settle = 14, Rest = 90;      // the plugin presses a key for one frame
 
         /// <summary>live: the values the game reports now (switches, and what the lamps depend on besides them).</summary>
         public OmsiLights(OmsiProgram p, OmsiBus bus, IDictionary<string, double>? live, Func<string, double, int>? levels = null)
@@ -108,6 +109,7 @@ namespace OpenStalkBridge
                 sw.RemoveAt(worst);
                 Explore(sw, keys, _knobs ?? bus.LightKnobs, lampVars);
             }
+            Sensor();
             foreach (int i in sw) Vars.Add(p.VarNames[i]);
             Trim();
             if (levels != null) Name(levels);
@@ -183,6 +185,28 @@ namespace OpenStalkBridge
             }
         }
 
+        private List<(float[], string[], float)> _saved = new List<(float[], string[], float)>();
+        /// <summary>
+        /// An automatic position lights the low beam in the dark only: it is not what "low beam" on the stalk means. Found by
+        /// running every position once at night (in the rain) and once on a bright day, whatever the bus calls it.
+        /// </summary>
+        private void Sensor()
+        {
+            if (!OmsiVm.HasSky(_m.P)) return;
+            // first the plain positions (no high beam, no fog light): on most buses none is automatic, and that is all
+            bool plain(int i) { var l = States[i].Lit; return l.Level > 0 && !l.High && !l.Front && !l.Rear; }
+            bool any = false;
+            for (int round = 0; round < 2; round++)
+            for (int i = 0; i < States.Count; i++)
+            {
+                if (plain(i) != (round == 0) || (round == 1 && !any)) continue;
+                _m.Load(_saved[i]);
+                _m.Sky(true); _m.Slow(8); var dark = Lit();
+                _m.Sky(false); _m.Slow(8);
+                States[i].Auto = Lit().Level != dark.Level; any |= States[i].Auto;
+            }
+        }
+
         private (float[], string[], float) _start;
         private bool _started;
 
@@ -191,6 +215,7 @@ namespace OpenStalkBridge
             if (!_started) { _start = _m.Save(); _started = true; }
             States.Clear();
             var saved = new List<(float[], string[], float)>();
+            _saved = saved; var waited = new Dictionary<string, int>(StringComparer.Ordinal);
             var index = new Dictionary<string, int>(StringComparer.Ordinal);
             int Find((float[], string[], float) at, OmsiLit lit)
             {
@@ -206,17 +231,14 @@ namespace OpenStalkBridge
             }
             _m.Load(_start);
             Find(_start, Lit());
+            // First only what the keys lead to: a switch set by hand can leave the lever behind it where it was, and a position
+            // found that way first would answer the keys wrongly ever after.
+            for (int at = 0; at < States.Count; at++) Press(at);
+            int pressed = States.Count;
             for (int at = 0; at < States.Count; at++)
             {
+                if (at >= pressed) Press(at);
                 var from = States[at];
-                foreach (string k in keys)
-                {
-                    _m.Load(saved[at]);
-                    _m.Key(k); _m.Frames(Held);
-                    var held = Lit();
-                    _m.Key(k + "_off"); _m.Frames(Settle);
-                    Add("T:" + k, held, 10);
-                }
                 HashSet<int>? before = null;
                 foreach (var kn in knobs)
                 {
@@ -239,7 +261,7 @@ namespace OpenStalkBridge
                             if (stale) continue;
                         }
                         string num = val.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        Add("V:" + kn.Var + "=" + num, Lit(), 25, twin != null ? "V:" + twin + "=" + num : null);
+                        AddTo(at, "V:" + kn.Var + "=" + num, Lit(), 25, twin != null ? "V:" + twin + "=" + num : null);
                     }
                 }
                 // a lamp the bus forgets to put out (it never writes a 0 to it): put it out directly
@@ -249,16 +271,84 @@ namespace OpenStalkBridge
                     if (Math.Abs(_m.V[i]) < 0.05f) continue;
                     _m.V[i] = 0; _m.Frames(Settle);
                     if (Math.Abs(_m.V[i]) > 0.05f) continue;
-                    Add("V:" + _m.P.VarNames[i] + "=0", Lit(), 40);
-                }
-                void Add(string cmd, OmsiLit held, int cost, string? also = null)
-                {
-                    var lit = Lit();
-                    int to = Find(_m.Save(), lit);
-                    if (to < 0 || (to == at && held.Equals(from.Lit))) return;
-                    from.Ways.Add(new Way { Cmd = cmd, To = to, Held = held, Cost = cost, Also = also });
+                    AddTo(at, "V:" + _m.P.VarNames[i] + "=0", Lit(), 40);
                 }
             }
+            Fill(keys);
+
+            void Press(int at)
+            {
+                foreach (string k in keys)
+                {
+                    _m.Load(saved[at]);
+                    if (Once(at, k)) continue;
+                    if (waited.TryGetValue(k, out int vain) && vain >= 8) continue;     // waiting never helps this key
+                    // nothing happened: perhaps only because the last press was a moment ago (a lever on its way back)
+                    _m.Load(saved[at]); _m.Frames(Rest);
+                    waited[k] = Once(at, k) ? -1000 : vain + 1;
+                }
+            }
+            bool Once(int at, string k)
+            {
+                _m.Key(k); _m.Frames(Held);
+                var held = Lit();
+                _m.Key(k + "_off"); _m.Frames(Settle);
+                return AddTo(at, "T:" + k, held, 10);
+            }
+            bool AddTo(int at, string cmd, OmsiLit held, int cost, string? also = null)
+            {
+                var from = States[at];
+                var lit = Lit();
+                int to = Find(_m.Save(), lit);
+                if (to < 0 || (to == at && held.Equals(from.Lit))) return false;
+                from.Ways.Add(new Way { Cmd = cmd, To = to, Held = held, Cost = cost, Also = also });
+                return to != at;
+            }
+        }
+
+        /// <summary>
+        /// A key that does nothing in one position, though everywhere else it does the same thing to the same switch: most likely
+        /// it does so here too, and only the run beforehand stood in the way. Offered a little dearer; whether it is true shows
+        /// in the game.
+        /// </summary>
+        private void Fill(List<string> keys)
+        {
+            foreach (string k in keys)
+            {
+                string cmd = "T:" + k;
+                // the switches this key moves, and how often it turns which value into which
+                var does = new Dictionary<(int Sw, float From), Dictionary<float, int>>(); int moves = 0;
+                var none = new List<int>();
+                for (int i = 0; i < States.Count; i++)
+                {
+                    var w = States[i].Ways.Find(x => x.Cmd == cmd && x.To != i);
+                    if (w == null) { if (!States[i].Ways.Exists(x => x.Cmd == cmd)) none.Add(i); continue; }
+                    moves++;
+                    for (int s = 0; s < States[i].Sw.Length; s++)
+                    {
+                        float a = States[i].Sw[s], b = States[w.To].Sw[s];
+                        if (!does.TryGetValue((s, a), out var d)) does[(s, a)] = d = new Dictionary<float, int>();
+                        d.TryGetValue(b, out int n); d[b] = n + 1;
+                    }
+                }
+                if (none.Count == 0 || moves < 3 || none.Count > moves / 2) continue;
+                foreach (int i in none)
+                {
+                    var to = (float[])States[i].Sw.Clone(); int changed = 0; bool sure = true;
+                    for (int s = 0; s < to.Length && sure; s++)
+                    {
+                        if (!does.TryGetValue((s, to[s]), out var d)) { sure = false; break; }
+                        int all = 0, most = 0; float v = to[s];
+                        foreach (var kv in d) { all += kv.Value; if (kv.Value > most) { most = kv.Value; v = kv.Key; } }
+                        if (most * 10 < all * 8) sure = false;      // depends on something else
+                        else if (Math.Abs(v - to[s]) > 0.01f) { to[s] = v; changed++; }
+                    }
+                    if (!sure || changed != 1) continue;
+                    int t = States.FindIndex(x => Same(x.Sw, to));
+                    if (t >= 0) States[i].Ways.Add(new Way { Cmd = cmd, To = t, Held = States[t].Lit, Cost = 16 });
+                }
+            }
+            static bool Same(float[] a, float[] b) { for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 0.01f) return false; return true; }
         }
 
         /// <summary>Only the switches needed to tell the states apart, those the plugin reads first.</summary>
@@ -299,7 +389,7 @@ namespace OpenStalkBridge
         public string[] Used(string[] lamps) => Array.FindAll(lamps, Uses);
 
         /// <summary>The shortest way to a state that suits; null = there is none, empty = already there.</summary>
-        public List<Way>? Route(int from, Func<OmsiLit, int> penalty, Func<string, bool>? usable = null)
+        public List<Way>? Route(int from, Func<OmsiLit, int> penalty, Func<int, string, bool>? usable = null, bool autoToo = false)
         {
             int n = States.Count;
             var dist = new int[n]; var by = new (int From, Way? W)[n]; var done = new bool[n];
@@ -312,12 +402,14 @@ namespace OpenStalkBridge
                 if (u < 0 || dist[u] >= best) break;
                 done[u] = true;
                 int p = penalty(States[u].Lit);
+                if (p >= 0 && States[u].Auto && !autoToo) p += 900;   // only when nothing else will do
                 if (p >= 0 && dist[u] + p < best) { best = dist[u] + p; goal = u; }
                 foreach (var w in States[u].Ways)
                 {
-                    if (w.To == u || (usable != null && !usable(w.Cmd))) continue;
+                    if (w.To == u || (usable != null && !usable(u, w.Cmd))) continue;
                     // what flashes on the way counts a little: rather a way without a flicker
-                    int c = dist[u] + w.Cost + (w.Held.High && !States[w.To].Lit.High && !States[u].Lit.High ? 6 : 0);
+                    var a = States[u].Lit; var b = States[w.To].Lit;
+                    int c = dist[u] + w.Cost + (w.Held.High && !b.High && !a.High ? 6 : 0) + (b.Front && !a.Front ? 12 : 0) + (b.Rear && !a.Rear ? 12 : 0);
                     if (c < dist[w.To]) { dist[w.To] = c; by[w.To] = (u, w); }
                 }
             }

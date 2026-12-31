@@ -154,7 +154,7 @@ namespace OpenStalkBridge
             for (int d = 1; d < 4; d++) if (!DoorShut(d)) return false;
             foreach (int n in RequestedExits()) if (DoorOfExit(n) > 0) return false;      // somebody else wants to get off
             _stopOpen = false; _brakeByUs = false; _stopReleaseUntil = 0; _rearCheckAt = 0;
-            DoorKey("bus_dooraft", now, watch: false);
+            BrakeOff(now);
             Log.Write("OMSI: bus stop - the doors have shut by themselves, releasing the stop brake");
             return true;
         }
@@ -169,7 +169,7 @@ namespace OpenStalkBridge
             if (keys.Count == 0 && _rearAuto == true) return false;      // all of them did: as before
             int step = 0;
             foreach (string k in keys) DoorKey(k, now + 60 * step++, watch: false);
-            if (StopSwitchOn && StopBrakeLive) DoorKey("bus_dooraft", now + 60 * step, watch: false);
+            if (StopSwitchOn && StopBrakeLive) BrakeOff(now + 60 * step);
             _stopOpen = false; _rearCheckAt = 0; _brakeByUs = false; _stopReleaseUntil = 0; _closeCheckAt = 0;
             Log.Write("OMSI: bus stop - closing " + (keys.Count > 0 ? string.Join(", ", keys) + ", " : "") + "the others close by themselves");
             return true;

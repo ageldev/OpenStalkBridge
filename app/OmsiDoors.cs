@@ -14,6 +14,7 @@ namespace OpenStalkBridge
         public readonly Dictionary<string, HashSet<int>> Asks = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);   // the passengers' buttons
         public bool? FrontNeedsBrake;                                  // the front door opens only with the stop brake on (null = not known)
         public bool Known;                                             // the doors moved at all
+        public OmsiStop? Stop;                                         // its stop brake
 
         private static readonly string[] DoorKeys = { "bus_doorfront0", "bus_doorfront1", "bus_doorfront2", "bus_doorfront3", "bus_doorfront4", "bus_doorfront5" };
 
@@ -21,7 +22,8 @@ namespace OpenStalkBridge
         {
             var leaf = new int[8];
             int have = 0;
-            for (int i = 0; i < 8; i++) { leaf[i] = p.Var(bus.LeafNames[i]); if (leaf[i] >= 0) have++; }
+            try { Stop = new OmsiStop(p, bus, live); } catch (Exception ex) { Log.Write("OMSI: stop brake script: " + ex.Message); }
+            for (int i = 0; i < 8; i++) { leaf[i] = p.Var(bus.LeafNames[i]); if (leaf[i] < 0) leaf[i] = p.Var("door" + i); if (leaf[i] >= 0) have++; }
             if (have < 2) return;
             var m = OmsiVm.Ready(p);
             if (live != null) foreach (string n in bus.DoorNeeds) if (live.TryGetValue(n, out double v)) { int i = p.Var(n); if (i >= 0) m.Pin(i, (float)v); }
@@ -41,11 +43,13 @@ namespace OpenStalkBridge
 
             var plain = m.Save();
             // the stop brake
-            bool brake = p.Keys.ContainsKey("bus_dooraft") && bus.StopSwitch;
+            var free = new List<int>();                                // Lion's City: a switch "doors free", it brakes too
+            foreach (string n in new[] { "cp_tuerfreigabe_sw", "cp_tuerfreigabe_sw_anim" }) { int i = p.Var(n); if (i >= 0 && m.V[i] < 0.5f) free.Add(i); }
+            int sw = p.Var("bremse_halte_sw");
+            bool brake = p.Keys.ContainsKey("bus_dooraft") && (bus.StopSwitch || free.Count > 0);
             if (brake) { Hold("bus_dooraft"); m.Frames(20); }
             var braked = m.Save();
-            int sw = p.Var("bremse_halte_sw");
-            if (brake && (sw < 0 || m.V[sw] < 0.5f)) { braked = plain; brake = false; }
+            if (brake && (sw < 0 || m.V[sw] < 0.5f) && !free.Exists(i => m.V[i] > 0.5f)) { braked = plain; brake = false; }
             foreach (string k in DoorKeys)
             {
                 if (!p.Keys.ContainsKey(k)) continue;

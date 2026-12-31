@@ -13,6 +13,8 @@ namespace OpenStalkBridge
         public Func<List<string>> AskedKeys = () => new List<string>();
         private OmsiLights? _plan;
         private Task<(OmsiLights? Lights, OmsiDoors? Doors, OmsiKneel? Kneel, OmsiWipers? Wipers)>? _planTask;
+        private string _planKey = "";
+        private readonly Dictionary<string, (OmsiLights? Lights, OmsiDoors? Doors, OmsiKneel? Kneel, OmsiWipers? Wipers)> _planKnown = new Dictionary<string, (OmsiLights?, OmsiDoors?, OmsiKneel?, OmsiWipers?)>(StringComparer.OrdinalIgnoreCase);
         private OmsiBus? _planBus;                 // the bus the plan (or the task) is for
         private string _planFor = "";              // the equipment it was made for
         private HashSet<string>? _planKeys;
@@ -22,11 +24,12 @@ namespace OpenStalkBridge
         private int _wantLevel; private bool _wantHigh, _wantFront, _wantRear;
         private bool _fogOut;                      // the ring was turned to off: the fog lights go out with it and come back with it
         private bool _planGo;                      // still on the way
+        private bool _planAuto;                    // the driver put the switch to automatic himself: high beam and fog lights leave it there
         private readonly Queue<Action> _planHeld = new Queue<Action>();   // pressed while the bus is still being worked out
         private OmsiLights.Way? _planWay;          // pressed last, not answered yet
         private long _planWayAt;
         private int _planSteps, _planMisses, _planEnd = -1, _planBad;   // _planEnd: where the last wish ended
-        private readonly HashSet<string> _planDead = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _planDead = new HashSet<string>(StringComparer.Ordinal), _planWorked = new HashSet<string>(StringComparer.Ordinal);
 
         /// <summary>The bus is about to be known: keep what the stalk asks for a moment instead of trying keys.</summary>
         private bool PlanSoon(long now) => _plan == null && _planUntil != 0 && now < _planUntil;
@@ -52,14 +55,16 @@ namespace OpenStalkBridge
             if (_planTask != null && _planTask.IsCompleted)
             {
                 bool done = _planTask.Status == TaskStatus.RanToCompletion; var _planResult = done ? _planTask.Result : default;
+                if (done) _planKnown[_planKey] = _planResult;
                 var got = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Lights : null;
                 var doors = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Doors : null;
                 var kneel = _planTask.Status == TaskStatus.RanToCompletion ? _planTask.Result.Kneel : null;
                 if (_planTask.Exception != null) Log.Write("OMSI: the light script could not be worked out: " + _planTask.Exception.GetBaseException().Message);
                 _planTask = null;
-                if (ReferenceEquals(_planBus, _file))
+                if (_file != null && ReferenceEquals(_planBus, _file))      // (the bus can be gone by now)
                 {
                     bool first = _plan == null;
+                    if (doors?.Stop != null) TakeStop(doors.Stop);
                     if (doors != null && doors.Known) LearnFrom(doors);
                     var bus0 = _file!;
                     var wip = done ? _planResult.Wipers : null;
@@ -103,7 +108,10 @@ namespace OpenStalkBridge
                     foreach (string n in bus.LightNeeds.Keys) if (Has(n)) live[n] = Raw(n);
                     foreach (string n in bus.LightSwitches) if (Has(n)) live[n] = Raw(n);
                     foreach (string n in bus.DoorNeeds) if (Has(n)) live[n] = Raw(n);
-                    _planTask = Task.Run<(OmsiLights?, OmsiDoors?, OmsiKneel?, OmsiWipers?)>(() =>
+                    // worked out before (the same bus again): known at once, if its switches stand where that says
+                    _planKey = bus.File + "|" + string.Join(";", bus.Scripts).GetHashCode().ToString(CultureInfo.InvariantCulture) + "|" + eq;
+                    if (_planKnown.TryGetValue(_planKey, out var known) && (known.Lights == null || known.Lights.States.Count < 2 || known.Lights.Where(SwitchValue, _ => 0, -1) >= 0)) _planTask = Task.FromResult(known);
+                    else _planTask = Task.Run<(OmsiLights?, OmsiDoors?, OmsiKneel?, OmsiWipers?)>(() =>
                     {
                         var p = bus.Program();
                         OmsiLights? l = null; OmsiDoors? d = null; OmsiKneel? k = null; OmsiWipers? w = null;
@@ -168,7 +176,7 @@ namespace OpenStalkBridge
             if (level < 2 && _wantLevel == 2) _wantHigh = false;
             _wantLevel = level; if (level < 2) _wantHigh = false;
             _fogOut = level == 0;
-            Start(); return true;
+            Start(true); return true;
         }
         private bool PlanHigh()
         {
@@ -201,7 +209,7 @@ namespace OpenStalkBridge
         }
         /// <summary>The fog switch with the lights off: from dark, not from what is kept for later.</summary>
         private void FogAgain() { if (_fogOut && _plan!.Can(x => x.Level == 0 && (x.Front || x.Rear))) _wantFront = _wantRear = false; _fogOut = false; }
-        private void Start() { _planGo = true; _planSteps = _planMisses = 0; PlanStep(Environment.TickCount64); }
+        private void Start(bool level = false) { _planAuto = !level && (_planGo ? _planAuto : _planAt >= 0 && _plan!.States[_planAt].Auto); _planGo = true; _planSteps = _planMisses = 0; PlanStep(Environment.TickCount64); }
 
         /// <summary>How far these lights are from what the stalk wants.</summary>
         private int Penalty(OmsiLit x)
@@ -232,13 +240,19 @@ namespace OpenStalkBridge
                 if (_planAt >= 0 && _planAt == was && _planAt != _planWay.To)
                 {
                     // nothing moved: another way, without that key
-                    if (Powered) { _planDead.Add(_planWay.Cmd); _planMisses = 0; Log.Write("OMSI: " + _planWay.Cmd + " does nothing here"); }
+                    if (Powered)
+                    {
+                        // a key seen to work before is only of no use in this position
+                        _planDead.Add(_planWorked.Contains(_planWay.Cmd) ? was + ":" + _planWay.Cmd : _planWay.Cmd);
+                        _planMisses = 0; Log.Write("OMSI: " + _planWay.Cmd + " does nothing here");
+                    }
                 }
+                else if (_planAt == _planWay.To && was != _planAt) _planWorked.Add(_planWay.Cmd);
                 _planWay = null;
             }
             if (!_planGo) return;
             if (_planAt < 0) Locate();
-            var way = _planAt < 0 ? null : _plan.Route(_planAt, Penalty, Usable);
+            var way = _planAt < 0 ? null : _plan.Route(_planAt, Penalty, Usable, _planAuto);
             if (way == null && _planDead.Count > 0 && ++_planMisses < 2) { _planDead.Clear(); return; }   // no way left: perhaps the game was only slow
             if (way == null || _planSteps >= 14)
             {
@@ -255,6 +269,7 @@ namespace OpenStalkBridge
             if (_planWay.Also != null && Has(_planWay.Also.Substring(2, _planWay.Also.IndexOf('=') - 2))) Send(_planWay.Also);
         }
         private bool Powered => !Has("elec_busbar_main") || Raw("elec_busbar_main") > 0.3;
+        private bool Usable(int at, string cmd) => !_planDead.Contains(at + ":" + cmd) && Usable(cmd);
         private bool Usable(string cmd)
         {
             if (_planDead.Contains(cmd)) return false;
@@ -286,7 +301,7 @@ namespace OpenStalkBridge
         private void ResetPlan()
         {
             if (_planFlashBack != null) SendNow(_planFlashBack);
-            _planFlashBack = null; _plan = null; _planBus = null; _planFor = ""; _planAt = _planEnd = -1; _planGo = false; _planWay = null; _planHeld.Clear(); _planDead.Clear(); _planUntil = 0; _planAgainAt = 0; _planKeys = null;
+            _planFlashBack = null; _plan = null; _planBus = null; _planFor = ""; _planAt = _planEnd = -1; _planGo = false; _planWay = null; _planHeld.Clear(); _planDead.Clear(); _planWorked.Clear(); _planUntil = 0; _planAgainAt = 0; _planKeys = null;
             _fogOut = false; _planBad = 0; _wantLevel = 0; _wantHigh = _wantFront = _wantRear = false;
         }
     }

@@ -68,6 +68,15 @@ namespace OpenStalkBridge
         private long _retCooldown;
 
         // engine brake
+        /// <summary>The bus functions whose keys differ from bus to bus -> their name in OmsiCockpit.</summary>
+        internal static readonly Dictionary<Fn, string> BusCockpit = new Dictionary<Fn, string>
+        {
+            [Fn.BusCabinLight] = "cabin", [Fn.BusCabinStep] = "cabinstep", [Fn.BusDriverLight] = "driverlight", [Fn.BusMirrorHeat] = "mirror", [Fn.BusFan] = "fan", [Fn.BusAircon] = "aircon",
+            [Fn.BusBlindDown] = "blinddown", [Fn.BusBlindUp] = "blindup", [Fn.BusCruiseToggle] = "cruise", [Fn.BusCruiseUp] = "cruiseup", [Fn.BusCruiseDown] = "cruisedown", [Fn.BusCruiseOff] = "cruiseoff",
+            [Fn.BusLimiter] = "limiter", [Fn.BusRetarderToggle] = "retarder", [Fn.BusRetarderUp] = "retarderup", [Fn.BusRetarderDown] = "retarderdown", [Fn.BusStopBrake] = "stopbrake", [Fn.BusAsr] = "asr",
+            [Fn.BusRaise] = "raise", [Fn.BusLower] = "lower", [Fn.BusArticulation] = "articulation", [Fn.BusEngine] = "engine", [Fn.BusPower] = "power", [Fn.BusNextStop] = "nextstop",
+        };
+
         private const int EbMax = 3, EbSweep = 5;
         private int _ebTarget;
         private int _ebAt = -1;         // stage the game is at, counted from the presses sent; -1 = not known
@@ -452,6 +461,19 @@ namespace OpenStalkBridge
                     break;
 
                 // OMSI 2 buses (other games ignore these)
+                case Fn f when BusCockpit.TryGetValue(f, out var cockpit):
+                {
+                    if (_t.GameId != "omsi") break;
+                    string input = OmsiLink.CockpitPrefix + cockpit;
+                    if (f is Fn.BusCruiseUp or Fn.BusCruiseDown)
+                    {
+                        if (down) { _game.Pulse(input); if (!momentary) _repeats[button] = (input, now + _cfg.CruiseRepeatDelayMs); }
+                        else _repeats.Remove(button);
+                    }
+                    else if (momentary) { if (down) _game.Pulse(input); }
+                    else Hold(input, down);      // as long as the button is pressed (switches take it as one press)
+                    break;
+                }
                 case Fn.FogFront: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogFrontInput); break;
                 case Fn.FogRearOn: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogRearOnInput); break;
                 case Fn.FogRearOff: if (down && _t.GameId == "omsi") _game.Pulse(OmsiLink.FogRearOffInput); break;

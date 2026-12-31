@@ -293,6 +293,9 @@ namespace OpenStalkBridge
             catch { return OmsiMaxVars; }
         }
 
+        private static readonly string[] OmsiMust = { "Throttle", "door_20h_sw", "C2_Bremse_Haltestellenbremse", "vis_Tuersteuerung" };
+        private static readonly string[] OmsiSpare = { "haltewunsch_4", "PAX_Exit5_Req", "PAX_Entry1_Open", "in_front_door_lock_button" };
+
         /// <summary>
         /// Adds the lamps and switches the installed buses need to the variable list. When it gets longer than OMSI allows, the
         /// names none of the installed buses has make room (a bus installed later is read at the next start).
@@ -305,6 +308,9 @@ namespace OpenStalkBridge
             var have = new HashSet<string>(vars, StringComparer.OrdinalIgnoreCase);
             var add = extra.FindAll(v => v.Length < 64 && v.IndexOf(';') < 0 && v.IndexOf('=') < 0 && have.Add(v));
             for (int i = vars.Count - 1; i >= 0 && vars.Count + add.Count > max; i--) if (!used(vars[i])) vars.RemoveAt(i);
+            // still full: what the stop brake needs goes before what only few buses have a use for
+            var must = add.FindAll(v => Array.IndexOf(OmsiMust, v) >= 0);
+            foreach (string s in OmsiSpare) if (vars.Count + must.Count > max) vars.RemoveAll(v => v.Equals(s, StringComparison.OrdinalIgnoreCase));
             if (vars.Count + add.Count > max) add.RemoveRange(Math.Max(0, max - vars.Count), add.Count - Math.Max(0, max - vars.Count));
             vars.AddRange(add);
             var o = lines.GetRange(0, at + 1);
