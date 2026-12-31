@@ -64,7 +64,7 @@ namespace OpenStalkBridge
         private const int Held = 1, Settle = 14, Rest = 90;      // the plugin presses a key for one frame
 
         /// <summary>live: the values the game reports now (switches, and what the lamps depend on besides them).</summary>
-        public OmsiLights(OmsiProgram p, OmsiBus bus, IDictionary<string, double>? live, Func<string, double, int>? levels = null)
+        public OmsiLights(OmsiProgram p, OmsiBus bus, IDictionary<string, double>? live, Func<string, double, int>? levels = null, Func<string, double?>? stands = null)
         {
             _m = OmsiVm.Ready(p);
             var low = new List<string>(LowNames); var high = new List<string>(HighNames);
@@ -78,6 +78,8 @@ namespace OpenStalkBridge
             foreach (var c in bus.LightNeeds)
                 if (live != null && live.TryGetValue(c.Key, out double v)) Hold(c.Key, OmsiBuses.IsIgnition(c.Key) ? Math.Max(v, c.Value) : v);
                 else if (OmsiBuses.FogOrIgnition(c.Key)) Hold(c.Key, c.Value);      // not known: take it as fitted / switched on
+            // from the state the bus is really in, not from a bus at rest (see OmsiTwin)
+            if (stands != null) for (int i = 0; i < p.VarNames.Count; i++) if (!_m.IsPinned(i) && stands(p.VarNames[i]) is double x) _m.V[i] = (float)x;
             if (live != null) foreach (string s in bus.LightSwitches) if (live.TryGetValue(s, out double v)) Set(s, v);
             _m.Frames(20);
 

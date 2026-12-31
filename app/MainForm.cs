@@ -109,7 +109,7 @@ namespace OpenStalkBridge
                 else _engine.OnGameDisconnected();
             });
 
-            _tick.Tick += (s, e) => { _evo.Poll(); _bng.Poll(); _omsi.Poll(); _engine.Tick(); };
+            _tick.Tick += (s, e) => { Alive("AC EVO", _evo.Poll, null); Alive("BeamNG", _bng.Poll, null); Alive("OMSI", _omsi.Poll, _omsi.StartAnew); Alive("Engine", _engine.Tick, null); };
             _omsi.PluginStarted += () => { GameLocator.OmsiLoadedOpl = GameLocator.OmsiNextOpl = null; _omsiTold = false; _omsiToldFor = null; _omsiReadFor = null; };
             _omsi.ConnectionChanged += connected =>
             {
@@ -386,6 +386,20 @@ namespace OpenStalkBridge
                 Notice(t[0], bus.Length == 0 ? t[1] : _omsi.BusRead ? string.Format(t[7], bus) : bus, false);
             }
             else if (_omsiReadFor != bus) _omsiFrontAt = 0;
+        }
+
+        // One part that stumbles must not take the others with it: it is noted, and a part that keeps stumbling starts anew.
+        private readonly Dictionary<string, (int InARow, long Told)> _stumbles = new Dictionary<string, (int, long)>();
+        private void Alive(string name, Action part, Action? anew)
+        {
+            try { part(); if (_stumbles.Count > 0 && _stumbles.TryGetValue(name, out var ok) && ok.InARow > 0) _stumbles[name] = (0, ok.Told); }
+            catch (Exception ex)
+            {
+                _stumbles.TryGetValue(name, out var s); long now = Environment.TickCount64; s.InARow++;
+                if (s.Told == 0 || now - s.Told > 10000) { s.Told = now; Log.Write(name + " stumbled: " + ex); }
+                if (anew != null && s.InARow == 20) { Log.Write(name + ": starting anew"); try { anew(); } catch (Exception e2) { Log.Write(name + ": " + e2.Message); } s.InARow = 0; }
+                _stumbles[name] = s;
+            }
         }
 
         private void Balloon(string text)

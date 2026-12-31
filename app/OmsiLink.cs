@@ -93,6 +93,7 @@ namespace OpenStalkBridge
         private void Send(string cmd) { if (_connected) SendNow(cmd); }
         private void SendNow(string cmd)
         {
+            _twin?.Heard(cmd);
             try
             {
                 _tx ??= new UdpClient();
@@ -709,7 +710,7 @@ namespace OpenStalkBridge
         private bool Lion => ShortDoors && Has("cp_drehschalter_mode") && Has("cp_tuerfreigabe_sw_anim") && !Has("Wipermode") && !Has("lightswitch_mode");
         private static readonly string[] PlainLeaves = new OmsiBus().LeafNames;
         private string LeafName(int i) => _file != null && Has(_file.LeafNames[i]) ? _file.LeafNames[i] : PlainLeaves[i];
-        private double Leaf(int i) => !ShortDoors ? Raw(LeafName(i)) : i == 0 || i == 2 ? Raw("door" + i) : i == 4 ? (ExitOpen(2) ? 1 : 0) : i == 6 ? (ExitOpen(4) ? 1 : 0) : 0;
+        private double Leaf(int i) => !ShortDoors ? Raw(LeafName(i)) : i == 0 || i == 2 ? Raw("door" + i) : i == 4 ? (Has("door4") ? Raw("door4") : ExitOpen(2) ? 1 : 0) : i == 6 ? (Has("door6") ? Raw("door6") : ExitOpen(4) ? 1 : 0) : 0;
         private bool LeafLive(int i) => !ShortDoors ? Live(LeafName(i)) : i == 0 || i == 2 ? Live("door" + i) : false;
         private bool LeafHas(int i) => !ShortDoors ? Has(LeafName(i)) : i == 0 || i == 2;
         // Leaf 1 is the second half of the front door on MAN, C2 and most buses, but the rear door on Irisbus / Iveco and a few
@@ -835,7 +836,7 @@ namespace OpenStalkBridge
         private void FrontDoor(long at, bool braked = false)
         {
             bool open = FrontOpen;
-            _frontPressAt = at;
+            _frontPressAt = at; _frontGoal = open ? 0 : 1; _frontGoalAt = at; if (_gaveUp == "front") _gaveUp = "";
             if (!open && !braked && _frontNeeds == true && StopBrakeLive && !StopSwitchOn)
             {
                 // this door opens only with the stop brake on: put it on, and off again once the doors are shut
@@ -952,7 +953,7 @@ namespace OpenStalkBridge
             if (_closeCheckAt != 0 && now >= _closeCheckAt)
             {
                 _closeCheckAt = 0;
-                bool still = false, moving = false;
+                bool still = false, moving = _twin != null;       // (then Mind looks after it)
                 for (int i = 2; i < 8; i++) if (Leaf(i) > 0.97) still = true; else if (Leaf(i) > 0.01) moving = true;
                 for (int i = 2; i < 8; i++) if (_closeOpen[i] && Leaf(i) < 0.9) moving = true;   // a slow door: one half is already on its way
                 if (moving) still = false;
@@ -1267,7 +1268,7 @@ namespace OpenStalkBridge
                     if (v > 20) { Log.Write("OMSI: bus stop - the bus is still driving"); return; }
                     _stopWhenAt = now + 6000; return;
                 }
-                _stopWhenAt = 0; _stopAt = now;
+                _stopWhenAt = 0; _stopAt = now; AskedToOpen();
                 SeparateBrake(true, now);
                 var exits = RequestedExits();
                 List<string> rear = exits.Count > 0 ? RearKeysFor(exits) : AllRearKeys();   // nobody asked: all rear doors
@@ -1308,7 +1309,7 @@ namespace OpenStalkBridge
             {
                 // close the doors this button opened: each key only if its exit is still open (so a door already shut by
                 // hand is not opened again); buses that report no exits: the same keys again
-                SeparateBrake(false, now);
+                SeparateBrake(false, now); AskedToShut(now);
                 if (FollowClose(now)) return;
                 var keys = new List<string>();
                 bool exitInfo = false;
@@ -1389,7 +1390,7 @@ namespace OpenStalkBridge
         private string? BrakeVar => _stop?.Brake is string b && Has(b) ? b : Has("bremse_halte") ? "bremse_halte" : null;
         private long _stopAt;
         private bool _brakeOurs;             // the stalk had to do with it since it was last off
-        private long _gasSince, _gasAt; private int _gasTries;
+        private long _gasSince, _gasAt, _foreignSince, _heldAt; private int _gasTries;
         /// <summary>
         /// On most buses the brake itself lets go only when the driver steps on the throttle, with all doors reported shut. When he
         /// does and it still holds, it is stuck: let it go.
@@ -1398,14 +1399,29 @@ namespace OpenStalkBridge
         {
             if (Conecto || (BrakeVar == null && !StopBrakeLive)) return;
             bool sep = SepKey != null && SepOn;
-            if ((BrakeVar == null || Raw(BrakeVar) < 0.5) && !StopSwitchOn && !sep) { if (_sepAt == 0) _sepOurs = false; if (now - _lastDoorPress > 2000 && _sepAt == 0) _brakeOurs = false; _gasSince = 0; _gasTries = 0; return; }
-            if (!_brakeOurs || !Has("Throttle") || Raw("Throttle") < 0.1 || !HasDoorVars1 || Kneeled || !NearlyShut) { _gasSince = 0; return; }
+            if ((BrakeVar == null || Raw(BrakeVar) < 0.5) && !StopSwitchOn && !sep)
+            {
+                if (now - _heldAt < 500) return;       // off for a moment only: something puts it on again
+                if (_sepAt == 0) _sepOurs = false; if (now - _lastDoorPress > 2000 && _sepAt == 0) _brakeOurs = false; _gasSince = 0; _gasTries = 0; return;
+            }
+            _heldAt = now;
+            if (!Has("Throttle") || Raw("Throttle") < 0.1 || !HasDoorVars1 || Kneeled || !NearlyShut) { _gasSince = _foreignSince = 0; return; }
+            if (!_brakeOurs)
+            {
+                // put on some other way: on the throttle for a while, and the bus does not move - he wants to drive
+                if (Math.Abs(Raw("Velocity")) > 1 || Raw("Throttle") < 0.25) { _foreignSince = 0; return; }
+                if (_foreignSince == 0) _foreignSince = now;
+                if (now - _foreignSince < 1500) return;
+                _brakeOurs = true;
+            }
             if (_gasSince == 0) { _gasSince = now; _gasAt = 0; return; }
             bool sure = AllShut() && !DoorsMoving;                    // (on some buses a shut door does not rest at exactly 0)
             if (!sure && now - _gasSince < 1200) return;
             if (_gasAt == 0) { _gasAt = now + (sure ? 150 : 0); return; }
             if (now < _gasAt || _gasTries >= 6) return;
+            if (_need?.Name == "brake") return;                       // being worked on
             _gasTries++; _gasAt = now + 400;
+            if (Mine.Fix.TryGetValue("brake", out string? cure) && cure.Length > 1 && cure[0] == '=' && Has(cure.Substring(1)) && Math.Abs(Raw(cure.Substring(1))) > 0.5) Send("V:" + cure.Substring(1) + "=0");      // what helped this bus before
             if (_gasTries == 1 && sep && _stop!.KeyOff) { Log.Write("OMSI: driving off with the stop brake on, releasing it"); _stopOpen = false; _stopReleaseUntil = 0; _sepAt = 0; Press(SepKey!); if (FreesOnly && StopSwitchOn) BrakeOff(now); }
             else if (_gasTries > 1 || (StopKnown && !_stop!.KeyOff && StopSwitchOn))
             {
@@ -1548,6 +1564,7 @@ namespace OpenStalkBridge
         private void CloseWatch(long now) { _closeWatch.Clear(); for (int d = 1; d < 4; d++) if (DoorHasLeaf(d) && !DoorShut(d) && !_doorSelf.Contains(d) && _rearAuto != true) _closeWatch[d] = (now + 4000, 0); }
         private void CloseCheck(long now)
         {
+            if (_twin != null) { _closeWatch.Clear(); return; }      // looked after by Mind
             if (_closeWatch.Count == 0) return;
             if (_stopOpen || Conecto || London) { _closeWatch.Clear(); return; }
             foreach (int d in new List<int>(_closeWatch.Keys))
@@ -1583,6 +1600,7 @@ namespace OpenStalkBridge
             // the switch is off already (the brake itself lets go a moment later): another press would put it on again
             if (!_swDead && StopBrakeVar == "bremse_halte_sw" && Has("bremse_halte_sw") && Raw("bremse_halte_sw") < 0.5) { _stopReleaseUntil = 0; return; }
             if (now > _stopReleaseUntil || (StopBrakeLive && !StopBrakeOn)) { _stopReleaseUntil = 0; return; }
+            if (_twin != null && _closeAt != 0 && now > _stopReleaseUntil - 1500) _stopReleaseUntil = now + 1500;      // a door that needs help first
             // a door that waits for exactly this: nothing moves any more, and it is still wide open
             bool wide = false, moving = false;
             for (int i = 0; i < 8; i++) { if (RearLeaf(i) && Leaf(i) > 0.97) wide = true; else if (Leaf(i) > 0.02 && Leaf(i) <= 0.97) moving = true; }
@@ -1611,7 +1629,7 @@ namespace OpenStalkBridge
                     fr = RearFogOn,
                     hw = StopRequested,
                     rt = V("cp_retarder_sw_direkt") > 0.5 ? 2 : V("cp_retarder_sw") > 0.5 ? 1 : 0, rton = Raw("antrieb_retarder") > 0.5,
-                    cp = CockpitHas, cr = CruiseIsOn ? (_cp!.Tempomat!.Speed.Length > 0 && Has(_cp.Tempomat.Speed) ? (int)Math.Round(Raw(_cp.Tempomat.Speed)) : 0) : -1,      // cruise control: -1 off, else its speed (0 = not told)
+                    en = MindState, cp = CockpitHas, cr = CruiseIsOn ? (_cp!.Tempomat!.Speed.Length > 0 && Has(_cp.Tempomat.Speed) ? (int)Math.Round(Raw(_cp.Tempomat.Speed)) : 0) : -1,      // cruise control: -1 off, else its speed (0 = not told)
                     rtl = _rtKind == "none" ? -2 : _rtKind == null ? -1 : _rtLevel,   // -2: no retarder on this bus, -1: not known yet
                     ff = FrontFogOn, hff = HasFrontFog,
                     man = ManualGears,                       // the dashboard shows the gear itself instead of P R N D
@@ -2181,6 +2199,7 @@ namespace OpenStalkBridge
             }
             PlanPoll(now);
             CockpitPoll(now);
+            TwinPoll(now);
             LearnDoors(now);
             LearnLeaf1(now);
             if (_wip != null && WipStep(now)) { }
@@ -2338,6 +2357,7 @@ namespace OpenStalkBridge
         /// <summary>Forgets everything learnt about a bus: the next one may use other switches.</summary>
         private void ResetBus()
         {
+            ForgetTwin();
             // never leave a key pressed: let go now what was still to be let go
             foreach (var l in _later) if (l.Cmd.StartsWith("H:", StringComparison.Ordinal) && l.Cmd.EndsWith(":0", StringComparison.Ordinal)) SendNow(l.Cmd);
             _rearAutoSeen = false; _autoMissAt = _frontPressAt = _kneelReleaseAt = 0; _kneelNeedsBrake = _kneelBrake = false; _kneelState = null; _wiperScript = null; _wip = null; _wipAt = _wipTo = -1; _wipMisses = 0; _powerSeen = -1; _powerWas = _powerTold = false; _powerOffAt = 0; ResetPlan(); ResetCockpit(); FollowStart(); _doorHand.Clear(); _doorAuto.Clear(); _mapKeys.Clear(); _mapRear.Clear(); _mapFront = null; _rearDoorKnown = false; _frontNeeds = null; _askedBefore.Clear(); _frontBrake = false;

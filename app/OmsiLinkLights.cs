@@ -260,6 +260,7 @@ namespace OpenStalkBridge
                 if (_planAt < 0) Log.Write("OMSI: the light switches stand as the script does not foresee: " + string.Join(", ", _plan.Vars.ConvertAll(v => v + "=" + Raw(v).ToString("0.##", CultureInfo.InvariantCulture))));
                 else if (way != null) Log.Write("OMSI: the lights did not get there");
                 // the bus does not behave as its script says (another one with the same name?): back to finding out by trying
+                if (Powered && (_planAt < 0 || way != null) && Relearn()) return;
                 if (Powered && (_planAt < 0 || way != null) && ++_planBad >= 3) { Log.Write("OMSI: going on without the script"); _plan = null; _planEnd = -1; }
                 return;
             }

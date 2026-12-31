@@ -16,7 +16,6 @@ namespace OpenStalkBridge
         public string? Brake;            // the brake itself
         public bool KeyOff;              // the same key takes it off
         public bool GasOff;              // the throttle takes it off once the switch is off (or on a bus without a switch)
-        public bool ShutFirst;           // the key takes it off only with all doors shut
         public bool Rolls;               // it goes on while the bus still rolls a little
 
         private static readonly string[] Switches = { "bremse_halte_sw", "cp_tuerfreigabe_sw_anim", "cp_tuerfreigabe_sw", "C2_Bremse_Haltestellenbremse_sw", "cp_brakevalve_licht", "cockpit_tuerfreigabe", "door_freigabe_sw", "cp_stopbrake_targeton", "bremse_halte_req", "haltestellenbremse", "door_20h_sw" };

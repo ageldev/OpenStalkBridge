@@ -564,6 +564,7 @@ input[type=range]{background:linear-gradient(to right,#ff9346 0,var(--accent) va
             <div class="bpill" id="busRd"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="20" height="20" rx="2"/><path class="dl" d="M6 6h6v17H6z"/><path class="dr" d="M14 6h6v17h-6z"/></svg><span data-t="busRd"></span></div>
             <div class="bpill amber" id="busSb"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="7"/><path d="M4.6 7.5a11 11 0 0 0 0 11M21.4 7.5a11 11 0 0 1 0 11"/><text x="13" y="16.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">H</text></svg><span data-t="busSb"></span></div>
             <div class="bpill" id="busHw"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="6" width="18" height="12" rx="3"/><text x="13" y="15.3" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">STOP</text></svg><span data-t="busHw"></span></div>
+            <div class="bpill" id="busEng" hidden><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5h5l2.4-6.5 4.2 12 2.4-5.5h6"/></svg><span data-t="busEng"></span><b class="rtv"></b></div>
             <div class="bpill" id="busRt"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M8 13h10M13 8v10"/></svg><span data-t="busRt"></span><b class="rtv"></b></div>
             <div class="bpill amber" id="busKn"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h20v4H3z"/><circle cx="7.5" cy="20.5" r="1.8"/><circle cx="18.5" cy="20.5" r="1.8"/><path d="M13 3v8M9.5 7.5 13 11l3.5-3.5"/></svg><span data-t="busKn"></span></div>
           </div>
@@ -830,6 +831,10 @@ const I18N = {
 "truckGameD": "ETS2 and ATS each keep their own right stalk and slide switch.",
 "busRt": "Retarder",
 "busRtNone": "No retarder",
+"busEng": "Auto-fix",
+"busEng1": "watching",
+"busEng2": "working it out",
+"busEng3": "fixed",
 "busHw": "STOP REQUESTED",
 "busFd": "Front door",
 "busRd": "Rear doors",
@@ -1317,6 +1322,10 @@ const I18N = {
 "truckGameD": "ETS2 ve ATS'nin sağ kol ve kaydırmalı düğme ayarı ayrıdır.",
 "busRt": "Retarder",
 "busRtNone": "Retarder yok",
+"busEng": "Otomatik düzeltme",
+"busEng1": "izliyor",
+"busEng2": "çözüyor",
+"busEng3": "düzeltti",
 "busHw": "DURACAK",
 "busFd": "Ön kapı",
 "busRd": "Arka kapılar",
@@ -1804,6 +1813,10 @@ const I18N = {
 "truckGameD": "ETS2 und ATS haben jeweils eigene Einstellungen für rechten Hebel und Schiebeschalter.",
 "busRt": "Retarder",
 "busRtNone": "Kein Retarder",
+"busEng": "Auto-Korrektur",
+"busEng1": "wacht",
+"busEng2": "sucht",
+"busEng3": "behoben",
 "busHw": "WAGEN HÄLT",
 "busFd": "Vordertür",
 "busRd": "Hintere Türen",
@@ -2291,6 +2304,10 @@ const I18N = {
 "truckGameD": "ETS2 和 ATS 的右拨杆与滑动开关设置各自独立。",
 "busRt": "缓速器",
 "busRtNone": "无缓速器",
+"busEng": "自动修正",
+"busEng1": "监视中",
+"busEng2": "处理中",
+"busEng3": "已修正",
 "busHw": "有人下车",
 "busFd": "前门",
 "busRd": "后门",
@@ -2778,6 +2795,10 @@ const I18N = {
 "truckGameD": "ETS2 y ATS tienen cada uno su propia palanca derecha e interruptor deslizante.",
 "busRt": "Retardador",
 "busRtNone": "Sin retardador",
+"busEng": "Autocorrección",
+"busEng1": "vigilando",
+"busEng2": "buscando",
+"busEng3": "corregido",
 "busHw": "PARADA SOLICITADA",
 "busFd": "Puerta delantera",
 "busRd": "Puertas traseras",
@@ -3265,6 +3286,10 @@ const I18N = {
 "truckGameD": "У ETS2 и ATS свои настройки правого переключателя и ползунка.",
 "busRt": "Ретардер",
 "busRtNone": "Нет ретардера",
+"busEng": "Автокоррекция",
+"busEng1": "следит",
+"busEng2": "ищет",
+"busEng3": "исправлено",
 "busHw": "ОСТАНОВКА",
 "busFd": "Передняя дверь",
 "busRd": "Задние двери",
@@ -3752,6 +3777,10 @@ const I18N = {
 "truckGameD": "ETS2와 ATS는 오른쪽 스톡과 슬라이드 스위치 설정이 따로 있습니다.",
 "busRt": "리타더",
 "busRtNone": "리타더 없음",
+"busEng": "자동 보정",
+"busEng1": "감시 중",
+"busEng2": "해결 중",
+"busEng3": "수정됨",
 "busHw": "정차합니다",
 "busFd": "앞문",
 "busRd": "뒷문",
@@ -5046,6 +5075,8 @@ function onState(s){
     L("#lmpFogR", b.fr); L("#lmpFogF", b.ff);
     const B = (id, on, has) => { const e = $(id); e.hidden = !has; e.classList.toggle("on", !!(tl.valid && on)); };
     B("#busFd", b.fd, b.doors); B("#busRd", b.rd, b.doors); B("#busSb", b.sb, b.hsb);
+    // the part that looks after doors and brake: watching, working something out, put something right
+    B("#busEng", b.en > 1, b.en > 0); $("#busEng .rtv").textContent = b.en > 0 ? t("busEng" + b.en) : "";
     // retarder: shown when a stalk is set to it; "not on this bus" once the app found none
     const rtUsed = cfg.OmsiRightStalk === "retarder" || cfg.OmsiSlideSwitch === "retarder";
     B("#busRt", b.rtl > 0, rtUsed);

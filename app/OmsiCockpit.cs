@@ -54,7 +54,7 @@ namespace OpenStalkBridge
         public Cruise? Tempomat;
 
         // ---- a retarder lever with steps
-        internal sealed class Steps { public string Up = "", Down = ""; public string? Var; public int Max; public bool Lever; }
+        internal sealed class Steps { public string Up = "", Down = ""; public string? Var; public int Max; }
         public Steps? Retarder;
 
         // ---------------------------------------------------------------- which keys are worth a try
@@ -419,7 +419,7 @@ namespace OpenStalkBridge
                     if (w.Count < 2) q.Enqueue((_m.Save(), w));
                 }
             }
-            if (c == null) return;
+            if (c == null || on.V == null) return;
             // off
             foreach (string k in keys)
             {

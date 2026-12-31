@@ -242,6 +242,7 @@ namespace OpenStalkBridge
         public void Pin(int v, float val) { Unpin(v); Pins.Add((v, val)); _pinned[v] = true; V[v] = val; }
         public void Unpin(int v) { Pins.RemoveAll(x => x.Var == v); _pinned[v] = false; }
         public bool IsPinned(int v) => _pinned[v];
+        public void Unlock(int v) { _pinned[v] = false; }
         public void Hold() { foreach (var p in Pins) V[p.Var] = p.Val; }
         public void Start() { Hold(); if (P.Init >= 0) { _str = (string[])_str.Clone(); Run(P.Init, float.NaN, 20_000_000); } Hold(); }
         private bool _night;
@@ -250,6 +251,7 @@ namespace OpenStalkBridge
         public void Sky(bool night) { _night = night; int i = P.Var("Envir_Brightness"); if (i >= 0) V[i] = night ? 0 : 1; }
         private float _dt = Dt;
         /// <summary>Frames of one second each: for what a script does only after a while.</summary>
+        public void Step(float dt) { _dt = dt; try { Frames(1); } finally { _dt = Dt; } }
         public void Slow(int n) { _dt = 1; try { Frames(n); } finally { _dt = Dt; } }
         public void Frames(int n) { for (int i = 0; i < n; i++) { _time += _dt; Hold(); if (P.Frame >= 0) Run(P.Frame, float.NaN, 2_000_000); Hold(); } }
         public bool Key(string name)

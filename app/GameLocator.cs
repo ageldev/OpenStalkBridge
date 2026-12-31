@@ -220,7 +220,7 @@ namespace OpenStalkBridge
             var buses = OmsiBusList;
             if (buses != null)
             {
-                lines = OmsiOplVars(lines, buses.ExtraVars(), buses.AnyBusHas, buses.List.Count, maxVars);
+                lines = OmsiOplVars(lines, buses.ExtraVars(), buses.AnyBusHas, buses.List.Count, maxVars, buses.HowMany);
             }
             int at = lines.FindIndex(l => l.Trim().Equals("[triggers]", StringComparison.OrdinalIgnoreCase));
             if (at < 0 || at + 1 >= lines.Count || !int.TryParse(lines[at + 1].Trim(), out int count)) return string.Join("\r\n", lines) + "\r\n";
@@ -293,14 +293,16 @@ namespace OpenStalkBridge
             catch { return OmsiMaxVars; }
         }
 
-        private static readonly string[] OmsiMust = { "Throttle", "door_20h_sw", "C2_Bremse_Haltestellenbremse", "vis_Tuersteuerung" };
+        private static readonly System.Text.RegularExpressions.Regex StartLock = new System.Text.RegularExpressions.Regex("^(?!cp_).*fahr(ts?)?sperre$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        private static readonly System.Text.RegularExpressions.Regex OmsiCore = new System.Text.RegularExpressions.Regex("^(Velocity|elec_|bremse_|door|PAX_|lights_|haltewunsch|cockpit_gang|antrieb_getr|cp_schluessel)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        private static readonly string[] OmsiMust = { "Throttle", "door_20h_sw", "C2_Bremse_Haltestellenbremse", "vis_Tuersteuerung", "door_freigabe" };
         private static readonly string[] OmsiSpare = { "haltewunsch_4", "PAX_Exit5_Req", "PAX_Entry1_Open", "in_front_door_lock_button" };
 
         /// <summary>
         /// Adds the lamps and switches the installed buses need to the variable list. When it gets longer than OMSI allows, the
         /// names none of the installed buses has make room (a bus installed later is read at the next start).
         /// </summary>
-        internal static List<string> OmsiOplVars(List<string> lines, List<string> extra, Func<string, bool> used, int buses, int max)
+        internal static List<string> OmsiOplVars(List<string> lines, List<string> extra, Func<string, bool> used, int buses, int max, Func<string, int>? many = null)
         {
             int at = lines.FindIndex(l => l.Trim().Equals("[varlist]", StringComparison.OrdinalIgnoreCase));
             if (at < 0 || at + 1 >= lines.Count || !int.TryParse(lines[at + 1].Trim(), out int count) || buses == 0) return lines;
@@ -309,8 +311,15 @@ namespace OpenStalkBridge
             var add = extra.FindAll(v => v.Length < 64 && v.IndexOf(';') < 0 && v.IndexOf('=') < 0 && have.Add(v));
             for (int i = vars.Count - 1; i >= 0 && vars.Count + add.Count > max; i--) if (!used(vars[i])) vars.RemoveAt(i);
             // still full: what the stop brake needs goes before what only few buses have a use for
-            var must = add.FindAll(v => Array.IndexOf(OmsiMust, v) >= 0);
+            var must = add.FindAll(v => Array.IndexOf(OmsiMust, v) >= 0 || StartLock.IsMatch(v));
             foreach (string s in OmsiSpare) if (vars.Count + must.Count > max) vars.RemoveAll(v => v.Equals(s, StringComparison.OrdinalIgnoreCase));
+            while (many != null && must.Count > 0 && vars.Count + must.Count > max)
+            {
+                string rare = must[0]; foreach (string v in must) if (many(v) <= many(rare)) rare = v;
+                string? weak = null; foreach (string v in vars) if (!OmsiCore.IsMatch(v) && (weak == null || many(v) < many(weak))) weak = v;
+                if (weak != null && many(weak) < many(rare)) vars.Remove(weak); else must.Remove(rare);
+            }
+            add.RemoveAll(must.Contains); add.InsertRange(0, must);
             if (vars.Count + add.Count > max) add.RemoveRange(Math.Max(0, max - vars.Count), add.Count - Math.Max(0, max - vars.Count));
             vars.AddRange(add);
             var o = lines.GetRange(0, at + 1);
