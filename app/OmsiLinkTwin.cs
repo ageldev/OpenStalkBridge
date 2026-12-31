@@ -252,6 +252,7 @@ namespace OpenStalkBridge
                     if (_memory == null) { try { _memory = File.Exists(MemoryFile) ? JsonSerializer.Deserialize<Dictionary<string, BusMemory>>(File.ReadAllText(MemoryFile)) : null; } catch { } _memory ??= new Dictionary<string, BusMemory>(); }
                     if (!_memory.TryGetValue(_mineFor, out var m) || m == null) m = new BusMemory();
                     m.Fix ??= new Dictionary<string, string>();
+                    foreach (string k in new List<string>(m.Fix.Keys)) if (m.Fix[k].Length > 1 && m.Fix[k][0] == '=' && !OmsiTwin.MayWrite(m.Fix[k].Substring(1))) m.Fix.Remove(k);      // (learnt before it was known that this is part of how the bus is built)
                     if (m.Fix.Count > 0) Log.Write("OMSI: known from before: " + string.Join(", ", new List<KeyValuePair<string, string>>(m.Fix).ConvertAll(x => x.Key + " = " + x.Value)));
                     return _mine = m;
                 }

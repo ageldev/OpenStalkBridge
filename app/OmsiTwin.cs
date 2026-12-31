@@ -18,13 +18,14 @@ namespace OpenStalkBridge
         private static readonly Regex Mode = new Regex("kiwa|kinderw|stadion|_all|alle", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex Asks = new Regex("haltewunsch", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         /// <summary>Never written to: passengers in the doorway, ramps, air and the like are the bus's own business.</summary>
-        private static readonly Regex Hands_Off = new Regex(@"_p_|druck|press|velocity|PAX|schranke|sensor|ramp|kneel|klemm|revers|hindern|elec|engine|throttle|^brake$|entrieg|emerg|feststell|^not|notha|tuer\w*sperre|tür\w*sperre|loese",
+        private static readonly Regex Hands_Off = new Regex(@"_p_|druck|press|velocity|PAX|schranke|sensor|ramp|kneel|klemm|revers|hindern|elec|engine|throttle|^brake$|entrieg|emerg|feststell|^vis_|^var_|_type|typ$|option|config|setvar|^not|notha|tuer\w*sperre|tür\w*sperre|loese",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex Gas = new Regex(@"^(throttle|engine_throttle(_injection)?|engine_internal_throttle|c2_motor_gas|gaspedal|cp_gaspedal)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         /// <summary>A key that has to do with doors or the bus stop brake.</summary>
         public static bool IsDoorKey(string k) => k.StartsWith("bus_doorfront", StringComparison.OrdinalIgnoreCase) && k.Length == 14 || k.Equals("bus_dooraft", StringComparison.OrdinalIgnoreCase)
             || (DoorWord.IsMatch(k) && !NoKey.IsMatch(k) && k.Length < 48);
+        public static bool MayWrite(string v) => !Hands_Off.IsMatch(v);
         public static readonly Regex KeyWords = DoorWord;
 
         public enum Aim { Shut, Open, BrakeOff, BrakeOn }

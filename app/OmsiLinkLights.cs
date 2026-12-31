@@ -209,7 +209,8 @@ namespace OpenStalkBridge
         }
         /// <summary>The fog switch with the lights off: from dark, not from what is kept for later.</summary>
         private void FogAgain() { if (_fogOut && _plan!.Can(x => x.Level == 0 && (x.Front || x.Rear))) _wantFront = _wantRear = false; _fogOut = false; }
-        private void Start(bool level = false) { _planAuto = !level && (_planGo ? _planAuto : _planAt >= 0 && _plan!.States[_planAt].Auto); _planGo = true; _planSteps = _planMisses = 0; PlanStep(Environment.TickCount64); }
+        private long _planRestUntil; private int _planRests;
+        private void Start(bool level = false) { _planRestUntil = 0; _planRests = 0; _planAuto = !level && (_planGo ? _planAuto : _planAt >= 0 && _plan!.States[_planAt].Auto); _planGo = true; _planSteps = _planMisses = 0; PlanStep(Environment.TickCount64); }
 
         /// <summary>How far these lights are from what the stalk wants.</summary>
         private int Penalty(OmsiLit x)
@@ -243,16 +244,16 @@ namespace OpenStalkBridge
                     if (Powered)
                     {
                         // a key seen to work before is only of no use in this position
-                        _planDead.Add(_planWorked.Contains(_planWay.Cmd) ? was + ":" + _planWay.Cmd : _planWay.Cmd);
+                        _planDead.Add(_planWay.Guess || _planWorked.Contains(_planWay.Cmd) ? was + ":" + _planWay.Cmd : _planWay.Cmd);
                         _planMisses = 0; Log.Write("OMSI: " + _planWay.Cmd + " does nothing here");
                     }
                 }
-                else if (_planAt == _planWay.To && was != _planAt) _planWorked.Add(_planWay.Cmd);
+                else if (_planAt == _planWay.To && was != _planAt) { _planWorked.Add(_planWay.Cmd); if (_planWay.Guess) { _planWay.Guess = false; _planWay.Cost = 10; Log.Write("OMSI: lights - learnt: " + _planWay.Cmd); } }
                 _planWay = null;
             }
-            if (!_planGo) return;
+            if (!_planGo || now < _planRestUntil) return;
             if (_planAt < 0) Locate();
-            var way = _planAt < 0 ? null : _plan.Route(_planAt, Penalty, Usable, _planAuto);
+            var way = _planAt < 0 ? null : _plan.Route(_planAt, Penalty, Usable, _planAuto, _wantFront && !_fogOut, _wantRear && !_fogOut);
             if (way == null && _planDead.Count > 0 && ++_planMisses < 2) { _planDead.Clear(); return; }   // no way left: perhaps the game was only slow
             if (way == null || _planSteps >= 14)
             {
@@ -265,6 +266,15 @@ namespace OpenStalkBridge
                 return;
             }
             if (way.Count == 0) { _planGo = false; _planEnd = _planAt; _planBad = 0; return; }
+            if (_plan.Flickers(_planAt, way, _wantFront && !_fogOut, _wantRear && !_fogOut))
+            {
+                if (_plan.Guess(_planAt, _wantLevel)) { Log.Write("OMSI: lights - trying the keys that do it elsewhere rather than going through the fog lights"); return; }
+                // only a way that lights the fog lamps is left: first the plain keys again after a moment, then a new plan
+                if (_planDead.Count > 0 && _planRests < 2) { _planRests++; _planDead.Clear(); _planRestUntil = now + 900; Log.Write("OMSI: lights - waiting a moment rather than going through the fog lights"); return; }
+                if (Powered && Relearn()) { _planGo = false; return; }
+                Log.Write("OMSI: lights - no way without the fog lights");
+            }
+            if (_planSteps == 0) Log.Write("OMSI: lights " + _plan.States[_planAt].Lit + " -> " + (_wantLevel == 0 ? "off" : _wantLevel == 1 ? "parking" : "low") + (_wantHigh ? "+high" : "") + (_wantFront ? "+front fog" : "") + (_wantRear ? "+rear fog" : "") + ": " + string.Join(", ", way.ConvertAll(x => x.Cmd)));
             _planWay = way[0]; _planWayAt = now; _planSteps++;
             Send(_planWay.Cmd);
             if (_planWay.Also != null && Has(_planWay.Also.Substring(2, _planWay.Also.IndexOf('=') - 2))) Send(_planWay.Also);

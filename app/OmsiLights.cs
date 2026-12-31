@@ -29,7 +29,7 @@ namespace OpenStalkBridge
             public int To;                   // the state it leads to
             public OmsiLit Held;             // what is lit while the key is down
             public int Cost;
-            public string? Also;             // a second variable the bus's own switch sets together with it
+            public string? Also; public bool Guess;             // a second variable the bus's own switch sets together with it
         }
         internal sealed class State
         {
@@ -391,7 +391,7 @@ namespace OpenStalkBridge
         public string[] Used(string[] lamps) => Array.FindAll(lamps, Uses);
 
         /// <summary>The shortest way to a state that suits; null = there is none, empty = already there.</summary>
-        public List<Way>? Route(int from, Func<OmsiLit, int> penalty, Func<int, string, bool>? usable = null, bool autoToo = false)
+        public List<Way>? Route(int from, Func<OmsiLit, int> penalty, Func<int, string, bool>? usable = null, bool autoToo = false, bool fogFront = false, bool fogRear = false)
         {
             int n = States.Count;
             var dist = new int[n]; var by = new (int From, Way? W)[n]; var done = new bool[n];
@@ -411,7 +411,7 @@ namespace OpenStalkBridge
                     if (w.To == u || (usable != null && !usable(u, w.Cmd))) continue;
                     // what flashes on the way counts a little: rather a way without a flicker
                     var a = States[u].Lit; var b = States[w.To].Lit;
-                    int c = dist[u] + w.Cost + (w.Held.High && !b.High && !a.High ? 6 : 0) + (b.Front && !a.Front ? 12 : 0) + (b.Rear && !a.Rear ? 12 : 0);
+                    int c = dist[u] + w.Cost + (w.Held.High && !b.High && !a.High ? 6 : 0) + (b.Front && !a.Front ? fogFront ? 12 : 700 : 0) + (b.Rear && !a.Rear ? fogRear ? 12 : 700 : 0);
                     if (c < dist[w.To]) { dist[w.To] = c; by[w.To] = (u, w); }
                 }
             }
@@ -419,6 +419,42 @@ namespace OpenStalkBridge
             var r = new List<Way>();
             for (int i = goal; i != from; i = by[i].From) r.Insert(0, by[i].W!);
             return r;
+        }
+
+        /// <summary>
+        /// Keys that lead to this level elsewhere, offered here too: a bus can do more than the scripts seemed to say. What comes of
+        /// it shows in the game; a key that does nothing is not tried again here.
+        /// </summary>
+        public bool Guess(int at, int level)
+        {
+            var here = States[at]; if (here.Lit.Level == level) return false;
+            int to = -1; int least = int.MaxValue;
+            for (int i = 0; i < States.Count; i++)
+            {
+                var l = States[i].Lit; if (l.Level != level || l.High != here.Lit.High || l.Front != here.Lit.Front || l.Rear != here.Lit.Rear || States[i].Auto) continue;
+                int d = 0; for (int s = 0; s < Vars.Count; s++) if (Math.Abs(States[i].Sw[s] - here.Sw[s]) > 0.01f) d++;
+                if (d < least) { least = d; to = i; }
+            }
+            if (to < 0) return false;
+            var keys = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var a in States)
+                foreach (var w in a.Ways)
+                {
+                    var b = States[w.To];
+                    if (w.Cmd[0] != 'T' || a.Lit.Level == level || b.Lit.Level != level || a.Lit.Front != b.Lit.Front || a.Lit.Rear != b.Lit.Rear || a.Lit.High != b.Lit.High) continue;
+                    keys.TryGetValue(w.Cmd, out int n); keys[w.Cmd] = n + (a.Lit.Level == here.Lit.Level ? 5 : 1);
+                }
+            var o = new List<string>(keys.Keys); o.RemoveAll(k => here.Ways.Exists(w => w.Cmd == k)); o.Sort((x, y) => keys[y] != keys[x] ? keys[y].CompareTo(keys[x]) : string.CompareOrdinal(x, y));
+            for (int i = 0; i < o.Count && i < 3; i++) here.Ways.Add(new Way { Cmd = o[i], To = to, Held = States[to].Lit, Cost = 60 + 10 * i, Guess = true });
+            return o.Count > 0;
+        }
+
+        /// <summary>Whether a fog light nobody asked for would come on along the way.</summary>
+        public bool Flickers(int from, List<Way> way, bool fogFront, bool fogRear)
+        {
+            var a = States[from].Lit;
+            foreach (var w in way) { var b = States[w.To].Lit; if ((b.Front && !a.Front && !fogFront) || (b.Rear && !a.Rear && !fogRear)) return true; a = b; }
+            return false;
         }
 
         public bool Can(Predicate<OmsiLit> lit) => States.Exists(s => lit(s.Lit));
