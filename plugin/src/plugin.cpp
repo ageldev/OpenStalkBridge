@@ -107,6 +107,7 @@ std::vector<scs_input_device_input_t> g_inputDefs;
 Telemetry g_tele;                         // written by game-thread callbacks
 Telemetry g_teleSnapshot;                 // copied at frame end, read by pipe thread
 bool g_paused = true;
+unsigned g_frames = 0;                    // frames the game has reported: the app sees from it whether the values are live
 std::string g_gameId = "unknown";
 std::string g_vehicleId, g_vehicleBrand, g_vehicleName;  // from the "truck" configuration event
 unsigned g_vehicleSeq = 0;
@@ -382,17 +383,19 @@ bool pipe_write(HANDLE h, const std::string& s) {
 std::string build_telemetry_line() {
     Telemetry t;
     bool paused;
+    unsigned frames;
     {
         std::lock_guard<std::mutex> lk(g_mx);
         t = g_teleSnapshot;
         paused = g_paused;
+        frames = g_frames;
     }
     char buf[512];
     std::snprintf(buf, sizeof(buf),
-                  "T sp=%.3f cc=%.3f lim=%.3f pb=%d lb=%d rb=%d llb=%d lrb=%d hz=%d lp=%d lo=%d hi=%d bc=%d wp=%d en=%d g=%d rt=%d mb=%d pa=%d\n",
+                  "T sp=%.3f cc=%.3f lim=%.3f pb=%d lb=%d rb=%d llb=%d lrb=%d hz=%d lp=%d lo=%d hi=%d bc=%d wp=%d en=%d g=%d rt=%d mb=%d pa=%d fr=%u\n",
                   t.speed, t.cruise, t.navLimit, t.parkingBrake ? 1 : 0, t.lblinker ? 1 : 0, t.rblinker ? 1 : 0,
                   t.lblinkerLight ? 1 : 0, t.rblinkerLight ? 1 : 0, t.hazard ? 1 : 0, t.lightParking ? 1 : 0,
-                  t.lightLow ? 1 : 0, t.lightHigh ? 1 : 0, t.beacon ? 1 : 0, t.wipers ? 1 : 0, t.engine ? 1 : 0, t.gear, t.retarder, t.motorBrake ? 1 : 0, paused ? 1 : 0);
+                  t.lightLow ? 1 : 0, t.lightHigh ? 1 : 0, t.beacon ? 1 : 0, t.wipers ? 1 : 0, t.engine ? 1 : 0, t.gear, t.retarder, t.motorBrake ? 1 : 0, paused ? 1 : 0, frames);
     return buf;
 }
 
@@ -619,6 +622,7 @@ SCSAPI_VOID tele_frame_end(const scs_event_t, const void* const, const scs_conte
     {
         std::lock_guard<std::mutex> lk(g_mx);
         g_teleSnapshot = g_tele;
+        ++g_frames;
     }
     flush_game_log();
 }

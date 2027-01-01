@@ -115,7 +115,7 @@ namespace OpenStalkBridge
         // The MOZA stalk only pulses a gear position when the lever arrives there, so "where is the lever now"
         // is the last gear pulse seen. Before the first one the lever is taken to be in its rest position, D.
         private int _stalkGear = 1;
-        private bool _stalkPark;
+        private bool _stalkPark, _stalkGearSeen;
         private long _carSessionLogAt;
 
         /// <summary>Raised for every confirmed (debounced) button change.</summary>
@@ -356,7 +356,7 @@ namespace OpenStalkBridge
                     break;
 
                 case Fn.HighBeamToggle:
-                    if (down) _game.Pulse(n.HighBeam);
+                    if (down) ToggleHighBeam(now);
                     break;
                 case Fn.HeadlightFlash:
                     if (momentary) { if (down) _game.Pulse(n.Flash); }
@@ -432,10 +432,10 @@ namespace OpenStalkBridge
                     break;
                 }
 
-                case Fn.GearDrive: if (down) { _stalkGear = 1; _stalkPark = false; SetGear(1, false); } break;
-                case Fn.GearNeutral: if (down) { _stalkGear = 0; _stalkPark = false; SetGear(0, false); } break;
-                case Fn.GearReverse: if (down) { _stalkGear = -1; _stalkPark = false; SetGear(-1, false); } break;
-                case Fn.GearPark: if (down) { _stalkGear = 0; _stalkPark = true; SetGear(0, true); } break;
+                case Fn.GearDrive: if (down) { _stalkGearSeen = true; _stalkGear = 1; _stalkPark = false; SetGear(1, false); } break;
+                case Fn.GearNeutral: if (down) { _stalkGearSeen = true; _stalkGear = 0; _stalkPark = false; SetGear(0, false); } break;
+                case Fn.GearReverse: if (down) { _stalkGearSeen = true; _stalkGear = -1; _stalkPark = false; SetGear(-1, false); } break;
+                case Fn.GearPark: if (down) { _stalkGearSeen = true; _stalkGear = 0; _stalkPark = true; SetGear(0, true); } break;
 
                 case Fn.Horn:
                     if (momentary) { if (down) _game.Pulse(n.Horn); } else Hold(n.Horn, down);
@@ -570,6 +570,8 @@ namespace OpenStalkBridge
         {
             long now = Environment.TickCount64;
             _t = _game.Telemetry;
+            if (_lastTick > 0 && now - _lastTick > 500) Log.Write($"The app was held up for {now - _lastTick} ms");
+            _lastTick = now;
 
             // debounce
             if (_cfg.DebounceMs > 0)
@@ -644,14 +646,18 @@ namespace OpenStalkBridge
                 }
             }
 
+            if (TruckGame && !TruckReady(now)) { SpeedLimitTick(now); return; }   // in a menu or while loading: presses would be lost, so they wait
+
             if (_syncAt.HasValue && now >= _syncAt.Value)
             {
                 _syncAt = null;
                 ApplyLatchedPositions(now);
             }
+            if (TruckGame && _syncAt.HasValue) return;   // another truck: first the game must see that everything was released
 
             ReconcileIndicator(now);
             ReconcileLights(now);
+            ReconcileHighBeam(now);
             ReconcileGear(now);
             ReconcileRetarder(now);
             ReconcileEngineBrake(now);
@@ -737,8 +743,12 @@ namespace OpenStalkBridge
         // Lights (light ring: 0 off, 1 parking, 2 low beam)
         // =========================================================================================
 
+        private int _lightSent = -1, _stalkLight = -1;   // mode asked from the game last / last ring position seen
+        private long _lightSentAt = -10000, _lightCheckAt;
+
         private void SetLights(int mode)
         {
+            _stalkLight = TruckGame ? mode : -1;   // the ring means something else in other games
             if (_t.GameId == "acevo" && _cfg.AcEvo.HasLightStages)
             {
                 // one key per stage: no need to check the result (the game may not report it on some cars)
@@ -755,9 +765,27 @@ namespace OpenStalkBridge
 
         private void ReconcileLights(long now)
         {
-            if (!_lightEnforce || now < _lightCooldown) return;
             int cur = _t.LightLow ? 2 : (_t.LightParking ? 1 : 0);
-            if (cur == _lightTarget) { _lightEnforce = false; return; }
+            if (!_lightEnforce && _lightCheckAt > 0 && now >= _lightCheckAt)
+            {
+                // one more look after it was reached
+                _lightCheckAt = 0;
+                if (cur != _lightTarget) { _lightEnforce = true; Log.Write($"Lights: went to mode {cur} instead of {_lightTarget}, once more"); }
+            }
+            if (!_lightEnforce || now < _lightCooldown) return;
+            if (cur == _lightTarget)
+            {
+                // A press sent a moment ago may not show in the game's values yet. Turning the ring on quickly (low ->
+                // parking -> low) read the old "low" and stopped there, while the parking light press still came through.
+                bool late = now - _lightSentAt < 700 && _lightSent != _lightTarget;
+                if (!late)
+                {
+                    _lightEnforce = false;
+                    _lightCheckAt = TruckGame && _lightTries > 0 ? now + 1000 : 0;
+                    return;
+                }
+                if (!GameHas(_lightTarget == 0 ? _cfg.Names.LightOff : _lightTarget == 1 ? _cfg.Names.LightPark : _cfg.Names.LightOn)) return;   // one key for all: wait and see
+            }
             if (_lightTries >= 6)
             {
                 _lightEnforce = false;
@@ -767,8 +795,69 @@ namespace OpenStalkBridge
             var ln = _cfg.Names;
             string direct = _lightTarget == 0 ? ln.LightOff : _lightTarget == 1 ? ln.LightPark : ln.LightOn;
             _game.Pulse(GameHas(direct) ? direct : ln.Light);   // direct control: repeating it is harmless
+            if (TruckGame) Log.Write($"Lights: mode {_lightTarget} (game at {cur})");
+            _lightSent = _lightTarget; _lightSentAt = now; _lightCheckAt = 0;
             _lightTries++;
             _lightCooldown = now + 600;
+        }
+
+        // High beam in ETS2 / ATS: one key for on and off. The result is checked, so a press the game missed is made again.
+        private long _hbCheckAt;
+        private bool _hbWant;
+        private int _hbTries;
+
+        private void ToggleHighBeam(long now)
+        {
+            _game.Pulse(_cfg.Names.HighBeam);
+            if (!TruckGame || !_t.LightLow || FlashActive) { _hbCheckAt = 0; return; }   // not to be judged without low beam or during a flash
+            _hbWant = _hbCheckAt > 0 ? !_hbWant : !_t.LightHigh;
+            _hbTries = 0;
+            _hbCheckAt = now + 700;
+            Log.Write($"High beam: {(_hbWant ? "on" : "off")}");
+        }
+
+        private void ReconcileHighBeam(long now)
+        {
+            if (_hbCheckAt == 0 || now < _hbCheckAt) return;
+            if (FlashActive) { _hbCheckAt = now + 400; return; }
+            if (_t.LightHigh == _hbWant || !_t.LightLow) { _hbCheckAt = 0; return; }
+            if (_hbTries >= 2) { _hbCheckAt = 0; Log.Write($"High beam: the game did not go {(_hbWant ? "on" : "off")}"); return; }
+            _hbTries++;
+            _hbCheckAt = now + 700;
+            Log.Write($"High beam: still {(_hbWant ? "off" : "on")} in the game, once more");
+            _game.Pulse(_cfg.Names.HighBeam);
+        }
+
+        // ETS2 / ATS: is the game taking presses, and is this still the same truck?
+        private long _lastTick, _speedAt = -10000, _staleSince;
+        private bool _staleSaid;
+        private double _speedLast;
+        private string _syncTruck = "";
+        private bool TruckGame => _t.GameId is "ats" or "eut2";
+
+        private bool TruckReady(long now)
+        {
+            // values that stand still although the game is running: said in the log, and nothing is decided on them
+            bool stale = _t.Frames > 0 && now - _t.FramesAt > 1000;
+            if (stale && _staleSince == 0) { _staleSince = _t.FramesAt; _staleSaid = !_t.Paused; if (_staleSaid) Log.Write("The game stopped sending its values"); }
+            else if (!stale && _staleSince > 0) { if (_staleSaid) Log.Write($"The game sends its values again after {(now - _staleSince) / 1000.0:0.0} s"); _staleSince = 0; }
+
+            string truck = _t.TruckId ?? "";
+            if (truck != _syncTruck)
+            {
+                _syncTruck = truck;
+                if (truck.Length > 0 && _cfg.SyncOnConnect)
+                {
+                    // Another truck or car starts with its own lights and gear: put them where the stalk is. Everything held
+                    // is released first, otherwise the game would see no new press.
+                    ResetLocal();
+                    _game.ReleaseAll();
+                    _syncAt = now + 1500;
+                }
+            }
+            if (Math.Abs(_t.Speed - _speedLast) > 0.01) { _speedLast = _t.Speed; _speedAt = now; }
+            bool paused = _t.Paused && now - _speedAt > 1000;   // a speed that changes is not a paused game
+            return !paused && !stale;
         }
 
         // =========================================================================================
@@ -959,7 +1048,8 @@ namespace OpenStalkBridge
             if ((_t.TruckId ?? "") != _ebTruck)
             {
                 // another truck: its engine brake may be at any stage
-                bool had = _ebAt >= 0 || _ebEnforce;
+                bool had = (_ebAt >= 0 || _ebEnforce) && (_cfg.RightStalkFor(_t.GameId) == "engbrake" || _cfg.SlideSwitchFor(_t.GameId) == "engbrake"
+                                                          || Binds.Any(b => b.Function == Fn.EngineBrakeLevel));   // only while the stalk still works it
                 _ebTruck = _t.TruckId ?? "";
                 _ebAt = -1; _ebDowns = EbSweep;
                 _ebEnforce = had;
@@ -1177,6 +1267,7 @@ namespace OpenStalkBridge
         public void OnGameConnected()
         {
             ResetLocal();
+            _syncTruck = "";
             _carSession = 0;
             if (_cfg.SyncOnConnect) _syncAt = Environment.TickCount64 + 1500;
         }
@@ -1252,6 +1343,13 @@ namespace OpenStalkBridge
                 // of the last lever move (D before any), and send it again even if it was sent to the previous car.
                 if (_gearHold != null) { _game.Set(_gearHold, false); _gearHold = null; }
                 SetGear(_stalkGear, _stalkPark);
+            }
+            if (TruckGame)
+            {
+                // the same for ring and lever positions the stalk only reports in passing
+                if (_stalkLight >= 0 && !Binds.Any(b => b.Trigger == Trigger.Press && _confirmed.Contains(b.Button) && b.Function is Fn.LightsOff or Fn.LightsParking or Fn.LightsLow))
+                    SetLights(_stalkLight);
+                if (_stalkGearSeen && !_gearEnforce && _cfg.RightStalkFor(_t.GameId) == "gears") SetGear(_stalkGear, _stalkPark);
             }
             Log.Write("Applied current stalk positions to the game");
         }

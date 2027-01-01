@@ -827,8 +827,7 @@ const I18N = {
 "fs_retarder": "Retarder",
 "fs_engbrake": "Engine brake",
 "ebShort": "Eng. brake",
-"truckGame": "Settings for",
-"truckGameD": "ETS2 and ATS each keep their own right stalk and slide switch.",
+"truckGameD": "ETS2 and ATS are set separately: this follows the game that is running (or ran last).",
 "busRt": "Retarder",
 "busRtNone": "No retarder",
 "busEng": "Auto-fix",
@@ -1318,8 +1317,7 @@ const I18N = {
 "fs_retarder": "Retarder",
 "fs_engbrake": "Motor freni",
 "ebShort": "Motor freni",
-"truckGame": "Hangi oyun için",
-"truckGameD": "ETS2 ve ATS'nin sağ kol ve kaydırmalı düğme ayarı ayrıdır.",
+"truckGameD": "ETS2 ve ATS'nin ayarı ayrıdır: hangi oyun açıksa (ya da en son açıksa) onunki gösterilir.",
 "busRt": "Retarder",
 "busRtNone": "Retarder yok",
 "busEng": "Otomatik düzeltme",
@@ -1809,8 +1807,7 @@ const I18N = {
 "fs_retarder": "Retarder",
 "fs_engbrake": "Motorbremse",
 "ebShort": "Motorbremse",
-"truckGame": "Einstellungen für",
-"truckGameD": "ETS2 und ATS haben jeweils eigene Einstellungen für rechten Hebel und Schiebeschalter.",
+"truckGameD": "ETS2 und ATS werden getrennt eingestellt: Angezeigt wird das laufende (oder zuletzt gestartete) Spiel.",
 "busRt": "Retarder",
 "busRtNone": "Kein Retarder",
 "busEng": "Auto-Korrektur",
@@ -2300,8 +2297,7 @@ const I18N = {
 "fs_retarder": "缓速器",
 "fs_engbrake": "发动机制动",
 "ebShort": "发动机制动",
-"truckGame": "适用游戏",
-"truckGameD": "ETS2 和 ATS 的右拨杆与滑动开关设置各自独立。",
+"truckGameD": "ETS2 和 ATS 分别设置：显示的是正在运行（或上次运行）的游戏。",
 "busRt": "缓速器",
 "busRtNone": "无缓速器",
 "busEng": "自动修正",
@@ -2791,8 +2787,7 @@ const I18N = {
 "fs_retarder": "Retardador",
 "fs_engbrake": "Freno motor",
 "ebShort": "Freno motor",
-"truckGame": "Ajustes para",
-"truckGameD": "ETS2 y ATS tienen cada uno su propia palanca derecha e interruptor deslizante.",
+"truckGameD": "ETS2 y ATS se ajustan por separado: se muestra el juego abierto (o el último usado).",
 "busRt": "Retardador",
 "busRtNone": "Sin retardador",
 "busEng": "Autocorrección",
@@ -3282,8 +3277,7 @@ const I18N = {
 "fs_retarder": "Ретардер",
 "fs_engbrake": "Мот. тормоз",
 "ebShort": "Мот. тормоз",
-"truckGame": "Настройки для",
-"truckGameD": "У ETS2 и ATS свои настройки правого переключателя и ползунка.",
+"truckGameD": "ETS2 и ATS настраиваются отдельно: показана запущенная (или последняя запущенная) игра.",
 "busRt": "Ретардер",
 "busRtNone": "Нет ретардера",
 "busEng": "Автокоррекция",
@@ -3773,8 +3767,7 @@ const I18N = {
 "fs_retarder": "리타더",
 "fs_engbrake": "엔진 브레이크",
 "ebShort": "엔진 브레이크",
-"truckGame": "설정할 게임",
-"truckGameD": "ETS2와 ATS는 오른쪽 스톡과 슬라이드 스위치 설정이 따로 있습니다.",
+"truckGameD": "ETS2와 ATS는 따로 설정됩니다. 실행 중인(또는 마지막으로 실행한) 게임의 설정이 표시됩니다.",
 "busRt": "리타더",
 "busRtNone": "리타더 없음",
 "busEng": "자동 보정",
@@ -4323,14 +4316,23 @@ function placeGearInd(){
 }
 
 // ---- smooth speed readout ----
-let spTarget = 0, spShown = 0;
+let spTarget = 0, spShown = 0, lastDrawn = performance.now(), stuckSaid = false;
 (function speedLoop(){
   spShown += (spTarget - spShown) * 0.18;
   if (Math.abs(spTarget - spShown) < 0.05) spShown = spTarget;
   const node = $("#spd").firstChild, v = String(Math.round(spShown));
   if (node.nodeValue !== v) node.nodeValue = v;
+  const now = performance.now();
+  if (stuckSaid) { send({cmd:"drawn", ms: Math.round(now - lastDrawn)}); stuckSaid = false; }
+  lastDrawn = now;
   requestAnimationFrame(speedLoop);
 })();
+// the page still gets the values but is not painted any more (a game in front can do that): the app is told and wakes it
+document.addEventListener("visibilitychange", () => { lastDrawn = performance.now(); stuckSaid = false; });
+function paintWatch(){
+  if (document.visibilityState !== "visible" || stuckSaid || performance.now() - lastDrawn < 2500) return;
+  stuckSaid = true; send({cmd:"stuck"});
+}
 
 function flashSaved(){
   $$(".saved").forEach(el => el.classList.add("show"));
@@ -4355,8 +4357,8 @@ function rangeHtml(it, v){
 }
 // ETS2 and ATS each have their own choice for the right stalk and the slide switch
 const TRUCK_MODES = ["gears","retarder","engbrake","wipers"];
-let truckGameSel = "", liveTruck = "";   // chosen by hand on the page / the game last connected
-function truckGame(){ return truckGameSel || liveTruck || cfg.LastTruckGame || "ets2"; }
+let liveTruck = "";   // the game last connected: the page always shows the settings of that one
+function truckGame(){ return liveTruck || cfg.LastTruckGame || "ets2"; }
 const stalkKey = (g) => g === "ats" ? "AtsRightStalk" : "TruckRightStalk", slideKey = (g) => g === "ats" ? "AtsSlideSwitch" : "TruckSlideSwitch";
 function truckStalkCfg(g){
   g = g || truckGame();
@@ -4364,14 +4366,12 @@ function truckStalkCfg(g){
 }
 function truckStalksHtml(){
   const g = truckGame(), v = truckStalkCfg(g);
-  const row = (title, d, ctl) => `<div class="setting"><div class="txt"><div class="t">${esc(t(title))}</div><div class="d">${esc(t(d))}</div></div>${ctl}</div>`;
+  const row = (title, d, ctl) => `<div class="setting"><div class="txt"><div class="t">${esc(t(title))} · ${g === "ats" ? "ATS" : "ETS2"}</div><div class="d">${esc(d)}</div></div>${ctl}</div>`;
   const seg = (what, cur) => `<div class="seg" data-tstalk="${what}">${TRUCK_MODES.map(o => `<button data-v="${o}" class="${cur === o ? "on" : ""}">${esc(t("fs_" + o))}</button>`).join("")}</div>`;
-  return row("truckGame", "truckGameD", `<div class="seg" data-tgame>${[["ets2","ETS2"],["ats","ATS"]].map(([id, n]) => `<button data-v="${id}" class="${g === id ? "on" : ""}">${n}</button>`).join("")}</div>`)
-    + row("s_TruckRightStalk", "s_TruckRightStalk_d", seg("stalk", v.stalk)) + row("s_TruckSlideSwitch", "s_TruckSlideSwitch_d", seg("slide", v.slide));
+  return row("s_TruckRightStalk", t("s_TruckRightStalk_d") + " " + t("truckGameD"), seg("stalk", v.stalk)) + row("s_TruckSlideSwitch", t("s_TruckSlideSwitch_d"), seg("slide", v.slide));
 }
 function truckStalksChanged(){ renderQuick(); renderSettings(); renderMapping(); lastPressedKey = "-"; }
 function bindTruckStalks(root){
-  $$("[data-tgame] button", root).forEach(b => b.onclick = () => { truckGameSel = b.dataset.v; truckStalksChanged(); });
   $$("[data-tstalk]", root).forEach(seg => $$("button", seg).forEach(b => b.onclick = () => {
     const g = truckGame(), cur = truckStalkCfg(g), what = seg.dataset.tstalk, other = what === "stalk" ? "slide" : "stalk", v = b.dataset.v;
     if (cur[what] === v) return;
@@ -4960,6 +4960,7 @@ function renderGames(s){
 }
 let lastProfile = "", shownGameMode = "";
 function onState(s){
+  paintWatch();
   renderAdmin(s);
   if (cfg && !acKeys) askAcKeys();
   // BeamNG first: the labels and the pressed caption below depend on it
@@ -5019,7 +5020,7 @@ function onState(s){
   setCarMode(s.plugin.connected ? s.plugin.game === "acevo" : (carPreview || s.lastGame === "acevo"));
   // the quick options and the settings page show only what applies to the game in use
   const lt = s.plugin.connected && s.plugin.game === "ats" ? "ats" : s.plugin.connected && s.plugin.game === "eut2" ? "ets2" : liveTruck;
-  if (lt !== liveTruck) { liveTruck = lt; truckGameSel = ""; truckStalksChanged(); }
+  if (lt !== liveTruck) { liveTruck = lt; truckStalksChanged(); }
   const gameMode = omsiMode ? "bus" : bngMode ? "bng" : carMode ? "car" : "truck";
   if (gameMode !== shownGameMode) { shownGameMode = gameMode; renderQuick(); renderSettings(); }
   const veh = s.vehicle || {kind:"truck"};

@@ -22,6 +22,8 @@ namespace OpenStalkBridge
         public bool ParkingBrake, LBlinker, RBlinker, LBlinkerLight, RBlinkerLight, Hazard;
         public bool LightParking, LightLow, LightHigh, Beacon, Wipers, Engine, Paused;
         public int Gear, Retarder;
+        /// <summary>ETS2 / ATS: frames the game has reported (0 = an older plugin, which does not tell) and when that last changed.</summary>
+        public long Frames, FramesAt;
         public int WiperLevel;              // AC EVO: wiper stage (ETS2/ATS: 0)
         public bool RainLight, Flash;       // AC EVO only
         public int LightStage;              // AC EVO: 0 = parking light (always on), 1 = low beam, 2 = high beam
@@ -236,9 +238,14 @@ namespace OpenStalkBridge
                         case "rt": t.Retarder = (int)d; break;
                         case "mb": t.MotorBrake = b; break;
                         case "pa": t.Paused = b; break;
+                        case "fr": t.Frames = (long)d; break;
                     }
                 }
-                lock (_lock) _tele = t;
+                lock (_lock)
+                {
+                    t.FramesAt = _tele.Valid && t.Frames == _tele.Frames ? _tele.FramesAt : Environment.TickCount64;
+                    _tele = t;
+                }
             }
             else if (line.StartsWith("C shifter=", StringComparison.Ordinal))
             {

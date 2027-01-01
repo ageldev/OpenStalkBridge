@@ -568,6 +568,12 @@ namespace OpenStalkBridge
                 s.AreBrowserAcceleratorKeysEnabled = false;
                 s.AreDevToolsEnabled = false;
                 _web.CoreWebView2.WebMessageReceived += OnWebMessage;
+                _web.CoreWebView2.ProcessFailed += (o, a) =>
+                {
+                    Log.Write("Dashboard: " + a.ProcessFailedKind);
+                    if (a.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited)
+                        BeginInvokeSafe(() => { _uiReady = false; try { _web.NavigateToString(LoadUi()); } catch (Exception ex) { Log.Write("Dashboard: " + ex.Message); } });
+                };
                 _web.NavigateToString(LoadUi());
             }
             catch (Exception ex)
@@ -724,6 +730,8 @@ namespace OpenStalkBridge
 
         private static readonly string AppVersion =
             (Assembly.GetExecutingAssembly().GetName().Version is Version v) ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+
+        private long _wokeAt = -10000;
 
         private void PushConfig()
         {
@@ -899,6 +907,19 @@ namespace OpenStalkBridge
                         break;
                     case "releaseAll":
                         _engine.ReleaseAll("manual");
+                        break;
+                    case "stuck":
+                        // the page runs but is not painted: hiding and showing the view makes it paint again
+                        if (Visible && WindowState != FormWindowState.Minimized && Environment.TickCount64 - _wokeAt > 10000)
+                        {
+                            _wokeAt = Environment.TickCount64;
+                            Log.Write("The dashboard is not being drawn - waking it");
+                            _web.Visible = false; _web.Visible = true;
+                        }
+                        break;
+                    case "drawn":
+                        long gap = root.TryGetProperty("ms", out var gapEl) ? gapEl.GetInt64() : 0;
+                        if (gap > 0) Log.Write($"The dashboard is drawn again after {gap} ms");
                         break;
                     case "toggleSpeedLimit":
                         _engine.ToggleSpeedLimitMode();
