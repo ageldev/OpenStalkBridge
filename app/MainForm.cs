@@ -25,7 +25,7 @@ namespace OpenStalkBridge
         private readonly HidReader _hid = new HidReader();
         private readonly Engine _engine;
 
-        private readonly WebView2 _web = new WebView2 { Dock = DockStyle.Fill };
+        private WebView2 _web = new WebView2 { Dock = DockStyle.Fill };
         private bool _uiReady;
 
         private readonly Timer _tick = new Timer { Interval = 10 };
@@ -547,9 +547,36 @@ namespace OpenStalkBridge
         protected override async void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+            await StartPanel();
+        }
+
+        /// <summary>
+        /// On some computers Windows stops painting the panel while a game is in front on another monitor (seen with ATS: one picture every
+        /// 3 s). Then the panel is opened again with its drawing done without the graphics card, and it stays that way.
+        /// </summary>
+        private void PanelWithoutGpu()
+        {
+            if (_cfg.PanelSoftware) return;
+            _cfg.PanelSoftware = true;
+            SaveQuiet();
+            Log.Write("The dashboard is not being drawn while the game is in front - from now on it is drawn without the graphics card");
+            BeginInvokeSafe(() =>
+            {
+                _uiReady = false;
+                var old = _web;
+                _web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = BackColor };
+                Controls.Add(_web);
+                Controls.Remove(old);
+                old.Dispose();
+                _ = StartPanel();
+            });
+        }
+
+        private async System.Threading.Tasks.Task StartPanel()
+        {
             try
             {
-                string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenStalkBridge", "WebView2");
+                string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenStalkBridge", _cfg.PanelSoftware ? "WebView2Soft" : "WebView2");   // other start options need a folder of their own
                 // A game in front (seen with BeamNG) made Chromium treat this window as covered even on another
                 // monitor, so the panel froze at the last state or went blank until the window was clicked.
                 // Keep painting and timers running while the window is open.
@@ -557,7 +584,7 @@ namespace OpenStalkBridge
                 {
                     AdditionalBrowserArguments = "--disable-features=CalculateNativeWinOcclusion " +
                                                  "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding " +
-                                                 "--disable-background-timer-throttling"
+                                                 "--disable-background-timer-throttling" + (_cfg.PanelSoftware ? " --disable-gpu" : "")
                 };
                 var env = await CoreWebView2Environment.CreateAsync(null, dataDir, opts);
                 await _web.EnsureCoreWebView2Async(env);
@@ -744,7 +771,7 @@ namespace OpenStalkBridge
             _uiCount++;
             if (_uiCount % 3 == 0)
             {
-                _pipe.Send("HB");
+                _pipe.Alive();
                 if (_pipe.Connected && _pipe.MsSinceLastRx > 2000)
                 {
                     Log.Write("No data from plugin for 2 s - reconnecting");
@@ -774,7 +801,7 @@ namespace OpenStalkBridge
             while (logs.Count < 200 && Log.Pending.TryDequeue(out string? line)) logs.Add(line);
 
             // game/plugin check for the setup card: every ~5 s, and only while the game is not connected (also while the window is closed)
-            if (!_pipe.Connected && ((_uiReady && _gamesStatus == null) || _uiCount % 60 == 0)) RefreshGameStatus();
+            if (!_pipe.Connected && !_statusBusy && ((_uiReady && _gamesStatus == null && _uiCount % 12 == 0) || _uiCount % (_bng.Connected || _evo.Connected ? 600 : 60) == 0)) RefreshGameStatus();
             if (_uiCount % 12 == 0) OmsiNoticeWatch();
             if (_omsi.NoPower && _cfg.OmsiNotice) { var n = NoticeStrings(); Notice(n[4], n[5], true); }
             if (_omsi.Missing is string lacks)
@@ -909,13 +936,9 @@ namespace OpenStalkBridge
                         _engine.ReleaseAll("manual");
                         break;
                     case "stuck":
-                        // the page runs but is not painted: hiding and showing the view makes it paint again
-                        if (Visible && WindowState != FormWindowState.Minimized && Environment.TickCount64 - _wokeAt > 10000)
-                        {
-                            _wokeAt = Environment.TickCount64;
-                            Log.Write("The dashboard is not being drawn - waking it");
-                            _web.Visible = false; _web.Visible = true;
-                        }
+                        if (!Visible || WindowState == FormWindowState.Minimized) break;
+                        if (!_cfg.PanelSoftware) PanelWithoutGpu();
+                        else if (Environment.TickCount64 - _wokeAt > 60000) { _wokeAt = Environment.TickCount64; Log.Write("The dashboard is not being drawn"); }
                         break;
                     case "drawn":
                         long gap = root.TryGetProperty("ms", out var gapEl) ? gapEl.GetInt64() : 0;
@@ -977,6 +1000,7 @@ namespace OpenStalkBridge
             incoming.DefaultsVersion = Math.Max(incoming.DefaultsVersion, _cfg.DefaultsVersion);
             incoming.SkippedVersion = _cfg.SkippedVersion; // only changed by "Skip this version"
             incoming.LastTruckGame = _cfg.LastTruckGame;
+            incoming.PanelSoftware = _cfg.PanelSoftware;
             incoming.LastGame = _cfg.LastGame;             // only changed by the app (game detection)
             incoming.AcEvo ??= new AcEvoKeys();
             bool updatesTurnedOn = incoming.CheckForUpdates && !_cfg.CheckForUpdates;
@@ -1154,7 +1178,28 @@ namespace OpenStalkBridge
             return false;
         }
 
+        // Looking for the games reads the disk and the list of running programs, which can take most of a second. It runs beside the
+        // main loop: done in it, the stalk and the dashboard stood still for that time every few seconds.
+        private bool _statusBusy, _statusAgain;
         private void RefreshGameStatus()
+        {
+            if (_statusBusy) { _statusAgain = true; return; }
+            _statusBusy = true;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                object? st = null;
+                try { st = ReadGameStatus(); }
+                catch (Exception ex) { Log.Write("Game check: " + ex.Message); }
+                BeginInvokeSafe(() =>
+                {
+                    _statusBusy = false;
+                    if (st != null) _gamesStatus = st;
+                    if (_statusAgain) { _statusAgain = false; RefreshGameStatus(); }
+                });
+            });
+        }
+
+        private object ReadGameStatus()
         {
             var bng = GameLocator.CheckBeamNg();
             // like the ETS2 / ATS plugin: put the BeamNG mod in place by itself (and update it after an app update)
@@ -1172,7 +1217,7 @@ namespace OpenStalkBridge
             if (_cfg.OmsiEnabled && string.IsNullOrEmpty(_cfg.OpenOmsiPath))
             {
                 string? oo = GameLocator.OpenOmsiFolder();
-                if (oo != null) { _cfg.OpenOmsiPath = oo; SaveQuiet(); Log.Write("openOMSI found: " + oo + " (the plugin goes to its plugins folder too - restart openOMSI once)"); _omsiAutoFor = "-"; }
+                if (oo != null) { _cfg.OpenOmsiPath = oo; BeginInvokeSafe(() => { _cfg.OpenOmsiPath = oo; SaveQuiet(); }); Log.Write("openOMSI found: " + oo + " (the plugin goes to its plugins folder too - restart openOMSI once)"); _omsiAutoFor = "-"; }
             }
             var om = GameLocator.CheckOmsi(_cfg.OmsiPath, _cfg.OpenOmsiPath, OmsiCustomTriggers());
             // same as BeamNG: put the plugin in place by itself (OMSI keeps it locked while running, so try once)
@@ -1219,7 +1264,7 @@ namespace OpenStalkBridge
                             Log.Write("OMSI plugin installed to " + GameLocator.InstallOmsi(omsiRoot, OmsiCustomTriggers()));
                             if (live || !omsiRuns) _omsiDllWaits = false;
                             // the very first time: a game that is open already has not loaded it
-                            if (live && missing && _cfg.OmsiNotice) { var n = NoticeStrings(); Notice(n[2], n[6], true); }
+                            if (live && missing && _cfg.OmsiNotice) { var n = NoticeStrings(); BeginInvokeSafe(() => Notice(n[2], n[6], true)); }
                         }
                         catch (Exception ex) when (omsiRuns && ex is IOException or UnauthorizedAccessException)
                         {
@@ -1232,7 +1277,7 @@ namespace OpenStalkBridge
                 }
                 catch (Exception ex) { Log.Write("OMSI plugin could not be installed: " + ex.Message); if (ex is IOException) { _omsiAutoFor = ""; _omsiTryAt = Environment.TickCount64 + 60000; } }
             }
-            _gamesStatus = new
+            return new
             {
                 ets2 = GameLocator.Check(GameLocator.Ets2Folder, "eurotrucks2.exe", _cfg.LastGamePath),
                 ats = GameLocator.Check(GameLocator.AtsFolder, "amtrucks.exe", _cfg.LastGamePath),

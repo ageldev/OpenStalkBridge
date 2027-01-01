@@ -470,6 +470,10 @@ namespace OpenStalkBridge
         [Browsable(false)]
         public string LastTruckGame { get; set; } = "ets2";
 
+        /// <summary>The panel is drawn without the graphics card: switched on by itself where a game in front stops it from being painted.</summary>
+        [Browsable(false)]
+        public bool PanelSoftware { get; set; }
+
         [Browsable(false)]
         public string LastGamePath { get; set; } = "";
 

@@ -86,6 +86,19 @@ namespace OpenStalkBridge
             public bool Current { get; set; }      // ...and it is the same DLL this app ships
         }
 
+        // Compared byte by byte once, then only again when one of the two files was written.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Stamp, bool Same)> _same = new();
+        private static bool SameFile(string one, string two)
+        {
+            var a = new FileInfo(one); var b = new FileInfo(two);
+            if (a.Length != b.Length) return false;
+            string key = one + "|" + two, stamp = a.Length + ":" + a.LastWriteTimeUtc.Ticks + ":" + a.CreationTimeUtc.Ticks + "|" + b.LastWriteTimeUtc.Ticks + ":" + b.CreationTimeUtc.Ticks;
+            if (_same.TryGetValue(key, out var was) && was.Stamp == stamp) return was.Same;
+            bool same = File.ReadAllBytes(one).AsSpan().SequenceEqual(File.ReadAllBytes(two));
+            _same[key] = (stamp, same);
+            return same;
+        }
+
         /// <summary>Finds the game (Steam libraries, then the last folder the user picked) and checks the plugin.</summary>
         public static GameStatus Check(string folderName, string exeName, string? lastGamePath)
         {
@@ -103,9 +116,7 @@ namespace OpenStalkBridge
                 string src = Path.Combine(PluginSourceDir, PluginDll);
                 if (st.Installed && File.Exists(src))
                 {
-                    var a = new FileInfo(dll);
-                    var b = new FileInfo(src);
-                    st.Current = a.Length == b.Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src));
+                    st.Current = SameFile(dll, src);
                 }
                 else st.Current = st.Installed;   // nothing to compare with (portable dev build)
             }
@@ -173,7 +184,7 @@ namespace OpenStalkBridge
                 string src = Path.Combine(PluginSourceDir, BeamNgModZip);
                 st.Installed = File.Exists(dest);
                 st.Current = st.Installed && (!File.Exists(src)
-                    || (new FileInfo(dest).Length == new FileInfo(src).Length && File.ReadAllBytes(dest).AsSpan().SequenceEqual(File.ReadAllBytes(src))));
+                    || SameFile(dest, src));
             }
             catch { }
             return st;
@@ -215,6 +226,28 @@ namespace OpenStalkBridge
         /// in the OMSI layout and the keys and switches the installed buses use. OMSI only passes what is listed here to the plugin.
         /// </summary>
         public static string BuildOmsiOpl(IEnumerable<string> extraTriggers, int maxVars = OmsiMaxVars)
+        {
+            // with hundreds of buses this takes a while and it is asked for every few seconds: kept until something it depends on changes
+            var extra = new List<string>(extraTriggers);
+            var of = OmsiBusList;
+            string key = maxVars + "|" + File.GetLastWriteTimeUtc(Path.Combine(OmsiSourceDir, OmsiOpl)).Ticks + "|" + string.Join("|", extra);
+            lock (_opls)
+            {
+                if (!ReferenceEquals(of, _oplsOf)) { _opls.Clear(); _oplsOf = of; }
+                if (_opls.TryGetValue(key, out string? had)) return had;
+            }
+            string made = MakeOmsiOpl(extra, maxVars);
+            lock (_opls)
+            {
+                if (_opls.Count > 20) _opls.Clear();
+                if (ReferenceEquals(of, _oplsOf) && ReferenceEquals(of, OmsiBusList)) _opls[key] = made;
+            }
+            return made;
+        }
+        private static readonly Dictionary<string, string> _opls = new();
+        private static OmsiBuses? _oplsOf;
+
+        private static string MakeOmsiOpl(IEnumerable<string> extraTriggers, int maxVars)
         {
             var lines = new List<string>(File.ReadAllLines(Path.Combine(OmsiSourceDir, OmsiOpl)));
             var buses = OmsiBusList;
@@ -400,7 +433,7 @@ namespace OpenStalkBridge
                 string src = Path.Combine(OmsiSourceDir, OmsiDll);
                 st.Installed = File.Exists(dll) && File.Exists(opl);
                 st.Current = st.Installed && (!File.Exists(src)
-                    || (new FileInfo(dll).Length == new FileInfo(src).Length && File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))
+                    || (SameFile(dll, src)
                         && File.ReadAllText(opl) == BuildOmsiOpl(extraTriggers, MaxVarsFor(root))));
             }
             catch { }
@@ -416,7 +449,7 @@ namespace OpenStalkBridge
         {
             string dll = Path.Combine(root, "plugins", OmsiDll), opl = Path.Combine(root, "plugins", OmsiOpl), src = Path.Combine(OmsiSourceDir, OmsiDll);
             if (!File.Exists(dll) || !File.Exists(opl) || !File.Exists(src)) return null;
-            if (new FileInfo(dll).Length != new FileInfo(src).Length || !File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src))) return null;
+            if (!SameFile(dll, src)) return null;
             string was = File.ReadAllText(opl), now = BuildOmsiOpl(extraTriggers, MaxVarsFor(root));
             if (was == now) return null;
             File.WriteAllText(opl, now);
@@ -442,7 +475,7 @@ namespace OpenStalkBridge
             {
                 string dll = Path.Combine(root, "plugins", OmsiDll), src = Path.Combine(OmsiSourceDir, OmsiDll);
                 if (!File.Exists(src)) return false;
-                return !File.Exists(dll) || new FileInfo(dll).Length != new FileInfo(src).Length || !File.ReadAllBytes(dll).AsSpan().SequenceEqual(File.ReadAllBytes(src));
+                return !File.Exists(dll) || !SameFile(dll, src);
             }
             catch { return false; }
         }

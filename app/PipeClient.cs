@@ -45,6 +45,13 @@ namespace OpenStalkBridge
         private NamedPipeClientStream? _pipe;
         private TeleSnapshot _tele;
         private long _lastRx;
+        private long _aliveAt, _lastHb;
+
+        /// <summary>
+        /// Called by the app's main loop. The sign of life to the plugin is sent from here as long as that loop was seen in the last
+        /// seconds, so a short hold-up of the window (a file dialog, a slow disk) does not make the plugin drop everything.
+        /// </summary>
+        public void Alive() => Interlocked.Exchange(ref _aliveAt, Environment.TickCount64);
 
         private volatile bool _connected;
         public bool Connected { get => _connected; private set => _connected = value; }
@@ -187,7 +194,13 @@ namespace OpenStalkBridge
         {
             while (_running)
             {
-                if (!_sendQueue.TryTake(out string? line, 100) || line == null) continue;
+                if (!_sendQueue.TryTake(out string? line, 100) || line == null)
+                {
+                    long now = Environment.TickCount64;
+                    if (!Connected || now - _lastHb < 250 || now - Interlocked.Read(ref _aliveAt) > 5000) continue;
+                    _lastHb = now;
+                    line = "HB";
+                }
                 NamedPipeClientStream? p;
                 lock (_lock) p = _pipe;
                 if (p == null || !Connected) continue;

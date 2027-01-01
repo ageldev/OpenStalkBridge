@@ -342,6 +342,9 @@ body{animation:appIn .45s var(--ease) both}
 .toast{transition:all .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes dotPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,77,94,.16)}50%{box-shadow:0 0 0 6px rgba(255,77,94,0)}}
 .pill:not(.on) .dot{animation:dotPulse 1.6s ease-in-out infinite}
+/* drawn without the graphics card: no endless soft pulsing, it costs processor time */
+html.soft .mrow.down,html.soft .mrow.down .chip input,html.soft .cell.down,html.soft .pill:not(.on) .dot{animation:none}
+html.soft #lmpBc.on{animation-timing-function:steps(3)}
 .pill.on .dot{animation:none}
 .saved{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok);opacity:0;transform:translateY(4px);transition:all .35s var(--ease);margin-right:4px}
 .saved.show{opacity:1;transform:none}
@@ -4316,7 +4319,7 @@ function placeGearInd(){
 }
 
 // ---- smooth speed readout ----
-let spTarget = 0, spShown = 0, lastDrawn = performance.now(), stuckSaid = false;
+let spTarget = 0, spShown = 0, lastDrawn = performance.now(), stuckSaid = false, unseen = 0;   // unseen: updates since the page was last painted
 (function speedLoop(){
   spShown += (spTarget - spShown) * 0.18;
   if (Math.abs(spTarget - spShown) < 0.05) spShown = spTarget;
@@ -4324,13 +4327,14 @@ let spTarget = 0, spShown = 0, lastDrawn = performance.now(), stuckSaid = false;
   if (node.nodeValue !== v) node.nodeValue = v;
   const now = performance.now();
   if (stuckSaid) { send({cmd:"drawn", ms: Math.round(now - lastDrawn)}); stuckSaid = false; }
-  lastDrawn = now;
+  lastDrawn = now; unseen = 0;
   requestAnimationFrame(speedLoop);
 })();
 // the page still gets the values but is not painted any more (a game in front can do that): the app is told and wakes it
 document.addEventListener("visibilitychange", () => { lastDrawn = performance.now(); stuckSaid = false; });
 function paintWatch(){
-  if (document.visibilityState !== "visible" || stuckSaid || performance.now() - lastDrawn < 2500) return;
+  // (after a sleep of the computer much time has passed as well, but no updates have come)
+  if (++unseen < 20 || document.visibilityState !== "visible" || stuckSaid || performance.now() - lastDrawn < 2500) return;
   stuckSaid = true; send({cmd:"stuck"});
 }
 
@@ -5151,6 +5155,7 @@ function renderAll(){
 let autoDefaultsAsked = false;
 let appVersion = "";
 function onConfig(m){
+  document.documentElement.classList.toggle("soft", !!(m.config && m.config.PanelSoftware));
   cfg = m.config; devices = m.devices || [];
   if (m.appVersion) { appVersion = m.appVersion; $("#appVer").textContent = "v" + appVersion; }
   if (!cfg.Names) cfg.Names = {};
