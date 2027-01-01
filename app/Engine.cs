@@ -525,13 +525,13 @@ namespace OpenStalkBridge
                     break;
 
                 case Fn.EngineBrakeUp:
-                    if (down) { _ebEnforce = false; if (_ebAt >= 0) _ebAt = Math.Min(_ebAt + 1, EbMax); _game.Pulse(n.EngineBrakeUp); }
+                    if (down) { _ebEnforce = false; _ebArmAt = 0; if (_ebAt >= 0) _ebAt = Math.Min(_ebAt + 1, EbMax); _game.Pulse(n.EngineBrakeUp); }
                     break;
                 case Fn.EngineBrakeDown:
-                    if (down) { _ebEnforce = false; if (_ebAt > 0) _ebAt--; _game.Pulse(n.EngineBrakeDown); }
+                    if (down) { _ebEnforce = false; _ebArmAt = 0; if (_ebAt > 0) _ebAt--; _game.Pulse(n.EngineBrakeDown); }
                     break;
                 case Fn.EngineBrakeToggle:
-                    if (down) { _ebEnforce = false; _ebAt = -1; _game.Pulse(n.EngineBrakeToggle); }
+                    if (down) { _ebEnforce = false; _ebArmAt = 0; _ebAt = -1; _game.Pulse(n.EngineBrakeToggle); }
                     break;
                 case Fn.EngineBrakeOff:
                     if (down) SetEngineBrake(0);
@@ -947,7 +947,7 @@ namespace OpenStalkBridge
                 Log.Write("Engine brake: the plugin in the game does not have these controls yet - press Update on the Dashboard with the game closed");
                 return;
             }
-            _ebTarget = Math.Max(0, Math.Min(EbMax, level));
+            _ebTarget = Math.Max(0, Math.Min(EbMax, level)); _ebArmAt = 0;
             if (_ebAt < 0) { if (!_ebEnforce) _ebDowns = EbSweep; }
             else _ebDowns = _ebTarget == 0 ? 2 : 0;   // a few more than counted, in case a key was used in between
             _ebEnforce = true;
@@ -970,6 +970,7 @@ namespace OpenStalkBridge
                 _ebSeen = _t.MotorBrake;
                 if (_ebAt >= 0 || _ebEnforce) Log.Write($"Engine brake: the game says {(_ebSeen ? "on" : "off")} (stage counted: {_ebAt}, wanted: {_ebTarget})");
             }
+            if (!_ebEnforce && !_t.Paused && now >= _ebNext) { ArmEngineBrake(now); return; }
             if (!_ebEnforce || _t.Paused || now < _ebNext) return;   // presses in a menu would be lost, so wait
             if (_ebAt < 0)
             {
@@ -987,6 +988,28 @@ namespace OpenStalkBridge
             if (_ebTarget == 0 && _ebDowns > 0) { _ebDowns--; EbPress(false, now); return; }
             _ebEnforce = false;
             Log.Write($"Engine brake: stage {_ebTarget} set");
+            _ebArmAt = Math.Max(now + 600, _ebArms == 1 ? _ebArmedAt + 900 : 0);
+        }
+
+        // On some trucks (or with some game settings) + and - only change the strength, and the engine brake has to be
+        // switched on by itself. The game tells whether it is on: when that does not follow, its on / off control is pressed.
+        private long _ebArmAt, _ebArmedAt; private int _ebArms; private bool _ebArmWas;
+        private void ArmEngineBrake(long now)
+        {
+            if (_ebArmAt == 0 || now < _ebArmAt) return;
+            bool want = _ebTarget > 0;
+            if (_ebArms == 1 && _t.MotorBrake != _ebArmWas) _ebArms = 0;      // the press was seen in the game
+            if ((_t.MotorBrake == want && _ebArms != 1) || !_t.Engine) { _ebArmAt = _t.Engine ? 0 : now + 500; return; }
+            if (!GameHas(_cfg.Names.EngineBrakeToggle)) { _ebArmAt = 0; return; }
+            if (_ebArms >= 2)
+            {
+                // pressed twice: it stands as before
+                _ebArmAt = 0; _ebArms = 0; Log.Write("Engine brake: the game does not say " + (want ? "on" : "off") + ", neither with + / - nor with its on / off control");
+                return;
+            }
+            _ebArms++; _ebArmWas = _t.MotorBrake; _ebArmedAt = now; _ebArmAt = now + 900; _ebNext = now + 140;
+            Log.Write("Engine brake: still " + (want ? "off" : "on") + " in the game, pressing its on / off control");
+            _game.Pulse(_cfg.Names.EngineBrakeToggle);
         }
 
         private void EbPress(bool up, long now)

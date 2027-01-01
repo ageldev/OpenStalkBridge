@@ -293,7 +293,11 @@ namespace OpenStalkBridge
 
         [Category("2. Cruise"), DisplayName("Retarder: top position = off"),
          Description("On: top position (P) = off, then R, N, D = stages 1, 2, 3 downwards. Off: bottom (D) = off, stages upwards.")]
-        public bool RetarderTopIsOff { get; set; } = true;
+        public bool RetarderTopIsOff { get; set; } = false;
+
+        /// <summary>1 = the order of the right stalk's stages was carried over to the 1.7 default (bottom = off).</summary>
+        [Browsable(false)]
+        public int StageOrderVersion { get; set; }
 
         // ---- cruise ----
         [Category("2. Cruise"), DisplayName("Cruise step (5 recommended)"),
@@ -562,6 +566,13 @@ namespace OpenStalkBridge
                         // 1.5: "right stalk as retarder lever" is now the retarder choice of the right stalk
                         if (cfg.RightStalkRetarder) { cfg.TruckRightStalk = "retarder"; cfg.RightStalkRetarder = false; }
                         cfg.FixTruckStalks();   // 1.7: ETS2 and ATS each have their own choice
+                        if (cfg.StageOrderVersion < 1)
+                        {
+                            // 1.7: bottom = off is the default now (at the top the stalk cannot be pulled). Who already
+                            // drives with the right stalk as retarder keeps the order they are used to.
+                            if (cfg.TruckRightStalk != "retarder" && cfg.AtsRightStalk != "retarder") cfg.RetarderTopIsOff = false;
+                            cfg.StageOrderVersion = 1;
+                        }
                         cfg.Bindings ??= new List<Binding>();
                         cfg.GameBindings ??= new Dictionary<string, List<Binding>>();
                         // AC EVO layouts made by 1.5 pre-releases still hold truck functions
@@ -613,6 +624,7 @@ namespace OpenStalkBridge
             fresh.BindingsFor("acevo"); fresh.BindingsFor("beamng"); fresh.BindingsFor("omsi");
             fresh.OmsiLayoutVersion = CurrentOmsiLayout;
             fresh.BeamNgLayoutVersion = 1;
+            fresh.StageOrderVersion = 1;
             return fresh;
         }
 
