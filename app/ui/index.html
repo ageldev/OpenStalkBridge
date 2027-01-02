@@ -4372,7 +4372,7 @@ function truckStalkCfg(g){
 }
 function truckStalksHtml(){
   const g = truckGame(), v = truckStalkCfg(g);
-  const row = (title, d, ctl) => `<div class="setting under"><div class="txt"><div class="t">${esc(t(title))} · ${g === "ats" ? "ATS" : "ETS2"}</div><div class="d">${esc(d)}</div></div>${ctl}</div>`;
+  const row = (title, d, ctl) => `<div class="setting under"><div class="txt"><div class="t">${esc(t(title))}</div><div class="d">${esc(d)}</div></div>${ctl}</div>`;
   const seg = (what, cur) => `<div class="seg" data-tstalk="${what}">${TRUCK_MODES.map(o => `<button data-v="${o}" class="${cur === o ? "on" : ""}">${esc(t("fs_" + o))}</button>`).join("")}</div>`;
   return row("s_TruckRightStalk", t("s_TruckRightStalk_d") + " " + t("truckGameD"), seg("stalk", v.stalk)) + row("s_TruckSlideSwitch", t("s_TruckSlideSwitch_d"), seg("slide", v.slide));
 }
