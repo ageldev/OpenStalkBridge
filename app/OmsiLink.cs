@@ -836,6 +836,16 @@ namespace OpenStalkBridge
         private void FrontDoor(long at, bool braked = false)
         {
             bool open = FrontOpen;
+            if (_frontGoal >= 0 && at - _frontGoalAt < 3000 && !Split && !Conecto && !braked)
+            {
+                // Pressed again right after the last time: he has changed his mind. The door itself still tells the old state.
+                if (!open && _frontGoal == 1)
+                {
+                    if (Leaf(0) < 0.005 && Leaf(1) < 0.005) { Log.Write("OMSI: the front door is on its way"); return; }      // (its key once more would stop it)
+                    open = true;
+                }
+                else if (open && _frontGoal == 0) open = false;
+            }
             _frontPressAt = at; _frontGoal = open ? 0 : 1; _frontGoalAt = at; if (_gaveUp == "front") _gaveUp = "";
             if (!open && !braked && _frontNeeds == true && StopBrakeLive && !StopSwitchOn)
             {
@@ -876,6 +886,16 @@ namespace OpenStalkBridge
             return false;
         }
         private readonly bool[] _stopBefore = new bool[8];   // door leaves that were open before the stop button opened its doors
+        /// <summary>Closing: the front door too when the stop button opened it along with the others. Returns when the brake may go off.</summary>
+        private long FrontToo(long now)
+        {
+            bool close = _stopFront && FrontOpen;
+            _stopFront = false;
+            if (!close) return now;
+            FrontDoor(now);
+            return now + 300;
+        }
+
         /// <summary>
         /// A door the stop button opened (or any door other than the front one) is open. Leaf numbers differ: the rear
         /// door is leaf 2 and 3 on most buses, leaf 1 on others (Irisbus), so leaf 1 also counts once a rear key moved it.
@@ -1251,6 +1271,13 @@ namespace OpenStalkBridge
                 }
             }
             if (!open && FollowServed(now)) return;
+            bool due = _need != null && _need.Name == "open" && _need.Doing?.Id == "wait";      // the bus's script says it opens by itself in a moment
+            if (!open && doorVars && _stopOpen && _autoCheckAt == 0 && now - _stopAt < (due ? 9000 : 3000) && AllShut() && !DoorsMoving)
+            {
+                // Pressed again because nothing has moved yet. Some doors start only seconds later, and their key once more would stop them.
+                Log.Write("OMSI: bus stop - the doors are on their way");
+                return;
+            }
             bool hasStopBrake = StopBrakeLive;
             if (!open && doorVars && _stopOpen && _brakeOurs && (StopSwitchOn || (SepKey != null && SepOn)) && AllShut() && !DoorsMoving && RequestedExits().Count == 0
                 && now - _stopAt > 3000)
@@ -1318,6 +1345,7 @@ namespace OpenStalkBridge
                 {
                     // automatic rear doors: they shut when the stop brake is released - or, on some buses, only with the door key
                     _stopOpen = false; _rearCheckAt = 0;
+                    long after = FrontToo(now);
                     if (_autoCloseKey)
                     {
                         DoorKey(RearKey(1), now, watch: false);
@@ -1328,7 +1356,7 @@ namespace OpenStalkBridge
                     }
                     _closeCheckAt = now + 6500;
                     for (int i = 0; i < 8; i++) _closeOpen[i] = LeafOpen(i);
-                    BrakeOff(now);
+                    BrakeOff(after);
                     Log.Write("OMSI: bus stop - releasing the stop brake, the doors close by themselves");
                     return;
                 }
@@ -1391,13 +1419,27 @@ namespace OpenStalkBridge
         private long _stopAt;
         private bool _brakeOurs;             // the stalk had to do with it since it was last off
         private long _gasSince, _gasAt, _foreignSince, _heldAt; private int _gasTries;
+        // Conecto: the open doors brake the bus and the throttle lets it go, all by its own script - except with the stop brake
+        // switch left on. On the throttle with the doors shut that one goes off.
+        private long _cgAt;
+        private void ConectoGas(long now)
+        {
+            if (!Has("door_20h_sw") || Raw("door_20h_sw") < 0.5 || Raw("bremse_halte") < 0.5 || Raw("Throttle") < 0.25 || Math.Abs(Raw("Velocity")) > 1 || Kneeled || !HasDoorVars1 || !AllShut() || DoorsMoving) { _cgAt = 0; return; }
+            if (_cgAt == 0) { _cgAt = now + 700; return; }
+            if (now < _cgAt) return;
+            _cgAt = now + 1500;
+            Log.Write("OMSI: driving off with the stop brake switch on, switching it off");
+            Send("V:door_20h_sw=0");
+        }
+
         /// <summary>
         /// On most buses the brake itself lets go only when the driver steps on the throttle, with all doors reported shut. When he
         /// does and it still holds, it is stuck: let it go.
         /// </summary>
         private void GasWatch(long now)
         {
-            if (Conecto || (BrakeVar == null && !StopBrakeLive)) return;
+            if (Conecto) { ConectoGas(now); return; }
+            if (BrakeVar == null && !StopBrakeLive) return;
             bool sep = SepKey != null && SepOn;
             if ((BrakeVar == null || Raw(BrakeVar) < 0.5) && !StopSwitchOn && !sep)
             {
@@ -2412,7 +2454,8 @@ namespace OpenStalkBridge
                 return r;
             }
         }
-        private long _fileAt;
+        private long _fileAt, _resumedAt = -100000;
+        private string _toldFor = "";
         private void FindBus(string maker, string model, long now)
         {
             var all = Buses();
@@ -2424,6 +2467,18 @@ namespace OpenStalkBridge
             _file = null;
             if (all == null || all.List.Count == 0 || _has.Count < 5) return;
             try { _file = all.Find(maker, model, _has, AskedVars(), out _name); } catch (Exception ex) { Log.Write("OMSI: " + ex.Message); }
+            string told = maker + "|" + model;
+            if (had != null && _file != null && !string.Equals(had.File, _file.File, StringComparison.OrdinalIgnoreCase)
+                && ((told.Length > 1 && _toldFor.Length > 1 && told != _toldFor) || now - _resumedAt < 6000))
+            {
+                // Two models of one family (short and long, two and three doors) have the same variables, so it looked like the same
+                // bus. What was learnt about the other one does not hold here.
+                _resumedAt = -100000;
+                Log.Write("OMSI: another bus of the same family");
+                if (_connected) SetConnected(false); else ResetBus();
+                return;      // (it is connected and looked up anew)
+            }
+            _toldFor = told;
             if (_file != null && !ReferenceEquals(_file.FrontFog, had?.FrontFog)) { _fogDead.Clear(); _fogChecked.Clear(); _fogDark.Clear(); }
             if (_file != null)
                 Log.Write("OMSI: this bus is " + (_name.Maker + " " + _name.Model).Trim() + " (" + System.IO.Path.GetFileName(_file.File) + ") - front fog: " + (_file.FrontFog.Steps.Count == 0 ? _file.FrontFog.Seen ? "?" : "none" : string.Join(", ", _file.FrontFog.Steps))
@@ -2483,7 +2538,7 @@ namespace OpenStalkBridge
             _pausedBus = null; _restarted = false;
             if (forget) { ResetBus(); return false; }
             _bus = new HashSet<string>(_has, StringComparer.Ordinal); _busNew.Clear();
-            _connected = true; _connectedAt = now;
+            _connected = true; _connectedAt = _resumedAt = now;
             _closeWatch.Clear();
             Log.Write("OMSI 2: driving on with the same bus");
             ConnectionChanged?.Invoke(true);

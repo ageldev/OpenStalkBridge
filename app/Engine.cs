@@ -65,9 +65,12 @@ namespace OpenStalkBridge
         private int _retTarget;
         private bool _retEnforce;
         private int _retTries;
-        private long _retCooldown;
+        private long _retCooldown, _retSentAt = -10000;
+        private int _retSent = -1;
 
-        // engine brake
+        // ETS2 / ATS: where the stalk last put these, -1 = not used yet. Another truck gets the same.
+        private int _posWiper = -1, _posRetarder = -1, _posEngineBrake = -1;
+
         /// <summary>The bus functions whose keys differ from bus to bus -> their name in OmsiCockpit.</summary>
         internal static readonly Dictionary<Fn, string> BusCockpit = new Dictionary<Fn, string>
         {
@@ -77,6 +80,7 @@ namespace OpenStalkBridge
             [Fn.BusRaise] = "raise", [Fn.BusLower] = "lower", [Fn.BusArticulation] = "articulation", [Fn.BusEngine] = "engine", [Fn.BusPower] = "power", [Fn.BusNextStop] = "nextstop",
         };
 
+        // engine brake
         private const int EbMax = 3, EbSweep = 5;
         private int _ebTarget;
         private int _ebAt = -1;         // stage the game is at, counted from the presses sent; -1 = not known
@@ -506,10 +510,10 @@ namespace OpenStalkBridge
                     if (_t.GameId != "acevo") break;   // AC EVO rain light / BeamNG fog lights only
                     if (down) _game.Pulse(AcEvoLink.RainLightInput);
                     break;
-                case Fn.WiperOff: if (down) SetWiper(0); break;
-                case Fn.WiperInt: if (down) SetWiper(1); break;
-                case Fn.WiperLow: if (down) SetWiper(2); break;
-                case Fn.WiperHigh: if (down) SetWiper(3); break;
+                case Fn.WiperOff: if (down) { if (TruckGame) _posWiper = 0; SetWiper(0); } break;
+                case Fn.WiperInt: if (down) { if (TruckGame) _posWiper = 1; SetWiper(1); } break;
+                case Fn.WiperLow: if (down) { if (TruckGame) _posWiper = 2; SetWiper(2); } break;
+                case Fn.WiperHigh: if (down) { if (TruckGame) _posWiper = 3; SetWiper(3); } break;
 
                 case Fn.RetarderUp:
                     if (down) { _retEnforce = false; _game.Pulse(n.RetarderUp); }
@@ -521,7 +525,7 @@ namespace OpenStalkBridge
                     if (down) SetRetarder(0);
                     break;
                 case Fn.RetarderLevel:
-                    if (down) SetRetarder(level);
+                    if (down) { if (TruckGame) _posRetarder = level; SetRetarder(level); }
                     break;
 
                 case Fn.EngineBrakeUp:
@@ -537,7 +541,7 @@ namespace OpenStalkBridge
                     if (down) SetEngineBrake(0);
                     break;
                 case Fn.EngineBrakeLevel:
-                    if (down) SetEngineBrake(level);
+                    if (down) { if (TruckGame) _posEngineBrake = level; SetEngineBrake(level); }
                     break;
 
                 case Fn.GameInputPulse:
@@ -1007,17 +1011,25 @@ namespace OpenStalkBridge
         {
             if (!_retEnforce || now < _retCooldown) return;
             int cur = _t.Retarder;
-            if (cur == _retTarget) { _retEnforce = false; return; }
+            string stage = _cfg.Names.RetarderStagePrefix + _retTarget;
+            bool direct = _retTarget <= 5 && GameHas(stage);
+            if (cur == _retTarget)
+            {
+                // as with the lights: a press for another stage sent a moment ago may not show in the game's values yet, so
+                // "on and off again" quickly would leave the retarder on
+                if (now - _retSentAt >= 500 || _retSent == _retTarget) { _retEnforce = false; return; }
+                if (!direct) return;      // stage by stage: wait and see
+            }
             if (_retTries >= 10)
             {
                 _retEnforce = false;
                 Log.Write($"Retarder: stopped at {cur} (target {_retTarget}) - fewer stages on this truck, or retarder inputs missing in openstalk_inputs.txt");
                 return;
             }
-            string stage = _cfg.Names.RetarderStagePrefix + _retTarget;
-            if (_retTarget <= 5 && GameHas(stage)) _game.Pulse(stage);
+            if (direct) _game.Pulse(stage);
             else _game.Pulse(cur < _retTarget ? _cfg.Names.RetarderUp : _cfg.Names.RetarderDown);
             _retTries++;
+            _retSent = _retTarget; _retSentAt = now;
             _retCooldown = now + 220;
         }
 
@@ -1048,7 +1060,7 @@ namespace OpenStalkBridge
             if ((_t.TruckId ?? "") != _ebTruck)
             {
                 // another truck: its engine brake may be at any stage
-                bool had = (_ebAt >= 0 || _ebEnforce) && (_cfg.RightStalkFor(_t.GameId) == "engbrake" || _cfg.SlideSwitchFor(_t.GameId) == "engbrake"
+                bool had = (_ebAt >= 0 || _ebEnforce) && (Works("engbrake")
                                                           || Binds.Any(b => b.Function == Fn.EngineBrakeLevel));   // only while the stalk still works it
                 _ebTruck = _t.TruckId ?? "";
                 _ebAt = -1; _ebDowns = EbSweep;
@@ -1313,6 +1325,9 @@ namespace OpenStalkBridge
             _indicatorButtonsDown.Clear();
         }
 
+        /// <summary>ETS2 / ATS: the right stalk or the slide switch is set to this.</summary>
+        private bool Works(string what) => _cfg.RightStalkFor(_t.GameId) == what || _cfg.SlideSwitchFor(_t.GameId) == what;
+
         private void ApplyLatchedPositions(long now)
         {
             var latched = new HashSet<Fn>
@@ -1349,7 +1364,10 @@ namespace OpenStalkBridge
                 // the same for ring and lever positions the stalk only reports in passing
                 if (_stalkLight >= 0 && !Binds.Any(b => b.Trigger == Trigger.Press && _confirmed.Contains(b.Button) && b.Function is Fn.LightsOff or Fn.LightsParking or Fn.LightsLow))
                     SetLights(_stalkLight);
-                if (_stalkGearSeen && !_gearEnforce && _cfg.RightStalkFor(_t.GameId) == "gears") SetGear(_stalkGear, _stalkPark);
+                if (_stalkGearSeen && !_gearEnforce && Works("gears")) SetGear(_stalkGear, _stalkPark);
+                if (_posRetarder > 0 && !_retEnforce && (Works("retarder") || Binds.Any(b => b.Function == Fn.RetarderLevel))) SetRetarder(_posRetarder);
+                if (_posEngineBrake > 0 && !_ebEnforce && (Works("engbrake") || Binds.Any(b => b.Function == Fn.EngineBrakeLevel))) SetEngineBrake(_posEngineBrake);
+                if (_posWiper > 0 && !_t.Wipers && Works("wipers")) SetWiper(_posWiper);
             }
             Log.Write("Applied current stalk positions to the game");
         }

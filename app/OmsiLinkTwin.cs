@@ -93,13 +93,16 @@ namespace OpenStalkBridge
 
         /// <summary>The driver asked for the doors to be opened or shut: that counts from now on.</summary>
         private void AskedToShut(long now) { _closeAt = now; _gaveUp = ""; _lookedAhead = false; if (_need != null && _need.Goal.What != OmsiTwin.Aim.Shut) _need = null; }
-        private void AskedToOpen() { _closeAt = _openSeenAt = 0; _gaveUp = ""; _need = null; }
+        private long _openAskAt;
+        private void AskedToOpen() { _openAskAt = Environment.TickCount64; _closeAt = _openSeenAt = 0; _gaveUp = ""; _need = null; }
 
         private void Mind(long now)
         {
             if (AnyRearLeafOpen && _stopOpen) _openSeenAt = now;
             if (BrakeVar is string b0 && Raw(b0) > 0.5) _brakeOnAt = now;
-            if (_closeAt != 0 && (RearShut || _stopOpen || now - _closeAt > 60000))
+            // Some doors wait seconds before they open. Asked to shut in that time they still look shut, and open afterwards.
+            bool mayStillOpen = _closeAt != 0 && _closeAt - _openAskAt < 9000 && LastLeafMove < _openAskAt && now - _closeAt < 7000;
+            if (_closeAt != 0 && ((RearShut && !mayStillOpen) || _stopOpen || now - _closeAt > 60000))
             {
                 if (RearShut && !_stopOpen && LastLeafMove > _closeAt) Remember(m => m.CloseMs = Math.Max(m.CloseMs * 9 / 10, (int)Math.Min(20000, LastLeafMove - _closeAt)));
                 _closeAt = 0;
